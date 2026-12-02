@@ -1,5 +1,6 @@
 """End-to-end integration tests for the full PaperFactory pipeline."""
 
+import datetime
 import os
 
 import pytest
@@ -15,6 +16,9 @@ from utils.quality_checker import check_paper
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 from utils.template_system import generate_skeleton
 from utils.word_generator import generate_word
+
+# Fixture years are relative to today so "recent reference" checks never expire.
+THIS_YEAR = datetime.date.today().year
 
 
 def _make_full_paper():
@@ -57,7 +61,7 @@ def _full_paper_base():
             for i in range(1, 5)
         ],
         "references": [
-            f"[{i}] A. Author, Title of paper {i}, J. Eng. {i} (2024) 1-10. https://doi.org/10.1000/test{i}"
+            f"[{i}] A. Author, Title of paper {i}, J. Eng. {i} ({THIS_YEAR - 1}) 1-10. https://doi.org/10.1000/test{i}"
             for i in range(1, 21)
         ],
         "figure_captions": [f"Fig. {i}. Test figure." for i in range(1, 8)],

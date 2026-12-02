@@ -1,7 +1,12 @@
+import datetime
+
 import pytest
 from _paper_fixtures import add_citations
 
 from utils.quality_checker import _count_body_words, check_paper, load_guideline
+
+# Fixture years are relative to today so "recent reference" checks never expire.
+THIS_YEAR = datetime.date.today().year
 
 
 def _make_paper(**overrides):
@@ -23,7 +28,7 @@ def _make_paper(**overrides):
             {"caption": "Table 3.", "headers": ["A"], "rows": [["1"]]},
         ],
         "references": [
-            f"[{i}] Author{i}, Title, J. Eng. {i} (2024) 1-10. https://doi.org/10.1000/test{i}"
+            f"[{i}] Author{i}, Title, J. Eng. {i} ({THIS_YEAR - 1}) 1-10. https://doi.org/10.1000/test{i}"
             for i in range(1, 20)
         ],
         "figure_captions": [f"Fig. {i}." for i in range(1, 8)],
@@ -40,6 +45,8 @@ class TestCheckPaperPass:
         result = check_paper(paper, "jweia")
         assert result["passed"] is True
         assert result["score"] >= 90
+        # Must pass for the right reason, not only via the score threshold.
+        assert _find_check(result, "recent_references")["passed"] is True
 
     def test_returns_summary_string(self):
         paper = _make_paper()
