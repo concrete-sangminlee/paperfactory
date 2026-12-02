@@ -1,7 +1,10 @@
 """End-to-end tests for the command-line interface (cli.py)."""
 
+import datetime
 import json
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -397,3 +400,431 @@ class TestReferenceVerificationCommands:
         code, out, _ = run(capsys, "check-citations", "-p", paper, "-j", "jweia", "--strict")
         assert code == 1
         assert "[5]" in out and "2" in out
+
+
+# ── Hardening regressions ────────────────────────────────────────────────────
+
+THIS_YEAR = datetime.date.today().year
+
+
+def _write_json(path, value, encoding="utf-8"):
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding=encoding)
+    return str(path)
+
+
+def _subprocess_cli(*args, encoding):
+    """Run the CLI in a child process whose stdout uses *encoding* (a non-UTF-8 pipe)."""
+    env = dict(os.environ, PYTHONIOENCODING=encoding)
+    env.pop("PYTHONUTF8", None)
+    return subprocess.run(
+        [sys.executable, os.path.join(ROOT, "cli.py"), *args],
+        capture_output=True,
+        env=env,
+        timeout=120,
+    )
+
+
+class TestNonUtf8Pipes:
+    """cli-04: em dashes / Korean / Greek must not crash on cp949 or cp1252 pipes."""
+
+    @pytest.mark.parametrize("encoding", ["cp949", "cp1252"])
+    def test_checklist_and_korean_topic(self, encoding):
+        proc = _subprocess_cli("checklist", "-p", SAMPLE, "-j", "jweia", encoding=encoding)
+        assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
+        assert "—" in proc.stdout.decode("utf-8")
+        proc = _subprocess_cli("new", "-t", "풍압 예측 σ", "-j", "jweia", encoding=encoding)
+        assert proc.returncode == 0, proc.stderr.decode("utf-8", "replace")
+        assert "풍압 예측 σ" in proc.stdout.decode("utf-8")
+
+
+class TestInputRobustness:
+    """cli-08 / cli-09: common input and I/O problems give 'Error: ...', never a traceback."""
+
+    def test_bom_utf16_and_cp949_json_are_accepted(self, capsys, tmp_path):
+        with open(SAMPLE, encoding="utf-8") as f:
+            paper = json.load(f)
+        for name, enc in (("bom", "utf-8-sig"), ("u16", "utf-16")):
+            path = _write_json(tmp_path / f"{name}.json", paper, encoding=enc)
+            code, out, err = run(capsys, "check", "-p", path, "-j", "jweia")
+            assert code == 0 and "Quality Score" in out, (name, err)
+        kr = _write_json(tmp_path / "kr.json", {"title": "풍압 예측", "sections": []}, "cp949")
+        code, out, err = run(capsys, "analytics", "-p", kr, "--json")
+        assert code == 0 and "CP949" in err
+
+    def test_docx_is_a_clean_error(self, capsys, tmp_path):
+        path = tmp_path / "paper.docx"
+        path.write_bytes(b"PK\x03\x04" + b"\x00\xff" * 50)
+        code, _, err = run(capsys, "check", "-p", path, "-j", "jweia")
+        assert code == 1 and "not JSON" in err and "Traceback" not in err
+
+    def test_null_references_are_empty(self, capsys, tmp_path):
+        path = _write_json(tmp_path / "p.json", {"title": "T", "references": None})
+        code, out, _ = run(capsys, "validate-refs", "-p", path, "-j", "jweia")
+        assert code == 0 and "References: 0" in out
+        code, _, _ = run(capsys, "convert-refs", "-p", path, "-s", "apa")
+        assert code == 0
+
+    def test_non_list_references_are_a_clean_error(self, capsys, tmp_path):
+        path = _write_json(tmp_path / "p.json", {"references": 5})
+        code, _, err = run(capsys, "validate-refs", "-p", path, "-j", "jweia")
+        assert code == 1 and "must be a list" in err
+
+    def test_unwritable_runs_dir_is_a_clean_error(self, capsys, tmp_path, monkeypatch):
+        blocker = tmp_path / "afile"
+        blocker.write_text("", encoding="utf-8")
+        monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(blocker / "runs"))
+        code, _, err = run(capsys, "new", "-t", "T", "-j", "jweia")
+        assert code == 1 and err.startswith("Error:") and "Traceback" not in err
+        code, _, err = run(capsys, "--debug", "new", "-t", "T", "-j", "jweia")
+        assert code == 1 and "Traceback" in err
+
+    def test_output_under_a_file_is_a_clean_error(self, capsys, tmp_path):
+        blocker = tmp_path / "afile"
+        blocker.write_text("", encoding="utf-8")
+        code, _, err = run(
+            capsys, "cover-letter", "-p", SAMPLE, "-j", "jweia", "-o", blocker / "letter.txt"
+        )
+        assert code == 1 and "Cannot write" in err
+
+    def test_missing_journal_without_run_is_a_clean_error(self, capsys):
+        code, _, err = run(capsys, "check", "-p", SAMPLE)
+        assert code == 1 and "--journal" in err
+
+
+def _recent_refs(n):
+    return [
+        f"[{i}] A. Author, Title {i}, J. Wind Eng. {i} ({THIS_YEAR - 1}) 1-10. "
+        f"https://doi.org/10.1016/j.x.{i}"
+        for i in range(1, n + 1)
+    ]
+
+
+class TestStepCommands:
+    """cli-05 / pipe-07: steps are completed, saved, reverted and annotated from the shell,
+    and paper commands read a run's paper_content, figures and journal with -r."""
+
+    def _new(self, capsys):
+        code, out, _ = run(capsys, "new", "-t", "Wind pressure ML", "-j", "eng_structures")
+        assert code == 0
+        return out.split("Pipeline created: ")[1].split()[0]
+
+    def test_full_lifecycle(self, capsys, tmp_path):
+        run_id = self._new(capsys)
+        refs = _write_json(tmp_path / "refs.json", _recent_refs(15))
+        code, out, err = run(
+            capsys, "step", "complete", "-r", run_id, "--references", refs, "-n", "approved"
+        )
+        assert code == 0 and "Completed: literature_review" in out and not err
+
+        design = {"novelty": "N", "figures": list("abcdef"), "tables": list("abc")}
+        code, out, _ = run(
+            capsys,
+            "step",
+            "complete",
+            "-r",
+            run_id,
+            "--design",
+            _write_json(tmp_path / "d.json", design),
+        )
+        assert code == 0 and "Current step: code_execution" in out
+
+        figdir = tmp_path / "figs"
+        figdir.mkdir()
+        for i in range(6):
+            (figdir / f"fig_{i}.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        code, out, _ = run(
+            capsys,
+            "step",
+            "complete",
+            "-r",
+            run_id,
+            "--figures",
+            figdir,
+            "--code-outputs",
+            _write_json(tmp_path / "c.json", {"r2": 0.93}),
+            "--json",
+        )
+        data = json.loads(out)
+        assert code == 0 and data["gate_warnings"] == [] and data["progress"] == 0.6
+
+        analysis = {"comparisons": [1, 2, 3], "limitations": [1, 2, 3]}
+        code, _, _ = run(
+            capsys,
+            "step",
+            "complete",
+            "-r",
+            run_id,
+            "--analysis",
+            _write_json(tmp_path / "a.json", analysis),
+            "--strict",
+        )
+        assert code == 0
+
+        # Step 5: store the manuscript, then run paper commands against the run.
+        code, out, _ = run(capsys, "step", "save", "-r", run_id, "--paper", SAMPLE)
+        assert code == 0 and "paper_content" in out
+        code, out, _ = run(capsys, "check", "-r", run_id, "--json")
+        result = json.loads(out)
+        assert code == 0 and "Engineering Structures" in result["journal"]
+        fig_check = next(c for c in result["checks"] if c["name"] == "figure_count")
+        assert fig_check["value"] == 6  # the run's figure_paths were used
+        code, out, _ = run(capsys, "export", "-r", run_id, "--format", "docx", "--json")
+        docx = json.loads(out)["docx"]
+        assert code == 0 and os.path.dirname(docx).endswith(run_id)
+
+        code, _, _ = run(capsys, "step", "complete", "-r", run_id, "-n", "submitted")
+        code, out, _ = run(capsys, "status", "-r", run_id, "--json")
+        state = json.loads(out)
+        assert state["current_step"] == "complete" and state["progress"] == 1.0
+        assert len(state["references"]) == 15 and len(state["figure_paths"]) == 6
+        assert state["paper_content"]["title"] and state["step_notes"]["paper_writing"]
+
+    def test_wrong_step_output_is_rejected(self, capsys, tmp_path):
+        run_id = self._new(capsys)
+        code, _, err = run(capsys, "step", "complete", "-r", run_id, "--paper", SAMPLE)
+        assert code == 1 and "Allowed: references" in err
+        bad = _write_json(tmp_path / "o.json", {"refs": ["a"]})
+        code, _, err = run(capsys, "step", "complete", "-r", run_id, "--outputs", bad)
+        assert code == 1 and "refs" in err
+        code, out, _ = run(capsys, "status", "-r", run_id, "--json")
+        assert json.loads(out)["steps_completed"] == []
+
+    def test_strict_gate_blocks_completion(self, capsys, tmp_path):
+        run_id = self._new(capsys)
+        refs = _write_json(tmp_path / "r.json", {"references": _recent_refs(3)})
+        code, _, err = run(
+            capsys, "step", "complete", "-r", run_id, "--references", refs, "--strict"
+        )
+        assert code == 1 and "NOT completed" in err and "at least 15" in err
+        code, out, _ = run(capsys, "status", "-r", run_id)
+        assert "literature_review" in out and "Progress: 0%" in out
+
+    def test_gate_warnings_without_strict(self, capsys, tmp_path):
+        run_id = self._new(capsys)
+        refs = tmp_path / "refs.txt"
+        refs.write_text("\n".join(_recent_refs(3)), encoding="utf-8")
+        code, _, err = run(capsys, "step", "complete", "-r", run_id, "--references", refs)
+        assert code == 0 and "quality gate" in err
+
+    def test_revert_and_note(self, capsys, tmp_path):
+        run_id = self._new(capsys)
+        run(capsys, "step", "complete", "-r", run_id, "--references", SAMPLE)
+        code, out, _ = run(
+            capsys, "step", "revert", "-r", run_id, "--to", "literature_review", "-n", "redo"
+        )
+        assert code == 0 and "literature_review" in out
+        code, _, _ = run(capsys, "step", "note", "-r", run_id, "searching Scopus")
+        assert code == 0
+        code, out, _ = run(capsys, "status", "-r", run_id, "--json")
+        state = json.loads(out)
+        assert state["references"] == [] and state["step_notes"] == {
+            "literature_review": "searching Scopus"
+        }
+
+    def test_step_commands_require_run_id(self, capsys):
+        with pytest.raises(SystemExit) as exc:
+            cli.main(["step", "complete"])
+        assert exc.value.code == 2
+        capsys.readouterr()
+
+    def test_run_without_paper_content(self, capsys):
+        run_id = self._new(capsys)
+        code, _, err = run(capsys, "check", "-r", run_id)
+        assert code == 1 and "no paper_content" in err
+
+    def test_resume_defaults_to_latest(self, capsys):
+        run_id = self._new(capsys)
+        code, out, _ = run(capsys, "resume")
+        assert code == 0 and run_id in out
+
+    def test_runs_skips_corrupt_state(self, capsys, tmp_path, monkeypatch):
+        monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(tmp_path))
+        run_id = self._new(capsys)
+        bad = tmp_path / "run_bad"
+        bad.mkdir()
+        _write_json(
+            bad / "pipeline_state.json",
+            {"topic": "t", "journal_key": "jweia", "steps_completed": 5},
+        )
+        code, out, err = run(capsys, "runs")
+        assert code == 0 and run_id in out and "run_bad" in err
+        code, _, err = run(capsys, "status", "-r", "run_bad")
+        assert code == 1 and "Corrupt pipeline state" in err and "Traceback" not in err
+
+
+class TestAbstractJournalLimit:
+    """cli-14: -j uses the journal's abstract word limit; -m overrides it."""
+
+    def _paper(self, tmp_path, words=175):
+        abstract = " ".join(["word"] * words) + "."
+        return _write_json(tmp_path / "p.json", {"title": "T", "abstract": abstract})
+
+    def test_journal_limit_applies(self, capsys, tmp_path):
+        path = self._paper(tmp_path)
+        code, out, _ = run(capsys, "abstract", "-p", path, "-j", "aci_sj")
+        assert code == 0 and "limit: 150" in out and "exceeds limit (175/150" in out
+        code, out, _ = run(capsys, "abstract", "-p", path)
+        assert "limit: 250" in out and "exceeds" not in out
+
+    def test_explicit_max_words_wins(self, capsys, tmp_path):
+        code, out, _ = run(
+            capsys, "abstract", "-p", self._paper(tmp_path), "-j", "aci_sj", "-m", "300", "--json"
+        )
+        assert code == 0 and json.loads(out)["max_words"] == 300
+
+    def test_generate_respects_limit_and_writes_back(self, capsys, tmp_path):
+        out_path = tmp_path / "new.json"
+        code, out, _ = run(
+            capsys, "abstract", "-p", SAMPLE, "-g", "-j", "aci_sj", "-o", out_path, "--json"
+        )
+        data = json.loads(out)
+        assert code == 0 and data["max_words"] == 150 and data["word_count"] <= 150
+        assert json.loads(out_path.read_text(encoding="utf-8"))["abstract"] == data["abstract"]
+
+
+class TestRevisionCommands:
+    """cli-12: response-to-reviewers workflow from the CLI."""
+
+    def test_workflow(self, capsys, tmp_path):
+        comments = _write_json(
+            tmp_path / "c.json",
+            [
+                {"reviewer": "Reviewer 1", "comment": "Add refs.", "type": "major"},
+                {"reviewer": "Reviewer 2", "comment": "Typo in Eq. 3.", "type": "minor"},
+            ],
+        )
+        record = str(tmp_path / "rev.json")
+        code, out, _ = run(
+            capsys, "revision", "init", "-p", SAMPLE, "-c", comments, "--record", record
+        )
+        assert code == 0 and "2 comments: 1 major, 1 minor" in out
+        code, _, err = run(
+            capsys, "revision", "init", "-p", SAMPLE, "-c", comments, "--record", record
+        )
+        assert code == 1 and "already exists" in err
+
+        resp = tmp_path / "resp.txt"
+        resp.write_text("We added 5 references.\nSee Section 1.", encoding="utf-8")
+        code, out, _ = run(
+            capsys,
+            "revision",
+            "address",
+            "--record",
+            record,
+            "--id",
+            "1",
+            "--response-file",
+            resp,
+            "--changes",
+            "Section 1 revised.",
+        )
+        assert code == 0 and "(1/2)" in out
+        code, _, err = run(
+            capsys,
+            "revision",
+            "address",
+            "--record",
+            record,
+            "--id",
+            "9",
+            "--response",
+            "x",
+            "--changes",
+            "y",
+        )
+        assert code == 1 and "Available: 1, 2" in err
+
+        letter = tmp_path / "letter.txt"
+        code, _, err = run(
+            capsys, "revision", "letter", "--record", record, "-o", letter, "--strict"
+        )
+        assert code == 1 and "#2" in err
+        assert "We added 5 references." in letter.read_text(encoding="utf-8")
+        run(
+            capsys,
+            "revision",
+            "address",
+            "--record",
+            record,
+            "--id",
+            "2",
+            "--response",
+            "Fixed.",
+            "--changes",
+            "Eq. 3 corrected.",
+        )
+        code, out, _ = run(capsys, "revision", "status", "--record", record, "--json")
+        assert code == 0 and json.loads(out)["status"] == "complete"
+        code, _, _ = run(capsys, "revision", "letter", "--record", record, "--strict")
+        assert code == 0
+
+    def test_bad_comments_file(self, capsys, tmp_path):
+        bad = _write_json(tmp_path / "c.json", {"comments": [{"reviewer": "R1"}]})
+        code, _, err = run(
+            capsys, "revision", "init", "-p", SAMPLE, "-c", bad, "--record", tmp_path / "r.json"
+        )
+        assert code == 1 and "without text" in err
+
+    def test_diff(self, capsys, tmp_path):
+        with open(SAMPLE, encoding="utf-8") as f:
+            paper = json.load(f)
+        revised = json.loads(json.dumps(paper))
+        revised["sections"][0]["content"] += " An added sentence about wind tunnels."
+        new = _write_json(tmp_path / "new.json", revised)
+        code, out, _ = run(capsys, "revision", "diff", "--old", SAMPLE, "--new", new, "--json")
+        data = json.loads(out)
+        assert code == 0 and data["added_words"] == 6 and len(data["sections_changed"]) == 1
+
+
+class TestConsistentFlags:
+    """cli-15: --strict/--json/-o/--field where the other commands already had them."""
+
+    def test_review_strict(self, capsys):
+        code, out, _ = run(capsys, "review", "-p", SAMPLE, "-j", "jweia", "--json")
+        decision = json.loads(out)["decision"].lower()
+        expected = 0 if decision.startswith(("accept", "minor")) else 1
+        code, _, _ = run(capsys, "review", "-p", SAMPLE, "-j", "jweia", "--strict")
+        assert code == expected
+
+    def test_convert_refs_writes_paper(self, capsys, tmp_path):
+        out_path = tmp_path / "apa.json"
+        code, _, _ = run(capsys, "convert-refs", "-p", SAMPLE, "-s", "apa", "-o", out_path)
+        converted = json.loads(out_path.read_text(encoding="utf-8"))
+        assert code == 0 and converted["title"] and converted["references"]
+        code, out, _ = run(capsys, "convert-refs", "-p", SAMPLE, "-s", "apa", "--json")
+        assert json.loads(out) == converted["references"]
+
+    def test_import_bib_into_paper(self, capsys, tmp_path):
+        bib = tmp_path / "r.bib"
+        bib.write_text(
+            "@article{kim2023,\n  author={Kim, A.},\n  title={Wind loads},\n"
+            "  journal={J. Wind Eng.},\n  year={2023}\n}\n",
+            encoding="utf-8",
+        )
+        paper = _write_json(tmp_path / "p.json", {"title": "T", "references": []})
+        code, out, _ = run(capsys, "import-bib", "-b", bib, "--into", paper, "--json")
+        assert code == 0 and len(json.loads(out)) == 1
+        with open(paper, encoding="utf-8") as f:
+            assert len(json.load(f)["references"]) == 1
+
+    def test_sources_by_field(self, capsys):
+        code, out, _ = run(capsys, "sources", "--field", "earthquake_engineering", "--json")
+        keys = {s["key"] for s in json.loads(out)}
+        assert code == 0 and {"peer_nga", "knet"} <= keys and "tpu" not in keys
+        code, out, _ = run(capsys, "sources", "--field", "wind_engineering")
+        assert code == 0 and "TPU" in out
+        code, _, err = run(capsys, "sources")
+        assert code == 1 and "--topic" in err
+
+    def test_cover_letter_json(self, capsys):
+        code, out, _ = run(capsys, "cover-letter", "-p", SAMPLE, "-j", "jweia", "--json")
+        assert code == 0 and "Dear" in json.loads(out)["letter"]
+
+    def test_journals_skip_broken_custom_guideline(self, capsys, tmp_path, monkeypatch):
+        (tmp_path / "broken.json").write_text('{"journal_name": ', encoding="utf-8")
+        monkeypatch.setenv("PAPERFACTORY_GUIDELINES_DIR", str(tmp_path))
+        code, out, err = run(capsys, "journals")
+        assert code == 0 and len(out.strip().splitlines()) == 15
+        assert "broken" in err and "Traceback" not in err
+        code, _, err = run(capsys, "check", "-p", SAMPLE, "-j", "broken")
+        assert code == 1 and "broken.json" in err
