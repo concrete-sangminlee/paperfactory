@@ -13,10 +13,10 @@
     {
       "name": "body_word_count",
       "passed": true,
-      "value": 9214,
+      "value": 9246,
       "limit": 6000,
       "severity": "critical",
-      "message": "Body: 9214 words (min: 6000)"
+      "message": "Body: 9246 words (min: 6000)"
     },
     {
       "name": "required_sections",
@@ -44,6 +44,8 @@
         "Results": "RESULTS AND DISCUSSION",
         "Discussion": "RESULTS AND DISCUSSION",
         "Conclusions": "CONCLUSIONS",
+        "Declaration of Competing Interest": "field:conflict_of_interest",
+        "Data Availability Statement": "field:data_availability",
         "Acknowledgements": "field:acknowledgments",
         "References": "field:references"
       },
@@ -57,7 +59,11 @@
         "Abstract": true,
         "Keywords": true,
         "Nomenclature": false,
+        "CRediT Author Statement": false,
+        "Declaration of Competing Interest": true,
+        "Data Availability Statement": true,
         "Acknowledgements": true,
+        "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process": false,
         "References": true,
         "Appendices": false
       },
@@ -67,18 +73,18 @@
     {
       "name": "reference_count",
       "passed": true,
-      "value": 20,
+      "value": 21,
       "limit": 15,
       "severity": "critical",
-      "message": "References: 20 (min: 15)"
+      "message": "References: 21 (min: 15)"
     },
     {
       "name": "recent_references",
       "passed": true,
-      "value": "80%",
+      "value": "76%",
       "limit": "50%",
       "severity": "warning",
-      "message": "Recent refs (last 5yr): 16/20 (80%)"
+      "message": "Recent refs (last 5yr): 16/21 (76%)"
     },
     {
       "name": "figure_count",
@@ -127,8 +133,22 @@
       "value": true,
       "severity": "info",
       "message": "Data availability: present"
+    },
+    {
+      "name": "citations",
+      "passed": true,
+      "value": [],
+      "severity": "critical",
+      "message": "Citations: consistent with the reference list, figures and tables"
+    },
+    {
+      "name": "citation_format",
+      "passed": true,
+      "value": [],
+      "severity": "warning",
+      "message": "Citation format: OK"
     }
   ],
-  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 12/12 passed",
+  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 14/14 passed",
   "journal": "Journal of Wind Engineering and Industrial Aerodynamics"
 }

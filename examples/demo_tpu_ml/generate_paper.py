@@ -19,6 +19,7 @@ This script executes Steps 2-5 of the PaperFactory pipeline:
 
 import json
 import os
+import re
 import sys
 import time
 
@@ -42,6 +43,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 sys.path.insert(0, PROJECT_ROOT)
 
 from utils.figure_utils import get_colors, get_figsize, save_figure, setup_style
+from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
 from utils.word_generator import generate_word
 
@@ -1367,27 +1369,29 @@ paper_content = {
                 "configurations. Among these, the Tokyo Polytechnic University (TPU) aerodynamic database is one "
                 "of the most comprehensive, offering wind tunnel measurement data for various low-rise and high-rise "
                 "building models across multiple wind directions and terrain exposures. The TPU database has been "
-                "widely used in research and practice, and its data quality has been validated through comparison "
-                "with full-scale measurements by Wang et al. (2020) and cross-database comparisons with the NIST "
-                "aerodynamic database by Shelley et al. (2023). "
+                "widely used in research and practice. Wang et al. (2020) cross-compared it with full-scale "
+                "typhoon measurements and wind tunnel tests on a low-rise gable-roof building, and Shelley et al. "
+                "(2023) compared roof pressure measurements from the NIST and TPU aerodynamic databases and "
+                "quantified their uncertainty, showing that the choice of database is itself a source of "
+                "uncertainty in roof pressure estimates. "
                 "\n\n"
                 "Recent advances in machine learning (ML) have opened new possibilities for wind engineering "
                 "applications, as comprehensively reviewed by Mostafa et al. (2022) and Wu and Snaiki (2022). "
                 "Several studies have demonstrated the potential of ML techniques for predicting "
-                "wind loads on buildings. Bre et al. (2018) pioneered the use of artificial neural networks (ANNs) "
-                "for wind pressure coefficient prediction on building surfaces, establishing a baseline for "
-                "subsequent studies. Tian et al. (2020) applied deep neural networks (DNNs) to predict wind "
-                "pressures on low-rise gable roof buildings, achieving significant accuracy improvements over "
-                "empirical methods. Hu et al. (2020) extended deep learning approaches to investigate wind "
-                "pressures on tall buildings under interference effects. More recently, Weng and Paal (2022) "
-                "developed a machine learning-based framework for wind pressure prediction on low-rise non-isolated "
-                "buildings, demonstrating the effectiveness of ensemble methods. Ding et al. (2022) combined neural "
-                "networks with genetic algorithm and Bayesian optimization for hyperparameter tuning. Meddage et al. "
-                "(2022) introduced explainable ML (XML) techniques, using SHAP values to interpret wind pressure "
-                "predictions on low-rise buildings in urban settings. Huang et al. (2023) further advanced the "
+                "wind loads on buildings. Artificial neural networks (ANNs) were applied to the prediction of "
+                "pressure coefficients on the roofs of low buildings as early as Chen et al. (2003), and Bre et "
+                "al. (2018) applied ANNs to the prediction of wind pressure coefficients on building surfaces. "
+                "Tian et al. (2020) applied deep neural networks (DNNs) to predict wind pressures on low-rise "
+                "gable roof buildings. Hu et al. (2020) extended deep learning approaches to investigate wind "
+                "pressures on tall buildings under interference effects. More recently, Weng and German Paal "
+                "(2022) developed machine learning-based wind pressure prediction for low-rise non-isolated "
+                "buildings. Ding et al. (2022) combined neural networks with a genetic algorithm and Bayesian "
+                "optimization. Meddage et al. (2022) used tree-based models with explainable ML (XML) techniques, "
+                "including SHAP, to interpret predictions of external wind pressure coefficients on a low-rise "
+                "building in urban-like settings. Huang et al. (2023) further advanced the "
                 "field by applying deep neural networks for mean and RMS wind pressure coefficient prediction, "
-                "while Huang et al. (2024) proposed CNN-based approaches that leverage spatial correlations in "
-                "pressure tap measurements. Recent work by An and Jung (2024) addressed the challenging problem "
+                "while Huang et al. (2024) proposed convolutional neural network (CNN)-based wind pressure "
+                "prediction on low-rise buildings. Recent work by An and Jung (2024) addressed the challenging problem "
                 "of wind pressure prediction in complex heterogeneous terrains using data-driven approaches. "
                 "\n\n"
                 "Advanced deep learning architectures have also been explored. Wu et al. (2023) developed "
@@ -1398,7 +1402,7 @@ paper_content = {
                 "predicting roof-surface wind pressures induced by conical vortices. Physics-informed ML approaches "
                 "have also emerged, with Zhu et al. (2023) developing surrogate models that incorporate physical "
                 "constraints for wind pressure prediction and sensor placement optimization. Most recently, "
-                "Nav et al. (2025) proposed a hybrid ML framework for buildings with constrained sensor networks, "
+                "Mohajeri Nav et al. (2025) proposed a hybrid ML framework for buildings with constrained sensor networks, "
                 "and Yan et al. (2024) used explainable machine learning to predict the aerodynamic interference "
                 "of a low-rise building on a high-rise building. "
                 "\n\n"
@@ -1560,14 +1564,15 @@ paper_content = {
                         "indicates the target peak in the prediction window. "
                         "\n\n"
                         "The quality of the TPU database, which is the intended source of measured records for this "
-                        "framework, has been examined in the literature. Wang et al. (2020) compared TPU database "
-                        "values with full-scale measurements during actual typhoon events, finding good agreement "
-                        "for mean pressure coefficients and acceptable agreement for peak values, with differences "
-                        "attributed to the inherent variability of full-scale wind conditions. Shelley et al. "
-                        "(2023) conducted a systematic comparison between the TPU and NIST aerodynamic databases, "
-                        "demonstrating consistent results when accounting for differences in terrain simulation "
-                        "and measurement methodology. These studies support the use of measured TPU records for "
-                        "the validation step that the present synthetic demonstration cannot replace. "
+                        "framework, has been examined in the literature. Wang et al. (2020) cross-compared field "
+                        "measurements on a low-rise building during two typhoons, wind tunnel tests and the TPU "
+                        "database, and found the mean and RMS roof pressure coefficients to be in reasonable "
+                        "agreement. Shelley et al. (2023) compared roof pressure measurements from the NIST and TPU "
+                        "aerodynamic databases and quantified their measurement uncertainty, which indicates that "
+                        "differences between databases, particularly in separated-flow regions, have to be "
+                        "considered when database records are used as ground truth. Measured TPU records, with "
+                        "these uncertainties in mind, are therefore the natural next step for the validation that "
+                        "the present synthetic demonstration cannot replace. "
                         "\n\n"
                         "Table 4 summarizes the key parameters of the dataset. The flat roof configuration was "
                         "selected because it represents one of the most common roof types for low-rise commercial "
@@ -1856,10 +1861,9 @@ paper_content = {
                         "The reported accuracies of the studies reviewed in the Introduction should therefore not "
                         "be compared with the values in Table 1. "
                         + (
-                            "The advantage of all three ML models over the training-free estimators parallels "
-                            "the finding of Weng and Paal (2022) that ML models significantly outperformed "
-                            "traditional empirical approaches for wind pressure estimation on non-isolated "
-                            "low-rise buildings, although the tasks differ. "
+                            "All three ML models outperform the training-free estimators, which shows that the "
+                            "learned mapping adds information beyond the peak-factor reasoning on which those "
+                            "estimators are based. "
                             if all_beat_baselines
                             else ""
                         )
@@ -2225,26 +2229,27 @@ paper_content = {
         },
     ],
     "references": [
-        "[1] F. Bre, J.M. Gimenez, V.D. Fachinotti, Prediction of wind pressure coefficients on building surfaces using artificial neural networks, Energy Build. 158 (2018) 1429-1441. https://doi.org/10.1016/j.enbuild.2017.11.045",
-        "[2] J. Tian, K.R. Gurley, M.T. Diaz, P.L. Fernandez-Caban, F.J. Masters, R. Fang, Low-rise gable roof buildings pressure prediction using deep neural networks, J. Wind Eng. Ind. Aerodyn. 196 (2020) 104026. https://doi.org/10.1016/j.jweia.2019.104026",
-        "[3] G. Hu, L. Liu, D. Tao, J. Song, K.T. Tse, K.C.S. Kwok, Deep learning-based investigation of wind pressures on tall building under interference effects, J. Wind Eng. Ind. Aerodyn. 201 (2020) 104138. https://doi.org/10.1016/j.jweia.2020.104138",
-        "[4] X.J. Wang, Q.S. Li, B.W. Yan, Full-scale measurements of wind pressures on a low-rise building during typhoons and comparison with wind tunnel test results and aerodynamic database, J. Struct. Eng. 146 (10) (2020) 04020196. https://doi.org/10.1061/(ASCE)ST.1943-541X.0002769",
-        "[5] B. Kim, N. Yuvaraj, K.R. Sri Preethaa, G. Hu, D.-E. Lee, Wind-induced pressure prediction on tall buildings using generative adversarial imputation network, Sensors 21 (7) (2021) 2515. https://doi.org/10.3390/s21072515",
-        "[6] Y. Weng, S.G. Paal, Machine learning-based wind pressure prediction of low-rise non-isolated buildings, Eng. Struct. 258 (2022) 114148. https://doi.org/10.1016/j.engstruct.2022.114148",
-        "[7] Z. Ding, W. Zhang, D. Zhu, Neural-network based wind pressure prediction for low-rise buildings with genetic algorithm and Bayesian optimization, Eng. Struct. 260 (2022) 114203. https://doi.org/10.1016/j.engstruct.2022.114203",
-        "[8] D.P.P. Meddage, I.U. Ekanayake, A.U. Weerasuriya, C.S. Lewangamage, K.T. Tse, T.P. Miyanawala, C.D.E. Ramanayaka, Explainable Machine Learning (XML) to predict external wind pressure of a low-rise building in urban-like settings, J. Wind Eng. Ind. Aerodyn. 226 (2022) 105027. https://doi.org/10.1016/j.jweia.2022.105027",
-        "[9] K. Mostafa, I. Zisis, M.A. Moustafa, Machine learning techniques in structural wind engineering: A state-of-the-art review, Appl. Sci. 12 (10) (2022) 5232. https://doi.org/10.3390/app12105232",
-        "[10] T. Wu, R. Snaiki, Applications of machine learning to wind engineering, Front. Built Environ. 8 (2022) 811460. https://doi.org/10.3389/fbuil.2022.811460",
-        "[11] F. Chen, W. Kang, Z. Shu, Q. Li, Y. Li, Y.F. Chen, K. Zhou, Predicting roof-surface wind pressure induced by conical vortex using a BP neural network combined with POD, Build. Simul. 15 (8) (2022) 1475-1490. https://doi.org/10.1007/s12273-021-0867-7",
-        "[12] Y. Huang, G. Ou, J. Fu, H. Zhang, Prediction of mean and RMS wind pressure coefficients for low-rise buildings using deep neural networks, Eng. Struct. 274 (2023) 115149. https://doi.org/10.1016/j.engstruct.2022.115149",
-        "[13] E. Shelley, E. Hubbard, W. Zhang, Comparison and uncertainty quantification of roof pressure measurements using the NIST and TPU aerodynamic databases, J. Wind Eng. Ind. Aerodyn. 232 (2023) 105246. https://doi.org/10.1016/j.jweia.2022.105246",
-        "[14] H. Wu, Y. Chen, P. Xie, D. Zhou, T. Tamura, Y. Cao, Sparse-measurement-based peak wind pressure evaluation by super-resolution convolutional neural networks, J. Wind Eng. Ind. Aerodyn. 242 (2023) 105574. https://doi.org/10.1016/j.jweia.2023.105574",
-        "[15] Q. Zhu, Z. Zhao, J. Yan, Physics-informed machine learning for surrogate modeling of wind pressure and optimization of pressure sensor placement, Comput. Mech. 71 (2023) 481-491. https://doi.org/10.1007/s00466-022-02251-1",
-        "[16] Y. Huang, H. Wu, J. Fu, H. Zhang, H. Li, Convolutional neural network-based wind pressure prediction on low-rise buildings, Eng. Struct. 309 (2024) 118078. https://doi.org/10.1016/j.engstruct.2024.118078",
-        "[17] L.-S. An, S. Jung, Data-driven prediction of wind pressure on low-rise buildings in complex heterogeneous terrains, Build. Environ. 265 (2024) 112022. https://doi.org/10.1016/j.buildenv.2024.112022",
-        "[18] B. Yan, W. Ding, Z. Jin, L. Zhang, L. Wang, M. Du, Q. Yang, Y. He, Explainable machine learning-based prediction for aerodynamic interference of a low-rise building on a high-rise building, J. Build. Eng. 82 (2024) 108285. https://doi.org/10.1016/j.jobe.2023.108285",
-        "[19] B. Tong, Y. Liang, J. Song, G. Hu, A. Kareem, Deep learning-based extension of wind pressure time series, J. Wind Eng. Ind. Aerodyn. 254 (2024) 105909. https://doi.org/10.1016/j.jweia.2024.105909",
-        "[20] F.M. Nav, S.F. Mirfakhar, R. Snaiki, A hybrid machine learning framework for wind pressure prediction on buildings with constrained sensor networks, Comput.-Aided Civ. Infrastruct. Eng. (2025). https://doi.org/10.1111/mice.13488",
+        "An, L.-S., Jung, S., 2024. Data-driven prediction of wind pressure on low-rise buildings in complex heterogeneous terrains. Build. Environ. 265, 112022. https://doi.org/10.1016/j.buildenv.2024.112022.",
+        "Bre, F., Gimenez, J.M., Fachinotti, V.D., 2018. Prediction of wind pressure coefficients on building surfaces using artificial neural networks. Energy Build. 158, 1429–1441. https://doi.org/10.1016/j.enbuild.2017.11.045.",
+        "Chen, F., Kang, W., Shu, Z., Li, Q., Li, Y., Chen, Y.F., Zhou, K., 2022. Predicting roof-surface wind pressure induced by conical vortex using a BP neural network combined with POD. Build. Simul. 15, 1475–1490. https://doi.org/10.1007/s12273-021-0867-7.",
+        "Chen, Y., Kopp, G.A., Surry, D., 2003. Prediction of pressure coefficients on roofs of low buildings using artificial neural networks. J. Wind Eng. Ind. Aerodyn. 91, 423–441. https://doi.org/10.1016/s0167-6105(02)00381-1.",
+        "Ding, Z., Zhang, W., Zhu, D., 2022. Neural-network based wind pressure prediction for low-rise buildings with genetic algorithm and Bayesian optimization. Eng. Struct. 260, 114203. https://doi.org/10.1016/j.engstruct.2022.114203.",
+        "Hu, G., Liu, L., Tao, D., Song, J., Tse, K.T., Kwok, K.C.S., 2020. Deep learning-based investigation of wind pressures on tall building under interference effects. J. Wind Eng. Ind. Aerodyn. 201, 104138. https://doi.org/10.1016/j.jweia.2020.104138.",
+        "Huang, Y., Ou, G., Fu, J., Zhang, H., 2023. Prediction of mean and RMS wind pressure coefficients for low-rise buildings using deep neural networks. Eng. Struct. 274, 115149. https://doi.org/10.1016/j.engstruct.2022.115149.",
+        "Huang, Y., Wu, H., Fu, J., Zhang, H., Li, H., 2024. Convolutional neural network-based wind pressure prediction on low-rise buildings. Eng. Struct. 309, 118078. https://doi.org/10.1016/j.engstruct.2024.118078.",
+        "Kim, B., Yuvaraj, N., Sri Preethaa, K.R., Hu, G., Lee, D.-E., 2021. Wind-induced pressure prediction on tall buildings using generative adversarial imputation network. Sensors 21, 2515. https://doi.org/10.3390/s21072515.",
+        "Meddage, D.P.P., Ekanayake, I.U., Weerasuriya, A.U., Lewangamage, C.S., Tse, K.T., Miyanawala, T.P., Ramanayaka, C.D.E., 2022. Explainable Machine Learning (XML) to predict external wind pressure of a low-rise building in urban-like settings. J. Wind Eng. Ind. Aerodyn. 226, 105027. https://doi.org/10.1016/j.jweia.2022.105027.",
+        "Mohajeri Nav, F., Mirfakhar, S.F., Snaiki, R., 2025. A hybrid machine learning framework for wind pressure prediction on buildings with constrained sensor networks. Comput.-Aided Civ. Infrastruct. Eng. 40, 2816–2832. https://doi.org/10.1111/mice.13488.",
+        "Mostafa, K., Zisis, I., Moustafa, M.A., 2022. Machine learning techniques in structural wind engineering: A state-of-the-art review. Appl. Sci. 12, 5232. https://doi.org/10.3390/app12105232.",
+        "Shelley, E., Hubbard, E., Zhang, W., 2023. Comparison and uncertainty quantification of roof pressure measurements using the NIST and TPU aerodynamic databases. J. Wind Eng. Ind. Aerodyn. 232, 105246. https://doi.org/10.1016/j.jweia.2022.105246.",
+        "Tian, J., Gurley, K.R., Diaz, M.T., Fernández-Cabán, P.L., Masters, F.J., Fang, R., 2020. Low-rise gable roof buildings pressure prediction using deep neural networks. J. Wind Eng. Ind. Aerodyn. 196, 104026. https://doi.org/10.1016/j.jweia.2019.104026.",
+        "Tong, B., Liang, Y., Song, J., Hu, G., Kareem, A., 2024. Deep learning-based extension of wind pressure time series. J. Wind Eng. Ind. Aerodyn. 254, 105909. https://doi.org/10.1016/j.jweia.2024.105909.",
+        "Wang, X.J., Li, Q.S., Yan, B.W., 2020. Full-scale measurements of wind pressures on a low-rise building during typhoons and comparison with wind tunnel test results and aerodynamic database. J. Struct. Eng. 146, 04020196. https://doi.org/10.1061/(asce)st.1943-541x.0002769.",
+        "Weng, Y., German Paal, S., 2022. Machine learning-based wind pressure prediction of low-rise non-isolated buildings. Eng. Struct. 258, 114148. https://doi.org/10.1016/j.engstruct.2022.114148.",
+        "Wu, H., Chen, Y., Xie, P., Zhou, D., Tamura, T., Zhang, K., Cao, S., Cao, Y., 2023. Sparse-measurement-based peak wind pressure evaluation by super-resolution convolutional neural networks. J. Wind Eng. Ind. Aerodyn. 242, 105574. https://doi.org/10.1016/j.jweia.2023.105574.",
+        "Wu, T., Snaiki, R., 2022. Applications of machine learning to wind engineering. Front. Built Environ. 8, 811460. https://doi.org/10.3389/fbuil.2022.811460.",
+        "Yan, B., Ding, W., Jin, Z., Zhang, L., Wang, L., Du, M., Yang, Q., He, Y., 2024. Explainable machine learning-based prediction for aerodynamic interference of a low-rise building on a high-rise building. J. Build. Eng. 82, 108285. https://doi.org/10.1016/j.jobe.2023.108285.",
+        "Zhu, Q., Zhao, Z., Yan, J., 2023. Physics-informed machine learning for surrogate modeling of wind pressure and optimization of pressure sensor placement. Comput. Mech. 71, 481–491. https://doi.org/10.1007/s00466-022-02251-1.",
     ],
     "figure_captions": [
         "Fig. 1. Full-record mean Cp on the roof surface for three wind directions (arrows: flow direction).",
@@ -2278,12 +2283,80 @@ paper_content = {
     ),
 }
 
+# ── Number figures and tables in order of first citation (Elsevier) ──────────
+FLOAT_RE = re.compile(r"\b(Figs?\.|Tables?) (\d+)\b")
+
+
+def _first_citation_order(kind):
+    order = []
+    for text in _section_texts(paper_content["sections"]):
+        for m in FLOAT_RE.finditer(text):
+            if m.group(1).startswith(kind) and int(m.group(2)) not in order:
+                order.append(int(m.group(2)))
+    return order
+
+
+def _section_texts(sections):
+    for sec in sections:
+        yield sec.get("content", "")
+        yield from _section_texts(sec.get("subsections", []))
+
+
+def _renumber(text, fig_map, tab_map):
+    def sub(m):
+        mapping = fig_map if m.group(1).startswith("Fig") else tab_map
+        return f"{m.group(1)} {mapping.get(int(m.group(2)), int(m.group(2)))}"
+
+    return FLOAT_RE.sub(sub, text)
+
+
+def _float_map(kind, count):
+    order = _first_citation_order(kind)
+    order += [n for n in range(1, count + 1) if n not in order]
+    return {old: new for new, old in enumerate(order, start=1)}
+
+
+fig_map = _float_map("Fig", len(figure_paths))
+tab_map = _float_map("Table", len(paper_content["tables"]))
+
+
+def _renumber_sections(sections):
+    for sec in sections:
+        sec["content"] = _renumber(sec.get("content", ""), fig_map, tab_map)
+        _renumber_sections(sec.get("subsections", []))
+
+
+_renumber_sections(paper_content["sections"])
+new_fig_order = sorted(range(len(figure_paths)), key=lambda i: fig_map[i + 1])
+paper_content["figure_captions"] = [
+    _renumber(paper_content["figure_captions"][i], fig_map, tab_map) for i in new_fig_order
+]
+renamed = []
+for new, i in enumerate(new_fig_order, start=1):
+    old_path = figure_paths[i]
+    stem = re.sub(r"^fig_\d+_", "", os.path.basename(old_path))
+    tmp_path = os.path.join(FIG_DIR, f"tmp_{new}_{stem}")
+    os.replace(old_path, tmp_path)
+    renamed.append((tmp_path, os.path.join(FIG_DIR, f"fig_{new}_{stem}")))
+for tmp_path, final_path in renamed:
+    os.replace(tmp_path, final_path)
+figure_paths = [final for _tmp, final in renamed]
+new_tab_order = sorted(range(len(paper_content["tables"])), key=lambda i: tab_map[i + 1])
+paper_content["tables"] = [paper_content["tables"][i] for i in new_tab_order]
+for table in paper_content["tables"]:
+    table["caption"] = _renumber(table["caption"], fig_map, tab_map)
+print(f"  Figure renumbering: {fig_map}; table renumbering: {tab_map}")
+
 # ── Generate Word document ───────────────────────────────────────────────────
 print("\n[Step 5] Generating Word document...")
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
+with open(os.path.join(papers_dir, "paper_content.json"), "w", encoding="utf-8") as f:
+    json.dump(paper_content, f, indent=2, ensure_ascii=False)
 word_path = generate_word(paper_content, "jweia", figures=figure_paths, output_dir=papers_dir)
 print(f"  Word: {word_path}")
+pdf_path = generate_pdf(paper_content, "jweia", figures=figure_paths, output_dir=papers_dir)
+print(f"  PDF:  {pdf_path}")
 
 # ── Quality Check ────────────────────────────────────────────────────────────
 print("\n[Quality Check]")

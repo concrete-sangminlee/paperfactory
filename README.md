@@ -629,7 +629,7 @@ Two complete working examples are included:
 cd examples/demo_tpu_ml && python generate_paper.py
 ```
 
-ML prediction of full-record peak wind pressure from short TPU-style records (leakage-free design with leakage controls) — 8 figures, 4 tables, 20 refs, Word output, quality 100/100.
+ML prediction of full-record peak wind pressure from short TPU-style records (leakage-free design with leakage controls) — synthetic data, 8 figures, 4 tables, 21 Crossref-verified references in Elsevier Harvard style, Word + PDF output.
 
 ### 2. Seismic Engineering (Engineering Structures)
 
@@ -637,9 +637,16 @@ ML prediction of full-record peak wind pressure from short TPU-style records (le
 cd examples/demo_seismic_dl && python generate_paper.py
 ```
 
-ML-based seismic damage classification of RC frames with confidence intervals and a McNemar test — 6 figures, 3 tables, 22 refs, Word + PDF output, quality 100/100.
+Simulation-based benchmark for classifying the seismic damage state of RC frames from ground-motion intensity measures and building attributes. The data are synthetic but physics-based: 4,000 nonlinear shear-building models (3-12 stories, bilinear story springs) under stochastic ground motions (modulated, Kanai-Tajimi filtered white noise), with peak inter-story drift from explicit Newmark time integration and damage states from assumed drift thresholds. The drift is never an input (no target leakage). RF / GB / DNN vs a one-feature baseline, stratified 5-fold CV, confidence intervals and McNemar tests — 7 figures, 6 tables, 32 Crossref-verified references in Elsevier Vancouver style, Word + PDF output, runs in about a minute.
 
-In both demos every comparative claim in the manuscript is computed from the results (no hard-coded findings).
+In both demos the data are synthetic and labelled as such; every number and comparative statement about the demo's own results is computed by the script, every reference was checked with `paperfactory verify-refs`, and claims about prior work are limited to what the cited papers' titles and abstracts state. Each script also writes `paper/paper_content.json`, so the checks can be re-run:
+
+```bash
+paperfactory verify-refs -p examples/demo_seismic_dl/paper/paper_content.json --strict
+paperfactory check-citations -p examples/demo_seismic_dl/paper/paper_content.json -j eng_structures --strict
+```
+
+The demos illustrate the pipeline; their results are not validated against measured data.
 
 ---
 

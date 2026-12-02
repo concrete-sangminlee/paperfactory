@@ -342,6 +342,19 @@ class TestMatchAuthorDate:
         assert match_author_date("(ASCE 7-22, 2022)", refs) == [2]
         assert match_author_date("김철수 등(2020)", refs) == [3]
 
+    def test_compound_surname_without_particle(self):
+        refs = [
+            "Mohajeri Nav, F., Mirfakhar, S.F., Snaiki, R., 2025. A hybrid framework. "
+            "Comput.-Aided Civ. Infrastruct. Eng. 40, 2816-2832.",
+            "Weng, Y., German Paal, S., 2022. Wind pressure prediction. Eng. Struct. 258, 114148.",
+            "Smith, J., 2020. Title. J. Wind Eng. 1, 2.",
+        ]
+        assert match_author_date("Most recently, Mohajeri Nav et al. (2025) proposed", refs) == [1]
+        assert match_author_date("More recently, Weng and German Paal (2022) found", refs) == [2]
+        # The plain reading still wins when it matches; a sentence word is not a name part.
+        assert match_author_date("However Smith (2020) said", refs) == [3]
+        assert match_author_date("Mohajeri Nav et al. (2024)", refs) == []
+
     def test_references_as_string(self):
         refs = "\n".join(AUTHOR_DATE_REFS)
         assert match_author_date("Kim et al. (2020)", refs) == [2]
@@ -731,3 +744,20 @@ def test_sample_paper_runs():
     assert result["figures"]["count"] == len(paper["figure_captions"])
     assert result["tables"]["count"] == len(paper["tables"])
     assert isinstance(result["ok"], bool)
+    assert result["ok"], result["issues"]  # the bundled example cites every reference
+
+
+@pytest.mark.parametrize(
+    "demo,journal,system",
+    [("demo_seismic_dl", "eng_structures", "numbered"), ("demo_tpu_ml", "jweia", "author_date")],
+)
+def test_demo_manuscripts_cite_consistently(demo, journal, system):
+    # The demo scripts write the manuscript they export; every citation must
+    # resolve and every reference must be cited, in the journal's system.
+    path = os.path.join(os.path.dirname(SAMPLE_PAPER), demo, "paper", "paper_content.json")
+    with open(path, encoding="utf-8") as f:
+        paper = json.load(f)
+    result = check_citations(paper, journal)
+    assert result["ok"], result["issues"]
+    assert result["system"] == result["expected_system"] == system
+    assert not [i for i in result["issues"] if i["code"] == "system_mismatch"]
