@@ -3,20 +3,32 @@
   "score": 100,
   "checks": [
     {
+      "name": "placeholders",
+      "passed": true,
+      "value": [],
+      "severity": "critical",
+      "message": "Placeholders: none",
+      "penalty": 0
+    },
+    {
       "name": "abstract_word_count",
       "passed": true,
       "value": 222,
-      "limit": 250,
       "severity": "critical",
-      "message": "Abstract: 222 words (limit: 250)"
+      "message": "Abstract: 222 words (limit: 250)",
+      "limit": 250,
+      "shortfall": 0.0,
+      "penalty": 0
     },
     {
       "name": "body_word_count",
       "passed": true,
       "value": 6579,
-      "limit": 6000,
       "severity": "critical",
-      "message": "Body: 6579 words (min: 6000)"
+      "message": "Body: 6579 words (min: 6000)",
+      "limit": 6000,
+      "shortfall": 0.0,
+      "penalty": 0
     },
     {
       "name": "required_sections",
@@ -28,9 +40,10 @@
         "RESULTS AND DISCUSSION",
         "CONCLUSIONS"
       ],
-      "missing": [],
       "severity": "critical",
-      "message": "Sections: 5 found"
+      "message": "Sections: 5 found",
+      "missing": [],
+      "penalty": 0
     },
     {
       "name": "journal_sections",
@@ -52,6 +65,8 @@
         "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process": "field:ai_declaration",
         "References": "field:references"
       },
+      "severity": "warning",
+      "message": "Journal structure: 3/3 core body sections",
       "missing": [],
       "optional_missing": [],
       "inferred": {},
@@ -70,88 +85,203 @@
         "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process": true,
         "References": true
       },
-      "severity": "warning",
-      "message": "Journal structure: 3/3 core body sections"
+      "penalty": 0
     },
     {
       "name": "reference_count",
       "passed": true,
       "value": 32,
-      "limit": 15,
       "severity": "critical",
-      "message": "References: 32 (min: 15)"
+      "message": "References: 32 unique (min: 15)",
+      "limit": 15,
+      "shortfall": 0.0,
+      "penalty": 0
+    },
+    {
+      "name": "duplicate_references",
+      "passed": true,
+      "value": 0,
+      "severity": "critical",
+      "message": "Duplicate references: none",
+      "penalty": 0
     },
     {
       "name": "recent_references",
       "passed": true,
       "value": "56%",
-      "limit": "50%",
       "severity": "warning",
-      "message": "Recent refs (last 5yr): 18/32 (56%)"
+      "message": "Recent refs (last 5yr): 18/32 (56%)",
+      "limit": "50%",
+      "shortfall": 0.0,
+      "penalty": 0
+    },
+    {
+      "name": "reference_style",
+      "passed": true,
+      "value": "numbered",
+      "severity": "warning",
+      "message": "Reference list style: numbered (journal: Elsevier Vancouver (numbered))",
+      "limit": "numbered",
+      "penalty": 0
+    },
+    {
+      "name": "reference_format",
+      "passed": true,
+      "value": 0,
+      "severity": "warning",
+      "message": "Reference entries (Elsevier Vancouver (numbered)): OK",
+      "limit": 32,
+      "style": "Elsevier Vancouver (numbered)",
+      "note": "",
+      "penalty": 0
+    },
+    {
+      "name": "reference_dois",
+      "passed": true,
+      "value": 32,
+      "severity": "warning",
+      "message": "References with DOI: 32/32",
+      "limit": 32,
+      "shortfall": 0.0,
+      "penalty": 0
     },
     {
       "name": "figure_count",
       "passed": true,
       "value": 7,
-      "limit": 6,
       "severity": "critical",
-      "message": "Figures: 7 (min: 6)"
+      "message": "Figures: 7 (min: 6)",
+      "limit": 6,
+      "shortfall": 0.0,
+      "source": "files",
+      "penalty": 0
+    },
+    {
+      "name": "figure_files",
+      "passed": true,
+      "value": 7,
+      "severity": "critical",
+      "message": "Figure files: 7 found",
+      "missing": [],
+      "penalty": 0
+    },
+    {
+      "name": "figure_captions",
+      "passed": true,
+      "value": 7,
+      "severity": "critical",
+      "message": "Figure captions: 7 for 7 figure file(s)",
+      "limit": 7,
+      "penalty": 0
     },
     {
       "name": "table_count",
       "passed": true,
       "value": 6,
+      "severity": "critical",
+      "message": "Tables: 6 (min: 3)",
       "limit": 3,
-      "severity": "warning",
-      "message": "Tables: 6 (min: 3)"
+      "shortfall": 0.0,
+      "penalty": 0
     },
     {
       "name": "keywords",
       "passed": true,
       "value": 7,
+      "severity": "critical",
+      "message": "Keywords: 7",
       "limit": "1-7",
-      "severity": "warning",
-      "message": "Keywords: 7"
+      "penalty": 0
     },
     {
       "name": "highlights",
       "passed": true,
       "value": 5,
+      "severity": "critical",
+      "message": "Highlights: 5 (required by journal: 3-5)",
       "limit": "3-5",
       "char_limit": 85,
       "over_char_limit": [],
-      "severity": "warning",
-      "message": "Highlights: 5 (required by journal: 3-5)"
+      "penalty": 0
     },
     {
       "name": "title",
       "passed": true,
       "value": 159,
       "severity": "critical",
-      "message": "Title: 159 chars"
+      "message": "Title: 159 chars",
+      "penalty": 0
+    },
+    {
+      "name": "authors",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Authors: PaperFactory Demo",
+      "penalty": 0
     },
     {
       "name": "data_availability",
       "passed": true,
       "value": true,
-      "severity": "info",
-      "message": "Data availability: present"
+      "severity": "critical",
+      "message": "Data availability: present",
+      "penalty": 0
+    },
+    {
+      "name": "competing_interests",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Competing interests declaration: present",
+      "penalty": 0
+    },
+    {
+      "name": "ai_declaration",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Generative-AI declaration: present",
+      "penalty": 0
+    },
+    {
+      "name": "prior_comparisons",
+      "passed": true,
+      "value": 6,
+      "severity": "warning",
+      "message": "Comparisons with cited prior studies: 6 (min: 3)",
+      "limit": 3,
+      "shortfall": 0.0,
+      "penalty": 0
+    },
+    {
+      "name": "limitations",
+      "passed": true,
+      "value": 7,
+      "severity": "warning",
+      "message": "Limitations stated: 7 (min: 3)",
+      "limit": 3,
+      "shortfall": 0.0,
+      "penalty": 0
     },
     {
       "name": "citations",
       "passed": true,
       "value": [],
       "severity": "critical",
-      "message": "Citations: consistent with the reference list, figures and tables"
+      "message": "Citations: consistent with the reference list, figures and tables",
+      "penalty": 0
     },
     {
       "name": "citation_format",
       "passed": true,
       "value": [],
       "severity": "warning",
-      "message": "Citation format: OK"
+      "message": "Citation format: OK",
+      "penalty": 0
     }
   ],
-  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 14/14 passed",
-  "journal": "Engineering Structures"
+  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 26/26 passed",
+  "journal": "Engineering Structures",
+  "critical_failures": []
 }

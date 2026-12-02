@@ -339,7 +339,11 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
     """Generate a paper_content skeleton from a template.
 
     Returns a paper_content dict with pre-filled section headings and
-    outline comments that can be filled in during the pipeline.
+    outline comments that can be filled in during the pipeline.  Every
+    placeholder ("[FILL ...]", "[PLAN] ...", "[OUTLINE]") and every planned
+    table without rows fails the critical ``placeholders`` gate of
+    :func:`utils.quality_checker.check_paper` (and blocks ``paperfactory export
+    --strict`` / ``finalize``) until it is replaced by real content.
 
     If ``journal_key`` is given it is validated (and normalised, e.g.
     ``"JWEIA"`` -> ``"jweia"``) through :mod:`utils.guidelines`, and the
@@ -401,4 +405,16 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
     }
     if structure.get("highlights_required") or structure.get("highlights_recommended"):
         skeleton["highlights"] = ["[FILL HIGHLIGHT — 3-5 bullet points, max 85 characters each]"]
+    # Declarations every PaperFactory manuscript needs (it is AI-assisted) and the
+    # ones the journal makes mandatory.  The "[FILL]" markers fail the critical
+    # ``placeholders`` gate of check_paper until they are replaced.
+    skeleton["ai_declaration"] = "[FILL generative-AI declaration]"
+    if journal_key:
+        from utils.quality_checker import journal_requirements
+
+        req = journal_requirements(load_guideline(journal_key))
+        if req["competing_interests"]:
+            skeleton["conflict_of_interest"] = "[FILL competing-interest declaration]"
+        if req["novelty_statement"]["required"]:
+            skeleton["novelty_statement"] = "[FILL novelty statement — bulleted, < 100 words]"
     return skeleton
