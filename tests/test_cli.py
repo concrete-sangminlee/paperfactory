@@ -301,3 +301,99 @@ class TestPipelineCommands:
     def test_runs_empty(self, capsys):
         code, out, _ = run(capsys, "runs")
         assert code == 0 and "No pipeline runs" in out
+
+
+class TestReferenceVerificationCommands:
+    """verify-refs / ref-from-doi / check-citations with Crossref faked offline."""
+
+    FIXTURES = os.path.join(ROOT, "tests", "fixtures", "crossref")
+    BRE = "10.1016/j.enbuild.2017.11.045"
+
+    @pytest.fixture(autouse=True)
+    def _fake_crossref(self, monkeypatch):
+        import urllib.parse
+
+        import utils.reference_verifier as rv
+
+        def fetch(url):
+            if "/works/" in url and "query" not in url:
+                doi = urllib.parse.unquote(url.split("/works/", 1)[1]).lower()
+                path = os.path.join(self.FIXTURES, doi.replace("/", "_") + ".json")
+                if os.path.exists(path):
+                    with open(path, encoding="utf-8") as f:
+                        return 200, json.load(f)
+                return 404, None
+            if "doi.org" in url:
+                return 404, None
+            return 200, {"status": "ok", "message": {"items": []}}
+
+        monkeypatch.setattr(rv, "_default_fetch", fetch)
+
+    def _paper(self, tmp_path, refs, text="Wind loads were studied [1]."):
+        path = tmp_path / "p.json"
+        paper = {"sections": [{"heading": "Introduction", "content": text}], "references": refs}
+        path.write_text(json.dumps(paper), encoding="utf-8")
+        return str(path)
+
+    def _bre_ref(self):
+        return (
+            "[1] F. Bre, J.M. Gimenez, V.D. Fachinotti, Prediction of wind pressure "
+            "coefficients on building surfaces using artificial neural networks, Energy Build. "
+            f"158 (2018) 1429-1441. https://doi.org/{self.BRE}"
+        )
+
+    def test_verify_refs_verified(self, capsys, tmp_path):
+        code, out, _ = run(capsys, "verify-refs", "-p", self._paper(tmp_path, [self._bre_ref()]))
+        assert code == 0 and "[1] OK" in out and "verified: 1" in out
+
+    def test_verify_refs_strict_fails_on_fabricated_doi(self, capsys, tmp_path):
+        fake = "[1] A. Author, Invented study, J. Wind Eng. 1 (2099) 1-2. https://doi.org/10.1016/j.jweia.2099.999999"
+        paper = self._paper(tmp_path, [self._bre_ref(), fake])
+        code, out, _ = run(capsys, "verify-refs", "-p", paper, "--strict", "--json")
+        data = json.loads(out)
+        assert code == 1 and data["ok"] is False
+        assert [r["status"] for r in data["results"]] == ["verified", "not_found"]
+
+    def test_verify_refs_requires_references(self, capsys, tmp_path):
+        code, _, err = run(capsys, "verify-refs", "-p", self._paper(tmp_path, []))
+        assert code == 1 and "no references" in err
+
+    def test_verify_refs_offline_skips(self, capsys, tmp_path):
+        code, out, _ = run(
+            capsys, "verify-refs", "-p", self._paper(tmp_path, [self._bre_ref()]), "--offline"
+        )
+        assert code == 0 and "SKIP" in out and "Offline mode" in out
+
+    def test_ref_from_doi_formats_and_numbers(self, capsys):
+        code, out, _ = run(capsys, "ref-from-doi", self.BRE, "-j", "eng_structures", "-n", "7")
+        assert code == 0
+        assert out.startswith("[7] ") and "artificial neural networks" in out
+        assert f"https://doi.org/{self.BRE}" in out
+
+    def test_ref_from_doi_unknown_doi_is_error(self, capsys):
+        code, _, err = run(capsys, "ref-from-doi", "10.1016/j.jweia.2099.999999")
+        assert code == 1 and "not registered" in err
+
+    def test_check_with_verify_refs_flag(self, capsys, tmp_path):
+        code, out, _ = run(
+            capsys,
+            "check",
+            "-p",
+            self._paper(tmp_path, [self._bre_ref()]),
+            "-j",
+            "jweia",
+            "--verify-refs",
+            "--json",
+        )
+        check = next(c for c in json.loads(out)["checks"] if c["name"] == "references_verified")
+        assert code == 0 and check["passed"] is True
+
+    def test_check_citations_reports_dangling_and_uncited(self, capsys, tmp_path):
+        paper = self._paper(
+            tmp_path,
+            [self._bre_ref(), "[2] B. Other, Unused, J. 2 (2020) 1."],
+            text="As shown in [1] and [5].",
+        )
+        code, out, _ = run(capsys, "check-citations", "-p", paper, "-j", "jweia", "--strict")
+        assert code == 1
+        assert "[5]" in out and "2" in out

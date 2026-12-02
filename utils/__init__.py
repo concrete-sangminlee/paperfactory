@@ -7,6 +7,7 @@ generate_word``) or from this package (``from utils import generate_word``).
 from utils.abstract_generator import generate_abstract, improve_abstract
 from utils.ai_reviewer import review_paper
 from utils.bibtex_import import import_bib, parse_bib_string
+from utils.citation_check import check_citations
 from utils.citation_converter import convert_style
 from utils.data_sources import get_source, list_sources, suggest_sources
 from utils.equation_utils import (
@@ -30,6 +31,7 @@ from utils.paper_analytics import analyze_paper
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
 from utils.reference_utils import check_duplicates, detect_citation_style, validate_references
+from utils.reference_verifier import reference_from_doi, verify_reference, verify_references
 from utils.research_advisor import recommend_figure_type, recommend_statistical_tests
 from utils.revision_tracker import (
     address_comment,
@@ -47,6 +49,7 @@ __all__ = [
     "address_comment",
     "analyze_paper",
     "available_journal_keys",
+    "check_citations",
     "check_duplicates",
     "check_paper",
     "convert_style",
@@ -78,6 +81,7 @@ __all__ = [
     "parse_bib_string",
     "recommend_figure_type",
     "recommend_statistical_tests",
+    "reference_from_doi",
     "reformat_paper",
     "render_equation_image",
     "resolve_journal_key",
@@ -91,4 +95,6 @@ __all__ = [
     "track_changes",
     "validate_guideline",
     "validate_references",
+    "verify_reference",
+    "verify_references",
 ]

@@ -1,7 +1,13 @@
+from _paper_fixtures import add_citations
+
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 
 
 def _make_paper():
+    return add_citations(_paper_base())
+
+
+def _paper_base():
     return {
         "title": "ML Wind Pressure Prediction",
         "authors": "S.M. Lee, J.H. Kim",

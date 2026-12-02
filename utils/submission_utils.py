@@ -230,6 +230,19 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
             )
         )
 
+    # In-text citations vs reference list (dangling / uncited references)
+    from utils.citation_check import check_citations
+
+    cites = check_citations(paper_content, journal_key, figures=figures)
+    critical = [i["message"] for i in cites["issues"] if i["severity"] == "critical"]
+    items.append(
+        _check(
+            "In-text citations match the reference list and figure/table numbering",
+            not critical,
+            "; ".join(critical[:3]),
+        )
+    )
+
     ready = all(item["passed"] for item in items if item.get("required", True))
     return {
         "items": items,

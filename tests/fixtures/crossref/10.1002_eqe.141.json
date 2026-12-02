@@ -1,0 +1,59 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1002/eqe.141",
+    "title": [
+      "Incremental dynamic analysis"
+    ],
+    "subtitle": [],
+    "original-title": [],
+    "author": [
+      {
+        "given": "Dimitrios",
+        "family": "Vamvatsikos",
+        "sequence": "first"
+      },
+      {
+        "given": "C. Allin",
+        "family": "Cornell",
+        "sequence": "additional"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001,
+          12,
+          19
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2002,
+          3
+        ]
+      ]
+    },
+    "published-online": {
+      "date-parts": [
+        [
+          2001,
+          12,
+          19
+        ]
+      ]
+    },
+    "container-title": [
+      "Earthquake Engineering &amp; Structural Dynamics"
+    ],
+    "volume": "31",
+    "issue": "3",
+    "page": "491-514",
+    "type": "journal-article",
+    "publisher": "Wiley",
+    "score": 1
+  }
+}

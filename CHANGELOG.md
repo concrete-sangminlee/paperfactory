@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Reference verification** (`utils/reference_verifier.py`, `paperfactory verify-refs`): every reference is looked up on Crossref; a missing DOI, a DOI that does not exist, or a title / first-author / year that does not match the registered record is reported. Results are cached; offline mode uses the cache only. `paperfactory ref-from-doi` formats references from Crossref metadata so they are never hand-typed.
+- **Citation consistency check** (`utils/citation_check.py`, `paperfactory check-citations`): in-text citations (`[1]`, `[2-5]`, `Smith et al. (2020)`) are matched against the reference list (dangling citations, uncited references, order of first appearance, citation system vs the journal), and `Fig.`/`Table` references against the figures and tables. Wired into `check_paper` (`citations` critical, `citation_format` warning).
+- `check_paper(..., verify_references=True)` / `paperfactory check --verify-refs` add an online Crossref gate.
+
+### Fixed
+- `validate-refs` printed 0-based reference indices; they now match the `[n]` labels.
+
 ## [1.1.0] - 2026-11-25
 
 Repository-wide hardening pass: every module was reviewed, each bug was reproduced

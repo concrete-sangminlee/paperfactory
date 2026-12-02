@@ -3,6 +3,7 @@
 import os
 
 import pytest
+from _paper_fixtures import add_citations
 
 from pipeline.orchestrator import PaperPipeline
 from utils.ai_reviewer import review_paper
@@ -18,6 +19,10 @@ from utils.word_generator import generate_word
 
 def _make_full_paper():
     """Create a realistic paper_content dict for integration testing."""
+    return add_citations(_full_paper_base())
+
+
+def _full_paper_base():
     return {
         "title": "Integration Test: ML Wind Pressure Prediction",
         "authors": "A. Author, B. Author",

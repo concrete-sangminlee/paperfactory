@@ -1,0 +1,172 @@
+{
+  "status": "ok",
+  "message-type": "work-list",
+  "message": {
+    "items": [
+      {
+        "DOI": "10.1016/j.enbuild.2017.11.045",
+        "title": [
+          "Prediction of wind pressure coefficients on building surfaces using artificial neural networks"
+        ],
+        "author": [
+          {
+            "given": "Facundo",
+            "family": "Bre",
+            "sequence": "first"
+          },
+          {
+            "given": "Juan M.",
+            "family": "Gimenez",
+            "sequence": "additional"
+          },
+          {
+            "given": "Víctor D.",
+            "family": "Fachinotti",
+            "sequence": "additional"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2018,
+              1
+            ]
+          ]
+        },
+        "published-print": {
+          "date-parts": [
+            [
+              2018,
+              1
+            ]
+          ]
+        },
+        "container-title": [
+          "Energy and Buildings"
+        ],
+        "volume": "158",
+        "page": "1429-1441",
+        "type": "journal-article",
+        "publisher": "Elsevier BV",
+        "score": 124.3538
+      },
+      {
+        "DOI": "10.1007/s12273-021-0881-9",
+        "title": [
+          "A cloud-based platform to predict wind pressure coefficients on buildings"
+        ],
+        "author": [
+          {
+            "given": "Facundo",
+            "family": "Bre",
+            "sequence": "first"
+          },
+          {
+            "given": "Juan M.",
+            "family": "Gimenez",
+            "sequence": "additional"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2022,
+              1,
+              22
+            ]
+          ]
+        },
+        "published-print": {
+          "date-parts": [
+            [
+              2022,
+              8
+            ]
+          ]
+        },
+        "published-online": {
+          "date-parts": [
+            [
+              2022,
+              1,
+              22
+            ]
+          ]
+        },
+        "container-title": [
+          "Building Simulation"
+        ],
+        "volume": "15",
+        "issue": "8",
+        "page": "1507-1525",
+        "type": "journal-article",
+        "publisher": "Springer Science and Business Media LLC",
+        "score": 57.22014
+      },
+      {
+        "DOI": "10.1007/s12273-018-0461-9",
+        "title": [
+          "Computational modeling of natural ventilation in low-rise non-rectangular floor-plan buildings"
+        ],
+        "author": [
+          {
+            "given": "Juan M.",
+            "family": "Gimenez",
+            "sequence": "first"
+          },
+          {
+            "given": "Facundo",
+            "family": "Bre",
+            "sequence": "additional"
+          },
+          {
+            "given": "Norberto M.",
+            "family": "Nigro",
+            "sequence": "additional"
+          },
+          {
+            "given": "Victor",
+            "family": "Fachinotti",
+            "sequence": "additional"
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2018,
+              7,
+              25
+            ]
+          ]
+        },
+        "published-print": {
+          "date-parts": [
+            [
+              2018,
+              12
+            ]
+          ]
+        },
+        "published-online": {
+          "date-parts": [
+            [
+              2018,
+              7,
+              25
+            ]
+          ]
+        },
+        "container-title": [
+          "Building Simulation"
+        ],
+        "volume": "11",
+        "issue": "6",
+        "page": "1255-1271",
+        "type": "journal-article",
+        "publisher": "Springer Science and Business Media LLC",
+        "score": 51.399014
+      }
+    ],
+    "total-results": 247775
+  }
+}

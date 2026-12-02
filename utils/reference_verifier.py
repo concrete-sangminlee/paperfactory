@@ -1,0 +1,1324 @@
+"""Verify that references exist and match their registered metadata (Crossref).
+
+CLAUDE.md requires every reference to be a real, verified paper. The format
+checks in :mod:`utils.reference_utils` cannot catch an invented or mistyped
+DOI, so this module resolves each DOI at the Crossref REST API and compares
+the registered metadata with what the reference says:
+
+* :func:`verify_references` / :func:`verify_reference` -- one status per
+  reference: ``verified``, ``mismatch`` (title, first author, year, volume or
+  pages differ from the registered record), ``not_found`` (the DOI is not
+  registered anywhere), ``no_doi``, ``error`` (Crossref could not be reached)
+  or ``skipped`` (offline and nothing cached).  A reference without a DOI, or
+  with a DOI that does not exist, gets a ``suggestion``: the best Crossref
+  bibliographic match for its text.
+* :func:`reference_from_doi` -- format a registered record as a reference in
+  the ``numbered``, ``author_date`` or ``apa`` style of
+  :mod:`utils.citation_converter`, so references never have to be hand-typed.
+* :func:`crossref_lookup` / :func:`crossref_search` -- the underlying lookups,
+  returning normalised record dicts.
+* :class:`CrossrefCache` -- an on-disk JSON cache (``$PAPERFACTORY_CACHE_DIR``
+  or ``~/.cache/paperfactory``) that also remembers DOIs that do not exist.
+
+Only the standard library is used for HTTP (``urllib``, which honours the
+usual proxy environment variables).  Requests carry a generic User-Agent
+naming the tool, never user data, and are throttled below Crossref's
+public-pool limit (5 requests/s, one at a time).  Every network function
+takes ``fetch``: a callable ``fetch(url) -> (status_code, parsed_json_or_None)``
+that tests replace with recorded responses.
+
+A DOI that Crossref does not know is checked at doi.org before it is
+reported as ``not_found``: DOIs registered with DataCite (Zenodo, DesignSafe
+and other data repositories) or another agency are verified against the
+metadata doi.org returns.
+"""
+
+from __future__ import annotations
+
+import difflib
+import functools
+import hashlib
+import html
+import http.client
+import json
+import os
+import re
+import tempfile
+import threading
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable
+from pathlib import Path
+
+from utils.citation_converter import (
+    _STYLE_ALIASES,
+    _parse_ref,
+    _to_apa,
+    _to_author_date,
+    _to_numbered,
+)
+from utils.reference_utils import (
+    _indexed_references,
+    extract_doi,
+    extract_year,
+    remove_identifiers,
+    strip_numbering,
+)
+
+__all__ = [
+    "STATUSES",
+    "CrossrefCache",
+    "CrossrefUnavailable",
+    "DOINotFound",
+    "InvalidDOI",
+    "crossref_lookup",
+    "crossref_search",
+    "default_cache_dir",
+    "format_record",
+    "normalize_doi",
+    "reference_from_doi",
+    "title_similarity",
+    "user_agent",
+    "verify_reference",
+    "verify_references",
+]
+
+# ── Configuration ────────────────────────────────────────────────────────────
+
+CROSSREF_API = "https://api.crossref.org"
+DOI_RESOLVER = "https://doi.org"
+
+#: Seconds before a single HTTP request is abandoned.
+TIMEOUT = 15.0
+#: Minimum spacing between two requests made by the default fetcher (seconds).
+#: Crossref's public pool allows 5 requests/s with one request in flight.
+MIN_REQUEST_INTERVAL = 0.25
+#: Server errors retried once (after 1.5 s) by the default fetcher.
+RETRY_STATUSES = frozenset({500, 502, 503, 504})
+#: Retries of a 429 (rate limited) answer.  Behind a shared IP address Crossref
+#: answers 429 to a sizeable share of requests even at one request per second,
+#: and the next request usually succeeds, so 429 gets more than one retry.
+RATE_LIMIT_RETRIES = 3
+#: First wait before retrying a 429 without Retry-After; doubled on each retry.
+RATE_LIMIT_BACKOFF = 1.0
+#: After this many consecutive failed requests, verify_references stops
+#: calling the network and reports the remaining references as "error".
+MAX_CONSECUTIVE_FAILURES = 3
+
+#: Title similarity at or above which a title counts as matching.
+TITLE_VERIFIED = 0.85
+#: Title similarity below which a title counts as a different paper.  Scores
+#: in between are accepted with a warning.
+TITLE_MISMATCH = 0.60
+#: A title that is a word-boundary prefix of the other (subtitle omitted or
+#: added) is accepted when the shorter one has at least this many words.
+PREFIX_MIN_WORDS = 4
+#: Number of Crossref search hits examined when suggesting a DOI.
+SUGGESTION_ROWS = 5
+
+#: How long a cached "DOI does not exist" answer is trusted (seconds).
+NEGATIVE_TTL = 7 * 24 * 3600
+
+#: Every status verify_reference can report.
+STATUSES = ("verified", "mismatch", "not_found", "no_doi", "error", "skipped")
+
+_SEARCH_FIELDS = (
+    "DOI,title,subtitle,original-title,author,issued,published-print,published-online,"
+    "container-title,volume,issue,page,article-number,type,publisher,score"
+)
+_CSL_ACCEPT = "application/vnd.citationstyles.csl+json"
+_DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
+_DOI_PREFIX_RE = re.compile(
+    r"^(?:https?://(?:dx\.|www\.)?doi\.org/|doi\.org/|info:doi/|doi\s*:\s*|doi\s+)",
+    re.IGNORECASE,
+)
+_HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
+_TAG_RE = re.compile(r"<[^>]{1,200}>")
+_LATEX_CMD_RE = re.compile(r"\\[A-Za-z]+\*?")
+# Letters that NFKD does not decompose into a base letter plus accent.
+_TRANSLIT = str.maketrans("øØłŁđĐðı", "oOlLdDdi") | str.maketrans(
+    {"ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "þ": "th"}
+)
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue"})
+_MAX_FORMATTED_AUTHORS = 20
+
+Fetch = Callable[[str], tuple]
+
+
+class CrossrefUnavailable(RuntimeError):
+    """Crossref (or doi.org) could not be reached or gave an unusable answer.
+
+    Raised for network errors, timeouts, rate limiting and 5xx responses, so
+    that callers can report "could not check" instead of "does not exist".
+    """
+
+
+class DOINotFound(LookupError):
+    """The DOI is not registered with Crossref (HTTP 404)."""
+
+
+class InvalidDOI(ValueError, LookupError):
+    """The text is not a DOI.
+
+    A :class:`ValueError`, and also a :class:`LookupError` so that callers
+    handling "no such DOI" catch malformed input too.
+    """
+
+
+# ── DOI and text normalisation ───────────────────────────────────────────────
+
+
+def normalize_doi(doi: str) -> str:
+    """Return the bare DOI (``10.xxxx/...``) from a DOI, ``doi:`` label or doi.org URL.
+
+    Percent-encoding and trailing punctuation are removed.  Raises
+    :class:`InvalidDOI` (a :class:`ValueError`) when the input is not a DOI.
+    """
+    text = str(doi or "").strip()
+    text = _DOI_PREFIX_RE.sub("", text, count=1).strip()
+    if "%" in text:
+        text = urllib.parse.unquote(text)
+    text = text.rstrip(".,;")
+    if not _DOI_RE.match(text):
+        raise InvalidDOI(f"not a DOI: {doi!r}")
+    return text
+
+
+def _clean_text(value) -> str:
+    """Plain text from a Crossref field: entities decoded, tags dropped, spaces collapsed."""
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        value = next((v for v in value if v), "")
+    text = html.unescape(str(value))
+    text = _TAG_RE.sub("", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _fold(text: str) -> str:
+    """Lower-case, transliterate and strip accents (NFKD without combining marks)."""
+    text = unicodedata.normalize("NFKD", text.translate(_TRANSLIT))
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+
+
+def _norm_title(text: str) -> str:
+    """Normalise a title for comparison (case, accents, punctuation, markup, LaTeX)."""
+    text = _clean_text(text)
+    text = _LATEX_CMD_RE.sub(" ", text).replace("{", "").replace("}", "").replace("$", "")
+    text = _fold(text).replace("&", " and ")
+    text = re.sub(r"[\W_]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _ratio(a: str, b: str) -> float:
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+
+def _is_prefix_match(a: str, b: str) -> bool:
+    """True when the shorter normalised title starts the longer one at a word boundary."""
+    short, long_ = sorted((a, b), key=len)
+    if len(short.split()) < PREFIX_MIN_WORDS:
+        return False
+    return long_ == short or long_.startswith(short + " ")
+
+
+def title_similarity(a: str, b: str) -> float:
+    """Similarity (0-1) of two titles after normalisation.
+
+    Uses ``difflib.SequenceMatcher(autojunk=False).ratio()`` on titles
+    normalised for case, accents, punctuation, HTML/MathML tags and LaTeX
+    markup.
+    """
+    na, nb = _norm_title(a), _norm_title(b)
+    if not na or not nb:
+        return 0.0
+    return _ratio(na, nb)
+
+
+def _partial_similarity(title_norm: str, text_norm: str) -> float:
+    """Best similarity of *title_norm* to any run of words of about its length in *text_norm*."""
+    if not title_norm or not text_norm:
+        return 0.0
+    if title_norm in text_norm:
+        return 1.0
+    words = text_norm.split()
+    n = len(title_norm.split())
+    matcher = difflib.SequenceMatcher(None, autojunk=False)
+    matcher.set_seq2(title_norm)  # the title side is analysed once
+    best = 0.0
+    for size in sorted({max(n - 1, 1), n, n + 1}):
+        for start in range(max(len(words) - size + 1, 1)):
+            matcher.set_seq1(" ".join(words[start : start + size]))
+            if matcher.real_quick_ratio() > best and matcher.quick_ratio() > best:
+                best = max(best, matcher.ratio())
+    return best
+
+
+def _has_hangul(text: str) -> bool:
+    return bool(_HANGUL_RE.search(text or ""))
+
+
+def _name_forms(name: str) -> set[str]:
+    """Compact comparison keys for a (family) name: accents folded, umlauts expanded."""
+    forms = set()
+    for variant in (name, (name or "").translate(_UMLAUTS)):
+        compact = re.sub(r"[\W_]+", "", _fold(variant))
+        if compact:
+            forms.add(compact)
+    return forms
+
+
+def _name_tokens(name: str) -> set[str]:
+    return {t for t in re.split(r"[\W_]+", _fold(name or "")) if t}
+
+
+def _family_matches(ref_family: str, rec_family: str) -> bool:
+    """Case/accent-insensitive family-name match; compound names may be shortened."""
+    if not ref_family or not rec_family:
+        return False
+    if _name_forms(ref_family) & _name_forms(rec_family):
+        return True
+    a, b = _name_tokens(ref_family), _name_tokens(rec_family)
+    return bool(a and b and (a <= b or b <= a))
+
+
+def _author_matches(ref_author: dict, rec_author: dict) -> str | None:
+    """Compare a parsed reference author with a record author.
+
+    Returns ``"match"``, ``"swapped"`` (family and given names exchanged, a
+    common problem with East Asian names), ``"script"`` (one name is in
+    Hangul and the other romanised, so they cannot be compared) or ``None``.
+    """
+    ref_name = ref_author.get("family") or ref_author.get("literal") or ""
+    rec_family = rec_author.get("family") or ""
+    rec_given = rec_author.get("given") or ""
+    rec_literal = rec_author.get("literal") or ""
+    if not ref_name:
+        return None
+    if rec_literal:
+        return "match" if _family_matches(ref_name, rec_literal) else None
+    if _has_hangul(ref_name) != _has_hangul(rec_family):
+        return "script"
+    if _has_hangul(ref_name):
+        compact = re.sub(r"\s+", "", ref_name)
+        if compact in {rec_family + rec_given, rec_given + rec_family, rec_family}:
+            return "match"
+        if 1 <= len(rec_family) <= 2 and compact.startswith(rec_family):
+            return "match"
+        return None
+    if _family_matches(ref_name, rec_family):
+        return "match"
+    given_forms = _name_forms(rec_given)
+    if given_forms and len(rec_given.replace(".", "").strip()) > 2:
+        if _name_forms(ref_name) & given_forms:
+            return "swapped"
+    return None
+
+
+def _first_page(pages) -> str | None:
+    m = re.search(r"[A-Za-z]?\d+", str(pages or ""))
+    if not m:
+        return None
+    token = m.group().lower()
+    prefix = token[0] if token[0].isalpha() else ""
+    digits = token[len(prefix) :].lstrip("0") or "0"
+    return prefix + digits
+
+
+def _norm_volume(volume) -> str:
+    return re.sub(r"[\W_]+", "", str(volume or "")).lower().lstrip("0")
+
+
+# ── Record normalisation ─────────────────────────────────────────────────────
+
+
+def _date_year(value) -> int | None:
+    try:
+        year = value["date-parts"][0][0]
+    except (KeyError, IndexError, TypeError):
+        return None
+    try:
+        return int(year)
+    except (TypeError, ValueError):
+        return None
+
+
+def _initials(given: str) -> str:
+    """'Juan M.' -> 'J.M.', 'Jong-Su' -> 'J.-S.', 'C. Allin' -> 'C.A.'."""
+    out = []
+    for part in given.replace(".", ". ").split():
+        letters = [re.search(r"[^\W\d_]", piece) for piece in part.split("-")]
+        group = "-".join(f"{m.group().upper()}." for m in letters if m)
+        if group:
+            out.append(group)
+    return "".join(out)
+
+
+def _author_label(author: dict) -> str:
+    """'Family, G.' (or the literal / Hangul full name)."""
+    if "literal" in author:
+        return author["literal"]
+    family, given = author["family"], author.get("given", "")
+    if _has_hangul(family) or _has_hangul(given):
+        return family + given
+    initials = _initials(given)
+    return f"{family}, {initials}" if initials else family
+
+
+def _normalise_record(msg: dict, source: str = "crossref") -> dict:
+    """Map a Crossref ``message`` (or doi.org CSL-JSON) onto a flat record dict."""
+    details = []
+    for author in msg.get("author") or []:
+        if not isinstance(author, dict):
+            continue
+        family = _clean_text(author.get("family"))
+        given = _clean_text(author.get("given"))
+        literal = _clean_text(author.get("name") or author.get("literal"))
+        if family:
+            details.append({"family": family, "given": given})
+        elif literal or given:
+            details.append({"literal": literal or given})
+    years = []
+    for key in ("issued", "published-print", "published-online", "published"):
+        year = _date_year(msg.get(key))
+        if year and year not in years:
+            years.append(year)
+    page = _clean_text(msg.get("page")).replace("\u2013", "-") or None
+    article_number = _clean_text(msg.get("article-number")) or None
+    first = details[0] if details else {}
+    record = {
+        "doi": _clean_text(msg.get("DOI")) or None,
+        "title": _clean_text(msg.get("title")) or None,
+        "subtitle": _clean_text(msg.get("subtitle")) or None,
+        "original_title": _clean_text(msg.get("original-title")) or None,
+        "authors": [_author_label(a) for a in details],
+        "first_author_family": first.get("family") or first.get("literal"),
+        "year": years[0] if years else None,
+        "years": years,
+        "journal": _clean_text(msg.get("container-title")) or None,
+        "volume": _clean_text(msg.get("volume")) or None,
+        "issue": _clean_text(msg.get("issue")) or None,
+        "pages": page or article_number,
+        "article_number": article_number,
+        "type": _clean_text(msg.get("type")) or None,
+        "publisher": _clean_text(msg.get("publisher")) or None,
+        "author_details": details,
+        "source": source,
+    }
+    if msg.get("score") is not None:
+        try:
+            record["score"] = float(msg["score"])
+        except (TypeError, ValueError):
+            record["score"] = None
+    return record
+
+
+# ── HTTP ─────────────────────────────────────────────────────────────────────
+
+
+@functools.lru_cache(maxsize=1)
+def _version() -> str:
+    try:
+        from cli import __version__
+
+        return str(__version__)
+    except Exception:  # any import problem just means "unknown version"
+        pass
+    try:
+        from importlib.metadata import version
+
+        return version("paperfactory")
+    except Exception:
+        return "dev"
+
+
+def user_agent() -> str:
+    """The User-Agent sent with every request.
+
+    The default identifies only the tool and its version — no user, project or
+    repository data leaves the machine.  ``$PAPERFACTORY_USER_AGENT`` replaces it,
+    e.g. ``"PaperFactory/1.2 (mailto:you@example.org)"`` to join Crossref's polite
+    pool; that is an explicit opt-in by whoever sets it.
+    """
+    override = os.environ.get("PAPERFACTORY_USER_AGENT", "").strip()
+    return override or f"PaperFactory/{_version()}"
+
+
+_REQUEST_LOCK = threading.Lock()
+_last_request = 0.0
+
+
+def _should_retry(status: int, attempt: int) -> bool:
+    if status == 429:
+        return attempt <= RATE_LIMIT_RETRIES
+    return status in RETRY_STATUSES and attempt == 1
+
+
+def _retry_delay(status: int | None, retry_after: str | None, attempt: int) -> float:
+    """Seconds to wait before retrying: Retry-After if given, else a (growing) backoff."""
+    try:
+        return min(max(float(retry_after), 0.5), 10.0)
+    except (TypeError, ValueError):
+        if status == 429:
+            return RATE_LIMIT_BACKOFF * 2 ** (attempt - 1)
+        return 1.5
+
+
+def _decode_json(body: bytes):
+    if not body:
+        return None
+    try:
+        return json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+
+
+def _default_fetch(url: str) -> tuple[int, object]:
+    """GET *url* with urllib and return ``(status, parsed JSON or None)``.
+
+    Requests are serialised and spaced by :data:`MIN_REQUEST_INTERVAL`.  A 429
+    answer is retried up to :data:`RATE_LIMIT_RETRIES` times with exponential
+    backoff (or as Retry-After says); 5xx answers and connection failures are
+    retried once.  Raises :class:`CrossrefUnavailable` when the host cannot be
+    reached; HTTP error statuses are returned, not raised.
+    """
+    global _last_request
+    parts = urllib.parse.urlsplit(url)
+    csl = parts.hostname == "doi.org" and not parts.path.startswith("/api/")
+    headers = {
+        "User-Agent": user_agent(),
+        "Accept": _CSL_ACCEPT if csl else "application/json",
+    }
+    request = urllib.request.Request(url, headers=headers)
+    attempt = 0
+    while True:
+        attempt += 1
+        status, retry_after = None, None
+        with _REQUEST_LOCK:
+            wait = _last_request + MIN_REQUEST_INTERVAL - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            _last_request = time.monotonic()
+            try:
+                with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                    return response.status, _decode_json(response.read())
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                try:
+                    body = exc.read()
+                except (OSError, http.client.HTTPException):
+                    body = b""
+                finally:
+                    exc.close()
+                if not _should_retry(status, attempt):
+                    return status, _decode_json(body)
+            except (OSError, http.client.HTTPException) as exc:
+                reason = getattr(exc, "reason", None) or exc
+                timed_out = isinstance(exc, TimeoutError) or isinstance(reason, TimeoutError)
+                if attempt >= 2 or timed_out:  # a timeout already waited TIMEOUT seconds
+                    raise CrossrefUnavailable(f"cannot reach {parts.hostname}: {reason}") from exc
+        time.sleep(_retry_delay(status, retry_after, attempt))
+
+
+def _get(fetch: Fetch | None, url: str) -> tuple[int, object]:
+    """Call *fetch* (or the default fetcher); any transport failure becomes CrossrefUnavailable."""
+    try:
+        result = (fetch or _default_fetch)(url)
+    except CrossrefUnavailable:
+        raise
+    except (OSError, http.client.HTTPException, ValueError) as exc:
+        raise CrossrefUnavailable(f"request failed: {exc}") from exc
+    try:
+        status, payload = result
+        return int(status), payload
+    except (TypeError, ValueError) as exc:
+        raise CrossrefUnavailable(f"fetch returned {result!r}") from exc
+
+
+class _Fetcher:
+    """Wrap a fetch callable: optional extra delay and a consecutive-failure count."""
+
+    def __init__(self, fetch: Fetch | None, delay: float = 0.0):
+        self.fetch = fetch or _default_fetch
+        self.delay = max(float(delay or 0.0), 0.0)
+        self.failures = 0
+        self._calls = 0
+
+    def __call__(self, url: str):
+        if self.delay and self._calls:
+            time.sleep(self.delay)
+        self._calls += 1
+        try:
+            result = self.fetch(url)
+        except Exception:
+            self.failures += 1
+            raise
+        status = result[0] if isinstance(result, tuple) and result else None
+        if isinstance(status, int) and (status == 429 or status >= 500):
+            self.failures += 1
+        else:
+            self.failures = 0
+        return result
+
+
+# ── Cache ────────────────────────────────────────────────────────────────────
+
+
+def default_cache_dir() -> Path:
+    """``$PAPERFACTORY_CACHE_DIR`` if set, else ``~/.cache/paperfactory``."""
+    env = os.environ.get("PAPERFACTORY_CACHE_DIR", "").strip()
+    return Path(env).expanduser() if env else Path.home() / ".cache" / "paperfactory"
+
+
+class CrossrefCache:
+    """On-disk JSON cache of Crossref answers, including "DOI not found".
+
+    ``CrossrefCache(path_or_dir)``: a directory (default
+    :func:`default_cache_dir`) keeps one JSON file per entry under
+    ``<dir>/crossref/``; a path ending in ``.json`` (or an existing file) keeps
+    every entry in that single file, which is convenient for a committed
+    snapshot.  Writes go to a temporary file that is atomically renamed, so
+    concurrent readers never see a partial file.  Negative entries (the DOI
+    does not exist) expire after ``negative_ttl`` seconds; positive entries do
+    not expire.  Cache errors are never fatal: an unreadable entry is a miss
+    and a failed write is ignored.
+    """
+
+    def __init__(self, path_or_dir=None, *, negative_ttl: float | None = NEGATIVE_TTL):
+        path = Path(path_or_dir).expanduser() if path_or_dir else default_cache_dir()
+        self.single_file = path.suffix.lower() == ".json" or path.is_file()
+        self.path = path
+        self.negative_ttl = negative_ttl
+
+    def __repr__(self) -> str:
+        return f"CrossrefCache({str(self.path)!r})"
+
+    @staticmethod
+    def doi_key(doi: str) -> str:
+        """Cache key of a Crossref ``/works/{doi}`` lookup."""
+        return "doi:" + normalize_doi(doi).lower()
+
+    @staticmethod
+    def search_key(query: str, rows: int) -> str:
+        """Cache key of a bibliographic search."""
+        return f"search:{int(rows)}:" + " ".join(str(query).split()).lower()
+
+    def _entry_path(self, key: str) -> Path:
+        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:40]
+        return self.path / "crossref" / f"{digest}.json"
+
+    def _load_file(self) -> dict:
+        try:
+            with open(self.path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def get(self, key: str, *, allow_stale: bool = False) -> dict | None:
+        """Return the entry ``{"found": bool, "data": ..., "stored_at": float}`` or ``None``."""
+        if self.single_file:
+            entry = self._load_file().get(key)
+        else:
+            try:
+                with open(self._entry_path(key), encoding="utf-8") as fh:
+                    entry = json.load(fh)
+            except (OSError, ValueError):
+                return None
+            if not isinstance(entry, dict) or entry.get("key") != key:
+                return None
+        if not isinstance(entry, dict) or "found" not in entry:
+            return None
+        if not entry["found"] and not allow_stale and self.negative_ttl is not None:
+            if time.time() - float(entry.get("stored_at", 0)) > self.negative_ttl:
+                return None
+        return entry
+
+    def set(self, key: str, data, *, found: bool = True) -> None:
+        """Store *data* (a record, a list of records, or ``None`` with ``found=False``)."""
+        entry = {"key": key, "found": bool(found), "data": data, "stored_at": time.time()}
+        try:
+            if self.single_file:
+                content = self._load_file()
+                content[key] = entry
+                self._atomic_write(self.path, content)
+            else:
+                self._atomic_write(self._entry_path(key), entry)
+        except (OSError, TypeError, ValueError):
+            pass
+
+    @staticmethod
+    def _atomic_write(target: Path, content) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=".tmp-", suffix=".json")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(content, fh, ensure_ascii=False, indent=1)
+            os.replace(tmp, target)
+        except BaseException:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+            raise
+
+    def clear(self) -> None:
+        """Delete every cached entry."""
+        if self.single_file:
+            try:
+                self.path.unlink()
+            except OSError:
+                pass
+            return
+        folder = self.path / "crossref"
+        for entry in folder.glob("*.json") if folder.is_dir() else ():
+            try:
+                entry.unlink()
+            except OSError:
+                pass
+
+
+class _MemoryCache:
+    """In-process stand-in for CrossrefCache (same get/set interface)."""
+
+    def __init__(self):
+        self._data: dict[str, dict] = {}
+
+    def get(self, key: str, *, allow_stale: bool = False) -> dict | None:
+        return self._data.get(key)
+
+    def set(self, key: str, data, *, found: bool = True) -> None:
+        self._data[key] = {"key": key, "found": bool(found), "data": data, "stored_at": time.time()}
+
+
+def _cache_get(cache, key: str, *, allow_stale: bool = False):
+    if cache is None:
+        return None
+    try:
+        return cache.get(key, allow_stale=allow_stale)
+    except TypeError:  # a minimal cache object without allow_stale
+        return cache.get(key)
+
+
+# ── Crossref lookups ─────────────────────────────────────────────────────────
+
+
+def crossref_lookup(doi: str, *, fetch: Fetch | None = None, cache=None) -> dict | None:
+    """Look up *doi* at ``api.crossref.org/works/{doi}``.
+
+    *doi* may be bare or prefixed (``https://doi.org/...``, ``doi:``).
+    Returns the normalised record -- keys ``doi``, ``title``, ``authors``
+    (``"Family, G."`` strings), ``first_author_family``, ``year`` (issued,
+    else print/online year), ``journal``, ``volume``, ``issue``, ``pages``
+    (page range or article number), ``type`` and a few extras (``subtitle``,
+    ``years``, ``publisher``, ``author_details``, ``source``) -- or ``None``
+    when Crossref answers 404/410.  Raises :class:`CrossrefUnavailable` on
+    network errors, timeouts, rate limiting or other unexpected answers, and
+    :class:`ValueError` if *doi* is not a DOI.  *cache* is an optional
+    :class:`CrossrefCache`.
+    """
+    bare = normalize_doi(doi)
+    key = CrossrefCache.doi_key(bare)
+    entry = _cache_get(cache, key)
+    if entry is not None:
+        return entry["data"] if entry["found"] else None
+    status, payload = _get(fetch, f"{CROSSREF_API}/works/{urllib.parse.quote(bare, safe='')}")
+    if status == 200:
+        message = payload.get("message") if isinstance(payload, dict) else None
+        if not isinstance(message, dict):
+            raise CrossrefUnavailable(f"unexpected Crossref response for {bare}")
+        record = _normalise_record(message)
+        record["doi"] = record["doi"] or bare
+        if cache is not None:
+            cache.set(key, record)
+        return record
+    if status in (404, 410):
+        if cache is not None:
+            cache.set(key, None, found=False)
+        return None
+    raise CrossrefUnavailable(f"Crossref returned HTTP {status} for {bare}")
+
+
+def crossref_search(
+    query: str, *, rows: int = 3, fetch: Fetch | None = None, cache=None
+) -> list[dict]:
+    """Search Crossref (``query.bibliographic``) for the works best matching *query*.
+
+    *query* is free citation text (authors, title, journal, year).  Returns
+    up to *rows* normalised records (see :func:`crossref_lookup`), each with
+    Crossref's relevance ``score``.  Raises :class:`CrossrefUnavailable` when
+    Crossref cannot be reached.
+    """
+    query = " ".join(str(query or "").split())[:500]
+    rows = max(1, min(int(rows), 20))
+    if not query:
+        return []
+    key = CrossrefCache.search_key(query, rows)
+    entry = _cache_get(cache, key)
+    if entry is not None and entry["found"]:
+        return list(entry["data"] or [])
+    params = urllib.parse.urlencode(
+        {"query.bibliographic": query, "rows": rows, "select": _SEARCH_FIELDS}
+    )
+    status, payload = _get(fetch, f"{CROSSREF_API}/works?{params}")
+    message = payload.get("message") if isinstance(payload, dict) else None
+    if status != 200 or not isinstance(message, dict):
+        raise CrossrefUnavailable(f"Crossref search returned HTTP {status}")
+    items = [it for it in message.get("items") or [] if isinstance(it, dict)]
+    records = [_normalise_record(it) for it in items[:rows]]
+    if cache is not None:
+        cache.set(key, records)
+    return records
+
+
+def _resolve_elsewhere(doi: str, *, online: bool, fetch, cache):
+    """Check doi.org for a DOI that Crossref does not know (DataCite, mEDRA, ...).
+
+    Returns ``(record, "found")``, ``(None, "not_found")`` or ``(None, "skipped")``.
+    """
+    key = "doiorg:" + doi.lower()
+    entry = _cache_get(cache, key, allow_stale=not online)
+    if entry is not None:
+        return (entry["data"], "found") if entry["found"] else (None, "not_found")
+    if not online:
+        return None, "skipped"
+    quoted = urllib.parse.quote(doi, safe="/")
+    status, payload = _get(fetch, f"{DOI_RESOLVER}/api/handles/{quoted}")
+    if status == 404 or (isinstance(payload, dict) and payload.get("responseCode") == 100):
+        if cache is not None:
+            cache.set(key, None, found=False)
+        return None, "not_found"
+    if status != 200:
+        raise CrossrefUnavailable(f"doi.org returned HTTP {status} for {doi}")
+    try:
+        status, payload = _get(fetch, f"{DOI_RESOLVER}/{quoted}")
+    except CrossrefUnavailable:
+        status, payload = 0, None
+    if status == 200 and isinstance(payload, dict) and payload.get("title"):
+        record = _normalise_record(payload, source="doi.org")
+        record["doi"] = record["doi"] or doi
+    else:
+        record = _normalise_record({"DOI": doi}, source="doi.org")
+    if cache is not None:
+        cache.set(key, record)
+    return record, "found"
+
+
+def _resolve(doi: str, *, online: bool, fetch, cache):
+    """Crossref first, then doi.org.  Returns ``(record | None, state)``."""
+    entry = _cache_get(cache, CrossrefCache.doi_key(doi), allow_stale=not online)
+    if entry is not None and entry["found"]:
+        return entry["data"], "found"
+    if entry is None:
+        if not online:
+            return None, "skipped"
+        record = crossref_lookup(doi, fetch=fetch, cache=cache)
+        if record is not None:
+            return record, "found"
+    return _resolve_elsewhere(doi, online=online, fetch=fetch, cache=cache)
+
+
+# ── Comparison ───────────────────────────────────────────────────────────────
+
+
+def _title_variants(record: dict) -> list[str]:
+    title = record.get("title") or ""
+    subtitle = record.get("subtitle") or ""
+    variants = [title]
+    if subtitle and _norm_title(subtitle) not in _norm_title(title):
+        variants.append(f"{title} {subtitle}")
+    if record.get("original_title"):
+        variants.append(record["original_title"])
+    return [v for v in (_norm_title(v) for v in variants) if v]
+
+
+def _compare_title(fields: dict, text_norm: str, record: dict) -> tuple[float | None, str]:
+    """Return ``(similarity, verdict)`` with verdict "match", "partial", "mismatch" or "unknown"."""
+    variants = _title_variants(record)
+    if not variants:
+        return None, "unknown"
+    ref_title = _norm_title(fields.get("title") or "") if fields.get("_parsed") else ""
+    best = max((_ratio(ref_title, v) for v in variants), default=0.0) if ref_title else 0.0
+    if ref_title and any(_is_prefix_match(ref_title, v) for v in variants):
+        return best, "match"
+    if best < TITLE_VERIFIED:
+        # The parser may have cut the title wrongly: accept the registered
+        # title when it appears (almost) verbatim anywhere in the reference.
+        rescue = max(_partial_similarity(v, text_norm) for v in variants)
+        if rescue >= TITLE_VERIFIED:
+            return max(best, rescue), "match"
+        if not ref_title:
+            return rescue, ("partial" if rescue >= TITLE_MISMATCH else "mismatch")
+    if best >= TITLE_VERIFIED:
+        return best, "match"
+    return best, ("partial" if best >= TITLE_MISMATCH else "mismatch")
+
+
+def _compare_first_author(fields: dict, text: str, record: dict) -> tuple[list, list]:
+    """Return ``(hard_issues, warnings)`` for the first author."""
+    details = record.get("author_details") or []
+    if not details:
+        if record.get("title"):
+            return [], ["Crossref record lists no authors; first author not checked"]
+        return [], []
+    registered = details[0].get("family") or details[0].get("literal") or ""
+    ref_authors = fields.get("authors_list") if fields.get("_parsed") else None
+    if not ref_authors:
+        head = _name_tokens(strip_numbering(text)[:200])
+        wanted = _name_tokens(registered)
+        if wanted and (wanted <= head or _name_forms(registered) & head):
+            return [], []
+        return [f"registered first author '{registered}' not found in the reference"], []
+    first = ref_authors[0]
+    name = first.get("family") or first.get("literal") or ""
+    verdict = _author_matches(first, details[0])
+    if verdict == "match":
+        return [], _initial_warnings(first, details[0], record) + _coauthor_warnings(
+            ref_authors, details
+        )
+    if verdict == "swapped":
+        label = f"{details[0].get('family')}, {details[0].get('given')}"
+        return [], [f"first author '{name}' matches the registered given name ('{label}')"]
+    if verdict == "script":
+        return [], [
+            f"first author '{name}' not compared with registered first author '{registered}'"
+        ]
+    for pos, other in enumerate(details[1:], start=2):
+        if _author_matches(first, other) == "match":
+            return [
+                f"first author '{name}' is author #{pos} in the Crossref record; "
+                f"registered first author '{registered}'"
+            ], []
+    return [f"first author '{name}' not found; registered first author '{registered}'"], []
+
+
+def _initial_letter(given: str) -> str:
+    match = re.search(r"[^\W\d_]", _fold(given or ""))
+    return match.group() if match else ""
+
+
+def _initial_warnings(ref_author: dict, rec_author: dict, record: dict) -> list[str]:
+    """Warn when the first author's first initial differs from the registered one."""
+    given, rec_given = ref_author.get("given") or "", rec_author.get("given") or ""
+    if not given or not rec_given or _has_hangul(given + rec_given):
+        return []
+    if _initial_letter(given) == _initial_letter(rec_given):
+        return []
+    registered = (record.get("authors") or [""])[0]
+    return [f"first author initial '{given}' differs from registered '{registered}'"]
+
+
+def _coauthor_warnings(ref_authors: list, details: list) -> list[str]:
+    """Warn about listed co-authors that do not appear in the registered author list."""
+    missing = []
+    for author in ref_authors[1:]:
+        name = author.get("family") or author.get("literal")
+        if name and not any(_author_matches(author, other) for other in details):
+            missing.append(f"'{name}'")
+    if not missing:
+        return []
+    return [f"author(s) not in the Crossref record: {', '.join(missing)}"]
+
+
+def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float | None]:
+    """Compare a parsed reference with a record: ``(hard_issues, warnings, title_score)``."""
+    hard: list[str] = []
+    warn: list[str] = []
+    registered_title = record.get("title") or ""
+    if record.get("subtitle") and _norm_title(record["subtitle"]) not in _norm_title(
+        registered_title
+    ):
+        registered_title = f"{registered_title}: {record['subtitle']}"
+
+    text_norm = _norm_title(remove_identifiers(text))
+    score, verdict = _compare_title(fields, text_norm, record)
+    if verdict == "mismatch":
+        hard.append(
+            f"title differs from Crossref record (similarity {score:.2f}): '{registered_title}'"
+        )
+    elif verdict == "partial":
+        warn.append(
+            f"title only partly matches the Crossref record (similarity {score:.2f}): "
+            f"'{registered_title}'"
+        )
+
+    author_hard, author_warn = _compare_first_author(fields, text, record)
+    hard += author_hard
+    warn += author_warn
+
+    ref_year = extract_year(text)
+    years = [y for y in record.get("years") or [record.get("year")] if y]
+    if ref_year and years and ref_year not in years:
+        closest = min(years, key=lambda y: (abs(y - ref_year), y))
+        if abs(closest - ref_year) == 1:
+            warn.append(f"year {ref_year} != {closest} (within one year: online vs issue date)")
+        else:
+            hard.append(f"year {ref_year} != {closest}")
+
+    ref_volume, rec_volume = fields.get("volume"), record.get("volume")
+    if ref_volume and rec_volume and _norm_volume(ref_volume) != _norm_volume(rec_volume):
+        hard.append(f"volume {ref_volume} != {rec_volume}")
+
+    ref_page = _first_page(fields.get("pages"))
+    candidates = {_first_page(record.get("pages")), _first_page(record.get("article_number"))}
+    candidates.discard(None)
+    if ref_page and candidates and ref_page not in candidates:
+        hard.append(f"pages {fields.get('pages')} != {record.get('pages')}")
+    return hard, warn, (round(score, 3) if score is not None else None)
+
+
+# ── Suggestions ──────────────────────────────────────────────────────────────
+
+
+def _search_query(text: str) -> str:
+    return " ".join(remove_identifiers(strip_numbering(text)).split())[:300]
+
+
+def _suggest(text: str, fields: dict, *, online: bool, fetch, cache):
+    """Best Crossref bibliographic match for *text*: ``(suggestion | None, issue | None)``."""
+    query = _search_query(text)
+    if not query:
+        return None, None
+    if online:
+        try:
+            candidates = crossref_search(query, rows=SUGGESTION_ROWS, fetch=fetch, cache=cache)
+        except CrossrefUnavailable as exc:
+            return None, f"Crossref search failed: {exc}"
+    else:
+        entry = _cache_get(
+            cache, CrossrefCache.search_key(query, SUGGESTION_ROWS), allow_stale=True
+        )
+        candidates = list(entry["data"] or []) if entry and entry["found"] else []
+    text_norm = _norm_title(remove_identifiers(text))
+    ref_authors = fields.get("authors_list") if fields.get("_parsed") else None
+    ref_year = extract_year(text)
+    best = None
+    for rank, cand in enumerate(candidates):
+        if not cand.get("doi") or not cand.get("title"):
+            continue
+        score, verdict = _compare_title(fields, text_norm, cand)
+        details = cand.get("author_details") or []
+        comparable = bool(ref_authors and details)
+        author_ok = comparable and _author_matches(ref_authors[0], details[0]) == "match"
+        years = cand.get("years") or []
+        year_ok = not ref_year or not years or min(abs(y - ref_year) for y in years) <= 1
+        # A close title is enough unless the first author contradicts it; a
+        # merely similar title also needs the same first author and year.
+        good = (verdict == "match" and (author_ok or not comparable)) or (
+            verdict == "partial" and author_ok and year_ok
+        )
+        if not good:
+            continue
+        key = (verdict == "match", author_ok, score or 0.0, -rank)
+        if best is None or key > best[0]:
+            best = (key, cand, score)
+    if best is None:
+        return None, None
+    _key, cand, score = best
+    suggestion = {
+        "doi": cand["doi"],
+        "title": cand.get("title"),
+        "score": cand.get("score"),
+        "similarity": round(score, 3) if score is not None else None,
+        "first_author": cand.get("first_author_family"),
+        "year": cand.get("year"),
+        "journal": cand.get("journal"),
+    }
+    issue = f"possible Crossref match: https://doi.org/{cand['doi']} - '{cand.get('title')}'"
+    return suggestion, issue
+
+
+# ── Verification ─────────────────────────────────────────────────────────────
+
+
+def verify_reference(
+    reference: str,
+    index: int = 1,
+    *,
+    online: bool = True,
+    fetch: Fetch | None = None,
+    cache=None,
+    search_missing: bool = True,
+) -> dict:
+    """Check one reference string against its registered DOI metadata.
+
+    Returns a dict with ``index``, ``reference``, ``doi`` (bare DOI or
+    ``None``), ``status`` (one of :data:`STATUSES`), ``issues`` (readable
+    strings; a ``verified`` result may still carry warnings), ``record`` (the
+    normalised Crossref record or ``None``), ``score`` (title similarity or
+    ``None``) and ``suggestion`` (``{doi, title, score, similarity, ...}`` --
+    the best Crossref match for a ``no_doi``/``not_found`` reference, or
+    ``None``).
+
+    Matching rules: the title must reach :data:`TITLE_VERIFIED` similarity
+    (or be a word-boundary prefix of the registered title, i.e. a subtitle
+    was dropped or added); between :data:`TITLE_MISMATCH` and that it is
+    accepted with a warning; below it is a mismatch.  The first author's
+    family name must match the registered first author (case and accent
+    insensitive).  The year may differ by one (online-first vs issue year,
+    reported as a warning).  A different volume or first page is a mismatch.
+    A different first initial, or co-authors missing from the registered
+    author list, are reported as warnings.
+
+    With ``online=False`` nothing is fetched: the result is ``skipped`` unless
+    *cache* holds an answer for the DOI.  Network failures give ``error``,
+    never ``not_found``.
+    """
+    text = "" if reference is None else str(reference).strip()
+    result = {
+        "index": index,
+        "reference": text,
+        "doi": None,
+        "status": "no_doi",
+        "issues": [],
+        "record": None,
+        "score": None,
+        "suggestion": None,
+    }
+    fields = _parse_ref(text)
+    raw_doi = extract_doi(text)
+    doi = None
+    if raw_doi:
+        try:
+            doi = normalize_doi(raw_doi)
+        except ValueError:
+            doi = None
+    result["doi"] = doi
+
+    if doi is None:
+        result["issues"].append("no DOI in reference")
+        if search_missing and text:
+            suggestion, note = _suggest(text, fields, online=online, fetch=fetch, cache=cache)
+            result["suggestion"] = suggestion
+            if note:
+                result["issues"].append(note)
+        return result
+
+    try:
+        record, state = _resolve(doi, online=online, fetch=fetch, cache=cache)
+    except CrossrefUnavailable as exc:
+        result["status"] = "error"
+        result["issues"].append(f"Crossref lookup failed: {exc}")
+        return result
+
+    if state == "skipped":
+        result["status"] = "skipped"
+        result["issues"].append("offline: DOI not checked (no cached Crossref answer)")
+        return result
+    if state == "not_found":
+        result["status"] = "not_found"
+        result["issues"].append(f"DOI {doi} is not registered (Crossref and doi.org: not found)")
+        if search_missing:
+            suggestion, note = _suggest(text, fields, online=online, fetch=fetch, cache=cache)
+            result["suggestion"] = suggestion
+            if note:
+                result["issues"].append(note)
+        return result
+
+    result["record"] = record
+    if not record.get("title") and not record.get("author_details"):
+        result["status"] = "error"
+        result["issues"].append(
+            f"DOI {doi} is registered outside Crossref but no metadata could be retrieved; "
+            "check the reference manually"
+        )
+        return result
+    hard, warn, score = _compare(fields, text, record)
+    result["score"] = score
+    result["status"] = "mismatch" if hard else "verified"
+    result["issues"] = hard + warn
+    return result
+
+
+def _make_cache(cache_dir, fetch):
+    if cache_dir is False:
+        return _MemoryCache()
+    if cache_dir is None:
+        # The default on-disk cache is only used with the real network fetcher,
+        # so that injected (test) responses never pollute it.
+        return CrossrefCache() if fetch is None else _MemoryCache()
+    if hasattr(cache_dir, "get") and hasattr(cache_dir, "set"):
+        return cache_dir
+    return CrossrefCache(cache_dir)
+
+
+def verify_references(
+    references,
+    *,
+    online: bool = True,
+    cache_dir=None,
+    fetch: Fetch | None = None,
+    search_missing: bool = True,
+    delay: float = 0.0,
+) -> dict:
+    """Verify every reference (see :func:`verify_reference`).
+
+    *references* is a list (``None``/blank entries are skipped but keep their
+    position, so ``index`` is the 1-based position in the list as written) or
+    a newline-separated string (``index`` counts the non-blank lines).
+
+    *cache_dir*: a directory or ``.json`` file for :class:`CrossrefCache`, a
+    cache object, ``False`` for no on-disk cache, or ``None`` for the default
+    cache directory (used only with the built-in network fetcher; with an
+    injected *fetch* an in-memory cache is used).  *delay* adds a pause
+    between network requests.  After :data:`MAX_CONSECUTIVE_FAILURES`
+    consecutive failed requests the remaining references are checked from
+    the cache only and otherwise reported as ``error``.
+
+    Returns ``{"results": [...], "counts": {status: n}, "ok": bool,
+    "online": bool, "summary": str}``; ``ok`` is True only when every result
+    is ``verified``.
+    """
+    cache = _make_cache(cache_dir, fetch)
+    fetcher = _Fetcher(fetch, delay)
+    results = []
+    for position, ref in _indexed_references(references):
+        index = position + 1
+        if online and fetcher.failures >= MAX_CONSECUTIVE_FAILURES:
+            res = verify_reference(ref, index, online=False, cache=cache, search_missing=False)
+            if res["status"] == "skipped":
+                res["status"] = "error"
+                res["issues"] = [
+                    "not checked: Crossref unavailable "
+                    f"({fetcher.failures} failed requests in a row)"
+                ]
+        else:
+            res = verify_reference(
+                ref,
+                index,
+                online=online,
+                fetch=fetcher,
+                cache=cache,
+                search_missing=search_missing,
+            )
+        results.append(res)
+    counts = dict.fromkeys(STATUSES, 0)
+    for res in results:
+        counts[res["status"]] += 1
+    summary = ", ".join(f"{n} {status}" for status, n in counts.items() if n) or "no references"
+    return {
+        "results": results,
+        "counts": counts,
+        "ok": all(r["status"] == "verified" for r in results),
+        "online": bool(online),
+        "summary": summary,
+    }
+
+
+# ── Formatting ───────────────────────────────────────────────────────────────
+
+#: Record types published inside a container that is not a journal ("in: <container>").
+_CONTAINER_TYPES = {
+    "book-chapter",
+    "book-part",
+    "book-section",
+    "proceedings-article",
+    "reference-entry",
+}
+#: Record types whose container-title is a series name, not a journal.
+_BOOK_TYPES = {"book", "edited-book", "monograph", "reference-book", "book-set", "book-series"}
+
+
+def _record_fields(record: dict) -> dict:
+    """Build the field dict the citation_converter renderers expect."""
+    details = record.get("author_details")
+    if details is None:  # a record built by hand: parse the "Family, G." labels
+        details = []
+        for label in record.get("authors") or []:
+            family, _sep, given = str(label).partition(", ")
+            details.append({"family": family, "given": given} if given else {"literal": family})
+    authors_list = []
+    for author in details[:_MAX_FORMATTED_AUTHORS]:
+        if "literal" in author:
+            authors_list.append({"literal": author["literal"]})
+        elif _has_hangul(author["family"]) or _has_hangul(author.get("given", "")):
+            authors_list.append({"literal": author["family"] + author.get("given", "")})
+        else:
+            authors_list.append(
+                {"given": _initials(author.get("given") or ""), "family": author["family"]}
+            )
+    title = record.get("title") or ""
+    subtitle = record.get("subtitle") or ""
+    if subtitle and _norm_title(subtitle) not in _norm_title(title):
+        title = f"{title}: {subtitle}"
+    fields = {
+        "raw": "",
+        "clean": "",
+        "_parsed": True,
+        "authors": ", ".join(
+            a.get("literal") or f"{a['given']} {a['family']}".strip() for a in authors_list
+        ),
+        "authors_list": authors_list,
+        "et_al": len(details) > _MAX_FORMATTED_AUTHORS,
+        "title": title,
+    }
+    if record.get("year"):
+        fields["year"] = str(record["year"])
+    if record.get("doi"):
+        fields["doi"] = "https://doi.org/" + record["doi"]
+    journal = record.get("journal")
+    pages = (record.get("pages") or "").replace("\u2013", "-")
+    rtype = record.get("type") or ""
+    if journal and rtype not in _CONTAINER_TYPES and rtype not in _BOOK_TYPES:
+        fields["journal"] = journal
+        for key in ("volume", "issue"):
+            if record.get(key):
+                fields[key] = record[key]
+        if pages:
+            fields["pages"] = pages
+    else:
+        rest = []
+        if journal and rtype in _CONTAINER_TYPES:
+            rest.append(f"in: {journal}")
+        if record.get("publisher"):
+            rest.append(record["publisher"])
+        if pages:
+            rest.append(f"pp. {pages}")
+        if rest:
+            fields["rest"] = ", ".join(rest)
+    return fields
+
+
+def format_record(record: dict, *, style: str = "numbered", index: int = 1) -> str:
+    """Render a normalised record as a reference string.
+
+    *style* is ``numbered`` (``[1] F. Bre, ..., Energy and Buildings 158
+    (2018) 1429-1441. https://doi.org/...``), ``author_date`` or ``apa``
+    (aliases of :func:`utils.citation_converter.convert_style` are accepted).
+    The output is exactly what the citation converter produces.
+    """
+    key = _STYLE_ALIASES.get(str(style).strip().lower())
+    renderers = {"numbered": _to_numbered, "author_date": _to_author_date, "apa": _to_apa}
+    if key not in renderers:
+        raise ValueError(f"Unknown style '{style}'. Choose: {list(renderers)}")
+    return renderers[key](_record_fields(record), index)
+
+
+def reference_from_doi(
+    doi: str,
+    *,
+    style: str = "numbered",
+    index: int = 1,
+    fetch: Fetch | None = None,
+    cache=None,
+) -> str:
+    """Fetch *doi* from Crossref and format it as a reference (with its doi.org link).
+
+    *style*: ``numbered``, ``author_date`` or ``apa``; *index* is the list
+    number used by the numbered style.  Raises :class:`DOINotFound` (a
+    :class:`LookupError`) when Crossref does not know the DOI,
+    :class:`CrossrefUnavailable` when Crossref cannot be reached,
+    :class:`InvalidDOI` (both a :class:`ValueError` and a :class:`LookupError`)
+    for a malformed DOI and :class:`ValueError` for an unknown style.
+    """
+    key = _STYLE_ALIASES.get(str(style).strip().lower())
+    if key not in ("numbered", "author_date", "apa"):
+        raise ValueError(f"Unknown style '{style}'. Choose: ['numbered', 'author_date', 'apa']")
+    record = crossref_lookup(doi, fetch=fetch, cache=cache)
+    if record is None:
+        raise DOINotFound(f"DOI {normalize_doi(doi)} is not registered with Crossref")
+    return format_record(record, style=key, index=index)
