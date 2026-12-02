@@ -86,12 +86,16 @@ class TestValidateReferences:
             "[1] A. Author, Title, J. 1 (2024) 1-10. https://doi.org/10.1000/x\n\n"
             "[2] B. Author, Title two, J. 2 (2023) 3-4. https://doi.org/10.1000/y\n"
         )
-        assert validate_references(refs, GUIDELINE) == []
+        # Content checks only: these Elsevier-numbered entries are not in Engineering
+        # Structures' Vancouver layout, which the style check reports separately.
+        assert validate_references(refs, GUIDELINE, check_style=False) == []
 
     def test_none_entries_skipped_and_indices_preserved(self):
         refs = [None, "", "[2] B. Author, No doi ref, J. Eng. 50 (2024) 1-10."]
-        issues = validate_references(refs, GUIDELINE)
+        issues = validate_references(refs, GUIDELINE, check_style=False)
         assert [i["index"] for i in issues] == [2]
+        # The style check reports the same entry (format, numbering) at the same index.
+        assert {i["index"] for i in validate_references(refs, GUIDELINE)} == {2}
 
     def test_year_only_inside_doi_is_missing_year(self):
         refs = ["[1] A. Author, Title, J. Eng. 50, 1-10. https://doi.org/10.1016/j.x.2022.114148"]

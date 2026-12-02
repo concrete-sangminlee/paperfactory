@@ -60,6 +60,9 @@ from utils.citation_converter import (
     _to_author_date,
     _to_numbered,
 )
+from utils.guidelines import UnknownJournalError
+from utils.reference_model import reference_from_fields
+from utils.reference_styles import render, style_for_journal
 from utils.reference_utils import (
     _indexed_references,
     extract_doi,
@@ -1288,14 +1291,27 @@ def format_record(record: dict, *, style: str = "numbered", index: int = 1) -> s
 
     *style* is ``numbered`` (``[1] F. Bre, ..., Energy and Buildings 158
     (2018) 1429-1441. https://doi.org/...``), ``author_date`` or ``apa``
-    (aliases of :func:`utils.citation_converter.convert_style` are accepted).
-    The output is exactly what the citation converter produces.
+    (aliases of :func:`utils.citation_converter.convert_style` are accepted),
+    or a journal key / renderer name (``"asce_jse"``, ``"elsevier_vancouver"``)
+    for that journal's exact format.  The output is exactly what the citation
+    converter produces.
     """
     key = _STYLE_ALIASES.get(str(style).strip().lower())
     renderers = {"numbered": _to_numbered, "author_date": _to_author_date, "apa": _to_apa}
-    if key not in renderers:
-        raise ValueError(f"Unknown style '{style}'. Choose: {list(renderers)}")
-    return renderers[key](_record_fields(record), index)
+    if key in renderers:
+        return renderers[key](_record_fields(record), index)
+    spec = _journal_style(style)
+    return render(reference_from_fields(_record_fields(record)), spec, index)
+
+
+def _journal_style(style):
+    """The journal :class:`StyleSpec` named by *style*; ``ValueError`` when unknown."""
+    try:
+        return style_for_journal(str(style).strip())
+    except UnknownJournalError as exc:
+        raise ValueError(
+            f"Unknown style '{style}'. Choose: ['numbered', 'author_date', 'apa'] or a journal key"
+        ) from exc
 
 
 def reference_from_doi(
@@ -1316,8 +1332,9 @@ def reference_from_doi(
     for a malformed DOI and :class:`ValueError` for an unknown style.
     """
     key = _STYLE_ALIASES.get(str(style).strip().lower())
-    if key not in ("numbered", "author_date", "apa"):
-        raise ValueError(f"Unknown style '{style}'. Choose: ['numbered', 'author_date', 'apa']")
+    if key is None:
+        _journal_style(style)  # ValueError for an unknown style, before any lookup
+        key = style
     record = crossref_lookup(doi, fetch=fetch, cache=cache)
     if record is None:
         raise DOINotFound(f"DOI {normalize_doi(doi)} is not registered with Crossref")

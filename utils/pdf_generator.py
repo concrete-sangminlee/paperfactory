@@ -36,6 +36,7 @@ from reportlab.platypus import (
 from reportlab.platypus.flowables import HRFlowable
 
 from utils.guidelines import load_guideline
+from utils.reference_styles import reference_runs
 from utils.word_generator import (
     _all_text,
     _as_items,
@@ -314,6 +315,19 @@ def _safe_xml(text) -> str:
     text = text.replace("<", "&lt;")
     text = text.replace(">", "&gt;")
     return text
+
+
+def _reference_xml(ref, journal_key) -> str:
+    """Reportlab markup of a reference: italic/bold runs as <i>/<b> (no raw asterisks)."""
+    out = []
+    for chunk, style in reference_runs(_as_text(ref), journal_key):
+        text = _safe_xml(chunk)
+        if "i" in style:
+            text = f"<i>{text}</i>"
+        if "b" in style:
+            text = f"<b>{text}</b>"
+        out.append(text)
+    return "".join(out)
 
 
 def _paragraphs(text, style) -> list:
@@ -598,7 +612,7 @@ def generate_pdf(
     def add_references():
         story.append(Paragraph(_safe_xml(heading(labels["references"])), styles["SectionHeading"]))
         for ref in references:
-            story.append(Paragraph(_safe_xml(ref), styles["Reference"]))
+            story.append(Paragraph(_reference_xml(ref, journal_key), styles["Reference"]))
 
     blocks = {
         "notation": (add_notation, bool(notation) and not layout["front_notation"]),

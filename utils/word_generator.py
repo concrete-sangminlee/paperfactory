@@ -26,6 +26,7 @@ from utils.guidelines import (  # noqa: F401  (GUIDELINES_DIR/load_guideline are
     load_guideline,
     resolve_journal_key,
 )
+from utils.reference_styles import reference_runs
 
 DEFAULT_PAPERS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
@@ -1109,8 +1110,15 @@ def generate_word(
         _add_heading_l1(doc, labels["references"], formatting, upper)
         for ref in references:
             ref_para = doc.add_paragraph()
-            ref_run = ref_para.add_run(ref)
-            _apply_font(ref_run, formatting)
+            # *italic*/**bold** markup and the journal's italic journal names become
+            # real formatting; raw asterisks never reach the document.
+            for chunk, style in reference_runs(ref, journal_key):
+                ref_run = ref_para.add_run(chunk)
+                _apply_font(ref_run, formatting)
+                if "i" in style:
+                    ref_run.italic = True
+                if "b" in style:
+                    ref_run.bold = True
             _set_spacing(ref_para, formatting)
 
     statements = _statements(paper_content)

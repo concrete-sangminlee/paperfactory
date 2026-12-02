@@ -13,7 +13,6 @@ import pytest
 from utils import latex_generator, word_generator
 from utils.guidelines import UnknownJournalError, available_journal_keys
 from utils.latex_generator import (
-    _bibtex_authors,
     _escape_latex,
     _get_document_class,
     _parse_reference,
@@ -102,9 +101,11 @@ def test_unknown_journal_raises(tmp_path):
 
 @pytest.mark.parametrize("key", ["aci_sj", "eesd", "buildings_mdpi"])
 def test_numbered_journals_keep_citation_order(tmp_path, key):
-    # "plain" sorts alphabetically, breaking "[n] in order of appearance".
+    # "plain" sorts alphabetically, breaking "[n] in order of appearance"; plain
+    # "unsrt" dropped every DOI (it has no doi/url fields), so unsrtnat is used.
     _, _, tex, _ = _gen(tmp_path, journal=key)
-    assert r"\bibliographystyle{unsrt}" in tex
+    assert r"\bibliographystyle{unsrtnat}" in tex
+    assert r"\usepackage[numbers]{natbib}" in tex
 
 
 @pytest.mark.parametrize("key", ["jweia", "ksce_jce"])
@@ -366,17 +367,23 @@ def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
     ]
     _, _, _, bib = _gen(tmp_path, {**BASE, "references": refs})
     entries = re.split(r"\n(?=@)", bib.strip())
-    assert [e.split("{", 1)[0] for e in entries] == ["@article", "@article", "@misc", "@misc"]
-    # Keys are consecutive even though one reference line was blank.
-    assert re.findall(r"@\w+\{(ref\d+),", bib) == ["ref1", "ref2", "ref3", "ref4"]
-    assert "author = {A.B. Smith and C.D. Jones}" in entries[0]
+    # The book used to become a note-only @misc (ref-06); it is now a real @book.
+    assert [e.split("{", 1)[0] for e in entries] == ["@article", "@article", "@book", "@misc"]
+    # Stable firstauthorYEARword keys; the blank line is skipped.
+    assert re.findall(r"@\w+\{([^,]+),", bib) == [
+        "smith2020seismic",
+        "beskos1987boundary",
+        "park1975reinforced",
+        "some",
+    ]
+    assert "author = {Smith, A. B. and Jones, C. D.}" in entries[0]
     assert "title = {{Seismic response of RC frames}}" in entries[0]
     assert "pages = {100--120}" in entries[0]
     assert "doi = {10.1016/j.engstruct.2020.110555}" in entries[0]
     assert "author = {Beskos, D. E.}" in entries[1]
     assert "journal = {Appl. Mech. Rev.}" in entries[1] and "number = {1}" in entries[1]
-    # Previously parsed as title={Park} with everything else discarded.
-    assert "John Wiley \\& Sons" in entries[2] and "note = {Park, R. and Paulay, T." in entries[2]
+    assert "publisher = {John Wiley \\& Sons}" in entries[2]
+    assert "address = {New York}" in entries[2] and "year = {1975}" in entries[2]
     assert "100\\% \\textbraceleft{}unbalanced" in entries[3]
     assert_bib_balanced(bib)
 
@@ -386,7 +393,11 @@ def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
     [
         (
             "A. Author, B. Author, Title of paper, J. Eng. 1 (2024) 1-10",
-            {"author": "A. Author and B. Author", "title": "Title of paper", "journal": "J. Eng."},
+            {
+                "author": "Author, A. and Author, B.",
+                "title": "Title of paper",
+                "journal": "J. Eng.",
+            },
         ),
         (
             'Kim, S., Lee, J., and Park, H. (2023). "ML-based damage prediction." KSCE Journal of Civil Engineering, Vol. 27, No. 5, pp. 2145-2158, DOI: 10.1007/s12205-023-1234-5.',
@@ -401,8 +412,9 @@ def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
         ),
         (
             "J.-H. Kim, A. van der Berg et al., Fatigue of welds, Thin-Walled Struct. 180 (2022) 109876",
-            {"author": "J.-H. Kim and A. van der Berg and others", "pages": "109876"},
+            {"author": "Kim, J.-H. and van der Berg, A. and others", "pages": "109876"},
         ),
+        # A corporate author with a title and no publisher is still structured now.
         ("ACI Committee 318 (2019). Building Code Requirements.", {"year": "2019"}),
     ],
 )
@@ -410,14 +422,6 @@ def test_parse_reference(ref, expected):
     fields = _parse_reference(ref)
     for key, value in expected.items():
         assert fields.get(key) == value
-    if "author" not in expected:
-        assert "author" not in fields and "title" not in fields
-
-
-def test_bibtex_authors():
-    assert _bibtex_authors("Evans, G. M., and J. C. Furlong") == "Evans, G. M. and J. C. Furlong"
-    assert _bibtex_authors("Park, R. and Paulay, T.") == "Park, R. and Paulay, T."
-    assert _bibtex_authors("A. Smith & B. Jones") == "A. Smith and B. Jones"
 
 
 @pytest.mark.parametrize(
@@ -483,8 +487,9 @@ def test_ascelike_does_not_load_amssymb(tmp_path):
     assert r"\documentclass[Journal]{ascelike}" in tex
     assert "amssymb" not in tex
     assert r"\usepackage{amsmath}" in tex
-    # ...and ascelike (v2.3 of 2013 and v3 of 2025) sets \bibliographystyle{ascelike}
-    # itself; a second one is a BibTeX error ("Illegal, another \bibstyle command").
+    # ...and ascelike sets \bibliographystyle{ascelike} itself -- v3 (2025) and also
+    # v2.3 (2013, TeX Live 2023) in \AtEndOfClass -- so a second one is a BibTeX error
+    # ("Illegal, another \bibstyle command"): the .tex must not set it.
     assert r"\bibliographystyle" not in tex
     _, _, elsevier, _ = _gen(tmp_path / "e", journal="eng_structures")
     assert r"\usepackage{amsmath,amssymb}" in elsevier

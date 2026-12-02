@@ -888,7 +888,7 @@ def test_format_record_book_chapter_and_hangul():
     ref = format_record(record, style="numbered", index=2)
     assert ref == (
         "[2] 김철수, ACI Committee 318, Seismic isolation, in: Handbook of Earthquake "
-        "Engineering, Springer, pp. 1-20, 2019. https://doi.org/10.5555/chapter"
+        "Engineering, Springer, 2019, pp. 1-20. https://doi.org/10.5555/chapter"
     )
 
 
