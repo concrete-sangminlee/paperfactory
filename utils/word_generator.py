@@ -11,22 +11,62 @@ caption style, back-matter order).  :mod:`utils.latex_generator` and
 
 from __future__ import annotations
 
+import datetime
 import os
 import re
+import struct
+import warnings
+from io import BytesIO
+from xml.sax.saxutils import escape as _xml_escape
 
 from docx import Document
+from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.image.image import Image as DocxImage
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
-from docx.shared import Cm, Inches, Pt
+from docx.shared import Cm, Inches, Pt, RGBColor
 
+from utils.body_text import (
+    Block,
+    EquationNumbers,
+    Inline,
+    cited_floats,
+    parse_blocks,
+    parse_inline,
+    plain_text,
+)
+from utils.equation_utils import render_equation_image
 from utils.guidelines import (  # noqa: F401  (GUIDELINES_DIR/load_guideline are re-exported)
     GUIDELINES_DIR,
+    UnknownJournalError,
     load_guideline,
     resolve_journal_key,
 )
-from utils.reference_styles import reference_runs
+from utils.manuscript_model import (  # noqa: F401  (caption helpers are re-exported)
+    _CAPTION_PREFIX_RE,
+    _FIG_STEM_PREFIX_RE,
+    ENGLISH_LABELS,
+    KOREAN_LABELS,
+    author_block,
+    corresponding_note,
+    float_caption,
+    float_rules,
+    front_matter,
+    orcid_note,
+    output_stem,
+)
+from utils.manuscript_model import default_caption as _default_caption  # noqa: F401
+from utils.manuscript_model import describe_figure as _describe_figure  # noqa: F401
+from utils.math_render import (
+    MathParseError,
+    latex_to_markup,
+    latex_to_omml,
+    latex_to_text,
+    math_rows,
+    mathtext_source,
+)
+from utils.reference_styles import reference_runs, style_for_journal
 
 DEFAULT_PAPERS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
@@ -221,49 +261,6 @@ def _figure_entries(figures, captions) -> list[tuple[str | None, str]]:
     ]
 
 
-_FIG_STEM_PREFIX_RE = re.compile(
-    r"^(?:fig(?:ure)?|tab(?:le)?)(?:[\s_-]*\d+[a-z]?)?(?:[\s_-]+|$)", re.IGNORECASE
-)
-
-
-def _describe_figure(path) -> str:
-    """Human-readable description derived from a figure file name.
-
-    ``outputs/figures/fig_1_model_comparison.png`` -> ``"Model comparison"``.
-    """
-    if not path:
-        return ""
-    stem = os.path.splitext(os.path.basename(os.fspath(path)))[0]
-    stem = _FIG_STEM_PREFIX_RE.sub("", stem)
-    text = re.sub(r"\s+", " ", re.sub(r"[_-]+", " ", stem)).strip()
-    return text[:1].upper() + text[1:]
-
-
-_CAPTION_PREFIX_RE = re.compile(r"^(.*?\{n\}[^\w\s{]*\s*)")
-
-
-def _default_caption(style, number: int, desc: str = "") -> str:
-    """Build a caption from a guideline style such as ``"Fig. {n}. Description."``.
-
-    Guideline styles describe the caption *format*; the trailing example text
-    ("Description.", "Caption text in sentence case.") must not leak into the
-    manuscript, so only the label prefix up to ``{n}`` and its punctuation is
-    kept.  An explicit ``{desc}`` placeholder is honoured when present.
-    """
-    style = _as_text(style) or "Fig. {n}. {desc}"
-    if "{n}" not in style:
-        style = "Fig. {n}. {desc}"
-    if "{desc}" in style:
-        return style.replace("{n}", str(number)).replace("{desc}", desc).strip()
-    match = _CAPTION_PREFIX_RE.match(style)
-    prefix = match.group(1).replace("{n}", str(number))
-    if not desc:
-        return prefix.rstrip().rstrip("—–-:").rstrip()
-    if style.rstrip().endswith(".") and not desc.endswith((".", "?", "!")):
-        desc += "."
-    return prefix + desc
-
-
 def _safe_stem(title, fallback: str = "paper", max_len: int = 50) -> str:
     """Filesystem-safe file stem derived from *title* (never empty)."""
     safe = re.sub(r"[^\w\s-]", "", _as_text(title))[:max_len].strip()
@@ -271,9 +268,15 @@ def _safe_stem(title, fallback: str = "paper", max_len: int = 50) -> str:
     return safe or fallback
 
 
-def _output_stem(paper_content: dict, journal_key: str) -> str:
-    """``<safe title>_<canonical journal key>`` used for every output file."""
-    return f"{_safe_stem(paper_content.get('title'))}_{resolve_journal_key(journal_key)}"
+def _output_stem(paper_content: dict, journal_key: str, ascii_only: bool = False) -> str:
+    """``<safe title>_<canonical journal key>`` used for every output file.
+
+    A short hash of the full title is added when the readable part loses
+    information (long or non-Latin titles), so different papers never
+    overwrite each other's files (:func:`utils.manuscript_model.output_stem`).
+    """
+    title = plain_text(_as_text(paper_content.get("title")))
+    return output_stem(title, resolve_journal_key(journal_key), ascii_only)
 
 
 def _resolve_output_dir(output_dir, default: str | None = None) -> str:
@@ -408,29 +411,40 @@ def _all_headings(sections: list[dict]):
         yield from _all_headings(subs)
 
 
+def _walk_sections(sections: list[dict], level: int = 1):
+    """Yield ``(level, heading, content)`` for every section at any depth."""
+    for sec in sections:
+        heading, content, subs = _section_parts(sec)
+        yield level, heading, content
+        yield from _walk_sections(subs, level + 1)
+
+
 class _HeadingNumberer:
-    """Produce ``"1."``, ``"1.1."``, ``"1.1.1."`` labels for numbered journals.
+    """Produce ``"1."``, ``"1.1."``, ``"1.1.1."``, ... labels for numbered journals.
 
     Numbering is disabled when the author already numbered any heading, and
     back-matter headings (Acknowledgements, Appendix, ...) and their children
-    stay unnumbered.
+    stay unnumbered.  Up to :attr:`DEPTH` levels are numbered.
     """
+
+    DEPTH = 6
 
     def __init__(self, enabled: bool, sections: list[dict] = ()):
         self.enabled = enabled and not any(_has_heading_number(h) for h in _all_headings(sections))
-        self._counters = [0, 0, 0]
-        self._active = [False, False, False]
+        self._counters = [0] * self.DEPTH
+        self._active = [False] * self.DEPTH
 
     def label(self, level: int, text: str) -> str:
-        idx = min(max(level, 1), 3) - 1
+        depth = self.DEPTH
+        idx = min(max(level, 1), depth) - 1
         if not self.enabled or not text:
             return text
         if _is_unnumbered_heading(text) or (idx > 0 and not self._active[idx - 1]):
-            self._active[idx:] = [False] * (3 - idx)
+            self._active[idx:] = [False] * (depth - idx)
             return text
         self._counters[idx] += 1
         self._active[idx] = True
-        for j in range(idx + 1, 3):
+        for j in range(idx + 1, depth):
             self._counters[j] = 0
             self._active[j] = False
         return ".".join(str(c) for c in self._counters[: idx + 1]) + ". " + text
@@ -589,6 +603,48 @@ def _document_layout(guideline: dict) -> dict:
     }
 
 
+def _labels(layout: dict, korean: bool = False) -> dict:
+    """Heading labels: the guideline's spelling, or Korean for Korean manuscripts."""
+    labels = {**ENGLISH_LABELS, **layout["labels"]}
+    if korean:
+        labels.update(KOREAN_LABELS)
+    return labels
+
+
+#: A reference that already starts with a list label ("[3] ", "3. ", "3) ").
+_REFERENCE_LABEL_RE = re.compile(r"^\s*(?:\[\d+\]|\d+[.)])\s")
+
+
+def _reference_label_format(journal_key) -> str | None:
+    """List label format ("[{n}] ", "{n}. ") of a numbered reference style, else None."""
+    try:
+        spec = style_for_journal(journal_key)
+    except (UnknownJournalError, ValueError):
+        return None
+    return spec.label if spec.numbered and spec.label else None
+
+
+def _block_plain_text(block) -> str:
+    """Plain text of a body block (for citation scanning)."""
+    if block.kind == "para":
+        items = [block.inlines]
+    elif block.kind == "list":
+        items = block.items
+    else:
+        return ""
+    return " ".join("".join(i.text for i in inl if i.kind == "text") for inl in items)
+
+
+def _check_figure_files(fig_entries, journal_key) -> None:
+    """Warn about figure files that break the journal artwork rules."""
+    from utils.figure_utils import FigureSpecWarning, check_figure_file
+
+    for path, _caption in fig_entries:
+        if path and os.path.isfile(path):
+            for issue in check_figure_file(path, journal_key):
+                warnings.warn(issue, FigureSpecWarning, stacklevel=3)
+
+
 def _parse_margin(margin_str) -> float:
     """Return margin in inches parsed from a guideline margin string."""
     s = _as_text(margin_str).lower()
@@ -654,83 +710,387 @@ def _set_spacing(paragraph, formatting: dict) -> None:
     )
 
 
+class _WordContext:
+    """Rendering state shared by the body helpers of one export."""
+
+    def __init__(
+        self, formatting: dict, numbers: EquationNumbers | None = None, equations="native"
+    ):
+        self.formatting = formatting
+        self.numbers = numbers or EquationNumbers()
+        self.equations = equations
+        self.justified = _as_text(formatting.get("text_alignment")).lower().startswith("justif")
+        indent = formatting.get("paragraph_indent")
+        self.indent_in = (
+            _parse_margin(indent) if indent and "first" in _as_text(indent).lower() else 0
+        )
+        self.text_width_in = 6.5
+        self.warned: set = set()
+
+
+def _style_plain_font(style, formatting: dict, size: float, bold, italic) -> None:
+    """Give a built-in style the manuscript font, black, without theme fonts."""
+    font = style.font
+    font.name = formatting["font"]
+    font.size = Pt(size)
+    font.bold = bold
+    font.italic = italic
+    font.color.rgb = RGBColor(0, 0, 0)
+    rfonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+    for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+        rfonts.attrib.pop(qn(attr), None)
+    rfonts.set(qn("w:eastAsia"), KOREAN_FONT)
+
+
+def _setup_styles(doc, formatting: dict, rules: dict) -> None:
+    """Normal, Title and Heading 1-4 styles following the guideline.
+
+    Headings use Word's built-in Heading styles (navigation pane, outline view,
+    table of contents) restyled to the manuscript font and the guideline's
+    bold/italic rules.
+    """
+    size = _font_size(formatting)
+    spacing = _line_spacing_value(formatting.get("line_spacing", "double"))
+    normal = doc.styles["Normal"]
+    normal.font.name = formatting["font"]
+    normal.font.size = Pt(size)
+    normal.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), KOREAN_FONT)
+    specs = {
+        "Title": (size + 2, True, False),
+        "Heading 1": (size, True, False),
+        "Heading 2": (size, rules["l2_bold"], rules["l2_italic"]),
+        "Heading 3": (size, rules["l3_bold"], rules["l3_italic"]),
+        "Heading 4": (size, False, True),
+    }
+    for name, (sz, bold, italic) in specs.items():
+        style = doc.styles[name]
+        _style_plain_font(style, formatting, sz, bold, italic)
+        pf = style.paragraph_format
+        pf.line_spacing = spacing
+        pf.space_before = Pt(12 if name in ("Heading 1", "Title") else 6)
+        pf.space_after = Pt(0 if name != "Title" else 6)
+        ppr = style.element.pPr
+        if ppr is not None:
+            for tag in ("w:pBdr",):
+                child = ppr.find(qn(tag))
+                if child is not None:
+                    ppr.remove(child)
+    doc.styles["Title"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+
+def _upper_inlines(inlines):
+    return [Inline(i.kind, i.text.upper(), i.style) if i.kind == "text" else i for i in inlines]
+
+
+def _add_heading(doc, text: str, formatting: dict, level: int, rules: dict, ctx=None):
+    """Heading paragraph in Word's ``Heading n`` style (n = 1-4)."""
+    level = min(max(level, 1), 4)
+    para = doc.add_paragraph(style=f"Heading {level}")
+    para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    inlines = parse_inline(text)
+    if level == 1 and rules.get("upper", True):
+        inlines = _upper_inlines(inlines)
+    bold, italic = {
+        1: (True, False),
+        2: (rules.get("l2_bold", True), rules.get("l2_italic", False)),
+        3: (rules.get("l3_bold", False), rules.get("l3_italic", True)),
+        4: (False, True),
+    }[level]
+    _add_inlines(para, inlines, formatting, ctx, bold=bold, italic=italic)
+    _set_spacing(para, formatting)
+    return para
+
+
 def _add_heading_l1(doc, text: str, formatting: dict, upper: bool = True) -> None:
     """Level-1 heading: bold, left-aligned, ALL CAPS when *upper*."""
-    para = doc.add_paragraph()
-    para.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    run = para.add_run(text.upper() if upper else text)
-    run.bold = True
-    _apply_font(run, formatting)
-    _set_spacing(para, formatting)
+    _add_heading(doc, text, formatting, 1, {"upper": upper})
 
 
 def _add_heading_l2(doc, text: str, formatting: dict, bold: bool = True, italic: bool = False):
     """Level-2 subsection heading: Title Case, bold (default), left-aligned."""
-    para = doc.add_paragraph()
-    para.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    run = para.add_run(text)
-    run.bold = bold
-    run.italic = italic
-    _apply_font(run, formatting)
-    _set_spacing(para, formatting)
+    _add_heading(doc, text, formatting, 2, {"l2_bold": bold, "l2_italic": italic})
 
 
 def _add_heading_l3(doc, text: str, formatting: dict, bold: bool = False, italic: bool = True):
     """Level-3 subsection heading: Sentence case, italic (default), left-aligned."""
-    para = doc.add_paragraph()
-    para.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    run = para.add_run(text)
-    run.bold = bold
-    run.italic = italic
+    _add_heading(doc, text, formatting, 3, {"l3_bold": bold, "l3_italic": italic})
+
+
+def _omml_element(latex: str, size: float, display: bool = False):
+    element = parse_xml(latex_to_omml(latex, display=display))
+    for rpr in element.iter(qn("w:rPr")):
+        sz = OxmlElement("w:sz")
+        sz.set(qn("w:val"), str(int(round(size * 2))))
+        rpr.append(sz)
+    return element
+
+
+def _readable_math(latex: str) -> str:
+    return latex_to_text(latex)
+
+
+def _ref_text(item, ctx) -> str:
+    number = ctx.numbers.lookup(item.text) if ctx is not None else None
+    if number is None:
+        if ctx is not None and item.text not in ctx.warned:
+            ctx.warned.add(item.text)
+            warnings.warn(f"Reference to unknown equation label {item.text!r}", stacklevel=4)
+        return "(?)" if item.kind == "eqref" else "?"
+    return f"({number})" if item.kind == "eqref" else str(number)
+
+
+def _add_inlines(para, inlines, formatting: dict, ctx=None, bold=None, italic=None, size=None):
+    """Append inline pieces as runs (text) and native OMML equations (math)."""
+    size = size or _font_size(formatting)
+    for item in inlines:
+        if item.kind == "math":
+            if getattr(ctx, "equations", "native") == "native":
+                try:
+                    para._p.append(_omml_element(item.text, size))
+                    continue
+                except MathParseError:
+                    pass
+            _add_math_runs(para, item.text, formatting, size, item.style)
+            continue
+        elif item.kind in ("eqref", "ref"):
+            text, style = _ref_text(item, ctx), item.style
+        else:
+            text, style = item.text, item.style
+        run = para.add_run(text)
+        _apply_font(run, formatting)
+        run.font.size = Pt(size)
+        if bold or "b" in style:
+            run.bold = True
+        elif bold is False:
+            run.bold = False
+        if italic or "i" in style:
+            run.italic = True
+        elif italic is False:
+            run.italic = False
+        if "sup" in style:
+            run.font.superscript = True
+        if "sub" in style:
+            run.font.subscript = True
+
+
+_MARKUP_TOKEN_RE = re.compile(r"<(/?)(i|b|sub|super)>|([^<]+)")
+
+
+def _add_math_runs(para, latex: str, formatting: dict, size: float, style=frozenset()) -> None:
+    """Inline math as text runs: italic variables, real sub/superscripts."""
+    try:
+        markup = latex_to_markup(latex)
+    except MathParseError:
+        markup = _xml_escape(_readable_math(latex))
+    active: list[str] = []
+    for closing, tag, text in _MARKUP_TOKEN_RE.findall(markup):
+        if tag:
+            if closing and tag in active:
+                active.remove(tag)
+            elif not closing:
+                active.append(tag)
+            continue
+        text = text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        run = para.add_run(text)
+        _apply_font(run, formatting)
+        run.font.size = Pt(size)
+        run.italic = "i" in active or None
+        run.bold = "b" in active or "b" in style or None
+        if "sub" in active:
+            run.font.subscript = True
+        elif "super" in active:
+            run.font.superscript = True
+
+
+def _png_width_px(data: bytes) -> int:
+    return struct.unpack(">I", data[16:20])[0]
+
+
+def _fill_display_math(para, latex: str, formatting: dict, mode: str = "native") -> None:
+    """Display equation in *para*: native OMML, else a mathtext image, else text.
+
+    *mode* "image" skips OMML, "text" writes readable Unicode text only.
+    """
+    size = _font_size(formatting)
+    if mode == "native":
+        try:
+            para._p.append(_omml_element(latex, size, display=True))
+            return
+        except MathParseError:
+            pass
+    if mode in ("native", "image"):
+        try:
+            images = [
+                render_equation_image(mathtext_source(row), fontsize=size, dpi=600, fontset="stix")
+                for row in math_rows(latex)
+            ]
+            for i, data in enumerate(images):
+                run = para.add_run()
+                if i:
+                    run.add_break()
+                run.add_picture(BytesIO(data), width=Inches(_png_width_px(data) / 600))
+            return
+        except Exception:  # mathtext cannot parse it either: readable text
+            pass
+    run = para.add_run(_readable_math(latex))
     _apply_font(run, formatting)
+
+
+def _add_equation(doc, block: Block, formatting: dict, ctx) -> None:
+    """Centered display equation; numbered ones get a right-aligned "(n)"."""
+    if block.number is None:
+        para = doc.add_paragraph()
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _fill_display_math(para, block.latex, formatting, getattr(ctx, "equations", "native"))
+        return
+    width = ctx.text_width_in if ctx is not None else 6.5
+    side = 0.7
+    table = doc.add_table(rows=1, cols=3)
+    table.autofit = False
+    _set_borders(table, dict.fromkeys(("top", "left", "bottom", "right", "insideH", "insideV"), 0))
+    widths = (side, max(1.0, width - 2 * side), side)
+    for cell, w in zip(table.rows[0].cells, widths, strict=True):
+        cell.width = Inches(w)
+        cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    middle = table.rows[0].cells[1].paragraphs[0]
+    middle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _fill_display_math(middle, block.latex, formatting, getattr(ctx, "equations", "native"))
+    number = table.rows[0].cells[2].paragraphs[0]
+    number.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    _apply_font(number.add_run(f"({block.number})"), formatting)
+
+
+def _new_list_numbering(doc, start: int):
+    """A fresh numbering instance of the "List Number" style restarting at *start*."""
+    try:
+        style_ppr = doc.styles["List Number"].element.pPr
+        base_id = style_ppr.numPr.numId.val
+        numbering = doc.part.numbering_part.numbering_definitions._numbering
+        abstract_id = numbering.num_having_numId(base_id).abstractNumId.val
+        num = numbering.add_num(abstract_id)
+        num.add_lvlOverride(ilvl=0).add_startOverride(start)
+        return num.numId
+    except Exception:  # pragma: no cover - template without list numbering
+        return None
+
+
+def _add_list(doc, block: Block, formatting: dict, ctx) -> None:
+    style = "List Number" if block.ordered else "List Bullet"
+    num_id = _new_list_numbering(doc, block.start) if block.ordered else None
+    for item in block.items:
+        para = doc.add_paragraph(style=style)
+        if num_id is not None:
+            num_pr = para._p.get_or_add_pPr().get_or_add_numPr()
+            num_pr.get_or_add_ilvl().val = 0
+            num_pr.get_or_add_numId().val = num_id
+        _add_inlines(para, item, formatting, ctx)
+        _set_spacing(para, formatting)
+        if ctx is not None and ctx.justified:
+            para.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+
+
+def _add_paragraph(doc, block: Block, formatting: dict, ctx) -> None:
+    para = doc.add_paragraph()
+    _add_inlines(para, block.inlines, formatting, ctx)
     _set_spacing(para, formatting)
+    if ctx is not None and ctx.justified:
+        para.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if ctx is not None and ctx.indent_in and not block.continuation:
+        para.paragraph_format.first_line_indent = Inches(ctx.indent_in)
+
+
+def _add_blocks(doc, text, formatting: dict, ctx, numbered: bool = True, after_block=None):
+    """Render body text: paragraphs, lists and display equations."""
+    for block in parse_blocks(_as_text(text, "\n\n"), ctx.numbers if numbered else None):
+        if block.kind == "para":
+            _add_paragraph(doc, block, formatting, ctx)
+        elif block.kind == "list":
+            _add_list(doc, block, formatting, ctx)
+        else:
+            _add_equation(doc, block, formatting, ctx)
+        if after_block is not None:
+            after_block(block)
 
 
 def _add_body_text(doc, text: str, formatting: dict) -> None:
-    """Add one or more body paragraphs, splitting on blank lines."""
-    justified = _as_text(formatting.get("text_alignment")).lower().startswith("justif")
-    indent = formatting.get("paragraph_indent")
-    indent_in = _parse_margin(indent) if indent and "first" in _as_text(indent).lower() else 0
-    for chunk in re.split(r"\n\s*\n", _as_text(text, "\n\n")):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        para = doc.add_paragraph()
-        run = para.add_run(chunk)
-        _apply_font(run, formatting)
-        _set_spacing(para, formatting)
-        if justified:
-            para.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        if indent_in:
-            para.paragraph_format.first_line_indent = Inches(indent_in)
+    """Add body text (paragraphs, lists, unnumbered equations) to *doc*."""
+    _add_blocks(doc, text, formatting, _WordContext(formatting), numbered=False)
 
 
-def _set_borders(table, values: dict) -> None:
+_TBL_BORDER_SUCCESSORS = (
+    "w:shd",
+    "w:tblLayout",
+    "w:tblCellMar",
+    "w:tblLook",
+    "w:tblCaption",
+    "w:tblDescription",
+    "w:tblPrChange",
+)
+_TC_BORDER_SUCCESSORS = (
+    "w:shd",
+    "w:noWrap",
+    "w:tcMar",
+    "w:textDirection",
+    "w:tcFitText",
+    "w:vAlign",
+    "w:hideMark",
+)
+
+
+def _insert_in_order(parent, child, successors) -> None:
+    """Insert *child* before the first existing successor (ECMA-376 order)."""
+    for tag in successors:
+        anchor = parent.find(qn(tag))
+        if anchor is not None:
+            anchor.addprevious(child)
+            return
+    parent.append(child)
+
+
+def _border(element, name: str, on: bool, size: int = 4) -> None:
+    b = element.find(qn(f"w:{name}"))
+    if b is None:
+        b = OxmlElement(f"w:{name}")
+        element.append(b)
+    if on:
+        b.set(qn("w:val"), "single")
+        b.set(qn("w:sz"), str(size))
+        b.set(qn("w:space"), "0")
+        b.set(qn("w:color"), "000000")
+    else:
+        b.set(qn("w:val"), "nil")
+
+
+def _set_borders(table, values: dict, size: int = 4) -> None:
     tbl_xml = table._tbl
     tbl_pr = tbl_xml.tblPr if tbl_xml.tblPr is not None else tbl_xml._add_tblPr()
     borders = tbl_pr.find(qn("w:tblBorders"))
     if borders is None:
         borders = OxmlElement("w:tblBorders")
-        tbl_pr.append(borders)
+        _insert_in_order(tbl_pr, borders, _TBL_BORDER_SUCCESSORS)
     for name in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        b = borders.find(qn(f"w:{name}"))
-        if b is None:
-            b = OxmlElement(f"w:{name}")
-            borders.append(b)
-        if values[name]:
-            b.set(qn("w:val"), "single")
-            b.set(qn("w:sz"), "4")
-            b.set(qn("w:color"), "000000")
-        else:
-            b.set(qn("w:val"), "none")
+        _border(borders, name, bool(values[name]), size)
 
 
-def _table_no_vertical_borders(table) -> None:
-    """Remove vertical rules from *table* (horizontal-only style)."""
+def _cell_bottom_border(cell, size: int = 4) -> None:
+    tc_pr = cell._tc.get_or_add_tcPr()
+    borders = tc_pr.find(qn("w:tcBorders"))
+    if borders is None:
+        borders = OxmlElement("w:tcBorders")
+        _insert_in_order(tc_pr, borders, _TC_BORDER_SUCCESSORS)
+    _border(borders, "bottom", True, size)
+
+
+def _table_no_vertical_borders(table, header: bool = False) -> None:
+    """Horizontal rules only: top, below the header row and bottom (booktabs)."""
     _set_borders(
         table,
-        {"top": 1, "bottom": 1, "insideH": 1, "left": 0, "right": 0, "insideV": 0},
+        {"top": 1, "bottom": 1, "insideH": 0, "left": 0, "right": 0, "insideV": 0},
+        size=8,
     )
+    if header and table.rows:
+        for cell in table.rows[0].cells:
+            _cell_bottom_border(cell)
 
 
 def _table_full_borders(table) -> None:
@@ -738,52 +1098,72 @@ def _table_full_borders(table) -> None:
     _set_borders(table, dict.fromkeys(("top", "left", "bottom", "right", "insideH", "insideV"), 1))
 
 
-def _write_cell(cell, text: str, formatting: dict, bold: bool = False, size_delta: float = -2):
+def _write_cell(cell, text: str, formatting: dict, bold: bool = False, size_delta=-2, ctx=None):
     cell.text = ""
     p = cell.paragraphs[0]
-    run = p.add_run(text)
-    run.bold = bold
-    _apply_font(run, formatting)
-    run.font.size = Pt(_font_size(formatting) + size_delta)
+    _add_inlines(
+        p,
+        parse_inline(text),
+        formatting,
+        ctx,
+        bold=bold or None,
+        size=_font_size(formatting) + size_delta,
+    )
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
+def _add_caption(doc, text: str, formatting: dict, ctx=None, bold: bool = False) -> None:
+    para = doc.add_paragraph()
+    _add_inlines(para, parse_inline(text), formatting, ctx, bold=bold or None)
+    _set_spacing(para, formatting)
+
+
 def _insert_table(
-    doc, tbl_info: dict, formatting: dict, no_vertical: bool, number: int = 0, caption_style=None
+    doc,
+    tbl_info: dict,
+    formatting: dict,
+    no_vertical: bool,
+    number: int = 0,
+    caption_style=None,
+    ctx=None,
+    caption_below: bool = False,
 ) -> None:
     """Render one table dict (caption above, data, optional border style)."""
     caption, headers, rows = _table_parts(tbl_info)
-    if not caption and number:
-        caption = _default_caption(caption_style or "Table {n}. {desc}", number)
+    caption = float_caption("table", caption_style, number or 1, caption) if number else caption
 
-    cap_para = doc.add_paragraph()
-    cap_run = cap_para.add_run(caption)
-    cap_run.bold = True
-    _apply_font(cap_run, formatting)
-    cap_run.font.size = Pt(_font_size(formatting) - 1)
-    _set_spacing(cap_para, formatting)
+    def add_caption():
+        cap_para = doc.add_paragraph()
+        _add_inlines(
+            cap_para,
+            parse_inline(caption),
+            formatting,
+            ctx,
+            bold=True,
+            size=_font_size(formatting) - 1,
+        )
+        _set_spacing(cap_para, formatting)
 
-    if not headers and not rows:
-        return
-
-    n_cols = len(headers) if headers else len(rows[0])
-    table = doc.add_table(rows=(1 if headers else 0) + len(rows), cols=n_cols)
-    table.style = "Table Grid"
-
-    offset = 0
-    if headers:
-        for j, header in enumerate(headers):
-            _write_cell(table.rows[0].cells[j], header, formatting, bold=True)
-        offset = 1
-    for i, row in enumerate(rows):
-        for j, val in enumerate(row):
-            _write_cell(table.rows[i + offset].cells[j], val, formatting)
-
-    if no_vertical:
-        _table_no_vertical_borders(table)
-    else:
-        _table_full_borders(table)
-
+    if not caption_below:
+        add_caption()
+    if headers or rows:
+        n_cols = len(headers) if headers else len(rows[0])
+        table = doc.add_table(rows=(1 if headers else 0) + len(rows), cols=n_cols)
+        table.style = "Table Grid"
+        offset = 0
+        if headers:
+            for j, header in enumerate(headers):
+                _write_cell(table.rows[0].cells[j], header, formatting, bold=True, ctx=ctx)
+            offset = 1
+        for i, row in enumerate(rows):
+            for j, val in enumerate(row):
+                _write_cell(table.rows[i + offset].cells[j], val, formatting, ctx=ctx)
+        if no_vertical:
+            _table_no_vertical_borders(table, header=bool(headers))
+        else:
+            _table_full_borders(table)
+    if caption_below:
+        add_caption()
     doc.add_paragraph()  # spacing after table
 
 
@@ -835,11 +1215,69 @@ def _picture_width(path: str, max_w: float, max_h: float):
     return Inches(width)
 
 
-def _add_caption(doc, text: str, formatting: dict) -> None:
+def _add_author_block(doc, block, formatting: dict, letters: bool, korean: bool, ctx) -> None:
+    """Author line with affiliation markers, affiliations, corresponding author, ORCID."""
+    size = _font_size(formatting)
+    if block.structured:
+        para = doc.add_paragraph()
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        for i, author in enumerate(block.authors):
+            if i:
+                _apply_font(para.add_run(", "), formatting)
+            _apply_font(para.add_run(author.name), formatting)
+            marks = block.author_markers(author, letters)
+            if marks:
+                sup = para.add_run(marks)
+                _apply_font(sup, formatting)
+                sup.font.superscript = True
+        _set_spacing(para, formatting)
+    elif block.plain:
+        para = doc.add_paragraph()
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _apply_font(para.add_run(block.plain), formatting)
+        _set_spacing(para, formatting)
+    for idx, affiliation in enumerate(block.affiliations, 1):
+        para = doc.add_paragraph()
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if block.show_affiliation_markers():
+            sup = para.add_run(block.marker(idx, letters))
+            _apply_font(sup, formatting)
+            sup.font.superscript = True
+        run = para.add_run(affiliation)
+        _apply_font(run, formatting)
+        run.italic = True
+        run.font.size = Pt(size - 1)
+    for note in (corresponding_note(block, korean), orcid_note(block)):
+        if note:
+            para = doc.add_paragraph()
+            run = para.add_run(note)
+            _apply_font(run, formatting)
+            run.font.size = Pt(size - 1)
+
+
+def _labelled_line(doc, label: str, text: str, formatting: dict, ctx) -> None:
     para = doc.add_paragraph()
-    run = para.add_run(text)
-    _apply_font(run, formatting)
+    lab = para.add_run(f"{label}: ")
+    lab.bold = True
+    _apply_font(lab, formatting)
+    _add_inlines(para, parse_inline(text), formatting, ctx)
     _set_spacing(para, formatting)
+
+
+def _set_core_properties(doc, title: str, authors: str, keywords: str, guideline, korean):
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+    props = doc.core_properties
+    props.title = title[:255]
+    props.author = authors[:255]
+    props.last_modified_by = authors[:255]
+    props.keywords = keywords[:255]
+    props.subject = _as_text(guideline.get("journal_name") or guideline.get("name"))[:255]
+    props.comments = ""
+    props.category = "Manuscript"
+    props.created = now
+    props.modified = now
+    props.revision = 1
+    props.language = "ko-KR" if korean else "en-US"
 
 
 # ---------------------------------------------------------------------------
@@ -852,6 +1290,7 @@ def generate_word(
     journal_key: str,
     figures: list = None,
     output_dir: str = None,
+    equations: str = "native",
 ) -> str:
     """Generate a Word .docx file from *paper_content* following the journal guidelines.
 
@@ -864,16 +1303,29 @@ def generate_word(
         credit_statement / author_contributions, funding and ai_declaration
         (see :data:`_STATEMENT_KEYS` for accepted aliases).  Every key is optional;
         ``keywords``/``authors`` may be lists, ``references``/``highlights`` a
-        newline-separated string.
+        newline-separated string.  ``authors`` may also be a list of dicts with
+        ``name``, ``affiliations``, ``email``, ``orcid`` and ``corresponding``.
+        Korean manuscripts may add ``title_en``, ``authors_en``,
+        ``abstract_en`` and ``keywords_en`` (English front matter).  Body text
+        supports the light markup of :mod:`utils.body_text` (lists, equations,
+        ``*italic*``, ``**bold**``, ``^{sup}``, ``_{sub}``).
     journal_key:
         Key matching a file in guidelines/ (e.g. "asce_jse", "eng_structures");
         aliases accepted by :func:`utils.guidelines.resolve_journal_key` work too.
     figures:
         Optional list of paths to figure image files.  Missing or unreadable
         files are replaced by a visible placeholder; their captions are kept.
+        Files that break the journal artwork rules (format, resolution) raise a
+        :class:`utils.figure_utils.FigureSpecWarning`.
     output_dir:
         Directory in which to save the .docx file.  Defaults to
         outputs/papers/ inside the project root.
+    equations:
+        How LaTeX math is written: ``"native"`` (default) -- editable Word
+        equations (OMML), numbered "(n)" at the right margin, with a rendered
+        image for constructs outside the supported subset; ``"image"`` --
+        display equations as images, inline math as Unicode text (for word
+        processors without equation support); ``"text"`` -- Unicode text only.
 
     Returns
     -------
@@ -886,6 +1338,8 @@ def generate_word(
         If *journal_key* does not match any guideline.
     """
     paper_content = _check_content(paper_content)
+    if equations not in ("native", "image", "text"):
+        raise ValueError(f"equations must be 'native', 'image' or 'text', not {equations!r}")
     guideline = load_guideline(journal_key)
     output_dir = _resolve_output_dir(output_dir, DEFAULT_PAPERS_DIR)
 
@@ -895,11 +1349,14 @@ def generate_word(
     features = _journal_features(guideline, journal_key)
     rules = _heading_rules(guideline)
     layout = _document_layout(guideline)
-    labels = layout["labels"]
-    upper = rules["upper"]
+    placement = float_rules(guideline)
+    front = front_matter(paper_content)
+    korean = front["korean"]
+    labels = _labels(layout, korean)
+    letters = features["is_elsevier"]
 
-    # Determine table border style from guideline
     no_vertical_borders = "no vertical" in _as_text(fig_config.get("table_rules")).lower()
+    table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
 
     # ------------------------------------------------------------------
     # Document setup
@@ -930,82 +1387,109 @@ def generate_word(
     if formatting.get("page_numbers"):
         _add_page_number_footer(section, formatting)
 
-    # Global Normal style
-    normal_style = doc.styles["Normal"]
-    normal_style.font.name = formatting["font"]
-    normal_style.font.size = Pt(_font_size(formatting))
+    _setup_styles(doc, formatting, rules)
 
     sections = _as_sections(paper_content.get("sections"))
     numberer = _HeadingNumberer(rules["numbered"], sections)
+    numbers = EquationNumbers()
+    for _level, _heading, content in _walk_sections(sections):
+        numbers.scan(content)
+    ctx = _WordContext(formatting, numbers, equations)
+    ctx.text_width_in = usable_w
+
+    def heading(text, level=1):
+        return _add_heading(doc, text, formatting, level, rules, ctx)
 
     # ------------------------------------------------------------------
     # Highlights (Elsevier-specific) — before title
     # ------------------------------------------------------------------
     highlights = _highlight_items(paper_content.get("highlights"))
     if features["highlights"] and highlights:
-        _add_heading_l1(doc, "Highlights", formatting, upper)
+        heading(labels["highlights"])
         for bullet in highlights:
             para = doc.add_paragraph(style="List Bullet")
-            run = para.add_run(bullet)
-            _apply_font(run, formatting)
+            _add_inlines(para, parse_inline(bullet), formatting, ctx)
             _set_spacing(para, formatting)
         doc.add_paragraph()
 
     # ------------------------------------------------------------------
-    # Title and authors
+    # Title page: title, authors, affiliations, corresponding author
     # ------------------------------------------------------------------
-    title_para = doc.add_paragraph()
+    title_text = _as_text(front["title"]).strip() or "Untitled"
+    title_para = doc.add_paragraph(style="Title")
     title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    title_run = title_para.add_run(_as_text(paper_content.get("title")).strip() or "Untitled")
-    title_run.bold = True
-    _apply_font(title_run, formatting)
-    title_run.font.size = Pt(_font_size(formatting) + 2)
+    _add_inlines(
+        title_para,
+        parse_inline(title_text),
+        formatting,
+        ctx,
+        bold=True,
+        size=_font_size(formatting) + 2,
+    )
     _set_spacing(title_para, formatting)
 
-    authors = _as_text(paper_content.get("authors"), ", ").strip()
-    if authors:
-        authors_para = doc.add_paragraph()
-        authors_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        authors_run = authors_para.add_run(authors)
-        _apply_font(authors_run, formatting)
-        _set_spacing(authors_para, formatting)
+    authors = author_block(paper_content.get("authors"), paper_content.get("affiliations"))
+    _add_author_block(doc, authors, formatting, letters, korean, ctx)
 
     # ------------------------------------------------------------------
-    # Abstract, keywords, practical applications (ASCE)
+    # Abstract, keywords, English front matter, practical applications (ASCE)
     # ------------------------------------------------------------------
-    abstract = _as_text(paper_content.get("abstract"), "\n\n")
+    abstract = _as_text(front["abstract"], "\n\n")
     if abstract.strip():
         doc.add_paragraph()
-        _add_heading_l1(doc, "Abstract", formatting, upper)
-        _add_body_text(doc, abstract, formatting)
+        heading(labels["abstract"])
+        _add_blocks(doc, abstract, formatting, ctx, numbered=False)
 
-    keywords = _as_text(paper_content.get("keywords"), "; ").strip()
+    keywords = _as_text(front["keywords"], "; ").strip()
     if keywords:
-        kw_para = doc.add_paragraph()
-        kw_label = kw_para.add_run("Keywords: ")
-        kw_label.bold = True
-        _apply_font(kw_label, formatting)
-        kw_text = kw_para.add_run(keywords)
-        _apply_font(kw_text, formatting)
-        _set_spacing(kw_para, formatting)
+        _labelled_line(doc, labels["keywords"], keywords, formatting, ctx)
+
+    english = front["english"]
+    if english:
+        doc.add_paragraph()
+        en_title = _as_text(english["title"]).strip()
+        if en_title:
+            para = doc.add_paragraph()
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            _add_inlines(
+                para,
+                parse_inline(en_title),
+                formatting,
+                ctx,
+                bold=True,
+                size=_font_size(formatting) + 1,
+            )
+            _set_spacing(para, formatting)
+        en_authors = author_block(english["authors"])
+        if en_authors.names_text():
+            para = doc.add_paragraph()
+            para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            _apply_font(para.add_run(en_authors.names_text()), formatting)
+        en_abstract = _as_text(english["abstract"], "\n\n")
+        if en_abstract.strip():
+            heading(ENGLISH_LABELS["abstract"])
+            _add_blocks(doc, en_abstract, formatting, ctx, numbered=False)
+        en_keywords = _as_text(english["keywords"], "; ").strip()
+        if en_keywords:
+            _labelled_line(doc, ENGLISH_LABELS["keywords"], en_keywords, formatting, ctx)
 
     practical = _as_text(paper_content.get("practical_applications"), "\n\n")
     if features["practical_applications"] and practical.strip():
         doc.add_paragraph()
-        _add_heading_l1(doc, "Practical Applications", formatting, upper)
-        _add_body_text(doc, practical, formatting)
+        heading(labels["practical_applications"])
+        _add_blocks(doc, practical, formatting, ctx, numbered=False)
 
     notation = _notation_entries(paper_content.get("notation"))
 
     def add_notation():
         doc.add_paragraph()
-        _add_heading_l1(doc, labels["notation"], formatting, upper)
+        heading(labels["notation"])
         tbl = doc.add_table(rows=len(notation), cols=2)
         tbl.style = "Table Grid"
         for i, (symbol, definition) in enumerate(notation):
             for cell, text in zip(tbl.rows[i].cells, (symbol, definition), strict=True):
                 cell.text = ""
-                _apply_font(cell.paragraphs[0].add_run(text), formatting)
+                _add_inlines(cell.paragraphs[0], parse_inline(text), formatting, ctx)
         if no_vertical_borders:
             _table_no_vertical_borders(tbl)
         doc.add_paragraph()
@@ -1014,102 +1498,126 @@ def generate_word(
         add_notation()
 
     # ------------------------------------------------------------------
-    # Body sections (with subsection support)
+    # Floats (tables and figures) and their placement
     # ------------------------------------------------------------------
-    for sec in sections:
-        heading_text, body_text, subsections = _section_parts(sec)
+    tables_data = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
+    _check_figure_files(fig_entries, journal_key)
+    references = _as_items(paper_content.get("references"))
+    at_end = layout["floats_at_end"]
+    placed = set()
+    cap_style = fig_config.get("figure_caption_style", "Fig. {n}. {desc}")
+    max_w = max(1.0, min(5.5, usable_w))
+    max_h = max(1.0, usable_h - 1.5)
 
-        doc.add_paragraph()
+    def figure_caption(n):
+        fig_path, custom_caption = fig_entries[n - 1]
+        return float_caption("figure", cap_style, n, custom_caption, fig_path)
+
+    def render_table(n):
+        _insert_table(
+            doc,
+            tables_data[n - 1],
+            formatting,
+            no_vertical_borders,
+            number=n,
+            caption_style=fig_config.get("table_caption_style"),
+            ctx=ctx,
+            caption_below=table_caption_below,
+        )
+
+    def render_figure(n):
+        fig_path, _custom = fig_entries[n - 1]
+        if fig_path:
+            fig_para = doc.add_paragraph()
+            fig_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            name = os.path.basename(fig_path)
+            if os.path.isfile(fig_path):
+                try:
+                    width = _picture_width(fig_path, max_w, max_h)
+                    fig_para.add_run().add_picture(fig_path, width=width)
+                except Exception:
+                    fig_para.add_run(f"[Figure {n}: {name} could not be embedded]")
+            else:
+                fig_para.add_run(f"[Figure {n}: {name} not found]")
+            _set_spacing(fig_para, formatting)
+        _add_caption(doc, figure_caption(n), formatting, ctx)
+
+    def place_cited(block):
+        if not placement["near_citation"]:
+            return
+        text = _block_plain_text(block)
+        for kind, n in cited_floats(text):
+            if (kind, n) in placed:
+                continue
+            if kind == "table" and 1 <= n <= len(tables_data):
+                placed.add((kind, n))
+                render_table(n)
+            elif kind == "figure" and 1 <= n <= len(fig_entries):
+                placed.add((kind, n))
+                render_figure(n)
+
+    # ------------------------------------------------------------------
+    # Body sections (any nesting depth)
+    # ------------------------------------------------------------------
+    for level, heading_text, body_text in _walk_sections(sections):
+        if level == 1:
+            doc.add_paragraph()
         if heading_text:
-            _add_heading_l1(doc, numberer.label(1, heading_text), formatting, upper)
+            heading(numberer.label(level, heading_text), level)
         if body_text.strip():
-            _add_body_text(doc, body_text, formatting)
-
-        for subsec in subsections:
-            sub_heading, sub_content, sub_subsections = _section_parts(subsec)
-            if sub_heading:
-                _add_heading_l2(
-                    doc,
-                    numberer.label(2, sub_heading),
-                    formatting,
-                    bold=rules["l2_bold"],
-                    italic=rules["l2_italic"],
-                )
-            if sub_content.strip():
-                _add_body_text(doc, sub_content, formatting)
-
-            for subsubsec in sub_subsections:
-                h3, c3, _ = _section_parts(subsubsec)
-                if h3:
-                    _add_heading_l3(
-                        doc,
-                        numberer.label(3, h3),
-                        formatting,
-                        bold=rules["l3_bold"],
-                        italic=rules["l3_italic"],
-                    )
-                if c3.strip():
-                    _add_body_text(doc, c3, formatting)
+            _add_blocks(doc, body_text, formatting, ctx, after_block=place_cited)
 
     # ------------------------------------------------------------------
     # Back matter, in the order the journal guideline lists it
     # ------------------------------------------------------------------
-    tables_data = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
-    fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
-    references = _as_items(paper_content.get("references"))
-    at_end = layout["floats_at_end"]
-
     def add_tables():
+        remaining = [n for n in range(1, len(tables_data) + 1) if ("table", n) not in placed]
+        if not remaining:
+            return
         if at_end:
             doc.add_page_break()
-            _add_heading_l1(doc, labels["tables"], formatting, upper)
-        for n, tbl_info in enumerate(tables_data, 1):
-            _insert_table(
-                doc,
-                tbl_info,
-                formatting,
-                no_vertical_borders,
-                number=n,
-                caption_style=fig_config.get("table_caption_style"),
-            )
+            heading(labels["tables"])
+        for i, n in enumerate(remaining):
+            if at_end and placement["separate_pages"] and i:
+                doc.add_page_break()
+            render_table(n)
 
     def add_figures():
+        remaining = [n for n in range(1, len(fig_entries) + 1) if ("figure", n) not in placed]
+        if not remaining:
+            return
+        if at_end and placement["caption_list"]:
+            doc.add_page_break()
+            heading(labels["figure_captions"])
+            for n in range(1, len(fig_entries) + 1):
+                _add_caption(doc, figure_caption(n), formatting, ctx)
         if at_end:
             doc.add_page_break()
-            _add_heading_l1(doc, labels["figures"], formatting, upper)
-        cap_style = fig_config.get("figure_caption_style", "Fig. {n}. {desc}")
-        max_w = max(1.0, min(5.5, usable_w))
-        max_h = max(1.0, usable_h - 1.5)
-        for n, (fig_path, custom_caption) in enumerate(fig_entries, 1):
-            if fig_path:
-                fig_para = doc.add_paragraph()
-                fig_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                name = os.path.basename(fig_path)
-                if os.path.isfile(fig_path):
-                    try:
-                        width = _picture_width(fig_path, max_w, max_h)
-                        fig_para.add_run().add_picture(fig_path, width=width)
-                    except Exception:
-                        fig_para.add_run(f"[Figure {n}: {name} could not be embedded]")
-                else:
-                    fig_para.add_run(f"[Figure {n}: {name} not found]")
-                _set_spacing(fig_para, formatting)
-            caption = custom_caption or _default_caption(cap_style, n, _describe_figure(fig_path))
-            _add_caption(doc, caption, formatting)
+            heading(labels["figures"])
+        for i, n in enumerate(remaining):
+            if at_end and placement["separate_pages"] and i:
+                doc.add_page_break()
+            render_figure(n)
 
     def add_statement(block):
         def render():
             doc.add_paragraph()
-            _add_heading_l1(doc, labels[block], formatting, upper)
-            _add_body_text(doc, statements[block], formatting)
+            heading(labels[block])
+            _add_blocks(doc, statements[block], formatting, ctx, numbered=False)
 
         return render
 
     def add_references():
         doc.add_page_break()
-        _add_heading_l1(doc, labels["references"], formatting, upper)
-        for ref in references:
+        heading(labels["references"])
+        label_format = _reference_label_format(journal_key)
+        for n, ref in enumerate(references, 1):
             ref_para = doc.add_paragraph()
+            ref_para.paragraph_format.left_indent = Inches(0.4)
+            ref_para.paragraph_format.first_line_indent = Inches(-0.4)
+            if label_format and not _REFERENCE_LABEL_RE.match(ref):
+                _apply_font(ref_para.add_run(label_format.format(n=n)), formatting)
             # *italic*/**bold** markup and the journal's italic journal names become
             # real formatting; raw asterisks never reach the document.
             for chunk, style in reference_runs(ref, journal_key):
@@ -1135,8 +1643,16 @@ def generate_word(
             render()
 
     # ------------------------------------------------------------------
-    # Save
+    # Metadata and save
     # ------------------------------------------------------------------
+    _set_core_properties(
+        doc,
+        plain_text(title_text),
+        authors.names_text(),
+        plain_text(keywords),
+        guideline,
+        korean,
+    )
     output_path = os.path.join(output_dir, f"{_output_stem(paper_content, journal_key)}.docx")
     doc.save(output_path)
     return output_path

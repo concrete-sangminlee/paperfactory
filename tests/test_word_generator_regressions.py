@@ -5,6 +5,7 @@ previous implementation.
 """
 
 import os
+import re
 
 import pytest
 from docx import Document
@@ -341,7 +342,10 @@ def test_long_unsafe_title_is_sanitised(tmp_path):
     path = generate_word({**BASE, "title": title}, "jweia", output_dir=str(tmp_path))
     name = os.path.basename(path)
     stem = name[: -len("_jweia.docx")]
-    assert len(stem) <= 50
+    # The readable part is cut at 50 characters; a hash of the full title keeps
+    # truncated titles from colliding (sec-02).
+    readable, digest = stem.rsplit("_", 1)
+    assert len(readable) <= 50 and re.fullmatch(r"[0-9a-f]{6}", digest)
     assert not set('/\\:*?"<>|') & set(name)
 
 
