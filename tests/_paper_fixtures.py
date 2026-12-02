@@ -9,6 +9,7 @@ from the final reference/figure/table counts so that overrides stay consistent.
 from __future__ import annotations
 
 import datetime
+import os
 import re
 
 #: Distinct surnames for author-date fixture references (one per entry).
@@ -17,6 +18,60 @@ SURNAMES = (
     "Jones", "King", "Lewis", "Moore", "Nelson", "Owens", "Parker", "Quinn", "Reed",
     "Scott", "Turner", "Upton", "Vance", "Walker", "Young", "Zimmer",
 )  # fmt: skip
+
+#: Declarations and Step 4 records a complete manuscript carries (the journals'
+#: mandatory competing-interest and generative-AI declarations; >= 3 comparisons
+#: with prior studies and >= 3 limitations).  Fixture papers built from filler
+#: text spread these in so that they model a submittable paper.
+GATE_FIELDS = {
+    "conflict_of_interest": "The authors declare that they have no known competing interests.",
+    "ai_declaration": (
+        "During the preparation of this work the authors used PaperFactory (AI-assisted "
+        "writing). The authors reviewed and edited the content and take full responsibility."
+    ),
+    "comparisons": ["Comparison with study A.", "Comparison with study B.", "Comparison C."],
+    "limitations": ["Limitation one.", "Limitation two.", "Limitation three."],
+}
+
+
+def journal_references(journal: str, n: int = 19, year: int | None = None) -> list[str]:
+    """*n* single-author journal-article references rendered in *journal*'s own format.
+
+    Non-Elsevier journals require the exact entry format (``reference_format`` is a
+    critical check there), so fixtures that must pass every gate use these.
+    """
+    from utils.citation_converter import convert_style
+
+    year = year or datetime.date.today().year - 1
+    base = [
+        f"[{i + 1}] A.B. {SURNAMES[i]}, Wind pressure prediction study number {i + 1}, "
+        f"Eng. Struct. {200 + i} ({year}) {100000 + i}. "
+        f"https://doi.org/10.1016/j.engstruct.{year}.{100000 + i}"
+        for i in range(n)
+    ]
+    return convert_style(base, journal)
+
+
+def real_tables(n: int = 3) -> list[dict]:
+    """*n* filled tables (a header row and one data row each)."""
+    return [{"caption": f"Table {i + 1}.", "headers": ["A"], "rows": [["1"]]} for i in range(n)]
+
+
+def figure_files(directory, n: int = 7) -> list[str]:
+    """Create *n* small PNG figure files in *directory* and return their paths."""
+    import matplotlib.pyplot as plt
+
+    paths = []
+    for i in range(n):
+        path = os.path.join(str(directory), f"fig_{i + 1}.png")
+        if not os.path.exists(path):
+            fig, ax = plt.subplots(figsize=(1, 1))
+            ax.plot([0, 1], [0, i])
+            fig.savefig(path, dpi=20)
+            plt.close(fig)
+        paths.append(path)
+    return paths
+
 
 _AUTHOR_YEAR_RE = re.compile(r"^\s*([A-Z][\w'-]+),.*?\b((?:19|20)\d{2})[a-z]?\b")
 

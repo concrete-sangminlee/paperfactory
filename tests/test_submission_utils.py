@@ -1,6 +1,6 @@
 import datetime
 
-from _paper_fixtures import add_citations, author_date_references
+from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references
 
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 
@@ -14,14 +14,15 @@ def _make_paper():
 
 def _paper_base():
     return {
+        **GATE_FIELDS,
         "title": "ML Wind Pressure Prediction",
         "authors": "S.M. Lee, J.H. Kim",
         "abstract": " ".join(["word"] * 200),
         "keywords": "wind pressure; machine learning; prediction",
         "highlights": ["Highlight one here", "Highlight two here", "Highlight three here"],
         "sections": [
-            {"heading": "INTRODUCTION", "content": "Intro."},
-            {"heading": "CONCLUSIONS", "content": "Conclusions."},
+            {"heading": "INTRODUCTION", "content": " ".join(["intro"] * 3000)},
+            {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 3100)},
         ],
         "tables": [{"caption": f"Table {i}.", "headers": ["A"], "rows": [["1"]]} for i in range(4)],
         "references": [
@@ -35,20 +36,22 @@ def _paper_base():
 
 
 class TestSubmissionChecklist:
-    def test_valid_paper_ready(self):
-        result = submission_checklist(_make_paper(), "eng_structures", figures=["f"] * 7)
+    def test_valid_paper_ready(self, figs):
+        result = submission_checklist(_make_paper(), "eng_structures", figures=figs[:7])
         assert result["ready"] is True
 
-    def test_jweia_ready_without_graphical_abstract(self):
+    def test_jweia_ready_without_graphical_abstract(self, figs):
         # JWEIA encourages (does not require) a graphical abstract, and its references
         # are Elsevier Harvard (author-date).
         paper = add_citations({**_paper_base(), "references": author_date_references()})
-        result = submission_checklist(paper, "jweia", figures=["f"] * 7)
+        result = submission_checklist(paper, "jweia", figures=figs[:7])
         assert not any("Graphical abstract" in i["description"] for i in result["items"])
         assert result["ready"] is True
-        numbered = submission_checklist(_make_paper(), "jweia", figures=["f"] * 7)
+        # A numbered list in an author-date journal is flagged, as advisory: Elsevier
+        # accepts any consistent style at first submission ("Your Paper Your Way").
+        numbered = submission_checklist(_make_paper(), "jweia", figures=figs[:7])
         style = next(i for i in numbered["items"] if "Reference list style" in i["description"])
-        assert style["passed"] is False and numbered["ready"] is False
+        assert style["passed"] is False and style["required"] is False
 
     def test_missing_highlights_not_ready(self):
         paper = _make_paper()

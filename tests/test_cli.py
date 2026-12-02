@@ -115,9 +115,9 @@ class TestPaperCommands:
         )
         comments = [c["comment"] for c in json.loads(out)["comments"]]
         assert code == 0
-        assert any("Only 2 figures" in c for c in comments)
+        assert any(c.startswith("Figures: 2 (min: 6)") for c in comments)
         _, out2, _ = run(capsys, "review", "-p", SAMPLE, "-j", "jweia", "--json")
-        assert not any("Only 2 figures" in c["comment"] for c in json.loads(out2)["comments"])
+        assert not any("Figures: 2 " in c["comment"] for c in json.loads(out2)["comments"])
 
     def test_review_json(self, capsys):
         code, out, _ = run(capsys, "review", "-p", SAMPLE, "-j", "jweia", "--json")

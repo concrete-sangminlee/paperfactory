@@ -10,6 +10,7 @@ Examples::
     paperfactory check --paper paper.json --journal jweia [--strict] [--json]
     paperfactory check --run-id RUN_ID              # paper, figures and journal of a run
     paperfactory export --paper paper.json --journal jweia --format docx latex pdf
+    paperfactory finalize --run-id RUN_ID --online      # Step 5 gate, exports, report
     paperfactory revision init --paper paper.json --comments comments.json
     paperfactory journals [--json]
 
@@ -21,6 +22,7 @@ scripts and CI.  Output is always UTF-8, also when piped on Windows code pages.
 from __future__ import annotations
 
 import argparse
+import glob
 import io
 import json
 import os
@@ -138,13 +140,23 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _figure_list(value: str | None, warn_missing: bool = True) -> list | None:
-    """Comma-separated figure paths; a directory expands to the image files inside it."""
+def _figure_list(value, warn_missing: bool = True) -> list | None:
+    """Figure paths from ``--figures``: space- and/or comma-separated paths, shell
+    globs (``"outputs/figures/*.png"``) and folders (expanded to the image files
+    inside them)."""
     if not value:
         return None
+    if isinstance(value, str):
+        value = [value]
     figures = []
-    for item in (p.strip() for p in value.split(",")):
+    for item in (p.strip() for v in value for p in str(v).split(",")):
         if not item:
+            continue
+        if any(ch in item for ch in "*?[") and not os.path.exists(item):
+            matches = sorted(glob.glob(item))
+            if not matches:
+                figures.append(item)  # reported as missing below
+            figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
             continue
         if os.path.isdir(item):
             figures += sorted(
@@ -213,6 +225,8 @@ def _paper_context(args, journal_required: bool = True):
     figures = _figure_list(getattr(args, "figures", None))
     if figures is None and pipeline is not None and pipeline.state.figure_paths:
         figures = [str(p) for p in pipeline.state.figure_paths]
+    if figures is None and isinstance(paper, dict) and paper.get("figures"):
+        figures = _figure_list([str(p) for p in paper["figures"] if p])
     return paper, journal, figures, pipeline
 
 
@@ -487,12 +501,32 @@ def cmd_cover_letter(args) -> int:
     return EXIT_OK
 
 
-def cmd_export(args) -> int:
-    """Export a paper to Word, LaTeX and/or PDF."""
-    paper, journal, figures, pipeline = _paper_context(args)
-    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+def _export_blockers(paper: dict, figures) -> list[str]:
+    """Problems that would put template text or missing images into an export."""
+    from utils.quality_checker import find_placeholders, resolve_figures
+
+    problems = []
+    placeholders = find_placeholders(paper)
+    if placeholders:
+        problems.append(
+            "unfilled template placeholders / empty tables in: "
+            + ", ".join(placeholders[:8])
+            + (" ..." if len(placeholders) > 8 else "")
+        )
+    fig = resolve_figures(paper, figures)
+    if fig["source"] == "captions" and paper.get("figure_captions"):
+        problems.append(
+            "no figure files given (-f, the run's figure_paths or paper_content['figures']); "
+            "the export will contain no images"
+        )
+    elif fig["missing"]:
+        problems.append(f"figure file(s) not found: {', '.join(fig['missing'][:6])}")
+    return problems
+
+
+def _export(paper: dict, journal: str, figures, formats, output_dir) -> dict:
     outputs = {}
-    for fmt in dict.fromkeys(args.format):  # de-duplicate, keep order
+    for fmt in dict.fromkeys(formats):  # de-duplicate, keep order
         try:
             if fmt == "docx":
                 from utils.word_generator import generate_word
@@ -509,12 +543,163 @@ def cmd_export(args) -> int:
                 outputs["pdf"] = generate_pdf(paper, journal, figures, output_dir=output_dir)
         except (KeyError, TypeError, ValueError, OSError) as e:
             raise CLIError(f"{fmt} export failed: {type(e).__name__}: {e}") from None
+    return outputs
+
+
+def cmd_export(args) -> int:
+    """Export a paper to Word, LaTeX and/or PDF."""
+    paper, journal, figures, pipeline = _paper_context(args)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+    problems = _export_blockers(paper, figures)
+    if problems and args.strict:
+        lines = "\n".join(f"  - {p}" for p in problems)
+        raise CLIError(f"Export refused (--strict):\n{lines}")
+    for problem in problems:
+        _warn(problem)
+    outputs = _export(paper, journal, figures, args.format, output_dir)
     if args.json:
         _print_json(outputs)
     else:
         for kind, path in outputs.items():
             print(f"  {kind:<5} {path}")
     return EXIT_OK
+
+
+def cmd_finalize(args) -> int:
+    """Step 5 post-generation in one gated command (see CLAUDE.md Step 5).
+
+    Runs check_paper (+ Crossref with --online), the citation check, the
+    submission checklist and the simulated review.  When nothing blocks, it
+    exports the manuscript and writes the cover letter.  It always writes
+    submission_report.json/.md and exits 1 on any blocking issue.
+    """
+    from utils.ai_reviewer import review_paper
+    from utils.citation_check import check_citations
+    from utils.quality_checker import check_paper, critical_failures, resolve_figures
+    from utils.submission_utils import generate_cover_letter, submission_checklist
+
+    paper, journal, figures, pipeline = _paper_context(args)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+    if not output_dir:
+        from utils.word_generator import DEFAULT_PAPERS_DIR
+
+        output_dir = DEFAULT_PAPERS_DIR
+    output_dir = os.path.abspath(output_dir)
+
+    quality = check_paper(paper, journal, figures=figures, verify_references=args.online)
+    citations = check_citations(paper, journal, figures=figures)
+    checklist = submission_checklist(paper, journal, figures=figures, quality=quality)
+    review = review_paper(paper, journal, figures=figures, quality=quality)
+
+    failed = critical_failures(quality)
+    blocking = [f"check_paper [{c['name']}]: {c['message']}" for c in failed]
+    failed_names = {c["name"] for c in failed}
+    for item in checklist["items"]:
+        if item.get("required", True) and not item["passed"]:
+            if item.get("check") not in failed_names:
+                note = f" ({item['note']})" if item.get("note") else ""
+                blocking.append(f"checklist: {item['description']}{note}")
+    if resolve_figures(paper, figures)["source"] != "files":
+        blocking.append(
+            "figures: no figure files given (-f, the run's figure_paths or "
+            "paper_content['figures']); the manuscript would be exported without images"
+        )
+    if args.strict_review and review["major_issues"]:
+        blocking.append(f"review: {review['decision']} ({review['major_issues']} major issue(s))")
+
+    outputs = {}
+    if not blocking and not args.no_export:
+        outputs = _export(paper, journal, figures, args.format, output_dir)
+        letter = generate_cover_letter(
+            paper, journal, editor_name=args.editor, checklist=checklist, figures=figures
+        )
+        outputs["cover_letter"] = os.path.join(output_dir, "cover_letter.txt")
+        _write_text(outputs["cover_letter"], letter)
+
+    ready = not blocking
+    report = {
+        "ready": ready,
+        "journal": quality.get("journal"),
+        "journal_key": journal,
+        "online_reference_check": bool(args.online),
+        "blocking": blocking,
+        "quality": quality,
+        "citations": citations,
+        "checklist": checklist,
+        "review": review,
+        "outputs": outputs,
+    }
+    report_json = os.path.join(output_dir, "submission_report.json")
+    report_md = os.path.join(output_dir, "submission_report.md")
+    _write_json(report_json, report)
+    _write_text(report_md, _finalize_markdown(report))
+    report["report"] = {"json": report_json, "markdown": report_md}
+
+    completed = None
+    if ready and args.complete_step and pipeline is not None:
+        from pipeline.orchestrator import PipelineStep
+
+        if pipeline.state.current_step == PipelineStep.PAPER_WRITING:
+            pipeline.complete_step(
+                paper_content=paper, note=f"finalize: ready for {quality.get('journal')}"
+            )
+            completed = PipelineStep.PAPER_WRITING.value
+    report["completed_step"] = completed
+
+    if args.json:
+        _print_json(report)
+    else:
+        print(quality["summary"])
+        print(f"\nChecklist: {'ready' if checklist['ready'] else 'NOT ready'}")
+        print(f"Review: {review['decision']}")
+        if blocking:
+            print("\nBLOCKING (fix before submission):")
+            for line in blocking:
+                print(f"  - {line}")
+        for kind, path in outputs.items():
+            print(f"  {kind:<12} {path}")
+        if completed:
+            print(f"Pipeline step completed: {completed}")
+        print(f"\nReport: {report_md}")
+        print(f"Ready to submit: {'YES' if ready else 'NO'}")
+    return EXIT_OK if ready else EXIT_ERROR
+
+
+def _finalize_markdown(report: dict) -> str:
+    quality, checklist, review = report["quality"], report["checklist"], report["review"]
+    crossref = "yes" if report["online_reference_check"] else "not run (use --online)"
+    lines = [
+        f"# Submission report: {report.get('journal')}",
+        "",
+        f"**Ready to submit: {'YES' if report['ready'] else 'NO'}**",
+        "",
+        f"Quality score: {quality['score']}/100 ({'PASS' if quality['passed'] else 'FAIL'}); "
+        f"review: {review['decision']}; Crossref verification: {crossref}",
+        "",
+    ]
+    if report["blocking"]:
+        lines += ["## Blocking issues", ""] + [f"- {b}" for b in report["blocking"]] + [""]
+    lines += [
+        "## Quality checks",
+        "",
+        "| Check | Severity | Result | Message |",
+        "|---|---|---|---|",
+    ]
+    for c in quality["checks"]:
+        message = str(c["message"]).replace("|", "/")
+        result = "pass" if c["passed"] else "FAIL"
+        lines.append(f"| {c['name']} | {c['severity']} | {result} | {message} |")
+    lines += ["", "## Submission checklist", ""]
+    for item in checklist["items"]:
+        mark = "x" if item["passed"] else " "
+        kind = "" if item.get("required", True) else " (advisory)"
+        note = f": {item['note']}" if item.get("note") else ""
+        lines.append(f"- [{mark}] {item['description']}{kind}{note}")
+    lines += ["", "## Simulated review", "", f"Decision: {review['decision']}", ""]
+    lines += [f"- [{c['severity']}] ({c['section']}) {c['comment']}" for c in review["comments"]]
+    if report["outputs"]:
+        lines += ["", "## Files", ""] + [f"- {k}: {v}" for k, v in report["outputs"].items()]
+    return "\n".join(lines) + "\n"
 
 
 def cmd_reformat(args) -> int:
@@ -1000,11 +1185,24 @@ def _add_step_output_options(p) -> None:
     g.add_argument("--design", help="Step 2: research_design JSON object")
     g.add_argument("--code-outputs", help="Step 3: code_outputs JSON object")
     g.add_argument(
-        "--figures", "-f", help="Step 3: figure_paths (comma-separated files or a folder)"
+        "--figures",
+        "-f",
+        nargs="+",
+        help="Step 3: figure_paths (files, comma lists, globs or a folder)",
     )
     g.add_argument("--analysis", help="Step 4: analysis_results JSON object")
     g.add_argument("--paper", "-p", help="Step 5: paper_content JSON file")
     p.add_argument("--note", "-n", help="Note for this step (e.g. the user's approval)")
+
+
+def _add_figures_option(p) -> None:
+    p.add_argument(
+        "--figures",
+        "-f",
+        nargs="+",
+        help="Figure files: paths, comma lists, globs (quoted) or a folder "
+        "(default with -r: the run's figure_paths, else paper_content['figures'])",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1099,7 +1297,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Paper quality & submission
     p = add("check", cmd_check, "Quality check a paper", paper=True, journal=True, json_flag=True)
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 if any critical check fails")
     p.add_argument(
         "--verify-refs", action="store_true", help="Also verify every reference on Crossref"
@@ -1108,7 +1306,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = add(
         "review", cmd_review, "AI reviewer simulation", paper=True, journal=True, json_flag=True
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument(
         "--strict", action="store_true", help="Exit 1 unless the decision is accept/minor"
     )
@@ -1121,7 +1319,7 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 if not ready to submit")
 
     p = add(
@@ -1150,11 +1348,54 @@ def build_parser() -> argparse.ArgumentParser:
         default=["docx"],
         help="Output format(s) (default: docx)",
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument(
         "--output-dir",
         "-o",
         help="Output directory (default: the run folder with -r, else outputs/papers)",
+    )
+    p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Refuse to export when template placeholders remain or figure files are missing",
+    )
+
+    p = add(
+        "finalize",
+        cmd_finalize,
+        "Step 5 gate: check (+Crossref), citations, checklist, review, export, cover letter",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
+    _add_figures_option(p)
+    p.add_argument("--online", action="store_true", help="Also verify references on Crossref")
+    p.add_argument(
+        "--format",
+        nargs="+",
+        choices=["docx", "latex", "pdf"],
+        default=["docx"],
+        help="Export format(s) when every gate passes (default: docx)",
+    )
+    p.add_argument(
+        "--output-dir",
+        "-o",
+        help="Folder for the exports, cover_letter.txt and submission_report.json/.md "
+        "(default: the run folder with -r, else outputs/papers)",
+    )
+    p.add_argument("--editor", "-e", default="Editor-in-Chief", help="Editor name (cover letter)")
+    p.add_argument(
+        "--no-export", action="store_true", help="Run the gates and write the report only"
+    )
+    p.add_argument(
+        "--strict-review",
+        action="store_true",
+        help="Also block on major comments of the simulated review",
+    )
+    p.add_argument(
+        "--complete-step",
+        action="store_true",
+        help="With -r: mark Step 5 complete when everything passes (after the user's approval)",
     )
 
     p = add("reformat", cmd_reformat, "Reformat a paper for another journal", paper=True)
@@ -1199,7 +1440,7 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 on any critical issue")
 
     p = add("ref-from-doi", cmd_ref_from_doi, "Format reference(s) from DOI(s) via Crossref")

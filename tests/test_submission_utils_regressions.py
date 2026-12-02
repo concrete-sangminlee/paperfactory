@@ -3,7 +3,7 @@
 import copy
 
 import pytest
-from _paper_fixtures import add_citations, author_date_references
+from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references, real_tables
 
 from utils.guidelines import UnknownJournalError
 from utils.submission_utils import (
@@ -27,18 +27,19 @@ ELSEVIER_REFS = [
 
 def _paper(**overrides):
     base = {
+        **GATE_FIELDS,
         "title": "ML Wind Pressure Prediction",
         "authors": "S.M. Lee, J.H. Kim",
         "abstract": " ".join(["word"] * 200),
         "keywords": "wind pressure; machine learning; prediction",
         "highlights": ["Highlight one here", "Highlight two here", "Highlight three here"],
         "sections": [
-            {"heading": "INTRODUCTION", "content": "Intro."},
-            {"heading": "METHODOLOGY", "content": "Methods."},
-            {"heading": "RESULTS AND DISCUSSION", "content": "Results."},
-            {"heading": "CONCLUSIONS", "content": "Conclusions."},
+            {"heading": "INTRODUCTION", "content": " ".join(["intro"] * 1500)},
+            {"heading": "METHODOLOGY", "content": " ".join(["method"] * 1500)},
+            {"heading": "RESULTS AND DISCUSSION", "content": " ".join(["result"] * 2000)},
+            {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 1100)},
         ],
-        "tables": [{"caption": f"Table {i}."} for i in range(4)],
+        "tables": real_tables(4),
         "references": [
             f"[{i}] A. Author, Title {i}, J. Eng. {i} (2024) 1-10. https://doi.org/10.1000/test{i}"
             for i in range(1, 20)
@@ -46,7 +47,6 @@ def _paper(**overrides):
         "figure_captions": [f"Fig. {i}." for i in range(1, 8)],
         "data_availability": "Data available on request.",
         "acknowledgments": "Thanks.",
-        "graphical_abstract": "ga.png",
     }
     base.update(overrides)
     return add_citations(base)
@@ -96,7 +96,11 @@ class TestChecklistRobustness:
         )
 
     def test_empty_conflict_field_falls_back_to_acknowledgments(self):
-        paper = _paper(conflict_of_interest="")
+        # Only acknowledgment text that actually declares competing interests counts.
+        paper = _paper(
+            conflict_of_interest="",
+            acknowledgments="Thanks. The authors declare no competing interests.",
+        )
         assert _item(submission_checklist(paper, "jweia"), "Conflict of interest")["passed"]
 
 
@@ -130,33 +134,33 @@ class TestChecklistJournalAware:
             paper = _paper(references=refs) if refs else _paper()
             assert _item(submission_checklist(paper, "aci_sj"), "Reference list style") is None
 
-    def test_highlights_encouraged_journals_do_not_block_ready(self):
+    def test_highlights_encouraged_journals_do_not_block_ready(self, figs):
         # Computers & Structures, Cement and Concrete Composites, JBE: highlights encouraged.
         for key in ("comput_struct", "cem_con_comp", "jbe"):
-            result = submission_checklist(_paper(highlights=[]), key, figures=["f"] * 7)
+            result = submission_checklist(_paper(highlights=[]), key, figures=figs[:7])
             item = _item(result, "Highlights provided")
             assert item["passed"] is False and item["required"] is False
             assert result["ready"] is True, key
         # ...but they stay required where the guide says so.
-        result = submission_checklist(_paper(highlights=[]), "eng_structures", figures=["f"] * 7)
+        result = submission_checklist(_paper(highlights=[]), "eng_structures", figures=figs[:7])
         assert _item(result, "Highlights provided")["required"] is True
         assert result["ready"] is False
 
-    def test_duplicate_references_block_submission(self):
+    def test_duplicate_references_block_submission(self, figs):
         refs = _paper()["references"]
         refs[5] = refs[4].replace("[5]", "[6]")
-        result = submission_checklist(_paper(references=refs), "jweia", figures=["f"] * 7)
+        result = submission_checklist(_paper(references=refs), "jweia", figures=figs[:7])
         assert _item(result, "No duplicate references")["passed"] is False
         assert result["ready"] is False
 
-    def test_advisory_section_items_do_not_block_ready(self):
+    def test_advisory_section_items_do_not_block_ready(self, figs):
         paper = _paper(
             sections=[
-                {"heading": "INTRODUCTION", "content": ""},
-                {"heading": "CONCLUSIONS", "content": ""},
+                {"heading": "INTRODUCTION", "content": " ".join(["intro"] * 3000)},
+                {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 3100)},
             ]
         )
-        result = submission_checklist(paper, "struct_safety", figures=["f"] * 7)
+        result = submission_checklist(paper, "struct_safety", figures=figs[:7])
         advisory = [i for i in result["items"] if not i["required"]]
         assert any("Methodology" in i["description"] and not i["passed"] for i in advisory)
         assert result["ready"] is True
@@ -202,14 +206,24 @@ class TestCoverLetter:
         letter = generate_cover_letter(_paper(keywords="TPU database; wind tunnel"), "jweia")
         assert "wind tunnel" in letter
 
-    def test_no_graphical_abstract_claim_without_one(self):
+    def test_no_graphical_abstract_claim_without_one(self, figs):
         letter = generate_cover_letter(_paper(graphical_abstract=None), "jweia")
         assert "graphical abstract is provided" not in letter.lower()
-        letter = generate_cover_letter(_paper(), "jweia")
+        letter = generate_cover_letter(_paper(graphical_abstract=figs[0]), "jweia")
         assert "A graphical abstract is provided." in letter
 
+    @pytest.mark.parametrize("value", ["outputs/figures/does_not_exist.png", True, "ga.txt"])
+    def test_no_graphical_abstract_claim_for_missing_file(self, value):
+        # pipe-12: any truthy value used to be accepted and claimed in the letter.
+        paper = _paper(graphical_abstract=value)
+        letter = generate_cover_letter(paper, "jweia")
+        assert "graphical abstract is provided" not in letter.lower()
+        item = _item(submission_checklist(paper, "jweia"), "Graphical abstract prepared")
+        assert item["passed"] is False
+
     def test_editor_and_abstract_none(self):
-        letter = generate_cover_letter(_paper(abstract=None), "jweia", editor_name=None)
+        with pytest.warns(UserWarning, match="no abstract"):
+            letter = generate_cover_letter(_paper(abstract=None), "jweia", editor_name=None)
         assert letter.startswith("Dear Editor-in-Chief,")
 
     def test_alias_key_uses_full_journal_name(self):

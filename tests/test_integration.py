@@ -4,7 +4,7 @@ import datetime
 import os
 
 import pytest
-from _paper_fixtures import add_citations
+from _paper_fixtures import GATE_FIELDS, add_citations
 
 from pipeline.orchestrator import PaperPipeline
 from utils.ai_reviewer import review_paper
@@ -28,6 +28,7 @@ def _make_full_paper():
 
 def _full_paper_base():
     return {
+        **GATE_FIELDS,
         "title": "Integration Test: ML Wind Pressure Prediction",
         "authors": "A. Author, B. Author",
         "abstract": " ".join(
@@ -67,14 +68,13 @@ def _full_paper_base():
         "figure_captions": [f"Fig. {i}. Test figure." for i in range(1, 8)],
         "data_availability": "Data available on request.",
         "acknowledgments": "Thanks.",
-        "graphical_abstract": True,
     }
 
 
 class TestEndToEndPipeline:
     """Test the full pipeline from creation to output."""
 
-    def test_pipeline_to_word(self, tmp_path):
+    def test_pipeline_to_word(self, tmp_path, figs):
         """Pipeline → paper_content → Word output → quality check."""
         # Step 1: Create pipeline
         pipeline = PaperPipeline("ML wind pressure", "jweia")
@@ -96,7 +96,7 @@ class TestEndToEndPipeline:
         assert os.path.getsize(word_path) > 1000
 
         # Step 4: Quality check
-        result = check_paper(paper, "jweia", figures=["f"] * 7)
+        result = check_paper(paper, "jweia", figures=figs[:7])
         assert result["passed"] is True
 
     def test_pipeline_to_pdf(self, tmp_path):
@@ -123,26 +123,26 @@ class TestEndToEndPipeline:
 class TestWorkflowIntegration:
     """Test the full submission workflow."""
 
-    def test_quality_then_review_then_submit(self):
+    def test_quality_then_review_then_submit(self, figs):
         paper = _make_full_paper()
 
         # Quality check
-        quality = check_paper(paper, "jweia", figures=["f"] * 7)
+        quality = check_paper(paper, "jweia", figures=figs[:7])
         assert quality["passed"]
 
         # AI review
-        review = review_paper(paper, "jweia", figures=["f"] * 7)
+        review = review_paper(paper, "jweia", figures=figs[:7])
         assert review["total_issues"] >= 0
 
         # Submission checklist
-        checklist = submission_checklist(paper, "jweia", figures=["f"] * 7)
+        checklist = submission_checklist(paper, "jweia", figures=figs[:7])
         assert len(checklist["items"]) > 0
 
         # Cover letter
         letter = generate_cover_letter(paper, "jweia")
         assert "Integration Test" in letter
 
-    def test_reformat_and_recheck(self):
+    def test_reformat_and_recheck(self, figs):
         paper = _make_full_paper()
 
         # Reformat from JWEIA to Engineering Structures
@@ -150,7 +150,7 @@ class TestWorkflowIntegration:
         assert new_paper["_reformatted"]["to"] == "eng_structures"
 
         # Check quality for new journal
-        result = check_paper(new_paper, "eng_structures", figures=["f"] * 7)
+        result = check_paper(new_paper, "eng_structures", figures=figs[:7])
         assert result["score"] > 0
 
     def test_citation_conversion_roundtrip(self):
