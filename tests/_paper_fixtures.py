@@ -34,6 +34,24 @@ GATE_FIELDS = {
 }
 
 
+def journal_references(journal: str, n: int = 19, year: int | None = None) -> list[str]:
+    """*n* single-author journal-article references rendered in *journal*'s own format.
+
+    Non-Elsevier journals require the exact entry format (``reference_format`` is a
+    critical check there), so fixtures that must pass every gate use these.
+    """
+    from utils.citation_converter import convert_style
+
+    year = year or datetime.date.today().year - 1
+    base = [
+        f"[{i + 1}] A.B. {SURNAMES[i]}, Wind pressure prediction study number {i + 1}, "
+        f"Eng. Struct. {200 + i} ({year}) {100000 + i}. "
+        f"https://doi.org/10.1016/j.engstruct.{year}.{100000 + i}"
+        for i in range(n)
+    ]
+    return convert_style(base, journal)
+
+
 def real_tables(n: int = 3) -> list[dict]:
     """*n* filled tables (a header row and one data row each)."""
     return [{"caption": f"Table {i + 1}.", "headers": ["A"], "rows": [["1"]]} for i in range(n)]

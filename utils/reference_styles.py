@@ -1,0 +1,1092 @@
+"""Journal reference styles: render :class:`~utils.reference_model.Reference` records.
+
+Each journal guideline maps to one renderer (see :func:`style_for_journal`):
+
+* ``elsevier_with_titles`` (autom_constr, cem_con_comp, const_build_mat, jbe,
+  steel_comp_struct, thin_walled) --
+  ``[1] R. Volk, J. Stengel, Title, Autom. Constr. 38 (2014) 109–127.``
+* ``elsevier_vancouver`` (eng_structures, struct_safety, comput_struct) --
+  ``[1] Mangalathu S, Jeon J-S. Title. Eng Struct 2018;160:85–94.``
+* ``elsevier_harvard`` (jweia) --
+  ``Davenport, A.G., 1961. Title. Proc. Inst. Civ. Eng. 19, 449–472.``
+* ``apa`` (ksce_jce) --
+  ``Lee, J., & Kim, D.-G. (2026). Title. Journal, 30(6), Article 100503.``
+* ``asce`` (asce_jse) -- ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``
+* ``aci`` / ``aci_parenthetical`` (aci_sj) --
+  ``1. Bentz, E. C.; Vecchio, F. J.; and Collins, M. P., “Title,” ACI Structural
+  Journal, V. 103, No. 4, July-Aug. 2006, pp. 614-624. doi: 10.14359/16438``
+* ``wiley`` (eesd) --
+  ``1. Boore DM, Atkinson GM. Title. Earthquake Spectra 2008; 24(1):99-138.``
+* ``mdpi`` (buildings_mdpi) -- ``1. Zhou, Y.; Liu, X. Title. Buildings 2024, 14, 1604.``
+
+plus the three generic styles of :func:`utils.citation_converter.convert_style`
+(``numbered``, ``author_date``, ``apa_generic``).  Every renderer reproduces
+its guideline's own ``references.examples`` (see ``tests/test_reference_styles.py``).
+
+Renderers return ``(text, style)`` runs (:mod:`utils.rich_text`); the public
+functions return plain strings, or strings with ``*italic*``/``**bold**``
+markup when ``markup=True``.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, replace
+
+from utils.guidelines import UnknownJournalError
+from utils.journal_abbrev import abbreviate, expand
+from utils.reference_model import (
+    Author,
+    Reference,
+    parse_reference,
+)
+from utils.reference_utils import normalize_references, strip_numbering
+from utils.rich_text import Run, parse_markup, runs_to_markup, strip_markup
+
+__all__ = [
+    "STYLES",
+    "StyleSpec",
+    "details_text",
+    "format_reference",
+    "format_references",
+    "reference_runs",
+    "render",
+    "style_for_journal",
+]
+
+_EN = "–"
+_ORDINAL_WORDS = {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+}
+_ORDINAL_NAMES = {v: k for k, v in _ORDINAL_WORDS.items()}
+
+
+@dataclass(frozen=True)
+class StyleSpec:
+    """How one journal formats its reference list."""
+
+    renderer: str
+    name: str = ""
+    family: str = "numbered"  # "numbered" or "author_date"
+    label: str = "[{n}] "  # list label for numbered styles
+    journal_form: str = "asis"  # "iso", "iso_nodots", "full" or "asis"
+    include_issue: bool = True
+    max_authors: int | None = None  # more authors -> first N then "et al."
+    italic_journal: bool = False
+    page_dash: str = _EN
+
+    @property
+    def numbered(self) -> bool:
+        return self.family == "numbered"
+
+
+STYLES: dict[str, StyleSpec] = {
+    "elsevier_with_titles": StyleSpec(
+        "elsevier_with_titles", "Elsevier numbered with titles", journal_form="iso",
+        include_issue=False,
+    ),
+    "elsevier_vancouver": StyleSpec(
+        "elsevier_vancouver", "Elsevier Vancouver", journal_form="iso_nodots",
+        include_issue=False, max_authors=6,
+    ),
+    "elsevier_harvard": StyleSpec(
+        "elsevier_harvard", "Elsevier Harvard", family="author_date", label="",
+        journal_form="iso", include_issue=False,
+    ),
+    "apa": StyleSpec(
+        "apa", "APA 7th edition", family="author_date", label="", journal_form="full",
+        italic_journal=True,
+    ),
+    "asce": StyleSpec(
+        "asce", "ASCE author-date", family="author_date", label="", journal_form="iso",
+        italic_journal=True, page_dash="-",
+    ),
+    "aci": StyleSpec("aci", "ACI numbered", label="{n}. ", journal_form="full", page_dash="-"),
+    "aci_parenthetical": StyleSpec(
+        "aci_parenthetical", "ACI parenthetical", family="author_date", label="",
+        journal_form="full", page_dash="-",
+    ),
+    "wiley": StyleSpec(
+        "wiley", "Wiley numbered", label="{n}. ", italic_journal=True, page_dash="-"
+    ),
+    "mdpi": StyleSpec(
+        "mdpi", "MDPI numbered", label="{n}. ", journal_form="iso", include_issue=False,
+        italic_journal=True,
+    ),
+    # Generic styles of convert_style (kept byte-compatible with earlier releases).
+    "numbered": StyleSpec("numbered", "Generic numbered", page_dash="-"),
+    "author_date": StyleSpec(
+        "author_date", "Generic author-date", family="author_date", label="", page_dash="-"
+    ),
+    "apa_generic": StyleSpec(
+        "apa_generic", "Generic APA", family="author_date", label="", italic_journal=True,
+        page_dash="-",
+    ),
+}  # fmt: skip
+
+
+# ── Guideline -> style ───────────────────────────────────────────────────────
+
+
+def _style_from_guideline(guideline: dict, variant: str | None = None) -> StyleSpec:
+    from utils.guidelines import reference_style_family
+
+    refs = (guideline or {}).get("references") or {}
+    style_text = str(refs.get("style", ""))
+    low = style_text.lower()
+    rules = str(refs.get("formatting_rules", ""))
+    explicit = refs.get("renderer")
+    if explicit in STYLES:
+        key = explicit
+    elif "vancouver" in low and "elsevier" in low:
+        key = "elsevier_vancouver"
+    elif "harvard" in low and "elsevier" in low:
+        key = "elsevier_harvard"
+    elif "elsevier" in low:
+        key = "elsevier_with_titles"
+    elif "apa" in low:
+        key = "apa"
+    elif "asce" in low:
+        key = "asce"
+    elif low.startswith("aci") or "aci (" in low:
+        key = "aci_parenthetical" if variant == "parenthetical" else "aci"
+    elif "wiley" in low:
+        key = "wiley"
+    elif "mdpi" in low:
+        key = "mdpi"
+    else:
+        family = reference_style_family(style_text) or reference_style_family(refs.get("format"))
+        key = "author_date" if family == "author_date" else "numbered"
+    spec = STYLES[key]
+    changes: dict = {"name": style_text or spec.name}
+    m = re.search(r"(?:more than|up to)\s+(\d+)\s+authors", rules, re.IGNORECASE)
+    if m:
+        changes["max_authors"] = int(m.group(1))
+    if key == "elsevier_with_titles":
+        changes["include_issue"] = bool(re.search(r"\(Issue\)", rules))
+        changes["italic_journal"] = bool(re.search(r"journal names in italics", rules, re.I))
+    examples = [str(e) for e in refs.get("examples") or []]
+    if spec.numbered and examples:
+        if all(re.match(r"\d+\.\s", e) for e in examples):
+            changes["label"] = "{n}. "
+        elif all(re.match(r"\[\d+\]\s", e) for e in examples):
+            changes["label"] = "[{n}] "
+    return replace(spec, **changes)
+
+
+def style_for_journal(journal, variant: str | None = None) -> StyleSpec:
+    """The :class:`StyleSpec` of a journal key, a guideline dict or a renderer name.
+
+    *variant* ``"parenthetical"`` selects ACI's author-date option.
+    """
+    if isinstance(journal, StyleSpec):
+        return journal
+    if isinstance(journal, dict):
+        return _style_from_guideline(journal, variant)
+    key = str(journal or "").strip()
+    if key in STYLES:
+        return STYLES[key]
+    from utils.guidelines import load_guideline
+
+    return _style_from_guideline(load_guideline(key), variant)
+
+
+# ── Small helpers ────────────────────────────────────────────────────────────
+
+
+class _Out:
+    """Accumulates ``(text, style)`` runs."""
+
+    def __init__(self) -> None:
+        self.runs: list[Run] = []
+
+    def add(self, text: str, style: str = "") -> _Out:
+        if text:
+            if self.runs and self.runs[-1][1] == style:
+                self.runs[-1] = (self.runs[-1][0] + text, style)
+            else:
+                self.runs.append((text, style))
+        return self
+
+    @property
+    def text(self) -> str:
+        return "".join(t for t, _ in self.runs)
+
+    def ends_with(self, chars: str) -> bool:
+        return self.text.rstrip().endswith(tuple(chars))
+
+    def end(self, mark: str = ".") -> _Out:
+        """Terminate with *mark* unless the text already ends with . ? or !"""
+        if self.runs and not self.ends_with(".?!"):
+            self.add(mark)
+        return self
+
+
+def _sentence(text: str) -> str:
+    text = text.strip()
+    return text if text.endswith((".", "?", "!")) else text + "."
+
+
+def _pages(pages: str, dash: str) -> str:
+    return pages.replace("-", dash) if pages else ""
+
+
+def _minimal_pages(pages: str, dash: str) -> str:
+    """'105-112' -> '105–12' (Elsevier Vancouver minimal page ranges)."""
+    m = re.fullmatch(r"(\d+)-(\d+)", pages or "")
+    if not m:
+        return _pages(pages, dash)
+    first, last = m.groups()
+    if len(first) == len(last):
+        i = 0
+        while i < len(first) - 1 and first[i] == last[i]:
+            i += 1
+        last = last[i:]
+    return f"{first}{dash}{last}"
+
+
+def _journal(ref: Reference, form: str) -> str:
+    name = ref.container
+    if form == "iso":
+        return ref.journal_abbrev or abbreviate(name)
+    if form == "iso_nodots":
+        return abbreviate(ref.journal_abbrev or name, dots=False)
+    if form == "full":
+        return expand(name) if name else expand(ref.journal_abbrev)
+    return name
+
+
+def _edition_number(edition: str) -> int | None:
+    m = re.match(r"(\d+)", edition or "")
+    if m:
+        return int(m.group(1))
+    return _ORDINAL_WORDS.get((edition or "").lower())
+
+
+def _edition(edition: str, form: str) -> str:
+    """'fifth ed.' (word), '5th ed.' (ordinal), '5th edn' (wiley), 'fifth edition' (aci)."""
+    n = _edition_number(edition)
+    if not edition:
+        return ""
+    if form == "word":
+        return f"{_ORDINAL_NAMES.get(n, edition)} ed." if n else f"{edition} ed."
+    if form == "aci":
+        return f"{_ORDINAL_NAMES.get(n, edition)} edition" if n else f"{edition} edition"
+    suffix = "th"
+    if n and n % 100 not in (11, 12, 13):
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    ordinal = f"{n}{suffix}" if n else edition
+    return f"{ordinal} edn" if form == "wiley" else f"{ordinal} ed."
+
+
+def _authors(ref: Reference, spec: StyleSpec) -> tuple[list[Author], bool]:
+    authors = list(ref.authors)
+    et_al = ref.et_al
+    if spec.max_authors and len(authors) > spec.max_authors:
+        authors, et_al = authors[: spec.max_authors], True
+    return authors, et_al
+
+
+def _name(a: Author, fmt: str) -> str:
+    if a.literal or not a.family:
+        return a.literal or a.family
+    suffix = f" {a.suffix}" if a.suffix else ""
+    if fmt == "initials_first":  # J.M. Gimenez
+        return f"{a.initials()} {a.family}{suffix}".strip()
+    if fmt == "initials_first_spaced":  # J. M. Gimenez (ASCE)
+        return f"{a.initials(space=True)} {a.family}{suffix}".strip()
+    if fmt == "family_compact":  # Gimenez, J.M.
+        ini = a.initials()
+        return f"{a.family}, {ini}{suffix}" if ini else a.family
+    if fmt == "family_spaced":  # Gimenez, J. M.
+        ini = a.initials(space=True)
+        return f"{a.family}, {ini}{suffix}" if ini else a.family
+    if fmt == "vancouver":  # Gimenez JM
+        ini = a.initials(dots=False)
+        return f"{a.family}{suffix} {ini}".strip()
+    if fmt == "legacy_family":  # legacy author_date: Gimenez, J.M. (as written)
+        given = a.given if re.fullmatch(r"[^\s]*\.", a.given or "") else a.initials()
+        return f"{a.family}, {given}{suffix}" if given else a.family
+    raise ValueError(fmt)
+
+
+def _join(names: list[str], sep: str = ", ", last: str | None = None) -> str:
+    if last is None or len(names) < 2:
+        return sep.join(names)
+    return sep.join(names[:-1]) + last + names[-1]
+
+
+def _place_publisher(ref: Reference, order: str = "place_first") -> str:
+    if order == "place_first":
+        if ref.place and ref.publisher:
+            return f"{ref.place}: {ref.publisher}"
+    elif ref.place and ref.publisher:
+        return f"{ref.publisher}: {ref.place}"
+    return ref.publisher or ref.place
+
+
+def _report_number(ref: Reference) -> str:
+    """'TN-1' -> 'Report TN-1' for reports (a number that is already labelled is kept)."""
+    if ref.type == "report" and not re.match(
+        r"(?i)(?:report|rep\.|technical|tech\.|no\.)", ref.number
+    ):
+        return f"Report {ref.number}"
+    return ref.number
+
+
+def details_text(ref: Reference, with_year: bool = True, edition: str = "word") -> str:
+    """Comma-separated details of a non-article reference (Elsevier/generic order).
+
+    ``third ed., CRC Press, Boca Raton, 2018`` / ``in: C.D. Editor (Ed.), Book,
+    Publisher, City, 2011, pp. 1-10``.
+    """
+    parts = []
+    if ref.edition:
+        parts.append(_edition(ref.edition, edition))
+    if ref.editors or (ref.container and ref.type != "article"):
+        inner = []
+        if ref.editors:
+            eds = ", ".join(_name(a, "initials_first") for a in ref.editors)
+            inner.append(f"{eds} ({'Eds.' if len(ref.editors) > 1 else 'Ed.'})")
+        if ref.container:
+            inner.append(ref.container)
+        parts.append("in: " + ", ".join(inner))
+    if ref.note and ref.type == "thesis":
+        parts.append(ref.note)
+    if ref.number and ref.type != "standard":
+        parts.append(_report_number(ref))
+    if ref.volume and ref.type != "article":
+        parts.append(f"vol. {ref.volume}")
+    for value in (ref.publisher, ref.place):
+        if value:
+            parts.append(value)
+    if with_year and ref.year:
+        parts.append(ref.year + ref.year_suffix)
+    if ref.pages:
+        parts.append(f"pp. {ref.pages}")
+    if ref.extent:
+        parts.append(ref.extent.rstrip("."))
+    if ref.extra:
+        parts.append(ref.extra)
+    if ref.note and ref.type != "thesis":
+        parts.append(ref.note)
+    return ", ".join(p for p in parts if p)
+
+
+def _doi(out: _Out, ref: Reference, final_period: bool, prefix: str = " ") -> None:
+    link = ref.link
+    if link:
+        out.add(prefix + link)
+        if ref.accessed and not ref.doi:
+            out.add(f" (accessed {ref.accessed})")
+        if final_period:
+            out.add(".")
+
+
+def _unparsed(ref: Reference) -> list[Run]:
+    return parse_markup(strip_numbering(ref.raw))
+
+
+# ── Renderers ────────────────────────────────────────────────────────────────
+
+
+def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "initials_first") for a in authors]
+    head = ", ".join(names)
+    if et_al:  # "J. Tian et al." / "J. Tian, K.R. Gurley, et al."
+        head = (f"{head}, et al." if len(names) > 1 else f"{head} et al.") if head else "et al."
+    parts = []
+    if ref.type == "standard" and ref.number:  # "ASTM C1609/C1609M-19a, Title, ..."
+        parts.append(ref.number)
+    elif head:
+        parts.append(head)
+    title = ref.title
+    out.add(", ".join(parts))
+    if title:
+        out.add(", " if out.text else "").add(title)
+    year = ref.year + ref.year_suffix
+    if ref.type == "article" and ref.container:
+        out.add(", ")
+        out.add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        if ref.volume:
+            out.add(f" {ref.volume}")
+        if ref.issue and (spec.include_issue or generic):
+            out.add(f" ({ref.issue})")
+        if year:
+            out.add(f" ({year})")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if page:
+            out.add(f" {page}")
+        if ref.extra:
+            out.add(f", {ref.extra}")
+        if ref.note:  # "in press"
+            out.add(f", {ref.note.lower() if ref.note.lower() == 'in press' else ref.note}")
+    else:
+        details = details_text(ref, with_year=True)
+        if ref.pages:
+            details = details.replace(
+                f"pp. {ref.pages}", f"pp. {_pages(ref.pages, spec.page_dash)}"
+            )
+        if ref.type == "web" and ref.url and not ref.doi:
+            # Elsevier: "Cancer Research UK, Title. http://..., 2003 (accessed 13 March 2003)."
+            if ref.publisher:
+                out.add(f", {ref.publisher}")
+            out.end().add(f" {ref.url}")
+            if year:
+                out.add(f", {year}")
+            if ref.accessed:
+                out.add(f" (accessed {ref.accessed})")
+            return out.end().runs
+        if details:
+            out.add(", " + details)
+    out.end()
+    _doi(out, ref, final_period=not generic)
+    return out.runs
+
+
+def _r_elsevier_vancouver(ref: Reference, spec: StyleSpec) -> list[Run]:
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "vancouver") for a in authors]
+    if et_al:
+        names.append("et al")
+    if ref.type == "standard" and ref.number and not ref.authors:
+        names = [ref.number]
+    out.add(_sentence(", ".join(names)) if names else "")
+    if ref.title:
+        out.add(" " if out.text else "").add(_sentence(ref.title))
+    year = ref.year + ref.year_suffix
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        if year:
+            out.add(f" {year}")
+        vol = ref.volume
+        if spec.include_issue and ref.issue:
+            vol += f"({ref.issue})"
+        page = _minimal_pages(ref.pages, spec.page_dash) if ref.pages else ref.article_number
+        if vol:
+            out.add(f";{vol}")
+            if page:
+                out.add(f":{page}")
+        elif page:
+            out.add(f";{page}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            if ref.editors:
+                eds = ", ".join(_name(a, "vancouver") for a in ref.editors)
+                out.add(f" In: {eds}, {'editors' if len(ref.editors) > 1 else 'editor'}.")
+                out.add(f" {_sentence(ref.container)}")
+            else:
+                out.add(f" {_sentence(ref.container)}")
+        if ref.edition:
+            out.add(" " + _edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            out.runs[-1] = (out.runs[-1][0].rstrip(".") + f" [{ref.note}].", out.runs[-1][1])
+        if ref.number and ref.type != "standard":
+            out.add(f" {_sentence(ref.number)}")
+        pub = _place_publisher(ref)
+        tail = "; ".join(p for p in (pub, year) if p)
+        if tail:
+            out.add(f" {tail}")
+        if ref.pages:
+            out.add(f", p. {_minimal_pages(ref.pages, spec.page_dash)}")
+        out.end()
+    _doi(out, ref, final_period=True)
+    return out.runs
+
+
+def _year_text(ref: Reference) -> str:
+    return (ref.year + ref.year_suffix) if ref.year else "n.d."
+
+
+def _r_elsevier_harvard(ref: Reference, spec: StyleSpec) -> list[Run]:
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "family_compact") for a in authors]
+    if et_al:
+        names.append("et al.")
+    if ref.type == "standard" and not names:
+        names = [ref.publisher or ref.number]
+    head = ", ".join(n for n in names if n)
+    out.add(_sentence(f"{head}, {_year_text(ref)}" if head else _year_text(ref)))
+    if ref.title:
+        title = ref.title
+        if ref.type == "standard" and ref.number and ref.number not in names:
+            title = f"{title} ({ref.number})"
+        if ref.type in ("book", "report", "thesis", "standard", "web"):
+            out.add(" " + title)
+            if ref.edition:
+                out.add(", " + _edition(ref.edition, "word"))
+            out.end()
+        elif ref.type in ("chapter", "conference") and ref.container:
+            out.add(" " + title)
+        else:
+            out.add(" " + _sentence(title))
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        if ref.volume:
+            out.add(f" {ref.volume}")
+        if ref.issue and spec.include_issue:
+            out.add(f" ({ref.issue})")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if page:
+            out.add(f", {page}" if ref.volume else f" {page}")
+        out.end()
+    else:
+        bits = []
+        if ref.container and ref.type in ("chapter", "conference"):
+            inner = ""
+            if ref.editors:
+                eds = ", ".join(_name(a, "family_compact") for a in ref.editors)
+                inner = f"{eds} ({'Eds.' if len(ref.editors) > 1 else 'Ed.'}), "
+            out.add(f", in: {inner}{ref.container}.")
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.type not in ("standard",):
+            bits.append(ref.number)
+        pub = ", ".join(p for p in (ref.publisher, ref.place) if p)
+        if bits:
+            out.add(" " + _sentence(", ".join(bits)))
+        if pub:
+            out.add(" " + pub)
+        if ref.pages:
+            out.add(f", pp. {_pages(ref.pages, spec.page_dash)}")
+        if pub or ref.pages:
+            out.end()
+        if ref.type == "web" and ref.url and not ref.doi:
+            out.add(f" {ref.url}")
+            if ref.accessed:
+                out.add(f" (accessed {ref.accessed})")
+            return out.end().runs
+    _doi(out, ref, final_period=True)
+    return out.runs
+
+
+def _apa_names(ref: Reference) -> str:
+    authors = list(ref.authors)
+    names = [_name(a, "family_spaced") for a in authors]
+    if len(names) > 20:
+        return ", ".join(names[:19]) + ", . . . " + names[-1]
+    if ref.et_al:
+        return ", ".join(names) + ", et al."
+    if len(names) == 2:
+        return f"{names[0]}, & {names[1]}"
+    return _join(names, ", ", ", & ")
+
+
+def _r_apa(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
+    out = _Out()
+    if generic:
+        names = [_name(a, "family_spaced") for a in ref.authors]
+        head = ", ".join(names[:-1]) + ", & " + names[-1] if len(names) > 1 else "".join(names)
+        if ref.et_al:
+            head = f"{head}, et al." if head else "et al."
+    else:
+        head = _apa_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    if head and not generic:
+        head = _sentence(head)
+    out.add(head)
+    year = f"({_year_text(ref)})."
+    out.add(f" {year}" if head else year)
+    italic_title = ref.type in ("book", "report", "thesis", "standard", "web") and not generic
+    if ref.title:
+        if italic_title:
+            out.add(" ").add(ref.title, "i")
+            extras = []
+            if ref.edition:
+                extras.append(_edition(ref.edition, "ordinal"))
+            if ref.number and ref.type in ("report", "standard"):
+                extras.append(ref.number)
+            if extras:
+                out.add(f" ({', '.join(extras)})")
+            if ref.type == "thesis" and ref.note:
+                out.add(f" [{', '.join(p for p in (ref.note, ref.publisher) if p)}]")
+            out.end()
+        else:
+            out.add(" " + _sentence(ref.title))
+    if ref.type == "article" and ref.container:
+        journal = ref.container if generic else _journal(ref, spec.journal_form)
+        out.add(" ").add(journal, "i")
+        page = _pages(ref.pages, spec.page_dash)
+        if ref.volume:
+            out.add(", ").add(ref.volume, "i")
+            if ref.issue:
+                out.add(f"({ref.issue})")
+        elif ref.issue:
+            out.add(f", ({ref.issue})")
+        if page:
+            out.add(f", {page}")
+        elif ref.article_number:
+            out.add(f", {ref.article_number}" if generic else f", Article {ref.article_number}")
+        out.end()
+    elif generic:
+        details = details_text(ref, with_year=False)
+        if details:
+            out.add(" " + _sentence(details))
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            eds = ""
+            if ref.editors:
+                names = [_name(a, "initials_first_spaced") for a in ref.editors]
+                label = "Eds." if len(names) > 1 else "Ed."
+                eds = f"{_join(names, ', ', ', & ' if len(names) > 2 else ' & ')} ({label}), "
+            out.add(f" In {eds}").add(ref.container, "i")
+            if ref.pages:
+                out.add(f" (pp. {_pages(ref.pages, spec.page_dash)})")
+            out.add(".")
+        if ref.publisher and ref.type != "thesis":
+            out.add(" " + _sentence(ref.publisher))
+    if ref.extra and ref.type == "article":
+        out.add(" " + _sentence(ref.extra))
+    link = ref.link
+    if link:
+        out.add(" " + link)
+    return out.runs
+
+
+def _asce_names(ref: Reference) -> str:
+    authors = ref.authors
+    names = [
+        _name(a, "family_spaced" if i == 0 else "initials_first_spaced")
+        for i, a in enumerate(authors)
+    ]
+    if ref.et_al:
+        return ", ".join(names) + ", et al." if names else "et al."
+    if len(names) == 2:
+        return f"{names[0]}, and {names[1]}"
+    return _join(names, ", ", ", and ")
+
+
+def _r_asce(ref: Reference, spec: StyleSpec) -> list[Run]:
+    out = _Out()
+    head = _asce_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(_sentence(head) if head else "")
+    out.add((" " if head else "") + _sentence(_year_text(ref)))
+    quoted = ref.type in ("article", "chapter", "conference")
+    if ref.title:
+        if quoted:
+            title = ref.title if ref.title.endswith(("?", "!")) else ref.title + "."
+            out.add(f' "{title}"')
+        else:
+            out.add(" ").add(ref.title, "i")
+            out.end()
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        if ref.volume:
+            out.add(f", {ref.volume}")
+            if ref.issue:
+                out.add(f" ({ref.issue})")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if page:
+            out.add(f", {page}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            prefix = "In "
+            if ref.type == "conference" and not re.match(r"(?i)proc", ref.container):
+                prefix = "In Proc., "
+            out.add(" " + prefix).add(ref.container, "i")
+            if ref.editors:
+                eds = _join(
+                    [_name(a, "initials_first_spaced") for a in ref.editors], ", ", ", and "
+                )
+                out.add(f", edited by {eds}")
+            if ref.pages:
+                out.add(f", {_pages(ref.pages, spec.page_dash)}")
+            out.add(".")
+        if ref.edition:
+            out.add(" " + _edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            out.add(" " + _sentence(ref.note))
+        if ref.number and not (ref.type == "standard" and ref.number == head):
+            out.add(" " + _sentence(ref.number))
+        pub = _place_publisher(ref)
+        if pub:
+            out.add(" " + _sentence(pub))
+    _doi(out, ref, final_period=True)
+    return out.runs
+
+
+def _aci_names(ref: Reference) -> str:
+    names = [_name(a, "family_spaced") for a in ref.authors]
+    if ref.et_al:
+        return "; ".join(names) + ", et al." if names else "et al."
+    if len(names) == 2:
+        return f"{names[0]}, and {names[1]}"
+    return _join(names, "; ", "; and ")
+
+
+def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list[Run]:
+    out = _Out()
+    head = _aci_names(ref)
+    if ref.type == "standard" and ref.number and not ref.authors:
+        head = ref.number
+    out.add(head)
+    year = ref.year + ref.year_suffix
+    if parenthetical and year:
+        out.add(f", {year}")
+    if ref.title:  # ACI: "title in quotation marks" (all reference types)
+        out.add(", " if out.text else "").add(f"“{ref.title},”")
+    bits = []
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+        if ref.volume:
+            bits.append(f"V. {ref.volume}")
+        if ref.issue:
+            bits.append(f"No. {ref.issue}")
+        date = ref.month if parenthetical else " ".join(p for p in (ref.month, year) if p)
+        if date:
+            bits.append(date)
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        elif ref.article_number:
+            bits.append(f"Article No. {ref.article_number}")
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(ref.container)
+        if ref.edition:
+            bits.append(_edition(ref.edition, "aci"))
+        if ref.number and ref.type != "standard":
+            bits.append(ref.number)
+        bits += [p for p in (ref.publisher, ref.place) if p]
+        if year and not parenthetical:
+            bits.append(year)
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        if ref.extent:
+            bits.append(ref.extent.rstrip("."))
+    if bits:
+        out.add(" " + ", ".join(bits))
+    if out.text.endswith(",”"):  # nothing after the title
+        out.runs[-1] = (out.runs[-1][0][:-2] + ".”", out.runs[-1][1])
+    else:
+        out.end()
+    if ref.doi:
+        out.add(f" doi: {ref.doi}")
+    elif ref.url:
+        out.add(f" {ref.url}")
+    return out.runs
+
+
+def _r_wiley(ref: Reference, spec: StyleSpec) -> list[Run]:
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "vancouver") for a in authors]
+    if et_al:
+        names.append("et al")
+    if ref.type == "standard" and ref.number and not ref.authors:
+        names = [ref.number]
+    out.add(_sentence(", ".join(names)) if names else "")
+    book = ref.type in ("book", "report", "thesis", "standard")
+    if ref.title:
+        out.add(" " if out.text else "")
+        if book:
+            out.add(ref.title, "i")
+            if ref.edition:
+                out.add(f" ({_edition(ref.edition, 'wiley')})")
+            out.end()
+        else:
+            out.add(_sentence(ref.title))
+    year = ref.year + ref.year_suffix
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        if year:
+            out.add(f" {year}")
+        vol = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if vol:
+            out.add(f"; {vol}")
+            if page:
+                out.add(f":{page}")
+        elif page:
+            out.add(f"; {page}")
+        out.end()
+    else:
+        bits = []
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(("In " if ref.editors else "") + ref.container)
+        if ref.number and ref.type != "standard":
+            bits.append(ref.number)
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.type in ("chapter", "conference"):
+            bits += [p for p in (ref.publisher, ref.place) if p]
+        else:
+            pub = _place_publisher(ref, "publisher_first")
+            if pub:
+                bits.append(pub)
+        if year:
+            bits.append(year)
+        text = ", ".join(bits)
+        if ref.pages:
+            text += f"; {_pages(ref.pages, spec.page_dash)}"
+        if text:
+            out.add(" " + _sentence(text))
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
+def _r_mdpi(ref: Reference, spec: StyleSpec) -> list[Run]:
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "family_compact") for a in authors]
+    if et_al:
+        names.append("et al.")
+    if ref.type == "standard" and ref.number and not ref.authors:
+        names = [ref.number]
+    out.add(_sentence("; ".join(names)) if names else "")
+    year = ref.year + ref.year_suffix
+    book = ref.type in ("book", "report", "thesis", "standard")
+    if ref.title:
+        out.add(" " if out.text else "")
+        if book:
+            out.add(ref.title, "i")
+            if ref.edition:
+                out.add(", " + _edition(ref.edition, "ordinal"))
+        else:
+            out.add(_sentence(ref.title))
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i")
+        if year:
+            out.add(" ").add(year, "b")
+        if ref.volume:
+            out.add(", ").add(ref.volume, "i")
+            if spec.include_issue and ref.issue:
+                out.add(f"({ref.issue})")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if page:
+            out.add(f", {page}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            out.add(" In ").add(ref.container, "i")
+        pub = _place_publisher(ref, "publisher_first")
+        if book:
+            tail = "; ".join(p for p in (pub, ref.number if ref.type != "standard" else "") if p)
+            if year:
+                tail = f"{tail}, {year}" if tail else year
+            out.add(f"; {tail}" if tail else "")
+        else:
+            tail = ", ".join(p for p in (pub, year) if p)
+            if tail:
+                out.add(f"; {tail}" if ref.container else f" {tail}")
+        if ref.pages:
+            out.add(f"; pp. {_pages(ref.pages, spec.page_dash)}")
+        out.end()
+    _doi(out, ref, final_period=True)
+    return out.runs
+
+
+def _r_author_date_generic(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Legacy author_date: ``Bre, F., Gimenez, J.M. (2018). Title. Journal, 158, 1-2.``"""
+    out = _Out()
+    names = [_name(a, "legacy_family") for a in ref.authors]
+    head = ", ".join(names)
+    if ref.et_al:
+        head = f"{head}, et al." if head else "et al."
+    if ref.type == "standard" and ref.number and not ref.authors:
+        head = ref.number
+    if ref.year:
+        out.add(f"{head} ({ref.year}{ref.year_suffix}).")
+    else:
+        out.add(_sentence(head))
+    out.add(" " + _sentence(ref.title))
+    if ref.type == "article" and ref.container:
+        j = ref.container
+        if ref.volume:
+            j += f", {ref.volume}"
+            if ref.issue:
+                j += f"({ref.issue})"
+        elif ref.issue:
+            j += f", ({ref.issue})"
+        page = ref.pages or ref.article_number
+        if page:
+            j += f", {page}"
+        out.add(" " + _sentence(j))
+        if ref.extra:
+            out.add(" " + _sentence(ref.extra))
+    else:
+        details = details_text(ref, with_year=False)
+        if details:
+            out.add(" " + _sentence(details))
+    if ref.link:
+        out.add(" " + ref.link)
+    return out.runs
+
+
+def render_runs(ref, style, number: int = 1) -> list[Run]:
+    """Render one reference (string or :class:`Reference`) as styled runs, with its label."""
+    spec = style_for_journal(style)
+    ref = parse_reference(ref)
+    label = spec.label.format(n=number) if spec.numbered else ""
+    if not ref.parsed:
+        return ([(label, "")] if label else []) + _unparsed(ref)
+    renderer = {
+        "elsevier_with_titles": lambda r: _r_elsevier_numbered(r, spec),
+        "numbered": lambda r: _r_elsevier_numbered(r, spec, generic=True),
+        "elsevier_vancouver": lambda r: _r_elsevier_vancouver(r, spec),
+        "elsevier_harvard": lambda r: _r_elsevier_harvard(r, spec),
+        "apa": lambda r: _r_apa(r, spec),
+        "apa_generic": lambda r: _r_apa(r, spec, generic=True),
+        "author_date": lambda r: _r_author_date_generic(r, spec),
+        "asce": lambda r: _r_asce(r, spec),
+        "aci": lambda r: _r_aci(r, spec),
+        "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
+        "wiley": lambda r: _r_wiley(r, spec),
+        "mdpi": lambda r: _r_mdpi(r, spec),
+    }[spec.renderer]
+    runs = renderer(ref)
+    return ([(label, "")] if label else []) + runs
+
+
+def render(ref, style, number: int = 1, markup: bool = False) -> str:
+    """Render one reference in *style* (a journal key, guideline or renderer name).
+
+    With ``markup=True`` italic/bold parts are wrapped in ``*...*``/``**...**``.
+    """
+    runs = render_runs(ref, style, number)
+    return runs_to_markup(runs) if markup else "".join(t for t, _ in runs)
+
+
+format_reference = render
+
+
+# ── Lists ────────────────────────────────────────────────────────────────────
+
+
+def _sort_key(ref: Reference) -> tuple:
+    names = tuple(
+        (a.family or a.literal).casefold() + " " + a.initials().casefold() for a in ref.authors
+    ) or ((ref.number or ref.publisher or ref.title).casefold(),)
+    single_two = len(ref.authors) <= 2 and not ref.et_al
+    return (
+        names[0],
+        0 if single_two else 1,
+        names if single_two else (),
+        ref.year or "9999",
+        ref.title.casefold(),
+    )
+
+
+def _disambiguation_key(ref: Reference) -> tuple:
+    if len(ref.authors) <= 2 and not ref.et_al:
+        names = tuple((a.family or a.literal).casefold() for a in ref.authors)
+    else:
+        names = ((ref.first_author or "").casefold(), "et al.")
+    return names, ref.year
+
+
+def order_references(refs: list[Reference], spec: StyleSpec) -> list[int]:
+    """Indices of *refs* in list order: alphabetical for author-date styles."""
+    if spec.numbered:
+        return list(range(len(refs)))
+    return sorted(range(len(refs)), key=lambda i: (_sort_key(refs[i]), i))
+
+
+def format_references(
+    references,
+    journal_key,
+    markup: bool = False,
+    sort: bool = True,
+    disambiguate: bool = True,
+    variant: str | None = None,
+    return_order: bool = False,
+):
+    """Format a reference list in a journal's style.
+
+    *references* may be strings (any supported layout), :class:`Reference`
+    objects or a newline-separated string.  Numbered styles keep the given
+    order (citation order) and renumber from 1; author-date styles are sorted
+    alphabetically by author and year (``sort=False`` keeps the given order)
+    and get ``2020a``/``2020b`` suffixes for same-author, same-year entries.
+    References that cannot be parsed are kept verbatim (only their label
+    changes).  With ``return_order=True`` the result is ``(strings, order)``
+    where ``order[k]`` is the input index of output entry ``k``.
+    """
+    spec = style_for_journal(journal_key, variant)
+    if isinstance(references, (list, tuple)):
+        items = [r for r in references if isinstance(r, Reference)]
+        if len(items) != len(references):
+            items = [
+                r if isinstance(r, Reference) else parse_reference(r)
+                for r in references
+                if isinstance(r, Reference) or (r is not None and str(r).strip())
+            ]
+    else:
+        items = [parse_reference(r) for r in normalize_references(references)]
+    order = order_references(items, spec) if sort else list(range(len(items)))
+    ordered = [items[i] for i in order]
+    if disambiguate and not spec.numbered:
+        ordered = _add_year_suffixes(ordered)
+    out = [render(ref, spec, n, markup=markup) for n, ref in enumerate(ordered, 1)]
+    return (out, order) if return_order else out
+
+
+def _add_year_suffixes(refs: list[Reference]) -> list[Reference]:
+    groups: dict = {}
+    for i, ref in enumerate(refs):
+        if ref.parsed and ref.year:
+            groups.setdefault(_disambiguation_key(ref), []).append(i)
+    out = list(refs)
+    for indices in groups.values():
+        if len(indices) < 2:
+            continue
+        indices = sorted(indices, key=lambda i: refs[i].title.casefold())
+        for n, i in enumerate(indices):
+            out[i] = replace(refs[i], year_suffix="abcdefghijklmnopqrstuvwxyz"[n % 26])
+    return out
+
+
+# ── Rich text for the document generators ────────────────────────────────────
+
+
+def reference_runs(text: str, journal_key=None) -> list[Run]:
+    """Styled runs for a reference string as written in ``paper_content``.
+
+    Explicit ``*italic*``/``**bold**`` markup wins.  Otherwise, when the
+    journal's style italicises journal names (APA, ASCE, Wiley, MDPI and some
+    Elsevier journals), the journal name found by the parser is italicised in
+    place -- the text itself is never changed.
+    """
+    text = "" if text is None else str(text)
+    runs = parse_markup(text)
+    if len(runs) != 1 or runs[0][1] or journal_key is None:
+        return runs
+    try:
+        spec = style_for_journal(journal_key)
+    except (UnknownJournalError, ValueError):  # unknown journal: plain text
+        return runs
+    if not spec.italic_journal:
+        return runs
+    ref = parse_reference(text)
+    if not ref.parsed or ref.type != "article" or not ref.container:
+        return runs
+    plain = text
+    # Search after the title so a journal name inside the title is not matched.
+    start = plain.find(ref.title) + len(ref.title) if ref.title and ref.title in plain else 0
+    pos = plain.find(ref.container, start)
+    if pos < 0:
+        return runs
+    end = pos + len(ref.container)
+    return [r for r in ((plain[:pos], ""), (plain[pos:end], "i"), (plain[end:], "")) if r[0]]
+
+
+def plain_text(text: str) -> str:
+    """Reference text without markup."""
+    return strip_markup(text)

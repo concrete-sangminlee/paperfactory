@@ -350,6 +350,38 @@ def check_paper(
             value=detected,
             limit=family,
         )
+    if refs and (not family or not detected or detected == family):
+        # Entry-level format (author format, element order, journal abbreviation,
+        # numbering, list order) from utils.reference_utils.validate_references.
+        # Elsevier applies its own style at proof stage and accepts any consistent
+        # style at submission, so it is a warning there and critical elsewhere.
+        from utils.reference_styles import style_for_journal
+        from utils.reference_utils import validate_references
+
+        style_issues = [
+            i
+            for i in validate_references(refs, guideline)
+            if i.get("code") in ("format", "author_limit", "numbering", "list_order")
+        ]
+        bad = sorted({i["index"] for i in style_issues if isinstance(i.get("index"), int)})
+        example = next((i for i in style_issues if i.get("expected")), None)
+        note = f"{len(bad)}/{len(refs)} entries deviate" if bad else ""
+        if example:
+            note += f"; e.g. #{example['index'] + 1} should read: {example['expected']}"
+        elif style_issues:
+            note += f"; {style_issues[0]['issue']}"
+        spec = style_for_journal(guideline, "parenthetical" if detected == "author_date" else None)
+        elsevier = "elsevier" in str(guideline.get("publisher", "")).lower()
+        add(
+            "reference_format",
+            not bad,
+            SEVERITY_WARNING if elsevier else SEVERITY_CRITICAL,
+            f"Reference entries ({spec.name}): " + (note or "OK"),
+            value=len(bad),
+            limit=len(refs),
+            style=spec.name,
+            note=note,
+        )
     if unique_refs:
         n_doi = sum(1 for r in unique_refs if has_doi(r))
         add(

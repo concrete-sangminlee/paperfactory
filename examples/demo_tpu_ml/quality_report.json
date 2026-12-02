@@ -123,6 +123,17 @@
       "penalty": 0
     },
     {
+      "name": "reference_format",
+      "passed": true,
+      "value": 0,
+      "severity": "warning",
+      "message": "Reference entries (Elsevier Harvard (author-date)): OK",
+      "limit": 21,
+      "style": "Elsevier Harvard (author-date)",
+      "note": "",
+      "penalty": 0
+    },
+    {
       "name": "reference_dois",
       "passed": true,
       "value": 21,
@@ -268,7 +279,7 @@
       "penalty": 0
     }
   ],
-  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 25/25 passed",
+  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 26/26 passed",
   "journal": "Journal of Wind Engineering and Industrial Aerodynamics",
   "critical_failures": []
 }

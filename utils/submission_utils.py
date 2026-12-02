@@ -7,7 +7,7 @@ import re
 import warnings
 from datetime import datetime
 
-from utils.citation_converter import _parse_ref, convert_style, first_author_family
+from utils.citation_rewrite import citation_order, rewrite_citations
 from utils.guidelines import (  # noqa: F401  (re-exported)
     GUIDELINES_DIR,
     UnknownJournalError,
@@ -31,10 +31,16 @@ from utils.quality_checker import (
     resolve_figures,
     text_of,
 )
+from utils.reference_model import parse_reference
+from utils.reference_styles import (
+    _add_year_suffixes,
+    order_references,
+    render,
+    style_for_journal,
+)
 from utils.reference_utils import (
     check_duplicates,
     detect_citation_style,
-    extract_year,
     normalize_references,
 )
 
@@ -230,6 +236,13 @@ def submission_checklist(
             note=f"Detected {detected.replace('_', '-')} references",
         )
     mirror("Recent references (50%+ from the last 5 years)", "recent_references")
+    if "reference_format" in qc:
+        # Entry-level format (validate_references): critical outside Elsevier.
+        mirror(
+            f"Reference entries follow the journal format ({qc['reference_format']['style']})",
+            "reference_format",
+            note=qc["reference_format"]["note"],
+        )
 
     # Figures
     fig = resolve_figures(paper_content, figures)
@@ -537,59 +550,74 @@ def reformat_paper(
         warnings.append(f"{to_name} structure: missing section(s) {missing_sections}.")
     warnings.extend(_mandatory_item_warnings(new_content, to_guideline, to_name))
 
-    # References: convert when the style family differs
+    # References: re-render every entry in the target journal's style, order the list
+    # as the journal wants (alphabetical / order of first citation) and keep the
+    # in-text citations consistent with the new list.
     to_ref_style = to_guideline.get("references", {}).get("style", "")
     from_ref_style = (from_guideline or {}).get("references", {}).get("style", "")
-    to_family = _style_family(to_ref_style)
     refs = normalize_references(new_content.get("references"))
     src_family = _detected_family(refs) or _style_family(from_ref_style)
+    variant = "parenthetical" if src_family == "author_date" else None
+    to_spec = style_for_journal(to_guideline, variant)
     converted = False
-    if refs and to_family and src_family and src_family != to_family:
-        if convert_references:
-            # APA journals (KSCE) get the APA renderer, other author-date journals the
-            # generic author-date one.
-            target = "apa" if re.search(r"\bapa\b", to_ref_style.lower()) else to_family
-            new_refs = convert_style(refs, target)
-            list_format = str(to_guideline.get("references", {}).get("list_format", ""))
-            if to_family == "author_date" and "alphabetical" in list_format.lower():
-                new_refs = sorted(
-                    new_refs,
-                    key=lambda r: (first_author_family(r).casefold(), extract_year(r) or 0),
-                )
+    if refs:
+        parsed = [parse_reference(r) for r in refs]
+        if to_spec.numbered:
+            order = citation_order(paper_content, refs, src_family) if src_family else None
+            order = order or list(range(len(refs)))
+        else:
+            order = order_references(parsed, to_spec)
+        ordered = [parsed[i] for i in order]
+        if not to_spec.numbered:
+            ordered = _add_year_suffixes(ordered)
+        new_refs = [render(r, to_spec, n) for n, r in enumerate(ordered, 1)]
+        if new_refs != refs and convert_references:
             new_content["_original_references"] = copy.deepcopy(paper_content.get("references"))
             new_content["references"] = new_refs
+            records = new_content.get("reference_records")
+            if isinstance(records, list) and len(records) == len(refs):
+                new_content["reference_records"] = [records[i] for i in order]
             converted = True
-            unparsed = sum(1 for r in refs if not _parse_ref(r)["_parsed"])
-            warnings.append(
-                f"References converted from {src_family.replace('_', '-')} to "
-                f"{to_family.replace('_', '-')} style for {to_name} ({to_ref_style}); "
-                "update in-text citations accordingly."
+            unparsed = sum(1 for r in parsed if not r.parsed)
+            message = (
+                f"References reformatted from {from_ref_style or src_family or 'the source style'}"
+                f" to {to_ref_style} for {to_name}"
+                + (
+                    "; list sorted alphabetically"
+                    if not to_spec.numbered
+                    else "; list numbered in order of first citation"
+                    if src_family
+                    else ""
+                )
+                + "."
                 + (
                     f" {unparsed} reference(s) could not be parsed and were left unchanged."
                     if unparsed
                     else ""
                 )
             )
-            if to_family == "numbered":
-                warnings.append(
-                    "References were numbered in their existing order; renumber them in "
-                    "order of first citation."
+            warnings.append(message)
+            if src_family:
+                new_content, stats = rewrite_citations(
+                    new_content, refs, src_family, order, ordered, to_spec
                 )
-        else:
+                note = f"In-text citations updated: {stats['rewritten']} rewritten"
+                if stats["unresolved"]:
+                    note += (
+                        f", {stats['unresolved']} could not be matched to exactly one reference"
+                        " -- check them by hand"
+                    )
+                warnings.append(note + ".")
+            else:
+                warnings.append(
+                    "The source citation system is unknown; update the in-text citations "
+                    "to match the new reference list."
+                )
+        elif new_refs != refs:
             warnings.append(
-                f"{to_name} uses {to_ref_style} references but the list is "
-                f"{src_family.replace('_', '-')}; conversion was skipped."
+                f"{to_name} uses {to_ref_style} references but the list is not in that format; "
+                "conversion was skipped."
             )
-    elif (
-        refs
-        and from_ref_style
-        and to_ref_style
-        and _style_key(from_ref_style) != _style_key(to_ref_style)
-    ):
-        warnings.append(
-            f"Reference formatting differs ({from_ref_style} -> {to_ref_style}); "
-            "check each entry against the journal's examples."
-        )
 
     new_content["_ref_style"] = to_ref_style
     new_content["_reformatted"] = {

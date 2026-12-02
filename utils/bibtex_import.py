@@ -76,6 +76,15 @@ _BARE_VALUE_RE = re.compile(r"[^\s,#{}\"()]+")
 _EN_DASH, _EM_DASH = chr(0x2013), chr(0x2014)
 
 
+def _read_bib(bib_path: str) -> str:
+    with open(bib_path, "rb") as f:
+        data = f.read()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("latin-1")
+
+
 def import_bib(bib_path: str) -> list:
     """Parse a .bib file and return a list of formatted reference strings.
 
@@ -88,15 +97,35 @@ def import_bib(bib_path: str) -> list:
     Returns
     -------
     list[str]
-        Numbered reference strings suitable for paper_content["references"].
+        Numbered reference strings suitable for paper_content["references"]
+        (generic Elsevier-like layout; use
+        :func:`utils.citation_converter.format_references` for a journal's
+        exact style).  :func:`import_bib_records` keeps the structured
+        records and their cite keys.
     """
-    with open(bib_path, "rb") as f:
-        data = f.read()
-    try:
-        content = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        content = data.decode("latin-1")
-    return parse_bib_string(content)
+    return parse_bib_string(_read_bib(bib_path))
+
+
+def import_bib_records(bib_path: str) -> list:
+    """Parse a .bib file into structured :class:`~utils.reference_model.Reference` records.
+
+    Each record keeps its BibTeX cite key (``record.key``), entry type and
+    fields, so it can be rendered in any journal style or written back to
+    BibTeX by the LaTeX export (``paper_content["reference_records"]``).
+    """
+    return parse_bib_records(_read_bib(bib_path))
+
+
+def parse_bib_records(bib_content: str) -> list:
+    """Structured records of a BibTeX string (entries without content are skipped)."""
+    from utils.reference_model import reference_from_bibtex
+
+    records = []
+    for entry in parse_bib_entries(bib_content):
+        ref = reference_from_bibtex(entry)
+        if ref.title or ref.authors or ref.container or ref.note:
+            records.append(ref)
+    return records
 
 
 def parse_bib_string(bib_content: str) -> list:
@@ -105,11 +134,14 @@ def parse_bib_string(bib_content: str) -> list:
     Entries that carry no usable information are skipped and the remaining
     references are numbered consecutively from ``[1]``.
     """
+    from utils.reference_styles import render
+
     refs = []
-    for entry in parse_bib_entries(bib_content):
-        formatted = _format_entry(entry, len(refs) + 1)
-        if formatted:
-            refs.append(formatted)
+    for ref in parse_bib_records(bib_content):
+        if not ref.title and not ref.authors and not ref.container:
+            refs.append(f"[{len(refs) + 1}] {ref.note}")
+            continue
+        refs.append(render(ref, "numbered", len(refs) + 1))
     return refs
 
 
@@ -373,60 +405,23 @@ def _split_top(text: str, separator: str) -> list[str]:
 
 
 def _initials(first: str) -> str:
-    """'Juan Manuel' -> 'J.M.', 'Lee-Sun' -> 'L.-S.', 'Jack P.' -> 'J.P.'"""
-    out = []
-    for word in first.split():
-        pieces = []
-        for piece in word.split("-"):
-            letters = [c for c in piece if c.isalpha()]
-            if not letters:
-                continue
-            if re.fullmatch(r"(?:[^\W\d_]\.)+", piece):  # already initials: "J.M."
-                pieces.append(piece.upper())
-            else:
-                pieces.append(letters[0].upper() + ".")
-        if pieces:
-            out.append("-".join(pieces))
-    return "".join(out)
+    """'Juan Manuel' -> 'J.M.', 'Lee-Sun' -> 'L.-S.', 'Jack P.' -> 'J.P.', 'KT' -> 'K.T.'"""
+    from utils.reference_model import format_initials
+
+    return format_initials(_scholar_initials(first))
 
 
 def _format_name(raw: str) -> str | None:
     """Format one BibTeX name as 'F.M. von Last Jr.'; ``None`` for 'others'."""
-    name = raw.strip().strip(",")
-    if not name:
-        return ""
-    if name.lower() == "others":
-        return None
-    if name.startswith("{") and name.endswith("}"):
-        inner, end = _read_braced(name, 0)
-        if end == len(name):  # whole name protected: corporate author
-            return _latex_to_text(inner)
-
-    parts = _split_top(name, r",")
-    jr = ""
-    if len(parts) == 1:
-        words = _split_top(name, r"\s+")
-        words = [w for w in words if w]
-        if len(words) == 1:
-            return _latex_to_text(words[0])
-        last = words[-1]
-        von_start = next(
-            (k for k in range(1, len(words) - 1) if _latex_to_text(words[k])[:1].islower()),
-            len(words) - 1,
-        )
-        first = " ".join(words[:von_start])
-        family = " ".join(words[von_start:-1] + [last])
-    else:
-        family = parts[0]
-        if len(parts) >= 3:
-            jr, first = parts[1], ", ".join(parts[2:])
-        else:
-            first = parts[1]
-    family = _latex_to_text(family)
-    initials = _initials(_latex_to_text(first))
-    formatted = f"{initials} {family}" if initials else family
-    if jr:
-        formatted += f" {_latex_to_text(jr)}"
+    author = _split_name(raw)
+    if author is None or author == "":
+        return author
+    if author.literal:
+        return author.literal
+    initials = author.initials()
+    formatted = f"{initials} {author.family}" if initials else author.family
+    if author.suffix:
+        formatted += f" {author.suffix}"
     return formatted.strip()
 
 
@@ -446,110 +441,63 @@ def _format_authors(author_str: str) -> str:
     return text
 
 
-# ── Formatting ───────────────────────────────────────────────────────────────
+# ── Structured names ─────────────────────────────────────────────────────────
 
 
-def _clean(entry: dict, *keys: str) -> str:
-    for key in keys:
-        value = entry.get(key)
-        if value:
-            return _latex_to_text(value)
-    return ""
+def _scholar_initials(given: str) -> str:
+    """Google Scholar / Scopus exports write initials without periods ("KT", "Kenny CS")."""
+    out = []
+    for word in given.split():
+        if re.fullmatch(r"[A-Z]{2,3}", word):
+            out.append("".join(f"{c}." for c in word))
+        else:
+            out.append(word)
+    return " ".join(out)
 
 
-def _year(entry: dict) -> str:
-    year = _clean(entry, "year")
-    if not year:
-        m = re.match(r"\s*(\d{4})", entry.get("date", "") or "")
-        year = m.group(1) if m else ""
-    return year
+def _split_name(raw: str):
+    """One BibTeX name -> :class:`~utils.reference_model.Author` (``None`` for 'others')."""
+    from utils.reference_model import Author
 
-
-def _pages(entry: dict) -> str:
-    pages = _clean(entry, "pages", "eid")
-    return re.sub(rf"\s*[{_EN_DASH}{_EM_DASH}-]+\s*", "-", pages)
-
-
-def _doi_url(entry: dict) -> str:
-    doi = _clean(entry, "doi")
-    if doi:
-        doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.IGNORECASE)
-        return f"https://doi.org/{doi.strip()}"
-    return _clean(entry, "url")
-
-
-def _format_entry(entry: dict, num: int) -> str:
-    """Format a parsed BibTeX entry as a numbered reference string."""
-    parts = [f"[{num}]"]
-    entry_type = entry.get("_type", "")
-
-    author = entry.get("author", "")
-    if author:
-        parts.append(_format_authors(author) + ",")
-    elif entry.get("editor"):
-        editors = _format_authors(entry["editor"])
-        label = "(Eds.)" if "," in editors else "(Ed.)"
-        parts.append(f"{editors} {label},")
-
-    title = _clean(entry, "title")
-    if title:
-        parts.append(title.rstrip(".") + ",")
-
-    year = _year(entry)
-    pages = _pages(entry)
-    journal = _clean(entry, "journal", "journaltitle")
-    booktitle = _clean(entry, "booktitle")
-
-    if journal:
-        j_str = journal
-        vol = _clean(entry, "volume")
-        issue = _clean(entry, "number", "issue")
-        if vol:
-            j_str += f" {vol}"
-        if issue:
-            j_str += f" ({issue})"
-        if year:
-            j_str += f" ({year})"
-        if pages:
-            j_str += f" {pages}"
-        parts.append(j_str + ".")
-    elif booktitle:
-        pieces = [f"in: {booktitle}"]
-        pieces += [
-            p for p in (_clean(entry, "publisher", "organization"), _clean(entry, "address"))
-        ]
-        pieces.append(year)
-        if pages:
-            pieces.append(f"pp. {pages}")
-        parts.append(", ".join(p for p in pieces if p) + ".")
-    else:
-        pieces = []
-        edition = _clean(entry, "edition")
-        if edition:
-            pieces.append(edition if edition.lower().endswith("ed.") else f"{edition} ed.")
-        if entry_type in ("phdthesis", "mastersthesis"):
-            pieces.append("PhD Thesis" if entry_type == "phdthesis" else "Master's Thesis")
-        elif entry_type == "techreport" and _clean(entry, "number"):
-            pieces.append(f"Report {_clean(entry, 'number')}")
-        pieces.append(
-            _clean(entry, "publisher", "institution", "school", "organization", "howpublished")
-        )
-        pieces.append(_clean(entry, "address"))
-        pieces.append(year)
-        pieces = [p for p in pieces if p]
-        if pieces:
-            parts.append(", ".join(pieces) + ".")
-
-    link = _doi_url(entry)
-    if link:
-        parts.append(link)
-
-    if len(parts) <= 1:
-        note = _clean(entry, "note")
-        if note:
-            parts.append(note)
-
-    if len(parts) <= 1:
+    name = raw.strip().strip(",")
+    if not name:
         return ""
-    text = " ".join(parts)
-    return re.sub(r",(\s+https?://|$)", r".\1", text)
+    if name.lower() == "others":
+        return None
+    if name.startswith("{") and name.endswith("}"):
+        inner, end = _read_braced(name, 0)
+        if end == len(name):  # whole name protected: corporate author
+            return Author(literal=_latex_to_text(inner))
+    parts = _split_top(name, r",")
+    jr = ""
+    if len(parts) == 1:
+        words = [w for w in _split_top(name, r"\s+") if w]
+        if len(words) == 1:
+            return Author(literal=_latex_to_text(words[0]))
+        von_start = next(
+            (k for k in range(1, len(words) - 1) if _latex_to_text(words[k])[:1].islower()),
+            len(words) - 1,
+        )
+        first = " ".join(words[:von_start])
+        family = " ".join(words[von_start:])
+    else:
+        family = parts[0]
+        if len(parts) >= 3:
+            jr, first = parts[1], ", ".join(parts[2:])
+        else:
+            first = parts[1]
+    given = _scholar_initials(_latex_to_text(first))
+    return Author(family=_latex_to_text(family), given=given, suffix=_latex_to_text(jr))
+
+
+def _parse_names(author_str: str):
+    """BibTeX ``A and B and others`` -> ``(list[Author], et_al)``."""
+    authors = []
+    et_al = False
+    for raw in _split_top(author_str or "", r"\s+and\s+"):
+        author = _split_name(raw)
+        if author is None:
+            et_al = True
+        elif author:
+            authors.append(author)
+    return authors, et_al

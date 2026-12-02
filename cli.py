@@ -26,7 +26,6 @@ import glob
 import io
 import json
 import os
-import re
 import sys
 import traceback
 
@@ -728,21 +727,38 @@ def cmd_validate_refs(args) -> int:
 
     paper, journal, _, _ = _paper_context(args)
     refs = _references(paper)
-    issues = validate_references(refs, load_guideline(journal))
+    issues = validate_references(refs, load_guideline(journal), check_style=not args.no_style)
     duplicates = check_duplicates(refs)
+    errors = [i for i in issues if i.get("severity", "error") == "error"]
     if args.json:
-        _print_json({"count": len(refs), "issues": issues, "duplicates": duplicates})
+        _print_json(
+            {
+                "count": len(refs),
+                "errors": len(errors),
+                "warnings": len(issues) - len(errors),
+                "issues": issues,
+                "duplicates": duplicates,
+            }
+        )
     else:
         print(f"References: {len(refs)}")
         for issue in issues:
             idx = issue.get("index")
             label = idx + 1 if isinstance(idx, int) else "?"
-            print(f"  [{label}] {issue.get('issue', issue)}")
+            level = "WARN " if issue.get("severity") == "warning" else "ERROR"
+            print(f"  {level} [{label}] {issue.get('issue', issue)}")
+            if issue.get("expected"):
+                print(f"          expected: {issue['expected']}")
         for dup in duplicates:
-            print(f"  duplicate: [{dup['index_a'] + 1}] and [{dup['index_b'] + 1}]")
+            print(
+                f"  ERROR duplicate: [{dup['index_a'] + 1}] and [{dup['index_b'] + 1}]"
+                f" ({dup.get('reason', '')})"
+            )
         if not issues and not duplicates:
             print("  No issues found.")
-    has_problems = bool(issues or duplicates)
+    # Warnings (format deviations an Elsevier journal fixes at proof stage, unparsed
+    # entries) do not fail --strict; errors and duplicates do.
+    has_problems = bool(errors or duplicates)
     return EXIT_ERROR if args.strict and has_problems else EXIT_OK
 
 
@@ -813,17 +829,9 @@ def cmd_ref_from_doi(args) -> int:
     """Format a reference from its DOI using Crossref metadata (no hand-typing)."""
     from utils.reference_verifier import CrossrefUnavailable, reference_from_doi
 
-    style = args.style
     key = _journal(args.journal) if args.journal else None
-    if key and not style:
-        from utils.citation_check import check_citations
-
-        expected = check_citations({}, key).get("expected_system")
-        style = "author_date" if expected == "author_date" else "numbered"
-        ref_style = str(load_guideline(key).get("references", {}).get("style", ""))
-        if expected == "author_date" and re.search(r"\bapa\b", ref_style, re.IGNORECASE):
-            style = "apa"  # KSCE J. Civ. Eng.
-    style = style or "numbered"
+    # With -j the journal's exact reference format is used (renderer, abbreviations).
+    style = args.style or key or "numbered"
     exit_code = EXIT_OK
     for i, doi in enumerate(args.doi, start=args.index):
         try:
@@ -920,12 +928,25 @@ def cmd_import_bib(args) -> int:
 
     if not os.path.isfile(args.bib):
         raise CLIError(f"File not found: {args.bib}")
-    refs = import_bib(args.bib)
+    from utils.bibtex_import import import_bib_records
+
+    records = import_bib_records(args.bib)
+    if args.journal:
+        from utils.citation_converter import format_references
+
+        refs, order = format_references(records, args.journal, return_order=True)
+        records = [records[i] for i in order]
+    else:
+        refs = import_bib(args.bib)
+    # The structured records keep each entry's BibTeX type and cite key for the
+    # LaTeX export (paper_content["reference_records"]).
+    record_dicts = [r.to_dict() for r in records]
     if args.output:
-        _write_json(args.output, {"references": refs})
+        _write_json(args.output, {"references": refs, "reference_records": record_dicts})
     if args.into:
         paper = _load_paper(args.into)
         paper["references"] = refs
+        paper["reference_records"] = record_dicts
         _write_json(args.into, paper)
     if args.json:
         _print_json(refs)
@@ -945,7 +966,10 @@ def cmd_convert_refs(args) -> int:
     from utils.citation_converter import convert_style
 
     paper, _, _, _ = _paper_context(args, journal_required=False)
-    converted = convert_style(_references(paper), args.style)
+    try:
+        converted = convert_style(_references(paper), args.style, markup=args.markup or None)
+    except ValueError as exc:
+        raise CLIError(str(exc)) from exc
     if args.output:
         _write_json(args.output, {**paper, "references": converted})
     if args.json:
@@ -1387,7 +1411,14 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--strict", action="store_true", help="Exit 1 if any issue is found")
+    p.add_argument(
+        "--strict", action="store_true", help="Exit 1 on any error or duplicate (not on warnings)"
+    )
+    p.add_argument(
+        "--no-style",
+        action="store_true",
+        help="Skip the journal-format checks (author format, order of elements, list order)",
+    )
 
     p = add(
         "verify-refs",
@@ -1447,6 +1478,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--bib", "-b", required=True, help="Path to .bib file")
     p.add_argument("--output", "-o", help='Save as JSON ({"references": [...]})')
     p.add_argument("--into", help="Write the references into this paper JSON (in place)")
+    p.add_argument(
+        "--journal", "-j", help="Format the references in this journal's style (and list order)"
+    )
 
     p = add(
         "convert-refs",
@@ -1455,7 +1489,16 @@ def build_parser() -> argparse.ArgumentParser:
         paper=True,
         json_flag=True,
     )
-    p.add_argument("--style", "-s", required=True, choices=["numbered", "author_date", "apa"])
+    p.add_argument(
+        "--style",
+        "-s",
+        required=True,
+        help="numbered, author_date or apa (generic, order kept), or a journal key "
+        "(asce_jse, jweia, ...) for that journal's exact format and list order",
+    )
+    p.add_argument(
+        "--markup", action="store_true", help="Mark italic/bold parts with *...*/**...**"
+    )
     p.add_argument("--output", "-o", help="Write the paper JSON with converted references here")
 
     p = add("templates", cmd_templates, "List or generate from templates", json_flag=True)

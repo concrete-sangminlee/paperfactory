@@ -3,7 +3,13 @@
 import datetime
 
 import pytest
-from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references, real_tables
+from _paper_fixtures import (
+    GATE_FIELDS,
+    add_citations,
+    author_date_references,
+    journal_references,
+    real_tables,
+)
 
 from utils.quality_checker import (
     _count_body_words,
@@ -247,7 +253,7 @@ class TestRequiredSectionsUseGuideline:
     @pytest.mark.parametrize("journal", ["jweia", "eng_structures"])
     def test_demo_structure_scores_100(self, journal, figs):
         # Mirrors examples/demo_*/generate_paper.py (same headings and front matter).
-        extra = {"references": author_date_references()} if journal == "jweia" else {}
+        extra = {"references": journal_references(journal)}
         paper = _paper(
             keywords="a; b; c; d; e; f; g",
             highlights=[f"Highlight number {i}" for i in range(5)],

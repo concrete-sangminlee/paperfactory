@@ -111,3 +111,42 @@ def test_korean_paper_compiles(tmp_path, figure_path):
     tex, _ = generate_latex(paper, "ksce_jce", [figure_path], output_dir=str(tmp_path))
     log = _compile(tex)
     assert not _tex_errors(log), _tex_errors(log)
+
+
+MIXED_REFERENCES = [
+    "[1] Y. Xie, J. Zhang, R. DesRoches, Damage detection using deep learning, Earthquake Eng. "
+    "Struct. Dyn. 48 (14) (2019) 1736-1752. https://doi.org/10.1002/eqe.3228",
+    "[2] A.K. Chopra, R.K. Goel, A modal pushover analysis procedure, Earthquake Eng. Struct. "
+    "Dyn. 25 (12) (1996) 1395-1406. "
+    "https://doi.org/10.1002/(SICI)1096-9845(199612)25:12<1395::AID-EQE631>3.0.CO;2-G",
+    "[3] A.M. Neville, Properties of Concrete, fifth ed., Pearson, Harlow, 2011.",
+    "[4] C.D. Smith, Shear in beams, in: E.F. Jones (Ed.), Handbook of Concrete, Springer, "
+    "Berlin, 2010, pp. 10-20.",
+    "[5] S.C. Kang, H.L. Chi, iWalk: Agent navigation, in: Proc. 28th ISARC, Seoul, Korea, 2011, "
+    "pp. 586-591.",
+    "[6] ASTM C1609/C1609M-19a, Standard Test Method for Flexural Performance of "
+    "Fiber-Reinforced Concrete, ASTM International, West Conshohocken, PA, 2019.",
+    "[7] A. Kim, Seismic fragility of RC frames, PhD Thesis, Stanford University, Stanford, CA, "
+    "2015.",
+    'Beskos, D. E. 1987. "Boundary element methods in dynamic analysis." Appl. Mech. Rev., '
+    "40 (1), 1-23. https://doi.org/10.1115/1.3149529.",
+    "Some 100% {unparseable} reference & more",
+]
+
+
+@pytest.mark.parametrize("journal", ["aci_sj", "jbe", "jweia", "asce_jse"])
+def test_structured_bibliography_compiles_with_dois(tmp_path, journal):
+    # ref-06: the .bib comes from the structured reference model (books, chapters,
+    # proceedings, theses, SICI DOIs) and article-class journals keep their DOIs.
+    paper = {"title": "Bibliography test", "sections": [], "references": MIXED_REFERENCES}
+    tex, bib = generate_latex(paper, journal, output_dir=str(tmp_path))
+    with open(bib, encoding="utf-8") as f:
+        source = f.read()
+    assert source.count("@misc") == 2  # the standard and the unparseable entry only
+    log = _compile(tex)
+    assert not _tex_errors(log), _tex_errors(log)
+    if journal == "asce_jse":
+        return  # ascelike.bst (v2.3 in TeX Live 2023) prints no DOI field
+    stem = os.path.splitext(os.path.basename(tex))[0]
+    with open(os.path.join(os.path.dirname(tex), stem + ".bbl"), encoding="utf-8") as f:
+        assert "10.1002/eqe.3228" in f.read()

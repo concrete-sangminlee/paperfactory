@@ -12,7 +12,13 @@ import json
 import os
 
 import pytest
-from _paper_fixtures import GATE_FIELDS, add_citations, figure_files, real_tables
+from _paper_fixtures import (
+    GATE_FIELDS,
+    add_citations,
+    figure_files,
+    journal_references,
+    real_tables,
+)
 
 import cli
 from utils.ai_reviewer import detect_study_type, review_paper
@@ -35,12 +41,9 @@ THIS_YEAR = datetime.date.today().year
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def _refs(n=19):
-    return [
-        f"[{i}] A. Author{i}, Title {i}, J. Eng. {i} ({THIS_YEAR - 1}) 1-10. "
-        f"https://doi.org/10.1000/gate{i}"
-        for i in range(1, n + 1)
-    ]
+def _refs(n=19, journal="eng_structures", year=None):
+    """References in the journal's own entry format (critical outside Elsevier)."""
+    return journal_references(journal, n, year)
 
 
 def good(journal="eng_structures", cite=True, **overrides):
@@ -72,7 +75,7 @@ def good(journal="eng_structures", cite=True, **overrides):
             {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 600)},
         ],
         "tables": real_tables(3),
-        "references": _refs(),
+        "references": _refs(journal=journal),
         "figure_captions": [f"Fig. {i}. Caption {i}." for i in range(1, 8)],
         "data_availability": "Data will be made available on request.",
     }
@@ -109,12 +112,7 @@ def _run(capsys, *argv):
 
 @pytest.mark.parametrize("journal", ["eng_structures", "jweia", "aci_sj", "eesd", "asce_jse"])
 def test_good_fixture_passes(journal, figs):
-    refs = None
-    if journal in ("jweia", "asce_jse"):
-        from _paper_fixtures import author_date_references
-
-        refs = author_date_references()
-    paper = good(journal, **({"references": refs} if refs else {}))
+    paper = good(journal)
     result = check_paper(paper, journal, figures=figs[:7])
     assert result["passed"] is True, result["summary"]
     assert submission_checklist(paper, journal, figures=figs[:7])["ready"] is True
@@ -172,6 +170,8 @@ JOURNAL_SEVERITY = {
     ("jweia", "graphical_abstract"): "warning",  # optional, checked when provided
     ("asce_jse", "practical_applications"): "warning",  # optional, checked when provided
     ("eng_structures", "figure_files"): "critical",  # files listed -> must exist
+    ("eng_structures", "reference_format"): "warning",  # Elsevier: any style at submission
+    ("aci_sj", "reference_format"): "critical",  # exact entry format elsewhere
 }
 
 
@@ -786,7 +786,7 @@ class TestScore:
         # checks a journal has (it used to be 25/M with M journal-dependent).
         def cost(journal):
             base = check_paper(good(journal), journal, figures=figs[:7])
-            old = [r.replace(f"({THIS_YEAR - 1})", "(2001)") for r in _refs()]
+            old = _refs(journal=journal, year=2001)
             worse = check_paper(good(journal, references=old), journal, figures=figs[:7])
             return base["score"] - worse["score"]
 
