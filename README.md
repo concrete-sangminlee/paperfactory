@@ -541,7 +541,10 @@ paperfactory runs                                       # all saved runs
 paperfactory check      -p paper.json -j jweia --strict # quality gate (exit 1 on FAIL)
 paperfactory review     -p paper.json -j jweia          # simulated peer review
 paperfactory checklist  -p paper.json -j jweia          # submission readiness
-paperfactory validate-refs -p paper.json -j jweia       # DOI/format/duplicate check
+paperfactory validate-refs -p paper.json -j jweia       # format / DOI presence / duplicates (offline)
+paperfactory verify-refs -p paper.json --strict         # every reference exists on Crossref and matches
+paperfactory check-citations -p paper.json -j jweia     # in-text citations vs list, Fig./Table refs
+paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia   # format a reference from its DOI
 paperfactory export     -p paper.json -j jweia --format docx latex pdf -o out/
 paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory cover-letter -p paper.json -j jweia -e "Prof. Kim" -o letter.txt
@@ -630,7 +633,7 @@ paperfactory/
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── app.py                  # Streamlit web UI (streamlit run app.py)
-├── cli.py                  # `paperfactory` command-line interface (18 commands)
+├── cli.py                  # `paperfactory` command-line interface (21 commands)
 ├── pyproject.toml          # Packaging, ruff, pytest, coverage config
 ├── requirements.txt        # Runtime dependencies (requirements-dev.txt for dev tools)
 ├── Dockerfile              # Streamlit UI container

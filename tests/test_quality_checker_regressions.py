@@ -3,6 +3,7 @@
 import datetime
 
 import pytest
+from _paper_fixtures import add_citations
 
 from utils.quality_checker import (
     _count_body_words,
@@ -40,7 +41,7 @@ def _paper(**overrides):
         "data_availability": "Data available on request.",
     }
     base.update(overrides)
-    return base
+    return add_citations(base)
 
 
 def _sections(*headings, words=1600):
@@ -247,6 +248,7 @@ class TestRequiredSectionsUseGuideline:
             keywords="a; b; c; d; e; f; g",
             highlights=[f"Highlight number {i}" for i in range(5)],
             acknowledgments="Thanks.",
+            figure_captions=[f"Fig. {i}." for i in range(1, 9)],
         )
         result = check_paper(paper, journal, figures=[f"fig{i}.png" for i in range(8)])
         assert result["score"] == 100

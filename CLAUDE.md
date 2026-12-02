@@ -59,15 +59,18 @@ AI agent that automatically writes civil engineering research papers: user provi
 2. 주제 관련 검색 키워드를 여러 조합으로 도출한다.
 3. **WebSearch** 도구를 사용하여 실제 학술 논문을 검색한다 (Google Scholar, ScienceDirect, Scopus 등).
 4. 찾은 논문마다 **WebFetch**로 상세 정보를 확인한다 (제목, 저자, 연도, 저널, DOI).
-5. 최소 **15편** 이상의 실제 논문을 수집한다.
-6. 연구 gap 분석, state-of-the-art 정리, 사용 가능한 데이터셋을 파악한다.
-7. 결과를 사용자에게 보여주고 승인/수정을 받는다.
+5. 참고문헌 문자열은 손으로 쓰지 않고 DOI로부터 생성한다: `paperfactory ref-from-doi <DOI ...> -j <journal>` (Crossref 메타데이터 사용).
+6. 최소 **15편** 이상의 실제 논문을 수집한다.
+7. 수집한 목록을 `paperfactory verify-refs -p paper.json --strict`로 검증한다. `MISM`(제목/저자 불일치), `404`(존재하지 않는 DOI), `NODOI` 항목은 고치거나 제외한다 — 검증을 통과하지 못한 논문은 쓰지 않는다.
+8. 연구 gap 분석, state-of-the-art 정리, 사용 가능한 데이터셋을 파악한다.
+9. 결과를 사용자에게 보여주고 승인/수정을 받는다.
 
 **Quality Criteria**
 - 최소 15편 이상의 논문 수집
 - 수집 논문의 50% 이상이 최근 5년 이내 출판
 - 모든 논문에 DOI 포함 (가능한 경우)
-- **절대 논문을 지어내지 않는다** -- WebSearch로 찾은 실제 논문만 포함
+- **절대 논문을 지어내지 않는다** -- WebSearch로 찾고 `verify-refs`로 Crossref와 대조해 통과한 실제 논문만 포함
+- 논문에 인용하는 수치·결론은 해당 논문에서 직접 확인한 것만 쓴다 (기억이나 추정으로 쓰지 않는다)
 
 **Failure Handling**
 - 검색 결과가 15편 미만이면 키워드를 수정/확장하여 재검색한다.
@@ -155,7 +158,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 2. Step 1~4의 모든 결과를 종합하여 완성된 논문을 작성한다.
 3. 논문 구조는 저널 가이드라인의 `manuscript_structure.sections`를 따른다.
 4. 참고문헌 형식은 `references.style`과 `references.examples`를 따른다.
-5. `utils/reference_utils.py`로 참고문헌 형식을 검증한다.
+5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
 6. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력).
 7. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
 8. 최종 파일 경로를 사용자에게 알려준다.
@@ -163,7 +166,8 @@ AI agent that automatically writes civil engineering research papers: user provi
 **Quality Criteria**
 - Abstract: 저널별 단어 수 제한 준수
 - 모든 필수 섹션 포함 (저널 가이드라인 기준)
-- 모든 참고문헌이 WebSearch로 검증된 실제 논문
+- 모든 참고문헌이 `paperfactory verify-refs --strict`를 통과한 실제 논문 (Crossref 대조)
+- 본문 인용과 참고문헌 목록이 일치 (`check-citations --strict` 통과)
 - 본문 최소 **6,000 단어** 이상
 
 **Output Format**
@@ -172,7 +176,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 - 선택: PDF (.pdf) -- `utils/pdf_generator.py`
 
 **Post-Generation**
-- `utils/quality_checker.py`의 `check_paper()`로 품질 검증을 실행한다.
+- `utils/quality_checker.py`의 `check_paper()`로 품질 검증을 실행한다 (`check_paper(..., verify_references=True)` 또는 `paperfactory check --verify-refs`로 Crossref 검증까지 포함).
 - `utils/submission_utils.py`의 `submission_checklist()`로 투고 준비 상태를 확인한다.
 - 저널이 graphical abstract를 요구하면, PaperBanana `generate_diagram`으로 생성한다.
 - `generate_cover_letter()`로 에디터 커버레터를 자동 생성한다.
@@ -195,7 +199,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 ## Core Principles (핵심 원칙)
 
 1. **단계별 승인**: 각 단계 완료 후 반드시 결과를 사용자에게 보여주고 승인을 받은 뒤 다음 단계로 진행한다.
-2. **실제 참고문헌만**: 논문에 포함되는 참고문헌은 반드시 WebSearch로 확인된 실제 논문이어야 한다 -- 절대 지어내지 않는다.
+2. **실제 참고문헌만**: 논문에 포함되는 참고문헌은 반드시 WebSearch로 찾고 `paperfactory verify-refs`(Crossref)로 존재와 서지 정보가 확인된 실제 논문이어야 한다 -- 절대 지어내지 않는다. 다른 논문의 수치를 인용할 때는 그 논문에서 직접 확인한 값만 쓴다.
 3. **디버깅 후 재시도**: 코드 실행 에러 시 직접 디버깅하고 수정하여 성공할 때까지 재시도한다 (최대 5회). 5회 초과 시 사용자에게 보고한다.
 4. **저널 가이드라인 준수**: 저널 가이드라인 JSON 파일의 포맷, 구조, 참고문헌 스타일을 충실히 따른다.
 5. **일관된 Figure 품질**: 모든 Figure는 `utils/figure_utils.py`를 통해 생성하여 일관된 학술 품질을 보장한다.
@@ -501,6 +505,41 @@ references = import_bib("references.bib")
 paper_content["references"] = references
 ```
 
+### Reference Verifier (`utils/reference_verifier.py`)
+
+Crossref로 참고문헌이 실제로 존재하는지, 제목·제1저자·연도가 맞는지 확인한다 (Step 1, Step 5 필수). 결과는 `~/.cache/paperfactory`에 캐시된다 (`PAPERFACTORY_CACHE_DIR`로 변경).
+
+```python
+from utils.reference_verifier import verify_references, reference_from_doi
+
+report = verify_references(paper_content["references"])   # online (Crossref)
+report["ok"]                         # True only if every reference is "verified"
+for r in report["results"]:          # status: verified / mismatch / not_found / no_doi / error / skipped
+    print(r["index"], r["status"], r["issues"], r["suggestion"])
+
+ref = reference_from_doi("10.1016/j.enbuild.2017.11.045", style="numbered", index=1)
+```
+
+```bash
+paperfactory verify-refs -p paper.json --strict      # exit 1 unless every reference is verified
+paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia -n 1
+```
+
+### Citation Check (`utils/citation_check.py`)
+
+본문의 인용(`[1]`, `[2-5]`, `Smith et al. (2020)`, `(Kim and Lee, 2021a)`)과 그림/표 참조(`Fig. 3`, `Tables 1–2`)를 참고문헌 목록·그림·표와 대조한다.
+
+```python
+from utils.citation_check import check_citations
+
+result = check_citations(paper_content, "jweia", figures=figure_paths)
+result["ok"]            # False if any citation has no list entry or a reference is never cited
+result["issues"]        # [{"severity": "critical"|"warning", "code": ..., "message": ...}]
+result["cited_missing"], result["uncited"], result["out_of_order"], result["figures"], result["tables"]
+```
+
+`check_paper()`에는 `citations`(critical)와 `citation_format`(warning) 항목으로 포함되어 있다.
+
 ### Guideline Registry (`utils/guidelines.py`)
 
 모든 모듈이 저널 가이드라인을 읽는 단일 진입점. 캐시되며, 반환값은 독립 사본이라 수정해도 안전하다.
@@ -550,10 +589,12 @@ p = PaperPipeline.resume(find_state())                      # 가장 최근 run
 ```bash
 paperfactory check -p paper.json -j jweia --strict      # Step 5 품질 검증 (FAIL이면 exit 1)
 paperfactory checklist -p paper.json -j jweia           # 투고 준비 체크리스트
-paperfactory validate-refs -p paper.json -j jweia       # DOI/형식/중복 참고문헌 검사
+paperfactory validate-refs -p paper.json -j jweia       # 형식·DOI 표기·중복 검사 (오프라인)
+paperfactory verify-refs -p paper.json --strict         # Crossref로 실존·서지 정보 검증
+paperfactory check-citations -p paper.json -j jweia     # 본문 인용 ↔ 참고문헌, 그림/표 번호
 paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers
 paperfactory reformat -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `check`, `review`, `checklist`, `cover-letter`, `export`, `reformat`, `validate-refs`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `check`, `review`, `checklist`, `cover-letter`, `export`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `sources`, `journals`.

@@ -3,6 +3,7 @@
 import copy
 
 import pytest
+from _paper_fixtures import add_citations
 
 from utils.guidelines import UnknownJournalError
 from utils.submission_utils import (
@@ -48,7 +49,7 @@ def _paper(**overrides):
         "graphical_abstract": "ga.png",
     }
     base.update(overrides)
-    return base
+    return add_citations(base)
 
 
 def _item(result, prefix):
@@ -118,7 +119,12 @@ class TestChecklistJournalAware:
         assert result["ready"] is False
 
     def test_advisory_section_items_do_not_block_ready(self):
-        paper = _paper(sections=[{"heading": "INTRODUCTION"}, {"heading": "CONCLUSIONS"}])
+        paper = _paper(
+            sections=[
+                {"heading": "INTRODUCTION", "content": ""},
+                {"heading": "CONCLUSIONS", "content": ""},
+            ]
+        )
         result = submission_checklist(paper, "jweia", figures=["f"] * 7)
         advisory = [i for i in result["items"] if not i["required"]]
         assert any("Methodology" in i["description"] and not i["passed"] for i in advisory)

@@ -169,7 +169,12 @@ def cmd_check(args) -> int:
     from utils.quality_checker import check_paper
 
     paper = _load_paper(args.paper)
-    result = check_paper(paper, _journal(args.journal), figures=_split_figures(args.figures))
+    result = check_paper(
+        paper,
+        _journal(args.journal),
+        figures=_split_figures(args.figures),
+        verify_references=args.verify_refs,
+    )
     if args.json:
         _print_json(result)
     else:
@@ -283,13 +288,101 @@ def cmd_validate_refs(args) -> int:
     else:
         print(f"References: {len(refs)}")
         for issue in issues:
-            print(f"  [{issue.get('index', '?')}] {issue.get('issue', issue)}")
+            idx = issue.get("index")
+            label = idx + 1 if isinstance(idx, int) else "?"
+            print(f"  [{label}] {issue.get('issue', issue)}")
         for dup in duplicates:
-            print(f"  duplicate: #{dup['index_a']} and #{dup['index_b']}")
+            print(f"  duplicate: [{dup['index_a'] + 1}] and [{dup['index_b'] + 1}]")
         if not issues and not duplicates:
             print("  No issues found.")
     has_problems = bool(issues or duplicates)
     return EXIT_ERROR if args.strict and has_problems else EXIT_OK
+
+
+_STATUS_MARK = {
+    "verified": "OK  ",
+    "mismatch": "MISM",
+    "not_found": "404 ",
+    "no_doi": "NODOI",
+    "error": "ERR ",
+    "skipped": "SKIP",
+}
+
+
+def cmd_verify_refs(args) -> int:
+    """Check every reference against Crossref (DOI exists, title/author/year match)."""
+    from utils.reference_verifier import verify_references
+
+    paper = _load_paper(args.paper)
+    refs = _references(paper)
+    if not refs:
+        raise CLIError("The paper has no references to verify.")
+    report = verify_references(
+        refs,
+        online=not args.offline,
+        cache_dir=args.cache_dir,
+        search_missing=not args.no_search,
+    )
+    if args.json:
+        _print_json(report)
+    else:
+        for r in report["results"]:
+            mark = _STATUS_MARK.get(r["status"], r["status"])
+            print(f"  [{r['index']}] {mark} {r['reference'][:90]}")
+            for issue in r.get("issues") or []:
+                print(f"         - {issue}")
+            sug = r.get("suggestion")
+            if sug:
+                print(f"         suggestion: {sug.get('title')} https://doi.org/{sug.get('doi')}")
+        counts = ", ".join(f"{k}: {v}" for k, v in sorted(report["counts"].items()))
+        print(f"\nReferences: {len(report['results'])} ({counts})")
+        if not report["online"]:
+            print("Offline mode: only cached Crossref records were used.")
+    return EXIT_ERROR if args.strict and not report["ok"] else EXIT_OK
+
+
+def cmd_check_citations(args) -> int:
+    """Check in-text citations against the reference list and figure/table numbering."""
+    from utils.citation_check import check_citations
+
+    paper = _load_paper(args.paper)
+    result = check_citations(paper, _journal(args.journal), figures=_split_figures(args.figures))
+    if args.json:
+        _print_json(result)
+    else:
+        print(f"In-text citation system: {result['system']}", end="")
+        if result.get("expected_system"):
+            print(f" (journal expects: {result['expected_system']})")
+        else:
+            print()
+        for issue in result["issues"]:
+            print(f"  [{issue['severity'].upper()}] {issue['message']}")
+        if not result["issues"]:
+            print("  No issues found.")
+    return EXIT_ERROR if args.strict and not result["ok"] else EXIT_OK
+
+
+def cmd_ref_from_doi(args) -> int:
+    """Format a reference from its DOI using Crossref metadata (no hand-typing)."""
+    from utils.reference_verifier import CrossrefUnavailable, reference_from_doi
+
+    style = args.style
+    if args.journal:
+        from utils.citation_check import check_citations
+
+        expected = check_citations({}, _journal(args.journal)).get("expected_system")
+        style = style or ("author_date" if expected == "author_date" else "numbered")
+    style = style or "numbered"
+    exit_code = EXIT_OK
+    for i, doi in enumerate(args.doi, start=args.index):
+        try:
+            print(reference_from_doi(doi, style=style, index=i))
+        except CrossrefUnavailable as e:
+            raise CLIError(f"Crossref unavailable: {e}") from None
+        except LookupError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            exit_code = EXIT_ERROR
+    return exit_code
 
 
 def cmd_analytics(args) -> int:
@@ -461,6 +554,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("check", cmd_check, "Quality check a paper", paper=True, journal=True, json_flag=True)
     p.add_argument("--figures", "-f", help="Comma-separated figure paths")
     p.add_argument("--strict", action="store_true", help="Exit 1 if any critical check fails")
+    p.add_argument(
+        "--verify-refs", action="store_true", help="Also verify every reference on Crossref"
+    )
 
     p = add(
         "review", cmd_review, "AI reviewer simulation", paper=True, journal=True, json_flag=True
@@ -514,6 +610,35 @@ def build_parser() -> argparse.ArgumentParser:
         json_flag=True,
     )
     p.add_argument("--strict", action="store_true", help="Exit 1 if any issue is found")
+
+    p = add(
+        "verify-refs",
+        cmd_verify_refs,
+        "Verify references exist on Crossref (DOI, title, author, year)",
+        paper=True,
+        json_flag=True,
+    )
+    p.add_argument("--strict", action="store_true", help="Exit 1 unless every ref is verified")
+    p.add_argument("--offline", action="store_true", help="Use cached Crossref records only")
+    p.add_argument("--no-search", action="store_true", help="Don't search DOIs for refs without")
+    p.add_argument("--cache-dir", help="Crossref cache directory (default ~/.cache/paperfactory)")
+
+    p = add(
+        "check-citations",
+        cmd_check_citations,
+        "Check in-text citations and figure/table references",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
+    p.add_argument("--strict", action="store_true", help="Exit 1 on any critical issue")
+
+    p = add("ref-from-doi", cmd_ref_from_doi, "Format reference(s) from DOI(s) via Crossref")
+    p.add_argument("doi", nargs="+", help="One or more DOIs")
+    p.add_argument("--journal", "-j", help="Use the journal's reference system")
+    p.add_argument("--style", "-s", choices=["numbered", "author_date", "apa"])
+    p.add_argument("--index", "-n", type=int, default=1, help="Number of the first reference")
 
     # Writing aids
     p = add(

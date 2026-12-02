@@ -1,4 +1,5 @@
 import pytest
+from _paper_fixtures import add_citations
 
 from utils.quality_checker import _count_body_words, check_paper, load_guideline
 
@@ -30,7 +31,7 @@ def _make_paper(**overrides):
         "data_availability": "Data available on request.",
     }
     base.update(overrides)
-    return base
+    return add_citations(base)
 
 
 class TestCheckPaperPass:

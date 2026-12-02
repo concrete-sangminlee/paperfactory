@@ -39,7 +39,12 @@ RECENT_YEARS = 5
 DEFAULT_HIGHLIGHT_RULES = {"min": 3, "max": 5, "max_chars": 85}
 
 
-def check_paper(paper_content: dict, journal_key: str, figures: list = None) -> dict:
+def check_paper(
+    paper_content: dict,
+    journal_key: str,
+    figures: list = None,
+    verify_references: bool = False,
+) -> dict:
     """Run all quality checks on a paper_content dict.
 
     Parameters
@@ -51,6 +56,10 @@ def check_paper(paper_content: dict, journal_key: str, figures: list = None) -> 
         Key matching a journal guideline (e.g. "jweia").
     figures:
         Optional list of figure file paths.
+    verify_references:
+        When True, also look every reference up on Crossref (network access;
+        see :mod:`utils.reference_verifier`) and add a critical
+        ``references_verified`` check.
 
     Returns
     -------
@@ -306,6 +315,62 @@ def check_paper(paper_content: dict, journal_key: str, figures: list = None) -> 
             "message": f"Data availability: {'present' if data_avail else 'missing'}",
         }
     )
+
+    # 13-14. In-text citations vs reference list; Fig./Table references
+    from utils.citation_check import check_citations
+
+    citations = check_citations(paper_content, journal_key, figures=figures)
+    cite_critical = [i for i in citations["issues"] if i["severity"] == "critical"]
+    cite_warnings = [i for i in citations["issues"] if i["severity"] == "warning"]
+    checks.append(
+        {
+            "name": "citations",
+            "passed": not cite_critical,
+            "value": [i["code"] for i in cite_critical],
+            "severity": "critical",
+            "message": "Citations: "
+            + (
+                "consistent with the reference list, figures and tables"
+                if not cite_critical
+                else "; ".join(i["message"] for i in cite_critical)
+            ),
+        }
+    )
+    checks.append(
+        {
+            "name": "citation_format",
+            "passed": not cite_warnings,
+            "value": [i["code"] for i in cite_warnings],
+            "severity": "warning",
+            "message": "Citation format: "
+            + ("OK" if not cite_warnings else "; ".join(i["message"] for i in cite_warnings)),
+        }
+    )
+
+    # 15. Optional online verification of every reference (Crossref)
+    if verify_references:
+        from utils.reference_verifier import verify_references as _verify_online
+
+        report = _verify_online(refs, online=True)
+        bad = [r for r in report["results"] if r["status"] != "verified"]
+        checks.append(
+            {
+                "name": "references_verified",
+                "passed": report["ok"],
+                "value": report["counts"],
+                "severity": "critical",
+                "message": "References verified on Crossref: "
+                + f"{len(report['results']) - len(bad)}/{len(report['results'])}"
+                + (
+                    " (unverified: "
+                    + ", ".join(f"[{r['index']}] {r['status']}" for r in bad[:8])
+                    + (" ..." if len(bad) > 8 else "")
+                    + ")"
+                    if bad
+                    else ""
+                ),
+            }
+        )
 
     # Score calculation
     critical_checks = [c for c in checks if c["severity"] == "critical"]
