@@ -90,7 +90,6 @@ __all__ = [
 
 CROSSREF_API = "https://api.crossref.org"
 DOI_RESOLVER = "https://doi.org"
-PROJECT_URL = "https://github.com/concrete-sangminlee/paperfactory"
 
 #: Seconds before a single HTTP request is abandoned.
 TIMEOUT = 15.0
@@ -437,13 +436,15 @@ def _version() -> str:
 
 
 def user_agent() -> str:
-    """The User-Agent sent with every request (no user data).
+    """The User-Agent sent with every request.
 
-    ``$PAPERFACTORY_USER_AGENT`` replaces it, e.g. to add a ``mailto:`` for
-    Crossref's polite pool.
+    The default identifies only the tool and its version — no user, project or
+    repository data leaves the machine.  ``$PAPERFACTORY_USER_AGENT`` replaces it,
+    e.g. ``"PaperFactory/1.2 (mailto:you@example.org)"`` to join Crossref's polite
+    pool; that is an explicit opt-in by whoever sets it.
     """
     override = os.environ.get("PAPERFACTORY_USER_AGENT", "").strip()
-    return override or f"PaperFactory/{_version()} (+{PROJECT_URL})"
+    return override or f"PaperFactory/{_version()}"
 
 
 _REQUEST_LOCK = threading.Lock()

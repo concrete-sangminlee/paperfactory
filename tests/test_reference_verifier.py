@@ -948,7 +948,8 @@ def test_default_fetch_success_and_headers(urlopen):
     assert timeout == rv.TIMEOUT
     agent = request.get_header("User-agent")
     assert agent.startswith("PaperFactory/")
-    assert "(+https://github.com/concrete-sangminlee/paperfactory)" in agent
+    # No URL, e-mail or other identifying data unless the user opts in via the env var.
+    assert "http" not in agent and "@" not in agent and " " not in agent
     assert request.get_header("Accept") == "application/json"
 
 
