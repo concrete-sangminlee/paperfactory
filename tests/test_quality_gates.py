@@ -531,6 +531,17 @@ class TestHardJournalLimits:
         page = _check(check_paper(long, "eesd", figures=figs[:7]), "page_estimate")
         assert page["passed"] is False and page["severity"] == "warning"
 
+    def test_reformat_warns_about_target_mandatory_items(self):
+        from utils.submission_utils import reformat_paper
+
+        paper = good(ai_declaration="", conflict_of_interest="")
+        eesd = " ".join(reformat_paper(paper, "eng_structures", "eesd")["_warnings"])
+        assert "novelty statement" in eesd
+        aci = " ".join(reformat_paper(paper, "eng_structures", "aci_sj")["_warnings"])
+        assert "Research Significance" in aci and "generative-AI" in aci
+        jbe = " ".join(reformat_paper(paper, "eng_structures", "jbe")["_warnings"])
+        assert "Competing Interest" in jbe
+
     def test_asce_title_rule(self, figs):
         result = check_paper(good(title="Analysis of the Peak Wind Pressure"), "asce_jse")
         assert _check(result, "title_style")["passed"] is False

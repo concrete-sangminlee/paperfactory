@@ -24,6 +24,7 @@ from utils.quality_checker import (
     highlight_rules,
     is_placeholder,
     journal_requirements,
+    list_of,
     parse_highlights,
     parse_keywords,
     parse_range,
@@ -534,6 +535,7 @@ def reformat_paper(
     missing_sections = analysis["critical_missing"] + analysis["missing"]
     if missing_sections:
         warnings.append(f"{to_name} structure: missing section(s) {missing_sections}.")
+    warnings.extend(_mandatory_item_warnings(new_content, to_guideline, to_name))
 
     # References: convert when the style family differs
     to_ref_style = to_guideline.get("references", {}).get("style", "")
@@ -605,6 +607,54 @@ def reformat_paper(
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
+
+
+def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name: str) -> list:
+    """reformat_paper warnings for the target journal's mandatory items (guideline data)."""
+    from utils.quality_checker import (
+        _category_text,
+        has_ai_declaration,
+        resolve_figures,
+        table_is_filled,
+        word_equivalents,
+    )
+
+    req = journal_requirements(guideline)
+    out = []
+    if req["ai_declaration"]["required"] and not has_ai_declaration(paper_content):
+        out.append(
+            f"{journal_name} requires a generative-AI declaration "
+            f"({req['ai_declaration']['where']})."
+        )
+    if req["ai_declaration"]["artwork_forbidden"] and paper_content.get("ai_generated_figures"):
+        out.append(
+            f"{journal_name} does not permit AI-generated artwork; replace 'ai_generated_figures'."
+        )
+    if req["competing_interests"] and not has_coi_statement(paper_content):
+        out.append(f"{journal_name} requires a '{req['competing_interests']}' statement.")
+    nov = req["novelty_statement"]
+    if nov["required"] and not text_of(paper_content.get("novelty_statement")).strip():
+        limit = f" (< {nov['max_words']} words)" if nov["max_words"] else ""
+        out.append(f"{journal_name} requires a novelty statement{limit}.")
+    rs = req["research_significance"]
+    if rs["required"]:
+        words = len(_category_text(paper_content, "research_significance").split())
+        if not words:
+            out.append(f"{journal_name} requires a Research Significance section.")
+        elif rs["max_words"] and words > rs["max_words"]:
+            out.append(
+                f"Research Significance has {words} words; {journal_name} allows {rs['max_words']}."
+            )
+    if req["max_word_equivalents"]:
+        n_fig = resolve_figures(paper_content)["count"]
+        n_tab = sum(1 for t in list_of(paper_content.get("tables")) if table_is_filled(t))
+        low, _high, detail = word_equivalents(paper_content, guideline, n_fig, n_tab)
+        if low > req["max_word_equivalents"]:
+            out.append(
+                f"About {low:,} word-equivalents ({detail}); {journal_name} allows "
+                f"{req['max_word_equivalents']:,}. Shorten the manuscript."
+            )
+    return out
 
 
 def _check(description: str, passed: bool, note: str = "", required: bool = True) -> dict:
