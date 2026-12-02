@@ -13,9 +13,9 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 ## Language Support
 
-- **English papers**: 기본 모드 — 모든 저널 지원
-- **한국어 논문**: KCI 저널 (KSCE 등) 대상, 한국어 본문 + 영문 초록 형태 지원
-- 사용자와의 대화는 항상 **한국어**, 논문 내용은 저널 언어에 맞춤
+- **논문 본문은 영어**: 지원하는 15개 저널은 모두 영어 저널이다. KSCE Journal of Civil Engineering(`ksce_jce`)도 2025년부터 Elsevier가 발행하는 **영어** 저널이다.
+- **한국어 본문 논문(예: 대한토목학회논문집)은 지원하지 않는다**: 해당 저널의 가이드라인 파일이 없고, 국·영문 이중 초록을 출력하는 기능도 없다 (`guidelines/SOURCES.md`의 Open question 참고). 한글 텍스트가 Word/PDF/LaTeX에서 깨지지 않고 표시될 뿐이다.
+- 사용자와의 대화는 항상 **한국어**, 논문 내용은 **영어**
 
 ## Usage
 
@@ -41,7 +41,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 | Buildings (MDPI) | `buildings_mdpi` | `guidelines/buildings_mdpi.json` |
 | J. Constructional Steel Research | `steel_comp_struct` | `guidelines/steel_comp_struct.json` |
 
-저널 키는 대소문자를 구분하지 않으며 별칭도 허용된다 (`jcsr` → `steel_comp_struct`, `cbm`, `ccc`, `aic`, `engstruct`, `buildings`, `ksce`). 가이드라인은 **반드시** `utils.guidelines.load_guideline()`으로 읽는다 (JSON 파일을 직접 열지 않는다). 잘못된 키는 `UnknownJournalError`와 함께 가장 가까운 키를 제안한다. 유효한 키 목록: `paperfactory journals`.
+저널 키는 대소문자를 구분하지 않으며 별칭도 허용된다 (`jcsr` → `steel_comp_struct`, `cbm`, `ccc`, `aic`, `engstruct`, `buildings`, `ksce`). 가이드라인은 **반드시** `utils.guidelines.load_guideline()`으로 읽는다 (JSON 파일을 직접 열지 않는다). 잘못된 키는 `UnknownJournalError`와 함께 가장 가까운 키를 제안한다. 유효한 키 목록: `paperfactory journals`. 각 가이드라인 값의 출처(공식 Guide for Authors 등)와 확인 날짜, 미확인 항목은 `guidelines/SOURCES.md`에 있다. 가이드라인 값을 바꿀 때는 출처를 함께 기록한다.
 
 ---
 
@@ -156,8 +156,11 @@ AI agent that automatically writes civil engineering research papers: user provi
 **Procedure**
 1. 저널 가이드라인 JSON을 읽고 포맷 요구사항을 확인한다.
 2. Step 1~4의 모든 결과를 종합하여 완성된 논문을 작성한다.
-3. 논문 구조는 저널 가이드라인의 `manuscript_structure.sections`를 따른다.
-4. 참고문헌 형식은 `references.style`과 `references.examples`를 따른다.
+3. 논문 구조는 저널 가이드라인의 `manuscript_structure.sections`를 따른다. 선언문(declaration)도 빠뜨리지 않는다:
+   - **Generative AI 사용 선언**: PaperFactory 논문은 AI로 작성되므로 **항상** `paper_content["ai_declaration"]`을 채운다. Elsevier 저널(KSCE 포함)은 이 내용을 References 바로 앞의 별도 섹션으로 출력한다 (`submission_notes.ai_declaration`의 템플릿 문구 사용). MDPI(`buildings_mdpi`)는 Methods와 Acknowledgments에 기재하라는 규정이므로 `ai_declaration` 대신 해당 위치에 쓴다 (`submission_notes.ai_disclosure`).
+   - **Competing interests**: `conflict_of_interest` (Elsevier는 이해상충이 없어도 문장 필요).
+   - **CRediT / Author Contributions**: `credit_statement` 또는 `author_contributions`, **Funding**: `funding`, **Data availability**: `data_availability`.
+4. 참고문헌 형식은 `references.style`, `references.format`(본문 인용 방식), `references.list_format`(목록 정렬)과 `references.examples`를 따른다. 저널마다 방식이 다르다: JWEIA는 Elsevier Harvard(저자-연도, 알파벳순), KSCE는 APA(저자-연도, 알파벳순), Eng. Struct./Struct. Saf./Comput. Struct.는 Elsevier Vancouver(번호), ACI는 번호 또는 Harvard 중 선택. 저널에 `manuscript_structure.word_limit`이 있으면 (예: KSCE 약 8,000 단어) 그 분량을 넘지 않는다.
 5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
 6. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력).
 7. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
@@ -178,7 +181,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 **Post-Generation**
 - `utils/quality_checker.py`의 `check_paper()`로 품질 검증을 실행한다 (`check_paper(..., verify_references=True)` 또는 `paperfactory check --verify-refs`로 Crossref 검증까지 포함).
 - `utils/submission_utils.py`의 `submission_checklist()`로 투고 준비 상태를 확인한다.
-- 저널이 graphical abstract를 요구하면, PaperBanana `generate_diagram`으로 생성한다.
+- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`), PaperBanana `generate_diagram`으로 생성한다. 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
 - `generate_cover_letter()`로 에디터 커버레터를 자동 생성한다.
 
 **Failure Handling**
@@ -282,6 +285,10 @@ paper_content = {
     "data_availability": "Data available on request.",
     "acknowledgments": "Acknowledgment text.",
     "notation": [{"symbol": "f_c", "definition": "compressive strength of concrete"}],
+    "conflict_of_interest": "The authors declare no competing interests.",
+    "credit_statement": "A. Author: Conceptualization, Writing - original draft.",  # MDPI: author_contributions
+    "funding": "This research received no external funding.",
+    "ai_declaration": "During the preparation of this work, the author(s) used [TOOL] in order to [REASON]. ...",
 }
 figures = ["outputs/figures/fig1.png", "outputs/figures/fig2.png"]
 output_path = generate_word(paper_content, "journal_key", figures)
@@ -333,7 +340,7 @@ print(result["score"])      # 0-100
 print(result["checks"])     # list of individual check results
 ```
 
-Validates: abstract word count (journal limit), body word count (min 6,000), required sections, reference count (min 15), recent reference ratio (min 50%), figure count (min 6), table count (min 3), keywords, highlights (if required), title, data availability.
+Validates: abstract word count (journal limit), body word count (min 6,000), required sections, reference count (min 15), recent reference ratio (min 50%), figure count (min 6), table count (min 3), keywords, highlights (if required), title, data availability, journal length cap (`word_limit`, e.g. KSCE).
 
 ### Table Utils (`utils/table_utils.py`)
 
@@ -436,7 +443,7 @@ apa_refs = convert_style(references_list, "apa")
 num_refs = convert_style(ad_refs, "numbered")
 ```
 
-지원 스타일: `numbered` (Elsevier), `author_date` (Springer), `apa`.
+지원 스타일: `numbered` (Elsevier 번호 방식), `author_date` (Elsevier Harvard: JWEIA), `apa` (KSCE). `reformat_paper()`는 대상 저널의 스타일 계열에 맞춰 자동 변환한다 (KSCE는 `apa`).
 
 ### Paper Templates (`utils/template_system.py`)
 

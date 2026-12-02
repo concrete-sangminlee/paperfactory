@@ -13,18 +13,22 @@
       "Materials and Methods",
       "Results and Discussion",
       "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
-    "abstract_word_limit": 200,
-    "abstract_note": "A concise summary not exceeding 200 words. State the purpose, experimental approach, principal findings, and major conclusions. Avoid references and abbreviations.",
-    "keywords_count": "4-6",
-    "keywords_note": "Specific, avoiding general and plural terms. Use lowercase except proper nouns.",
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual, must not exceed 250 words. State the purpose, principal results and major conclusions. Avoid references and non-standard abbreviations.",
+    "keywords_count": "1-7",
+    "keywords_note": "1 to 7 keywords in English for indexing; avoid multi-word keywords joined by 'and' or 'of'. Only established abbreviations.",
     "highlights_required": true,
     "highlights_note": "3-5 bullet points, max 85 characters each including spaces. Summarize key findings.",
     "graphical_abstract_required": false,
-    "graphical_abstract_note": "Optional but recommended. If provided, use TIFF, EPS, PDF, or MS Office format.",
+    "graphical_abstract_note": "Optional but encouraged at submission (separate file). Preferred formats: TIFF, EPS, PDF, or MS Office files.",
     "heading_format": {
       "style": "Numbered sections: 1., 1.1., 1.1.1."
     },
@@ -45,11 +49,11 @@
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] B.A. Tayeh, R. Alyousef, H. Alabduljabbar, A. Alaskar, Recycled aggregate in concrete: A review, J. Constr. Build. Mater. 272 (2021) 121462.",
-      "[2] P.K. Mehta, P.J.M. Monteiro, Concrete: Microstructure, Properties, and Materials, fourth ed., McGraw-Hill, New York, 2014.",
-      "[3] J.L. Provis, J.S.J. van Deventer, Alkali Activated Materials: State-of-the-Art Report, RILEM TC 224-AAM, Springer, Dordrecht, 2014."
+      "[1] R.V. Silva, J. de Brito, R.K. Dhir, Properties and composition of recycled aggregates from construction and demolition waste suitable for concrete production, Constr. Build. Mater. 65 (2014) 201–217. https://doi.org/10.1016/j.conbuildmat.2014.04.117.",
+      "[2] A. Javid, H. Kamali, V. Toufigh, Compressive strength prediction of fiber-reinforced concrete under varied temperature conditions using machine learning, Constr. Build. Mater. 504 (2025) 144648. https://doi.org/10.1016/j.conbuildmat.2025.144648.",
+      "[3] M.Z. Akber, Improving the experience of machine learning in compressive strength prediction of industrial concrete considering mixing proportions, engineered ratios and atmospheric features, Constr. Build. Mater. 444 (2024) 137884. https://doi.org/10.1016/j.conbuildmat.2024.137884."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages/Article number. DOI required.",
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4) Volume (Year) first–last page or article number. https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
     "doi_required": true
   },
   "figures_tables": {
@@ -76,6 +80,8 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Conflict of interest disclosure required.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Technical Note"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/JCBM)"

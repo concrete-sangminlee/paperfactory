@@ -6,9 +6,24 @@
 - **Reference verification** (`utils/reference_verifier.py`, `paperfactory verify-refs`): every reference is looked up on Crossref; a missing DOI, a DOI that does not exist, or a title / first-author / year that does not match the registered record is reported. Results are cached; offline mode uses the cache only. `paperfactory ref-from-doi` formats references from Crossref metadata so they are never hand-typed.
 - **Citation consistency check** (`utils/citation_check.py`, `paperfactory check-citations`): in-text citations (`[1]`, `[2-5]`, `Smith et al. (2020)`) are matched against the reference list (dangling citations, uncited references, order of first appearance, citation system vs the journal), and `Fig.`/`Table` references against the figures and tables. Wired into `check_paper` (`citations` critical, `citation_format` warning).
 - `check_paper(..., verify_references=True)` / `paperfactory check --verify-refs` add an online Crossref gate.
+- `guidelines/SOURCES.md` records, per journal, where each guideline value comes from (guide for authors, Crossref, CSL), the date it was checked and the open questions.
+- New guideline fields: `manuscript_structure.word_limit` (checked as a `body_word_limit` warning), `highlights_recommended` and `practical_applications_required` (advisory checklist items), `abstract_word_recommended_minimum`; `utils.guidelines.reference_style_family()`.
 
 ### Fixed
 - `validate-refs` printed 0-based reference indices; they now match the `[n]` labels.
+- **Journal guidelines corrected against the official guides** (see `guidelines/SOURCES.md`):
+  - JWEIA references are Elsevier Harvard (author-date, alphabetical), not numbered; the checklist, `reformat_paper`, `check-citations`, `ref-from-doi` and the LaTeX export (`elsarticle` `authoryear` + `elsarticle-harv`) now follow that.
+  - KSCE J. Civ. Eng. is published by Elsevier (from 2025) in English, with APA author-date references in alphabetical order, a competing-interests and a generative-AI declaration, at most 7 keywords and about 8,000 words; LaTeX export uses `elsarticle`.
+  - Engineering Structures, Structural Safety and Computers & Structures use Elsevier Vancouver references.
+  - Construction and Building Materials: abstract limit 250 words (was 200), 1-7 keywords (was 4-6). JCSR and Structural Safety: 1-7 keywords (was 4-8). EESD: up to 7 keywords (no minimum; was 4-7) and the 22-page guidance.
+  - Graphical abstract is encouraged, not required, for JWEIA and Thin-Walled Structures; highlights are encouraged, not required, for Computers & Structures, Cement and Concrete Composites and JBE.
+  - ACI: SI units mandatory with dual units optional (was "dual units required"), the word-equivalent table (297 per page, 350/150 per figure, 550/200 per table), numerical or parenthetical references, Notation before References.
+  - ASCE: the unsourced 150-word abstract minimum is removed (the ASCE template's 250-300 words is advisory); Practical Applications is optional; 3-10 author keywords; figure formats BMP/EPS/PDF/PS/TIFF.
+  - MDPI Buildings: numbered references with abbreviated journal names (was "full names"), back matter in the MDPI order (Supplementary Materials ... Acknowledgments, Conflicts of Interest), no "alphabetical keywords" rule, 600 dpi PNG/JPEG/TIFF figures.
+  - Every Elsevier guideline lists the competing-interest and generative-AI declarations (the latter immediately before the references).
+  - Example references that were invented or pointed at other papers (8 journals) are replaced by real papers looked up on Crossref, each with its DOI and formatted in the journal style.
+- CLAUDE.md and README no longer claim Korean-body papers for KSCE J. Civ. Eng. (an English-only journal).
+- Tests that encoded the old data were updated (JWEIA numbered reference list, EESD 4-7 keywords, ASCE 150-word abstract minimum and required Practical Applications, KSCE numbered/`unsrt`, ACI numbered expectation and Notation order, Word back-matter order).
 
 ## [1.1.0] - 2026-11-25
 

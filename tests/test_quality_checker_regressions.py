@@ -3,7 +3,7 @@
 import datetime
 
 import pytest
-from _paper_fixtures import add_citations
+from _paper_fixtures import add_citations, author_date_references
 
 from utils.quality_checker import (
     _count_body_words,
@@ -163,7 +163,9 @@ class TestRequiredSectionsUseGuideline:
         ],
     )
     def test_synonyms_and_numbering_satisfy_jweia_structure(self, headings):
-        result = check_paper(_paper(sections=_sections(*headings)), "jweia")
+        # JWEIA uses Elsevier Harvard (author-date) references.
+        paper = _paper(sections=_sections(*headings), references=author_date_references())
+        result = check_paper(paper, "jweia")
         assert _check(result, "required_sections")["passed"] is True
         assert _check(result, "journal_sections")["passed"] is True
         assert result["score"] == 100
@@ -244,23 +246,42 @@ class TestRequiredSectionsUseGuideline:
     @pytest.mark.parametrize("journal", ["jweia", "eng_structures"])
     def test_demo_structure_scores_100(self, journal):
         # Mirrors examples/demo_*/generate_paper.py (same headings and front matter).
+        extra = {"references": author_date_references()} if journal == "jweia" else {}
         paper = _paper(
             keywords="a; b; c; d; e; f; g",
             highlights=[f"Highlight number {i}" for i in range(5)],
             acknowledgments="Thanks.",
             figure_captions=[f"Fig. {i}." for i in range(1, 9)],
+            **extra,
         )
         result = check_paper(paper, journal, figures=[f"fig{i}.png" for i in range(8)])
         assert result["score"] == 100
         assert result["passed"] is True
 
+    def test_numbered_citations_in_harvard_journal_are_flagged(self):
+        # JWEIA references are Elsevier Harvard (author-date); a numbered paper is
+        # reported as a citation-format warning (not a critical failure).
+        result = check_paper(_paper(), "jweia")
+        check = _check(result, "citation_format")
+        assert check["passed"] is False and check["severity"] == "warning"
+        assert "author-date" in check["message"]
+        assert result["passed"] is True
+
 
 class TestJournalAwareLimits:
     def test_keyword_range_from_guideline(self):
+        # Structural Safety: 1 to 7 keywords (guide for authors)
+        check = _check(
+            check_paper(_paper(keywords="; ".join("abcdefgh")), "struct_safety"), "keywords"
+        )
+        assert check["passed"] is False
+        assert check["limit"] == "1-7"
+        assert _check(check_paper(_paper(keywords="a; b"), "struct_safety"), "keywords")["passed"]
+        # EESD: "up to seven" keywords, no minimum
         check = _check(check_paper(_paper(keywords="wind; pressure"), "eesd"), "keywords")
-        assert check["passed"] is False  # EESD requires 4-7
-        assert check["limit"] == "4-7"
-        assert _check(check_paper(_paper(keywords="a; b; c; d"), "eesd"), "keywords")["passed"]
+        assert check["passed"] is True and check["limit"] == "1-7"
+        bad = _check(check_paper(_paper(keywords="; ".join("abcdefgh")), "eesd"), "keywords")
+        assert bad["passed"] is False
 
     def test_highlight_count_upper_bound(self):
         paper = _paper(highlights=[f"Highlight {i}" for i in range(7)])
@@ -272,18 +293,40 @@ class TestJournalAwareLimits:
         assert check["char_limit"] == 85
         assert check["over_char_limit"] == [1]
 
-    def test_asce_abstract_minimum(self):
-        check = _check(
-            check_paper(_paper(abstract=" ".join(["w"] * 100)), "asce_jse"),
-            "abstract_word_minimum",
-        )
+    def test_asce_has_no_abstract_minimum(self):
+        # ASCE states only a 300-word maximum; the former 150-word minimum was unsourced.
+        result = check_paper(_paper(abstract=" ".join(["w"] * 100)), "asce_jse")
+        assert _check(result, "abstract_word_minimum") is None
+        assert _check(result, "abstract_word_count")["passed"] is True
+
+    def test_abstract_minimum_still_read_from_custom_guidelines(self, monkeypatch):
+        import utils.quality_checker as qc
+
+        guideline = load_guideline("asce_jse")
+        guideline["manuscript_structure"]["abstract_word_minimum"] = 150
+        monkeypatch.setattr(qc, "load_guideline", lambda key: guideline)
+        result = qc.check_paper(_paper(abstract=" ".join(["w"] * 100)), "asce_jse")
+        check = _check(result, "abstract_word_minimum")
         assert check is not None and check["passed"] is False and check["limit"] == 150
 
     def test_asce_practical_applications(self):
-        check = _check(check_paper(_paper(), "asce_jse"), "practical_applications")
-        assert check["passed"] is False
+        # Optional in ASCE journals: not checked when absent, range-checked when given.
+        assert _check(check_paper(_paper(), "asce_jse"), "practical_applications") is None
         paper = _paper(practical_applications=" ".join(["w"] * 170))
         assert _check(check_paper(paper, "asce_jse"), "practical_applications")["passed"]
+        paper = _paper(practical_applications=" ".join(["w"] * 40))
+        assert not _check(check_paper(paper, "asce_jse"), "practical_applications")["passed"]
+
+    def test_word_limit_from_guideline(self):
+        # KSCE J. Civ. Eng.: research papers about 8,000 words
+        long_paper = _paper(
+            sections=_sections("INTRODUCTION", "METHODS", "CONCLUSIONS", words=3000)
+        )
+        check = _check(check_paper(long_paper, "ksce_jce"), "body_word_limit")
+        assert check["passed"] is False and check["limit"] == 8000
+        assert check["severity"] == "warning"
+        assert _check(check_paper(_paper(), "ksce_jce"), "body_word_limit")["passed"] is True
+        assert _check(check_paper(_paper(), "jweia"), "body_word_limit") is None
 
     def test_aci_title_length(self):
         check = _check(check_paper(_paper(title="T" * 80), "aci_sj"), "title_length")

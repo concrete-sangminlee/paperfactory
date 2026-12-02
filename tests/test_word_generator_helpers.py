@@ -231,13 +231,14 @@ class TestGuidelineInterpretation:
                 False,
             ),
             (
+                # ACI Author Guidelines: Acknowledgments -> Notation -> References -> lists
                 "aci_sj",
                 [
                     "acknowledgments",
                     "data_availability",
-                    "references",
-                    "competing_interests",
                     "notation",
+                    "competing_interests",
+                    "references",
                     "tables",
                     "figures",
                 ],

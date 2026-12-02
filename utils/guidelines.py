@@ -20,6 +20,7 @@ import copy
 import difflib
 import json
 import os
+import re
 from functools import lru_cache
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -153,10 +154,32 @@ def list_journals() -> list[dict]:
                 "reference_style": g.get("references", {}).get("style", ""),
                 "abstract_word_limit": ms.get("abstract_word_limit"),
                 "highlights_required": bool(ms.get("highlights_required")),
+                "highlights_recommended": bool(ms.get("highlights_recommended")),
                 "graphical_abstract_required": bool(ms.get("graphical_abstract_required")),
+                "word_limit": ms.get("word_limit"),
             }
         )
     return journals
+
+
+_NUMBERED_STYLE_RE = re.compile(r"number|numerical|vancouver|\[\s*1\s*\]|superscript", re.I)
+_AUTHOR_DATE_STYLE_RE = re.compile(r"author[\s-]*date|harvard|\bapa\b|author[\s,]*\(?year", re.I)
+
+
+def reference_style_family(style) -> str | None:
+    """Citation family named by a guideline reference style (or format) text.
+
+    Returns ``"numbered"`` (e.g. "Elsevier Vancouver (numbered)", "MDPI Numbered"),
+    ``"author_date"`` (e.g. "Elsevier Harvard (author-date)", "APA 7th edition",
+    "ASCE Author-Date") or ``None`` when the text names neither family or both
+    (ACI accepts numerical *or* parenthetical references).
+    """
+    text = str(style or "")
+    numbered = bool(_NUMBERED_STYLE_RE.search(text))
+    author_date = bool(_AUTHOR_DATE_STYLE_RE.search(text))
+    if numbered == author_date:
+        return None
+    return "numbered" if numbered else "author_date"
 
 
 def validate_guideline(guideline: dict) -> list[str]:
@@ -179,9 +202,20 @@ def validate_guideline(guideline: dict) -> list[str]:
             not isinstance(sections, list) or not all(isinstance(s, str) for s in sections)
         ):
             issues.append("manuscript_structure.sections must be a list of strings")
-        limit = ms.get("abstract_word_limit")
-        if limit is not None and (not isinstance(limit, int) or limit <= 0):
-            issues.append("manuscript_structure.abstract_word_limit must be a positive integer")
+        for key in ("abstract_word_limit", "abstract_word_recommended_minimum", "word_limit"):
+            value = ms.get(key)
+            if value is not None and (
+                not isinstance(value, int) or isinstance(value, bool) or value <= 0
+            ):
+                issues.append(f"manuscript_structure.{key} must be a positive integer")
+        for key in (
+            "highlights_required",
+            "highlights_recommended",
+            "graphical_abstract_required",
+            "practical_applications_required",
+        ):
+            if key in ms and not isinstance(ms[key], bool):
+                issues.append(f"manuscript_structure.{key} must be true or false")
     else:
         issues.append("manuscript_structure must be an object")
 

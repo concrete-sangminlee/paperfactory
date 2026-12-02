@@ -15,16 +15,20 @@
       "Results",
       "Discussion",
       "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
     "abstract_word_limit": 250,
     "abstract_note": "A concise and factual abstract stating objectives, methods, key results, and conclusions. No references or undefined abbreviations.",
-    "keywords_count": "4-8",
-    "keywords_note": "Specific, relevant terms. Avoid terms already in the title. Use established abbreviations only.",
+    "keywords_count": "1-7",
+    "keywords_note": "1 to 7 keywords in English for indexing; avoid general and plural terms and multiple concepts (avoid 'and', 'of'). Only established abbreviations.",
     "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces. Convey core findings.",
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Optional but encouraged. If provided, use TIFF, EPS, PDF, or MS Office format.",
     "heading_format": {
@@ -43,16 +47,17 @@
     "file_format": "Word (.doc/.docx) or LaTeX (elsarticle class). PDF not acceptable as source."
   },
   "references": {
-    "style": "Elsevier Numbered with Titles",
+    "style": "Elsevier Vancouver (numbered)",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] A. Der Kiureghian, O. Ditlevsen, Aleatory or epistemic? Does it matter?, Struct. Saf. 31 (2009) 105-112.",
-      "[2] R.E. Melchers, A.T. Beck, Structural Reliability Analysis and Prediction, third ed., John Wiley & Sons, Chichester, 2018.",
-      "[3] S.-K. Au, J.L. Beck, Estimation of small failure probabilities in high dimensions by subset simulation, Probab. Eng. Mech. 16 (2001) 263-277."
+      "[1] Der Kiureghian A, Ditlevsen O. Aleatory or epistemic? Does it matter? Struct Saf 2009;31:105–12. https://doi.org/10.1016/j.strusafe.2008.06.020.",
+      "[2] Echard B, Gayton N, Lemaire M. AK-MCS: An active learning reliability method combining Kriging and Monte Carlo Simulation. Struct Saf 2011;33:145–54. https://doi.org/10.1016/j.strusafe.2011.01.002.",
+      "[3] Au S-K, Beck JL. Estimation of small failure probabilities in high dimensions by subset simulation. Probab Eng Mech 2001;16:263–77. https://doi.org/10.1016/S0266-8920(01)00019-4."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages. DOI required.",
-    "doi_required": true
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods (Der Kiureghian A, Ditlevsen O); up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Eng Struct, Struct Saf, Comput Struct); Year;Volume:first–last page with the last page shortened (105–12) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Struct Saf"
   },
   "figures_tables": {
     "placement": "embedded in text or end of manuscript",
@@ -78,6 +83,8 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Declaration of competing interest required.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/STRUSAFE)"

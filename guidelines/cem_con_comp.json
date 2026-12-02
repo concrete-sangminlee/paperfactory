@@ -15,10 +15,10 @@
       "Discussion",
       "Conclusions",
       "Declaration of Competing Interest",
-      "Declaration of Generative AI",
       "CRediT Author Statement",
       "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
@@ -26,8 +26,9 @@
     "abstract_note": "Concise and factual. State purpose, principal results, and major conclusions. Avoid references and non-standard abbreviations.",
     "keywords_count": "1-7",
     "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only established abbreviations.",
-    "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces. Capture novel results and new methods.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Optional but encouraged. Summarize contents in concise pictorial form.",
     "heading_format": {
@@ -48,11 +49,11 @@
     "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
   },
   "references": {
-    "style": "Elsevier Numbered",
+    "style": "Elsevier Numbered with Titles",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] V.C. Li, S. Wang, C. Wu, Tensile strain-hardening behavior of polyvinyl alcohol engineered cementitious composite (PVA-ECC), ACI Mater. J. 98 (6) (2001) 483-492.",
+      "[1] V.C. Li, S. Wang, C. Wu, Tensile strain-hardening behavior of polyvinyl alcohol engineered cementitious composite (PVA-ECC), ACI Mater. J. 98 (6) (2001) 483-492. https://doi.org/10.14359/10851.",
       "[2] A.M. Neville, Properties of Concrete, fifth ed., Pearson, Harlow, 2011.",
       "[3] ASTM C1609/C1609M-19a, Standard Test Method for Flexural Performance of Fiber-Reinforced Concrete, ASTM International, West Conshohocken, PA, 2019."
     ],
@@ -85,9 +86,10 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Preprint posting on SSRN allowed.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication"],
     "review_type": "Single-anonymized peer review",
-    "ai_policy": "AI tools may support preparation but must be declared. Statement: 'During the preparation of this work the author(s) used [NAME OF TOOL] in order to [REASON].' Placed before references.",
     "funding_disclosure": "Required in standardized format: 'Funding: This work was supported by [funder name] [grant numbers]'"
   }
 }

@@ -16,7 +16,11 @@
       "Results",
       "Discussion",
       "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
@@ -25,9 +29,9 @@
     "keywords_count": "1-7",
     "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only established abbreviations.",
     "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces",
-    "graphical_abstract_required": true,
-    "graphical_abstract_note": "Mandatory. Preferred formats: TIFF, EPS, PDF, or MS Office files.",
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged at submission (separate file). Preferred formats: TIFF, EPS, PDF, or MS Office files.",
     "heading_format": {
       "style": "Numbered sections: 1., 1.1., 1.1.1."
     },
@@ -44,15 +48,15 @@
     "file_format": "Word (.doc/.docx) or LaTeX. PDF not acceptable as source."
   },
   "references": {
-    "style": "Elsevier Numbered with Titles",
-    "format": "Numbered in square brackets [1] in order of appearance",
-    "list_format": "Numbered in order of citation",
+    "style": "Elsevier Harvard (author-date)",
+    "format": "(Author, Year) in text: one author (Davenport, 1961); two authors (Surname and Surname, Year); three or more authors (Tominaga et al., 2008); groups (Davenport, 1961; Tominaga et al., 2008)",
+    "list_format": "Alphabetical by first author surname, then chronological; 'a', 'b' after the year for the same author and year",
     "examples": [
-      "[1] S. Kim, J. Lee, Deep learning for wind load prediction on tall buildings, J. Wind Eng. Ind. Aerodyn. 234 (2024) 105632.",
-      "[2] J.D. Holmes, Wind Loading of Structures, third ed., CRC Press, Boca Raton, 2018.",
-      "[3] A.G. Davenport, The application of statistical concepts to the wind loading of structures, Proc. Inst. Civ. Eng. 19 (1961) 449-472."
+      "Davenport, A.G., 1961. The application of statistical concepts to the wind loading of structures. Proc. Inst. Civ. Eng. 19, 449–472. https://doi.org/10.1680/iicep.1961.11304.",
+      "Meddage, D.P.P., Ekanayake, I.U., Weerasuriya, A.U., Lewangamage, C.S., Tse, K.T., Miyanawala, T.P., Ramanayaka, C.D.E., 2022. Explainable Machine Learning (XML) to predict external wind pressure of a low-rise building in urban-like settings. J. Wind Eng. Ind. Aerodyn. 226, 105027. https://doi.org/10.1016/j.jweia.2022.105027.",
+      "Tominaga, Y., Mochida, A., Yoshie, R., Kataoka, H., Nozu, T., Yoshikawa, M., Shirasawa, T., 2008. AIJ guidelines for practical applications of CFD to pedestrian wind environment around buildings. J. Wind Eng. Ind. Aerodyn. 96, 1749–1761. https://doi.org/10.1016/j.jweia.2008.02.058."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages. DOI required.",
+    "formatting_rules": "Elsevier Harvard: Surname, Initials., Surname, Initials., Year. Title (sentence case). Abbreviated journal name (ISO 4) Volume, first–last page or article number. https://doi.org/... . All authors are listed in the reference list. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
     "doi_required": true
   },
   "figures_tables": {
@@ -79,6 +83,8 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere",
     "data_availability": "Data availability statement expected",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Letter"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/INDAER)"

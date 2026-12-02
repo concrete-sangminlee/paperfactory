@@ -13,21 +13,23 @@
       "Results",
       "Discussion",
       "Conclusions",
+      "Supplementary Materials",
       "Author Contributions",
       "Funding",
       "Data Availability Statement",
+      "Acknowledgments",
       "Conflicts of Interest",
       "References",
       "Appendices"
     ],
     "abstract_word_limit": 200,
-    "abstract_note": "A single paragraph summarizing the research. Should state the main objective, methods, results, and conclusions. Avoid citations and undefined abbreviations.",
+    "abstract_note": "About 200 words maximum, a single paragraph without headings: background, methods, main results and conclusions. Avoid citations and undefined abbreviations.",
     "keywords_count": "3-10",
-    "keywords_note": "Listed alphabetically. Use specific, relevant terms not already in the title.",
+    "keywords_note": "Three to ten keywords after the abstract, specific to the article yet reasonably common within the subject discipline.",
     "highlights_required": false,
     "highlights_note": "Not required.",
     "graphical_abstract_required": false,
-    "graphical_abstract_note": "Not required but optional.",
+    "graphical_abstract_note": "Optional; shown online only.",
     "heading_format": {
       "style": "Numbered sections: 1., 1.1., 1.1.1. Headings bold."
     },
@@ -44,15 +46,15 @@
     "file_format": "Word (.docx) using MDPI template, or LaTeX using MDPI template. Submission via online system."
   },
   "references": {
-    "style": "MDPI Author-Date Numbered",
-    "format": "Numbered in square brackets [1] in order of appearance. In-text citations use numbers.",
-    "list_format": "Numbered in order of citation. Full journal names (not abbreviated).",
+    "style": "MDPI Numbered",
+    "format": "Numbered in square brackets [1] in order of appearance, placed before punctuation: [1], [1-3], [1,3]",
+    "list_format": "Numbered in order of appearance; journal names abbreviated",
     "examples": [
-      "[1] Kim, S.; Lee, J. Deep Learning for Seismic Response Prediction of Building Structures. Buildings 2024, 14, 1523.",
-      "[2] Chopra, A.K. Dynamics of Structures: Theory and Applications to Earthquake Engineering, 5th ed.; Pearson: Hoboken, NJ, USA, 2017.",
-      "[3] Park, H.; Choi, S.; Kim, T. BIM-Based Automated Structural Design Optimization for Tall Buildings. Automation in Construction 2023, 145, 104632."
+      "1. Zhou, Y.; Liu, X.; Zhang, X.; Guo, X. Investigation on Seismic Performance of Reinforced Concrete Frame Retrofitted by Carbon Fiber-Reinforced Polymer. Buildings 2024, 14, 1604. https://doi.org/10.3390/buildings14061604.",
+      "2. Volk, R.; Stengel, J.; Schultmann, F. Building Information Modeling (BIM) for existing buildings — Literature review and future needs. Autom. Constr. 2014, 38, 109–127. https://doi.org/10.1016/j.autcon.2013.10.023.",
+      "3. Mangalathu, S.; Jeon, J.-S. Classification of failure mode and prediction of shear strength for reinforced concrete beam-column joints using machine learning techniques. Eng. Struct. 2018, 160, 85–94. https://doi.org/10.1016/j.engstruct.2018.01.008."
     ],
-    "formatting_rules": "Author surname, initials separated by semicolons. Article title in sentence case. Journal name in italics, full name (not abbreviated). Year, volume, article number or page range. DOI required. Use MDPI reference style.",
+    "formatting_rules": "MDPI: Author 1, A.B.; Author 2, C.D. Title of the article. Abbreviated Journal Name Year, Volume, page range or article number. https://doi.org/... . Books: Author, A. Book Title, 3rd ed.; Publisher: Location, Country, Year; pp. 154-196. Journal name italic, year bold, volume italic.",
     "doi_required": true
   },
   "figures_tables": {
@@ -61,16 +63,15 @@
     "table_caption_style": "Table {n}. Description.",
     "caption_position_figure": "below",
     "caption_position_table": "above",
-    "resolution_halftone_dpi": 300,
-    "resolution_combination_dpi": 500,
-    "resolution_line_art_dpi": 600,
+    "resolution_dpi": 600,
+    "resolution_note": "High quality, preferably no less than 600 dpi",
     "figure_widths": {
       "single_column": "85 mm",
       "double_column": "180 mm"
     },
     "text_in_figures_pt": 8,
     "color_note": "Open access: color figures free of charge. All figures published in full color online.",
-    "file_formats": ["TIFF", "EPS", "PDF", "JPEG", "PNG"]
+    "file_formats": ["PNG", "JPEG", "TIFF"]
   },
   "submission_notes": {
     "units": "SI units required",
@@ -78,6 +79,7 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. MDPI ethical guidelines apply. ORCID recommended for all authors.",
     "data_availability": "Data availability statement mandatory. Use standard statements from MDPI template.",
+    "ai_disclosure": "Where applicable, describe how generative AI was used in the Methods section; GenAI use for text or data is acknowledged in Acknowledgments ('During the preparation of this manuscript/study, the author(s) used [tool name, version information] for the purposes of [...]. The authors have reviewed and edited the output and take full responsibility for the content of this publication.'). Superficial editing (grammar, spelling, formatting) need not be declared. GenAI tools cannot be authors.",
     "manuscript_types": ["Article", "Review", "Communication", "Brief Report", "Editorial"],
     "review_type": "Single-anonymized (single-blind), open review option available",
     "submission_system": "MDPI Submission System (https://susy.mdpi.com)"

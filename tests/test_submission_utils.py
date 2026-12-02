@@ -1,4 +1,4 @@
-from _paper_fixtures import add_citations
+from _paper_fixtures import add_citations, author_date_references
 
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 
@@ -31,10 +31,19 @@ def _paper_base():
 
 class TestSubmissionChecklist:
     def test_valid_paper_ready(self):
-        paper = _make_paper()
-        paper["graphical_abstract"] = True  # JWEIA requires graphical abstract
-        result = submission_checklist(paper, "jweia", figures=["f"] * 7)
+        result = submission_checklist(_make_paper(), "eng_structures", figures=["f"] * 7)
         assert result["ready"] is True
+
+    def test_jweia_ready_without_graphical_abstract(self):
+        # JWEIA encourages (does not require) a graphical abstract, and its references
+        # are Elsevier Harvard (author-date).
+        paper = add_citations({**_paper_base(), "references": author_date_references()})
+        result = submission_checklist(paper, "jweia", figures=["f"] * 7)
+        assert not any("Graphical abstract" in i["description"] for i in result["items"])
+        assert result["ready"] is True
+        numbered = submission_checklist(_make_paper(), "jweia", figures=["f"] * 7)
+        style = next(i for i in numbered["items"] if "Reference list style" in i["description"])
+        assert style["passed"] is False and numbered["ready"] is False
 
     def test_missing_highlights_not_ready(self):
         paper = _make_paper()
