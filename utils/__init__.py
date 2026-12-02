@@ -19,6 +19,7 @@ from utils.equation_utils import (
 )
 from utils.figure_utils import get_colors, get_figsize, save_figure, setup_style
 from utils.guidelines import (
+    GuidelineError,
     UnknownJournalError,
     available_journal_keys,
     list_journals,
@@ -28,6 +29,7 @@ from utils.guidelines import (
 )
 from utils.latex_generator import generate_latex
 from utils.paper_analytics import analyze_paper
+from utils.paper_io import PaperFileError, load_paper_json, parse_paper_json
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
 from utils.reference_utils import check_duplicates, detect_citation_style, validate_references
@@ -45,6 +47,8 @@ from utils.template_system import generate_skeleton, get_template, list_template
 from utils.word_generator import generate_word
 
 __all__ = [
+    "GuidelineError",
+    "PaperFileError",
     "UnknownJournalError",
     "address_comment",
     "analyze_paper",
@@ -77,8 +81,10 @@ __all__ = [
     "list_sources",
     "list_templates",
     "load_guideline",
+    "load_paper_json",
     "number_equations",
     "parse_bib_string",
+    "parse_paper_json",
     "recommend_figure_type",
     "recommend_statistical_tests",
     "reference_from_doi",

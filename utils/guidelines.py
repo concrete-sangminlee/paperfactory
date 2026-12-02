@@ -9,9 +9,13 @@ registry adds:
 * helpful errors that suggest the closest valid key;
 * in-process caching (callers always receive an independent deep copy, so
   mutating the returned dict never corrupts the cache);
-* schema validation (:func:`validate_guideline`) used by the test-suite;
-* an override directory via the ``PAPERFACTORY_GUIDELINES_DIR`` environment
-  variable, so custom journals can be added without touching the repository.
+* schema validation (:func:`validate_guideline`), also applied (as a
+  :class:`GuidelineWarning`) to custom guideline files when they are loaded;
+* a custom directory via the ``PAPERFACTORY_GUIDELINES_DIR`` environment
+  variable, searched before the bundled ``guidelines/`` folder, so custom
+  journals can be added (or a bundled one overridden) without touching the
+  repository; an unreadable file raises :class:`GuidelineError` naming it and
+  is skipped by :func:`list_journals`.
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ import copy
 import difflib
 import json
 import os
+import warnings
 from functools import lru_cache
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,9 +74,31 @@ class UnknownJournalError(FileNotFoundError, ValueError):
     """
 
 
+class GuidelineError(ValueError):
+    """Raised when a guideline file exists but cannot be read (bad JSON, not an object)."""
+
+
+class GuidelineWarning(UserWarning):
+    """Issued once per file when a custom guideline does not match the schema."""
+
+
 def get_guidelines_dir() -> str:
-    """Return the active guidelines directory (env override or bundled default)."""
+    """Return the primary guidelines directory (env override or bundled default)."""
     return os.environ.get(GUIDELINES_DIR_ENV) or DEFAULT_GUIDELINES_DIR
+
+
+def get_guidelines_dirs() -> list[str]:
+    """Return the guideline search path: the ``PAPERFACTORY_GUIDELINES_DIR`` override
+    first, then the bundled ``guidelines/`` folder.
+
+    A custom folder therefore *adds* journals (or overrides a bundled one with
+    the same key) instead of hiding the 15 bundled journals.
+    """
+    dirs = []
+    for directory in (os.environ.get(GUIDELINES_DIR_ENV), DEFAULT_GUIDELINES_DIR):
+        if directory and os.path.abspath(directory) not in map(os.path.abspath, dirs):
+            dirs.append(directory)
+    return dirs
 
 
 def _available_keys(directory: str) -> list[str]:
@@ -80,9 +107,21 @@ def _available_keys(directory: str) -> list[str]:
     return sorted(f[:-5] for f in os.listdir(directory) if f.endswith(".json"))
 
 
+def _guideline_path(key: str) -> str | None:
+    """Path of *key*'s file in the first search directory that has it."""
+    for directory in get_guidelines_dirs():
+        path = os.path.join(directory, f"{key}.json")
+        if os.path.isfile(path):
+            return path
+    return None
+
+
 def available_journal_keys() -> list[str]:
-    """Return the sorted list of canonical journal keys."""
-    return _available_keys(get_guidelines_dir())
+    """Return the sorted list of canonical journal keys (custom and bundled)."""
+    keys = set()
+    for directory in get_guidelines_dirs():
+        keys.update(_available_keys(directory))
+    return sorted(keys)
 
 
 def resolve_journal_key(journal_key: str) -> str:
@@ -110,8 +149,8 @@ def resolve_journal_key(journal_key: str) -> str:
         return key
     if not keys:
         raise UnknownJournalError(
-            f"No guideline files found in {get_guidelines_dir()}. Run PaperFactory from a "
-            f"repository clone (pip install -e .) or set {GUIDELINES_DIR_ENV}."
+            f"No guideline files found in {', '.join(get_guidelines_dirs())}. Run PaperFactory "
+            f"from a repository clone (pip install -e .) or set {GUIDELINES_DIR_ENV}."
         )
 
     suggestions = difflib.get_close_matches(key, keys + list(JOURNAL_ALIASES), n=3, cutoff=0.5)
@@ -123,26 +162,60 @@ def resolve_journal_key(journal_key: str) -> str:
 
 
 @lru_cache(maxsize=64)
-def _load_cached(directory: str, key: str, mtime_ns: int) -> dict:
-    path = os.path.join(directory, f"{key}.json")
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+def _load_cached(path: str, mtime_ns: int) -> dict:
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise GuidelineError(f"Invalid guideline file {path}: {e}") from None
+    if not isinstance(data, dict):
+        raise GuidelineError(f"Invalid guideline file {path}: expected a JSON object")
+    if os.path.dirname(os.path.abspath(path)) != os.path.abspath(DEFAULT_GUIDELINES_DIR):
+        issues = validate_guideline(data)
+        if issues:
+            warnings.warn(
+                f"Guideline {path} does not match the schema: {'; '.join(issues)}",
+                GuidelineWarning,
+                stacklevel=3,
+            )
+    return data
 
 
 def load_guideline(journal_key: str) -> dict:
-    """Load the guideline for *journal_key* and return an independent copy."""
+    """Load the guideline for *journal_key* and return an independent copy.
+
+    Raises
+    ------
+    UnknownJournalError
+        If no guideline file matches the key.
+    GuidelineError
+        If the file is not valid JSON or not a JSON object (the message names it).
+    """
     key = resolve_journal_key(journal_key)
-    directory = get_guidelines_dir()
-    path = os.path.join(directory, f"{key}.json")
-    data = _load_cached(directory, key, os.stat(path).st_mtime_ns)
+    path = _guideline_path(key)
+    if path is None:  # removed between listing and loading
+        raise UnknownJournalError(f"Guideline not found for journal '{journal_key}'")
+    data = _load_cached(path, os.stat(path).st_mtime_ns)
     return copy.deepcopy(data)
 
 
-def list_journals() -> list[dict]:
-    """Return metadata for every available journal, sorted by key."""
+def list_journals(skipped: list | None = None) -> list[dict]:
+    """Return metadata for every available journal, sorted by key.
+
+    An unreadable guideline file is skipped instead of breaking the listing.
+    Pass a list as *skipped* to receive ``{"key", "error"}`` entries for them;
+    otherwise a :class:`GuidelineWarning` is issued per skipped file.
+    """
     journals = []
     for key in available_journal_keys():
-        g = load_guideline(key)
+        try:
+            g = load_guideline(key)
+        except (GuidelineError, OSError) as e:
+            if skipped is not None:
+                skipped.append({"key": key, "error": str(e)})
+            else:
+                warnings.warn(f"Skipping journal '{key}': {e}", GuidelineWarning, stacklevel=2)
+            continue
         ms = g.get("manuscript_structure", {})
         journals.append(
             {

@@ -1,6 +1,11 @@
+import datetime
+
 from _paper_fixtures import add_citations
 
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
+
+# Fixture years are relative to today so "recent reference" checks never expire.
+THIS_YEAR = datetime.date.today().year
 
 
 def _make_paper():
@@ -20,7 +25,7 @@ def _paper_base():
         ],
         "tables": [{"caption": f"Table {i}.", "headers": ["A"], "rows": [["1"]]} for i in range(4)],
         "references": [
-            f"[{i}] Author, Title, J. ({2024}) 1-10. https://doi.org/10.1000/test{i}"
+            f"[{i}] Author, Title, J. ({THIS_YEAR - 1}) 1-10. https://doi.org/10.1000/test{i}"
             for i in range(1, 20)
         ],
         "figure_captions": [f"Fig. {i}." for i in range(1, 8)],
@@ -85,7 +90,21 @@ class TestGenerateCoverLetter:
 
     def test_contains_date(self):
         letter = generate_cover_letter(_make_paper(), "jweia")
-        assert "2026" in letter
+        assert str(datetime.date.today().year) in letter
+
+    def test_date_follows_the_clock(self, monkeypatch):
+        # Regression (tst-05): the year used to be hard-coded as "2026" in this test,
+        # which would have failed every run from 2027-01-01.
+        import utils.submission_utils as su
+
+        class FrozenClock(su.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2031, 3, 4, 9, 0, 0)
+
+        monkeypatch.setattr(su, "datetime", FrozenClock)
+        letter = generate_cover_letter(_make_paper(), "jweia")
+        assert "March 4, 2031" in letter
 
 
 class TestReformatPaper:

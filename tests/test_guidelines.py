@@ -9,6 +9,8 @@ from utils.guidelines import (
     DEFAULT_GUIDELINES_DIR,
     GUIDELINES_DIR_ENV,
     JOURNAL_ALIASES,
+    GuidelineError,
+    GuidelineWarning,
     UnknownJournalError,
     available_journal_keys,
     list_journals,
@@ -98,8 +100,10 @@ class TestLoadGuideline:
         custom["journal_name"] = "Custom Journal"
         (tmp_path / "custom_j.json").write_text(json.dumps(custom), encoding="utf-8")
         monkeypatch.setenv(GUIDELINES_DIR_ENV, str(tmp_path))
-        assert available_journal_keys() == ["custom_j"]
+        # The custom folder adds journals; the bundled ones stay available (sec-06).
+        assert available_journal_keys() == sorted([*ALL_KEYS, "custom_j"])
         assert load_guideline("custom_j")["journal_name"] == "Custom Journal"
+        assert load_guideline("jweia")["journal_name"] != "Custom Journal"
 
     def test_cache_invalidated_on_file_change(self, tmp_path, monkeypatch):
         g = load_guideline("jweia")
@@ -143,6 +147,50 @@ class TestValidateGuideline:
 
 
 def test_empty_guidelines_dir_gives_actionable_error(tmp_path, monkeypatch):
+    import utils.guidelines as guidelines
+
     monkeypatch.setenv(GUIDELINES_DIR_ENV, str(tmp_path))
+    monkeypatch.setattr(guidelines, "DEFAULT_GUIDELINES_DIR", str(tmp_path / "missing"))
     with pytest.raises(UnknownJournalError, match="pip install -e"):
         load_guideline("jweia")
+
+
+class TestCustomGuidelineDir:
+    """sec-06: a custom folder adds journals, and one bad file breaks nothing else."""
+
+    def _custom(self, tmp_path, monkeypatch, **files):
+        for name, text in files.items():
+            (tmp_path / f"{name}.json").write_text(text, encoding="utf-8")
+        monkeypatch.setenv(GUIDELINES_DIR_ENV, str(tmp_path))
+
+    def test_custom_file_overrides_bundled_key(self, tmp_path, monkeypatch):
+        g = load_guideline("jweia")
+        g["journal_name"] = "Local JWEIA"
+        self._custom(tmp_path, monkeypatch, jweia=json.dumps(g))
+        assert load_guideline("jweia")["journal_name"] == "Local JWEIA"
+        assert len(list_journals()) == 15
+
+    def test_broken_custom_file_is_skipped_by_list_journals(self, tmp_path, monkeypatch):
+        self._custom(tmp_path, monkeypatch, broken='{"journal_name": "x",')
+        skipped = []
+        keys = [j["key"] for j in list_journals(skipped=skipped)]
+        assert keys == ALL_KEYS
+        assert skipped[0]["key"] == "broken" and "broken.json" in skipped[0]["error"]
+        with pytest.warns(GuidelineWarning, match="Skipping journal 'broken'"):
+            assert len(list_journals()) == 15
+
+    def test_broken_custom_file_raises_guideline_error_naming_it(self, tmp_path, monkeypatch):
+        self._custom(tmp_path, monkeypatch, broken="[1, 2]")
+        with pytest.raises(GuidelineError, match="broken.json"):
+            load_guideline("broken")
+
+    def test_schema_problems_warn_on_load(self, tmp_path, monkeypatch):
+        self._custom(tmp_path, monkeypatch, partial=json.dumps({"journal_name": "Partial"}))
+        with pytest.warns(GuidelineWarning, match="manuscript_structure"):
+            assert load_guideline("partial")["journal_name"] == "Partial"
+
+    def test_bom_custom_file_loads(self, tmp_path, monkeypatch):
+        g = load_guideline("jweia")
+        (tmp_path / "bom_j.json").write_text(json.dumps(g), encoding="utf-8-sig")
+        monkeypatch.setenv(GUIDELINES_DIR_ENV, str(tmp_path))
+        assert load_guideline("bom_j")["journal_name"] == g["journal_name"]

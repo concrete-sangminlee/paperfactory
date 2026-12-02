@@ -1,0 +1,10 @@
+# Streamlit settings for the PaperFactory web UI (streamlit run app.py).
+# Read from the folder streamlit is started in (the repository root / the Docker WORKDIR).
+
+[server]
+# Paper JSON files are small; figures at 300 DPI are a few MB each. Limit per uploaded file.
+maxUploadSize = 25
+
+[browser]
+# Do not send usage statistics while unpublished manuscripts are being handled.
+gatherUsageStats = false
