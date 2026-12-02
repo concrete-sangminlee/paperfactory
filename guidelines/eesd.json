@@ -17,7 +17,9 @@
     ],
     "abstract_word_limit": 250,
     "abstract_note": "Concise summary of the paper. State purpose, methods, principal results, and major conclusions. Avoid references and non-standard abbreviations.",
-    "keywords_count": "4-7",
+    "max_pages_single_spaced": 22,
+    "length_note": "Papers should not normally exceed 22 pages of single-spaced text, including figures and tables; longer manuscripts need a compelling justification. Companion or multi-part papers are strongly discouraged.",
+    "keywords_count": "up to 7",
     "keywords_note": "Provide keywords for indexing purposes, written in English",
     "novelty_statement_required": true,
     "novelty_statement_note": "All authors must supply a file describing in a bulleted list (less than 100 words) the new contributions of the paper to the field",
@@ -45,9 +47,9 @@
   "references": {
     "style": "Wiley Numbered",
     "format": "Numbered in order of appearance, cited as [1], [2] in text",
-    "list_format": "Numbered in order of citation",
+    "list_format": "Numbered consecutively in order of appearance",
     "examples": [
-      "1. Boore DM, Atkinson GM. Ground-motion prediction equations for the average horizontal component of PGA, PGV and 5% damped SA at spectral periods between 0.1 s and 10.0 s. Earthquake Spectra 2008; 24(1):99-138.",
+      "1. Boore DM, Atkinson GM. Ground-motion prediction equations for the average horizontal component of PGA, PGV, and 5%-damped PSA at spectral periods between 0.01 s and 10.0 s. Earthquake Spectra 2008; 24(1):99-138. https://doi.org/10.1193/1.2830434",
       "2. Goovaerts P. Geostatistics for Natural Resources Evaluation. Oxford University Press: Oxford, New York, 1997.",
       "3. Park J, Bazzurro P, Baker JW. Modeling spatial correlation of ground motion intensity measures for regional seismic hazard and portfolio loss estimation. Tenth International Conference on Application of Statistic and Probability in Civil Engineering (ICASP10), Tokyo, Japan, 2007."
     ],

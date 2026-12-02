@@ -100,11 +100,28 @@ def test_unknown_journal_raises(tmp_path):
     assert _get_document_class("no_such_journal") == "article"
 
 
-@pytest.mark.parametrize("key", ["aci_sj", "eesd", "ksce_jce", "buildings_mdpi"])
+@pytest.mark.parametrize("key", ["aci_sj", "eesd", "buildings_mdpi"])
 def test_numbered_journals_keep_citation_order(tmp_path, key):
     # "plain" sorts alphabetically, breaking "[n] in order of appearance".
     _, _, tex, _ = _gen(tmp_path, journal=key)
     assert r"\bibliographystyle{unsrt}" in tex
+
+
+@pytest.mark.parametrize("key", ["jweia", "ksce_jce"])
+def test_author_date_elsevier_journals_use_harvard_bst(tmp_path, key):
+    # JWEIA (Elsevier Harvard) and KSCE J. Civ. Eng. (Elsevier since 2025, APA) cite
+    # author-year: elsarticle needs the authoryear option and the harv .bst.
+    assert _get_document_class(key) == "elsarticle"
+    _, _, tex, _ = _gen(tmp_path, journal=key)
+    assert r"\documentclass[review,3p,authoryear]{elsarticle}" in tex
+    assert r"\bibliographystyle{elsarticle-harv}" in tex
+
+
+@pytest.mark.parametrize("key", ["eng_structures", "struct_safety", "const_build_mat"])
+def test_numbered_elsevier_journals_use_num_bst(tmp_path, key):
+    _, _, tex, _ = _gen(tmp_path, journal=key)
+    assert r"\documentclass[review,3p]{elsarticle}" in tex
+    assert r"\bibliographystyle{elsarticle-num}" in tex
 
 
 def test_us_letter_journal_uses_letterpaper_and_guideline_spacing(tmp_path):

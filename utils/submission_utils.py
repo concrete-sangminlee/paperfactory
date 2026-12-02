@@ -10,6 +10,7 @@ from utils.citation_converter import _parse_ref, convert_style, first_author_fam
 from utils.guidelines import (  # noqa: F401  (re-exported)
     GUIDELINES_DIR,
     UnknownJournalError,
+    reference_style_family,
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
@@ -77,6 +78,16 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                 note=f"{n_abstract} words",
             )
         )
+    if ms.get("abstract_word_recommended_minimum"):
+        minimum = ms["abstract_word_recommended_minimum"]
+        items.append(
+            _check(
+                f"Abstract length as recommended ({minimum}-{limit} words)",
+                n_abstract >= minimum,
+                note=f"{n_abstract} words; advisory (journal template)",
+                required=False,
+            )
+        )
     keywords = parse_keywords(paper_content.get("keywords"))
     items.append(_check("Keywords provided", bool(keywords)))
     kw_min, kw_max = parse_range(ms.get("keywords_count"))
@@ -99,15 +110,18 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
             )
         )
 
-    # Highlights (count and length rules come from the guideline's highlights_note)
-    if ms.get("highlights_required"):
+    # Highlights (count and length rules come from the guideline's highlights_note).
+    # Journals that only encourage highlights get the same items as advisory ones.
+    hl_required = bool(ms.get("highlights_required"))
+    if hl_required or ms.get("highlights_recommended"):
         hl = parse_highlights(paper_content.get("highlights"))
         rules = highlight_rules(guideline)
         items.append(
             _check(
                 f"Highlights provided ({rules['min']}-{rules['max']} items)",
                 rules["min"] <= len(hl) <= rules["max"],
-                note=f"{len(hl)} provided",
+                note=f"{len(hl)} provided" + ("" if hl_required else "; encouraged, not required"),
+                required=hl_required,
             )
         )
         if hl:
@@ -118,6 +132,7 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                     not over,
                     note=f"max {rules['max_chars']} characters each"
                     + (f"; too long: {', '.join(over)}" if over else ""),
+                    required=hl_required,
                 )
             )
 
@@ -131,13 +146,14 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
             )
         )
 
-    # Practical Applications (ASCE)
+    # Practical Applications (ASCE; advisory when practical_applications_required is false)
     if ms.get("practical_applications"):
         items.append(
             _check(
                 "Practical Applications section provided",
                 bool(text_of(paper_content.get("practical_applications")).strip()),
                 note=str(ms["practical_applications"]),
+                required=bool(ms.get("practical_applications_required", True)),
             )
         )
 
@@ -338,14 +354,15 @@ def reformat_paper(
         )
 
     # Highlights
-    if to_ms.get("highlights_required"):
+    if to_ms.get("highlights_required") or to_ms.get("highlights_recommended"):
         rules = highlight_rules(to_guideline)
         hl = parse_highlights(new_content.get("highlights"))
         rule_text = (
             f"{rules['min']}-{rules['max']} bullet points, max {rules['max_chars']} chars each"
         )
+        verb = "requires" if to_ms.get("highlights_required") else "encourages"
         if not hl:
-            warnings.append(f"{to_name} requires highlights ({rule_text}).")
+            warnings.append(f"{to_name} {verb} highlights ({rule_text}).")
         else:
             too_long = [i + 1 for i, h in enumerate(hl) if len(h) > rules["max_chars"]]
             if not rules["min"] <= len(hl) <= rules["max"] or too_long:
@@ -360,8 +377,9 @@ def reformat_paper(
         to_ms.get("practical_applications")
         and not text_of(new_content.get("practical_applications")).strip()
     ):
+        verb = "requires" if to_ms.get("practical_applications_required", True) else "recommends"
         warnings.append(
-            f"{to_name} requires a Practical Applications section "
+            f"{to_name} {verb} a Practical Applications section "
             f"({to_ms['practical_applications']})."
         )
     kw = parse_keywords(new_content.get("keywords"))
@@ -388,7 +406,10 @@ def reformat_paper(
     converted = False
     if refs and to_family and src_family and src_family != to_family:
         if convert_references:
-            new_refs = convert_style(refs, to_family)
+            # APA journals (KSCE) get the APA renderer, other author-date journals the
+            # generic author-date one.
+            target = "apa" if re.search(r"\bapa\b", to_ref_style.lower()) else to_family
+            new_refs = convert_style(refs, target)
             list_format = str(to_guideline.get("references", {}).get("list_format", ""))
             if to_family == "author_date" and "alphabetical" in list_format.lower():
                 new_refs = sorted(
@@ -467,13 +488,12 @@ def _authors_text(authors) -> str:
 
 
 def _style_family(style: str) -> str | None:
-    """Map a guideline reference style to a converter style family."""
-    low = str(style or "").lower()
-    if "numbered" in low or "vancouver" in low:
-        return "numbered"
-    if "author-date" in low or "author date" in low or "harvard" in low or "apa" in low:
-        return "author_date"
-    return None
+    """Map a guideline reference style to a converter style family.
+
+    ``None`` when the style names no family or both (ACI accepts numerical or
+    parenthetical references), so that no family is enforced.
+    """
+    return reference_style_family(style)
 
 
 def _style_key(style: str) -> str:
@@ -586,8 +606,11 @@ def _get_scope_statement(guideline: dict, keywords) -> str:
 def _get_highlights_note(paper_content: dict, guideline: dict) -> str:
     ms = guideline.get("manuscript_structure", {}) or {}
     notes = []
-    if ms.get("highlights_required") and parse_highlights(paper_content.get("highlights")):
-        notes.append("Highlights are included as required.")
+    if parse_highlights(paper_content.get("highlights")):
+        if ms.get("highlights_required"):
+            notes.append("Highlights are included as required.")
+        elif ms.get("highlights_recommended"):
+            notes.append("Highlights are included.")
     if paper_content.get("graphical_abstract"):
         notes.append("A graphical abstract is provided.")
     return " ".join(notes) if notes else ""

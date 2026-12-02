@@ -19,6 +19,7 @@
       "Declaration of Competing Interest",
       "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices",
       "Figure Captions",
@@ -28,10 +29,11 @@
     "abstract_note": "Concise and factual. State purpose, principal results, major conclusions. Avoid references and non-standard abbreviations.",
     "keywords_count": "1-7",
     "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only established abbreviations.",
-    "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces. Separate editable file.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
     "graphical_abstract_required": false,
-    "graphical_abstract_note": "Optional but encouraged. Min 531 x 1328 pixels.",
+    "graphical_abstract_note": "Optional but encouraged at submission (separate file). Min 531 x 1328 pixels.",
     "heading_format": {
       "style": "Numbered sections: 1., 1.1., 1.1.1."
     },
@@ -50,15 +52,15 @@
     "file_format": "Word (.doc/.docx) or LaTeX"
   },
   "references": {
-    "style": "Elsevier Numbered",
+    "style": "Elsevier Numbered with Titles",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] S. Kim, J. Lee, Machine learning-based energy performance prediction for smart buildings, J. Build. Eng. 78 (2024) 107456.",
-      "[2] M. Angelou, I Know Why the Caged Bird Sings, 1st ed., Random House, New York, 1969.",
-      "[3] A.B. Author, Chapter title, in: C.D. Editor (Ed.), Book Title, Publisher, City, Year, pp. 100-120."
+      "[1] J. Ji, H. Yu, X. Wang, X. Xu, Machine learning application in building energy consumption prediction: A comprehensive review, J. Build. Eng. 104 (2025) 112295. https://doi.org/10.1016/j.jobe.2025.112295.",
+      "[2] R. Olu-Ajayi, H. Alaka, I. Sulaimon, F. Sunmola, S. Ajayi, Building energy consumption prediction for residential buildings using deep learning and other machine learning techniques, J. Build. Eng. 45 (2022) 103406. https://doi.org/10.1016/j.jobe.2021.103406.",
+      "[3] C. Zhang, X. Tian, Y. Zhao, J. Lu, Automated machine learning-based building energy load prediction method, J. Build. Eng. 80 (2023) 108071. https://doi.org/10.1016/j.jobe.2023.108071."
     ],
-    "formatting_rules": "Author initials then surname. Article titles sentence case, no quotes. Journal names italicized, abbreviated (ISO). More than 6 authors: list first 6 then et al.",
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4) Volume (Year) first–last page or article number. https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
     "doi_required": true
   },
   "figures_tables": {
@@ -80,6 +82,8 @@
     "equations": "Numbered consecutively, displayed separately from text",
     "ethical_requirements": "Original work with significant scientific novelty. Not published or under review elsewhere.",
     "data_availability": "Data availability statement required at submission",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Technical Note"],
     "review_type": "Single-anonymized (single-blind)",
     "ai_disclosure": "AI use must be declared. AI never substitutes for human expertise. Generative AI for artwork not permitted.",

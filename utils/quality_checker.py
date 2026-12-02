@@ -113,6 +113,21 @@ def check_paper(
             "message": f"Body: {body_words} words (min: {MIN_BODY_WORDS})",
         }
     )
+    # Journal length cap (e.g. KSCE J. Civ. Eng.: about 8,000 words).  The cap covers
+    # the whole paper, so a body above it is certainly too long.
+    word_limit = ms.get("word_limit")
+    if isinstance(word_limit, int) and word_limit > 0:
+        checks.append(
+            {
+                "name": "body_word_limit",
+                "passed": body_words <= word_limit,
+                "value": body_words,
+                "limit": word_limit,
+                "severity": "warning",
+                "message": f"Body: {body_words} words (journal limit: about {word_limit} words "
+                "for the whole paper)",
+            }
+        )
 
     # 3. Required sections: Introduction and Conclusions are critical; the other
     #    core body sections of the journal's structure are a separate warning.
@@ -283,9 +298,11 @@ def check_paper(
             }
         )
 
-    # 11. Practical Applications (ASCE journals)
-    if ms.get("practical_applications"):
-        pa_words = len(text_of(paper_content.get("practical_applications")).split())
+    # 11. Practical Applications (ASCE journals; when the section is optional it is
+    #     only checked if provided)
+    pa_words = len(text_of(paper_content.get("practical_applications")).split())
+    pa_required = bool(ms.get("practical_applications_required", True))
+    if ms.get("practical_applications") and (pa_required or pa_words):
         pa_min, pa_max = parse_range(ms.get("practical_applications"))
         pa_ok = pa_words > 0 and (
             (pa_min is None or pa_words >= pa_min) and (pa_max is None or pa_words <= pa_max)

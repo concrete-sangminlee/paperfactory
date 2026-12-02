@@ -1,0 +1,462 @@
+# Guideline sources
+
+Where each value in `guidelines/*.json` comes from, checked **2026-12-02**. Change a
+value only with a source, and record it here. If something can't be verified, leave
+the data as it is and list it under *Open questions*.
+
+## How the checks were made
+
+- **Official author guides.** ScienceDirect (Elsevier), ascelibrary.org (ASCE) and
+  onlinelibrary.wiley.com (Wiley) return HTTP 403 to automated fetches. For these
+  guides, the official text was read through search-engine excerpts of the guide
+  page itself, quoted below with its URL. Three sources were read in full:
+  - the ACI Author Guidelines PDF (dated 2025-06-10);
+  - the ASCE Word template (`asce-word-template-1767904920563.docx`, modified
+    2026-01-07, from the ASCE Author Center);
+  - the MDPI *Buildings* instructions page.
+- **Publisher-deposited references (Crossref).** We sampled the reference strings
+  that publishers deposited for 100 articles per journal published since
+  2025-06-01, from `https://api.crossref.org/works?filter=issn:<ISSN>,from-pub-date:2025-06-01&select=DOI,reference`.
+  For each journal we counted the author layout at the start of each `unstructured`
+  string:
+  - `Surname AB,` is Vancouver;
+  - `A.B. Surname,` is Elsevier "numbered with titles";
+  - `Surname, A.B., Year.` or `Surname, A. B. (Year).` is Harvard or APA.
+
+  These strings come only from references that the publisher did not match to a
+  DOI, so they are partly the authors' own text. They are evidence of a journal's
+  style, not proof of it.
+- **CSL style repository.** `https://raw.githubusercontent.com/citation-style-language/styles/master/`
+  maps each journal to a parent style: `dependent/<journal>.csl` gives
+  `independent-parent`, and the parent's `<layout>` gives the exact layout.
+- **Example references.** Every example was looked up on Crossref by DOI (title,
+  authors, volume, pages and year). ACI papers were looked up on concrete.org,
+  because Crossref has no authors or pages for them. The
+  examples were then typeset by hand in each journal's style.
+  `tests/test_guideline_data.py` pins each example's DOI to its registered title.
+
+## Policies shared by all Elsevier journals
+
+These apply to `autom_constr`, `cem_con_comp`, `comput_struct`, `const_build_mat`,
+`eng_structures`, `jbe`, `jweia`, `ksce_jce`, `steel_comp_struct`, `struct_safety` and
+`thin_walled`.
+
+| Item | Source | What it says |
+|---|---|---|
+| Generative-AI declaration | https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals | Disclose AI use "in a separate AI declaration statement", as a "separate declaration section at the end of your manuscript, immediately before the references". Recommended title: "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process". Template: "During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]." Basic grammar, spelling and punctuation checks need no declaration. |
+| Competing interests | https://www.elsevier.com/declaration-of-competing-interests | The corresponding author discloses competing interests for all authors, using the declaration tool. The KSCE guide adds: "A competing interests statement is provided, even if the authors have no competing interests to declare." |
+| CRediT | https://www.elsevier.com/researcher/author/policies-and-guidelines/credit-author-statement | CRediT statements "should be provided during the submission process" and "will appear above the acknowledgment section of the published paper". |
+| Reference style at submission | Excerpts of the ScienceDirect guides (Eng. Struct., JWEIA, KSCE) | "References can be in any style or format as long as the style is consistent ... Our journal reference style will be applied to your article after acceptance, at proof stage." |
+
+What changed in the data:
+
+- Every Elsevier guideline now lists "Declaration of Competing Interest" and the
+  AI declaration, which is placed immediately before "References". The old label
+  was "Declaration of Generative AI".
+- "CRediT Author Statement" is listed before the Acknowledgements.
+- "Data Availability Statement" is listed where `submission_notes.data_availability`
+  already said the statement is required or expected.
+
+## `jweia` — Journal of Wind Engineering and Industrial Aerodynamics (ISSN 0167-6105)
+
+- **Reference style: numbered → Elsevier Harvard (author-date), alphabetical list.**
+  - CSL: `dependent/journal-of-wind-engineering-and-industrial-aerodynamics.csl` →
+    `elsevier-harvard`, `citation-format="author-date"`.
+  - Crossref: 43 of 49 deposited strings use the Harvard layout and 1 is
+    initials-first. Example: 10.1016/j.jweia.2025.106127 →
+    "Hansen, D., Manzo, B., Regier, J., 2022. Normalizing flows …".
+  - The EndNote output style for the journal is listed as "Author-Year".
+  - The layout follows `elsevier-harvard.csl`: "Surname, A.B., Year. Title. J. Abbr.
+    Vol, pages." There is no issue number, and the list is sorted by author and then
+    year.
+- **Graphical abstract: required → encouraged.** The ScienceDirect guide
+  (https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors)
+  says authors "are encouraged to provide a graphical abstract at submission". The
+  "required" wording appears only on third-party sites (Editage).
+- **Highlights: still required.** Same guide: "You are required to provide article
+  highlights at submission", 3 to 5 bullets, at most 85 characters each.
+- **Examples.** The old examples included a made-up DOI-less entry, "… 234 (2024)
+  105632", which is a different paper. They now use three real papers:
+  - Davenport 1961, 10.1680/iicep.1961.11304;
+  - Meddage et al. 2022, 10.1016/j.jweia.2022.105027;
+  - Tominaga et al. 2008, 10.1016/j.jweia.2008.02.058.
+- **Open questions:**
+  - Whether the data statement is "expected" or "required" (the old value is kept).
+  - Whether CRediT is required for this journal (the Elsevier-wide wording is
+    "should be provided").
+
+## `eng_structures` — Engineering Structures (ISSN 0141-0296)
+
+- **Reference style: "Elsevier Numbered" → "Elsevier Vancouver (numbered)".**
+  - CSL: `dependent/engineering-structures.csl` → `elsevier-vancouver`, numeric.
+  - The old file contradicted itself: its rule said "surname then initials (no
+    periods)" while its examples were initials-first.
+  - The layout follows `elsevier-vancouver.csl`: "Surname AB. Title. J Abbr
+    Year;Vol:pages", with minimal page ranges, and "et al." after 6 authors.
+  - Numbered citations are confirmed by the guide excerpts. They also show that
+    formatting is free at submission.
+- **Examples.** The old example "Eng. Struct. 289 (2024) 116234" is Gallardo et
+  al. (2023), not the cited paper. It is replaced by:
+  - Mangalathu & Jeon 2018, 10.1016/j.engstruct.2018.01.008;
+  - Liu, Bao & Li 2023, 10.1016/j.engstruct.2022.115178;
+  - Der Kiureghian & Ditlevsen 2009, 10.1016/j.strusafe.2008.06.020.
+- **Open questions:**
+  - Two Crossref samples were inconclusive for this journal: 39 Vancouver vs 28
+    initials-first, then 32 vs 40. The Vancouver choice rests on the CSL mapping
+    and on the old rule text. The guide's own "Reference style" section was not
+    visible in the excerpts.
+
+## `struct_safety` — Structural Safety (ISSN 0167-4730)
+
+- **Keywords: 4-8 → 1-7.** The ScienceDirect guide
+  (https://www.sciencedirect.com/journal/structural-safety/publish/guide-for-authors)
+  says "You are required to provide 1 to 7 keywords for indexing purposes".
+- **Highlights: still required.** Same guide: "You are required to provide article
+  highlights at submission".
+- **Reference style: "Elsevier Numbered with Titles" → "Elsevier Vancouver (numbered)".**
+  - CSL: `dependent/structural-safety.csl` → `elsevier-vancouver`.
+  - Crossref: 151 Vancouver-layout strings against 28 initials-first. Example:
+    10.1016/j.strusafe.2026.102709 → "Bishop CM. Mixture density networks …".
+- **Examples.** These are now Vancouver-formatted with DOIs:
+  - Der Kiureghian & Ditlevsen 2009, 10.1016/j.strusafe.2008.06.020;
+  - Echard et al. 2011, 10.1016/j.strusafe.2011.01.002;
+  - Au & Beck 2001, 10.1016/S0266-8920(01)00019-4.
+- **Open questions:** none beyond those shared by the Elsevier journals.
+
+## `comput_struct` — Computers & Structures (ISSN 0045-7949)
+
+- **Highlights: required → encouraged.** A search excerpt of the guide says
+  "authors are encouraged to provide article highlights at submission". The
+  checklist item for highlights is now advisory.
+- **Reference style: → "Elsevier Vancouver (numbered)".**
+  - CSL: `dependent/computers-and-structures.csl` → `elsevier-vancouver`.
+  - Crossref: 94 Vancouver strings against 23 initials-first (40 are author-date).
+    Example: 10.1016/j.compstruc.2026.108208 → "Latif I, Surana M, Banerjee A. …".
+- **Examples.** The old examples were three books without DOIs. They are now:
+  - Bathe et al. 2000, 10.1016/S0045-7949(99)00214-X;
+  - Lee & Bathe 2004, 10.1016/j.compstruc.2004.02.004;
+  - Yan et al. 2022, 10.1016/j.compstruc.2022.106761.
+- **Open questions:** none beyond those shared by the Elsevier journals.
+
+## `const_build_mat` — Construction and Building Materials (ISSN 0950-0618)
+
+- **Abstract: 200 → 250 words, and keywords: 4-6 → 1-7.** The ScienceDirect guide
+  (https://www.sciencedirect.com/journal/construction-and-building-materials/publish/guide-for-authors)
+  asks for an abstract that "must not exceed 250 words" and "1 to 7 keywords".
+- **Graphical abstract and data.** The same guide says authors "are encouraged to
+  provide a graphical abstract", so it stays optional. It also says authors "are
+  required to state the availability of any data at submission", so the Data
+  Availability Statement is listed.
+- **Reference style.** "Elsevier Numbered with Titles" is kept.
+  - CSL: `dependent/construction-and-building-materials.csl` → `elsevier-with-titles`.
+  - Crossref: 58 initials-first strings against 5 Vancouver.
+- **Examples.** The old "Tayeh et al." review does not exist; its volume and page
+  belong to Amini et al. The new examples are:
+  - Silva et al. 2014, 10.1016/j.conbuildmat.2014.04.117;
+  - Javid et al. 2025, 10.1016/j.conbuildmat.2025.144648;
+  - Akber 2024, 10.1016/j.conbuildmat.2024.137884.
+- **Open questions:**
+  - Highlights are still marked required. Only third-party pages were found for
+    this point; the guide excerpt did not say.
+
+## `steel_comp_struct` — Journal of Constructional Steel Research (ISSN 0143-974X)
+
+- **Keywords: 4-8 → 1-7.** The guide
+  (https://www.elsevier.com/journals/journal-of-constructional-steel-research/0143-974X/guide-for-authors)
+  says "required to provide 1 to 7 keywords".
+- **Highlights.** Still required at submission: 3 to 5 bullets, at most 85
+  characters each.
+- **Reference style.** "Elsevier Numbered with Titles" is kept.
+  - CSL: `dependent/journal-of-constructional-steel-research.csl` →
+    `elsevier-with-titles`.
+  - Crossref: 5 initials-first strings and 0 Vancouver, so the sample is small.
+- **Examples.** They now carry DOIs:
+  - Gardner & Nethercot 2004, 10.1016/j.jcsr.2003.11.006;
+  - Uy 2001, 10.1016/S0143-974X(00)00014-6;
+  - Mursi & Uy 2004, 10.1016/j.jcsr.2004.05.002.
+
+  The Trahair et al. book was dropped because no DOI could be checked for it.
+- **Open questions:**
+  - The 250-word abstract limit is confirmed only by a third-party template.
+    The value is kept.
+
+## `thin_walled` — Thin-Walled Structures (ISSN 0263-8231)
+
+- **Graphical abstract: required → encouraged.** The guide
+  (https://www.sciencedirect.com/journal/thin-walled-structures/publish/guide-for-authors)
+  says "authors are encouraged to provide a graphical abstract at submission".
+- **Highlights and keywords.** Highlights are still required. Keywords stay at
+  1 to 7.
+- **Reference style.** It is now "Elsevier Numbered with Titles".
+  - CSL: `dependent/thin-walled-structures.csl` → `elsevier-with-titles`.
+  - Crossref: 42 initials-first strings against 3 Vancouver.
+- **Examples.** The old example 108592 is Ferreira et al. The real Abambres et al.
+  paper appeared in MDPI *Computers*. The new examples are:
+  - Ádány & Schafer 2006 (two papers), 10.1016/j.tws.2006.03.013 and
+    10.1016/j.tws.2006.03.014;
+  - Aloko et al. 2025, 10.1016/j.tws.2024.112873.
+
+## `jbe` — Journal of Building Engineering (ISSN 2352-7102)
+
+- **Highlights: required → encouraged.** A search excerpt of the guide
+  (https://www.sciencedirect.com/journal/journal-of-building-engineering/publish/guide-for-authors)
+  says highlights are "optional but encouraged". The graphical abstract is
+  "encouraged".
+- **Reference style.** It is now "Elsevier Numbered with Titles".
+  - CSL: `dependent/journal-of-building-engineering.csl` → `elsevier-with-titles`.
+  - Crossref: 26 initials-first strings against 3 Vancouver.
+- **Examples.** The old "78 (2024) 107456" is a different paper (vol 77, Ma et
+  al.). The new examples are:
+  - Ji et al. 2025, 10.1016/j.jobe.2025.112295;
+  - Olu-Ajayi et al. 2022, 10.1016/j.jobe.2021.103406;
+  - Zhang et al. 2023, 10.1016/j.jobe.2023.108071.
+- **Open questions:**
+  - A second search excerpt only said the guide "sets out a highlights section".
+    It did not say "required". The audit and the more specific excerpt both say
+    "encouraged".
+
+## `autom_constr` — Automation in Construction (ISSN 0926-5805)
+
+- **Reference style.** It is now "Elsevier Numbered with Titles".
+  - CSL: `dependent/automation-in-construction.csl` → `elsevier-with-titles`.
+  - Crossref: 42 initials-first strings against 2 Vancouver.
+- **Examples.** The old "108 (2019) 102964" is Shakor et al. (vol 110). The
+  "iWalk" ISARC paper could not be verified. The new examples are:
+  - Volk et al. 2014, 10.1016/j.autcon.2013.10.023;
+  - Dung & Anh 2019, 10.1016/j.autcon.2018.11.028;
+  - Chen et al. 2023, 10.1016/j.autcon.2023.104950.
+- **Open questions:**
+  - The 150-word abstract limit and the required highlights were not re-checked.
+    The audit found both correct.
+
+## `cem_con_comp` — Cement and Concrete Composites (ISSN 0958-9465)
+
+- **Highlights: required → encouraged.** The guide
+  (https://www.elsevier.com/journals/cement-and-concrete-composites/0958-9465/guide-for-authors)
+  says highlights are optional and encouraged. The abstract limit stays at 250
+  words and keywords at 1 to 7.
+- **Reference style.** "Elsevier Numbered with Titles" is kept.
+  - CSL: `dependent/cement-and-concrete-composites.csl` → `elsevier-with-titles`.
+  - Crossref: 30 initials-first strings against 2 Vancouver.
+- **Examples.** The first example (Li, Wang & Wu 2001) now carries its DOI,
+  10.14359/10851.
+- **Open questions:**
+  - The examples show an issue number, "98 (6) (2001)". `elsevier-with-titles.csl`
+    prints no issue number. Kept as is.
+  - Neville's *Properties of Concrete* and the ASTM C1609 example have no DOI and
+    were not re-checked.
+
+## `ksce_jce` — KSCE Journal of Civil Engineering (ISSN 1226-7988 / 1976-3808)
+
+- **Publisher: Springer → Elsevier (from 2025), English language.**
+  - DOAJ API (`https://doaj.org/api/search/journals/issn:1976-3808`, last updated
+    2026-09-17) gives: publisher Elsevier, society KSCE, language EN, OA since 2025,
+    APC up to USD 1800, CC BY or CC BY-NC-ND, single anonymous peer review.
+  - Crossref: articles published since 2025 have `10.1016/j.kscej.*` DOIs and the
+    publisher "Elsevier BV".
+  - Springer announcement (link.springer.com/journal/12205/updates/27032890, via a
+    search excerpt): "publishing with Elsevier starting from Year 2025".
+- **Length.** A new field, `word_limit: 8000`, was added. The ScienceDirect guide
+  (https://www.sciencedirect.com/journal/ksce-journal-of-civil-engineering/publish/guide-for-authors),
+  read through search excerpts, says:
+  - research papers may not exceed eight printed pages (about 8,000 words);
+  - technical notes and discussions may not exceed four printed pages (about 4,000
+    words);
+  - extra pages may not exceed 50% of these limits.
+- **Sections.** The guide's order is "area of specialization, title, author names,
+  abstract and keywords, body, acknowledgments, nomenclature, ORCID, references,
+  appendices". Added to the list:
+  - a competing interests statement, "provided, even if the authors have no
+    competing interests to declare";
+  - "Declaration of generative AI in scientific writing", which authors "must
+    declare … upon submission".
+- **Keywords: 4-6 → up to 7.** The guide asks for at most seven keywords, in
+  American spelling, avoiding general and plural terms and multiple concepts.
+- **References: "Springer Numbered" → APA (author-date), alphabetical.** The old
+  file contradicted itself: the style was numbered, but the examples were
+  author-year.
+  - The guide's example is "Van der Geer, J., Hanraads, J. J., & Lupton, R. (2010)".
+  - The guide says references "should be arranged first alphabetically and then
+    further sorted chronologically if necessary".
+  - CSL: `ksce-journal-of-civil-engineering.csl`, author-date, from the Springer era.
+  - Crossref: 102 of 136 strings are author-(year).
+- **Membership.** The guide says "at least one-half of the Korean authors should be
+  either a full or a life member of the KSCE".
+- **Examples.** The old example DOI 10.1007/s12205-023-1234-5 returned 404 at
+  Crossref. The new examples are:
+  - Al-Bayati 2023, 10.1007/s12205-023-0027-y;
+  - Lee & Kim 2026, 10.1016/j.kscej.2025.100503;
+  - Mangalathu & Jeon 2018, 10.1016/j.engstruct.2018.01.008.
+- **Open questions:**
+  - Abstract word limit. No excerpt gave a number; 250 is kept.
+  - Data availability policy under Elsevier. The Springer-era "encouraged" is kept,
+    and no section is listed.
+  - The exact reference template beyond the first example (issue numbers, article
+    numbers, journal-name form). APA 7 conventions are assumed.
+  - Submission-system URL. The Springer-era `editorialmanager.com/ksce` is kept.
+  - Figure widths (84 and 174 mm), fonts, margins and the graphical abstract and
+    highlights flags were not re-checked.
+  - CRediT.
+
+## `buildings_mdpi` — Buildings (MDPI, ISSN 2075-5309)
+
+Source: https://www.mdpi.com/journal/buildings/instructions, read in full.
+
+- **Abstract.** "a total of about 200 words maximum", a single paragraph. The value
+  is unchanged.
+- **Keywords.** "three to ten" after the abstract. The invented "listed
+  alphabetically" rule was removed.
+- **Back matter.** The guide lists "Supplementary Materials, Author Contributions,
+  Funding, Data Availability Statement, Acknowledgments, Conflicts of Interest,
+  References". Supplementary Materials and Acknowledgments were added to the
+  sections.
+- **References: "MDPI Author-Date Numbered" → "MDPI Numbered".**
+  - Citations are numbered in order of appearance, as [1], [1–3] or [1,3], and are
+    placed before punctuation.
+  - The list follows "Author 1, A.B.; Author 2, C.D. Title of the article.
+    *Abbreviated Journal Name* **Year**, *Volume*, page range". Journal names are
+    abbreviated, not given in full as the old file said.
+  - CSL: `dependent/buildings.csl` → `multidisciplinary-digital-publishing-institute`.
+- **Generative AI.** Describe its use in the Methods section and acknowledge it in
+  the Acknowledgments, using the MDPI template sentence. This is recorded in
+  `submission_notes.ai_disclosure`.
+- **Figures.** "preferably no less than 600 dpi in PNG, JPEG or TIFF formats".
+- **Examples.** The old "Buildings 2024, 14, 1523" is Liu et al. (cutter life), and
+  the old "Automation in Construction 2023, 145, 104632" is Pantoja-Rosero et al.
+  The new examples are:
+  - Zhou et al. 2024, 10.3390/buildings14061604;
+  - Volk et al. 2014, 10.1016/j.autcon.2013.10.023;
+  - Mangalathu & Jeon 2018, 10.1016/j.engstruct.2018.01.008.
+- **Open questions:**
+  - Institutional Review Board and Informed Consent statements. They belong to the
+    guide's Research Ethics section and are not listed.
+
+## `asce_jse` — ASCE Journal of Structural Engineering
+
+- **Abstract.** The Author Center (https://ascelibrary.org/author-center/preparing-manuscript,
+  via a search excerpt) says the abstract "should not exceed 300 words". The ASCE
+  Word template (`asce-word-template-1767904920563.docx`) asks for a "single
+  paragraph (250-300 words long)". As a result:
+  - `abstract_word_minimum: 150` was removed. It had no source and was a required
+    checklist gate.
+  - `abstract_word_recommended_minimum: 250` was added as an advisory item.
+- **Practical Applications.** The template heading reads "PRACTICAL APPLICATIONS
+  (Optional)", 150 to 200 words. The Author Center describes it as optional;
+  another Author Center page says to include it "whenever possible". So
+  `practical_applications_required` is now false, and the item is advisory.
+- **Author keywords.** "AUTHOR KEYWORDS (OPTIONAL) … 3 to 10 keywords".
+- **Length.** The 30-page limit is confirmed: "the maximum length for technical
+  papers and case studies is 30 double-spaced manuscript pages including
+  references, figures, tables, and captions".
+- **Data Availability Statement.** Required "before the Acknowledgments or before
+  the References if no Acknowledgments section is present".
+- **Figure files.** "BMP, EPS, PDF, PS, or TIF/TIFF". Color in print costs an
+  $800 flat fee.
+- **References.** "Author-date method … (Smith 2004)", and the list is not
+  numbered. The style is unchanged.
+- **Open questions:**
+  - The AI-use policy, and whether a conflict-of-interest statement is needed.
+    Neither appears in the template.
+  - The 45-page review limit and the 7-page technical note limit were not
+    re-checked.
+  - The examples were not flagged by the audit. Beskos 1987 (10.1115/1.3149529)
+    was verified.
+
+## `aci_sj` — ACI Structural Journal
+
+Source: ACI Author Guidelines PDF, https://www.concrete.org/Portals/0/Files/PDF/Author-Guidelines.pdf
+(PDF dated 2025-06-10), read in full.
+
+- **Units.** The old text said "dual units required". The guide says "SI units are
+  mandatory, while the use of dual units is optional".
+- **Length.** The limit is "a strict 12,000-word maximum or 12,000-word-equivalent
+  maximum". The old note said 300 word-equivalents per figure or table, which ACI
+  applies only to Discussions. It is replaced by the guide's table, now in the new
+  `word_equivalents` field:
+  - text page: 297;
+  - large or small table: 550 or 200;
+  - large or small figure: 350 or 150;
+  - wide display equation: 50.
+- **References.** The guide says "The list of references can be submitted in
+  numerical (Vancouver style) or parenthetical (Harvard style) format". The style
+  therefore names both systems, and no system is enforced.
+- **Sections.** The guide's order is:
+  - Title, Authors' Names, Biographical Sketch, Abstract, Keywords;
+  - the body;
+  - Acknowledgments, Notation, References, Appendixes, List of Tables, List of
+    Figures.
+
+  The old list put Notation after References. The guide also says "Please do not
+  number your headings".
+- **Other rules from the guide:**
+  - page size A4 with 20 mm margins, or Letter with 1 in. margins;
+  - figures are reduced to 85 mm, large figures to at most 150 mm;
+  - print is black and white;
+  - tables are made in Word, with text no smaller than 8 pt;
+  - LaTeX files cannot be opened;
+  - submission is through ScholarOne at mc.manuscriptcentral.com/aci;
+  - Discussions have a limit of 1,800 word-equivalents.
+- **Examples.** The old "DiAmato & Jenner" is ACI's own fictional sample. The new
+  examples are real ACI papers, confirmed on concrete.org:
+  - Bentz, Vecchio & Collins 2006, 10.14359/16438 (V. 103, No. 4, pp. 614-624);
+  - Vecchio & Collins 1986, 10.14359/10416 (V. 83, No. 2, pp. 219-231);
+  - Mangalathu & Jeon 2018.
+
+  A parenthetical (Harvard) sample was added as `parenthetical_examples`.
+- **Open questions:**
+  - Superscript in-text numbers (`in_text_note`). The guide does not state them.
+  - Figure resolution (1200 dpi line art), TIFF/EPS-only formats and "JPEG
+    discouraged". None of these is in the guide.
+  - `ai_disclosure`. Not in the guide.
+
+## `eesd` — Earthquake Engineering & Structural Dynamics (Wiley)
+
+- **Keywords: 4-7 → up to 7.** The Wiley author guidelines
+  (https://onlinelibrary.wiley.com/page/journal/10969845/homepage/forauthors.html,
+  through an old cached search excerpt) list "up to seven keywords" in the
+  submission checklist but "up to six keywords" elsewhere. Neither gives a minimum,
+  so the unsourced minimum of 4 was removed and the maximum of 7 was kept.
+- **Length.** The new field `max_pages_single_spaced: 22` comes from the same page:
+  papers "should not normally exceed 22 pages of single-spaced text, including
+  figures and tables".
+- **References.** "References should be numbered consecutively in order of
+  appearance".
+- **Example.** The Boore & Atkinson 2008 title was corrected to "… 5%-damped PSA at
+  spectral periods between 0.01 s and 10.0 s" (10.1193/1.2830434), and the DOI was
+  added.
+- **Open questions:**
+  - Keywords: 6 or 7.
+  - Reference house style. Crossref strings for 2025+ articles look like
+    "G. Tsampras “Title” …", which is neither "[1]" nor Vancouver. EndNote calls the
+    style AMA (10th edition) with superscript numbers, but that is a third-party
+    file. Superscript vs "[1]" was left unchanged.
+  - The conflict-of-interest statement and the AI policy.
+  - The cached guideline page is several years old.
+
+## Korean-language papers (대한토목학회논문집)
+
+`ksce_jce` is published in English (DOAJ: language EN), so it does not cover
+Korean-body papers. The Korean-language journal of the society, 대한토목학회논문집
+(*KSCE Journal of Civil and Environmental Engineering Research*), publishes its
+instructions at https://kscejournal.or.kr/jksce/InstructionAuthors. Those
+instructions apply from the February 2022 issue. Submission is at
+https://journal.ksce.or.kr/. They say:
+
+- "Manuscripts should be submitted in good scientific Korean and English".
+- The English abstract must be under 200 words.
+- Up to 5 keywords.
+- Original articles have a "Maximum length: 2,500 words of text".
+- References are numbered in order of citation.
+- There is a charge per page beyond 8 printed pages.
+
+**Open question.** No guideline was added. The page does not explain how the
+Korean body and the English abstract fit together. Its 2,500-word limit for
+original articles also conflicts with PaperFactory's 6,000-word minimum, and no
+generator supports a second-language abstract. CLAUDE.md and README no longer claim
+that Korean-body papers are supported.
+
+## Not covered: figure requirements (audit item gdl-12)
+
+Line-art resolution, file formats and figure widths are still not enforced by
+`figure_utils`. This change corrected only values with a source: MDPI (600 dpi;
+PNG/JPEG/TIFF) and ASCE (BMP/EPS/PDF/PS/TIFF).

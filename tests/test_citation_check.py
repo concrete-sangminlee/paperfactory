@@ -484,7 +484,7 @@ class TestCheckCitations:
         assert result["ok"] is True
 
     def test_mixed_systems(self):
-        result = check_citations(_paper("Bre et al. (2018) and [2], [3], [4]."), "jweia")
+        result = check_citations(_paper("Bre et al. (2018) and [2], [3], [4]."), "eng_structures")
         assert result["system"] == "mixed"
         assert result["expected_system"] == "numbered"
         assert {"mixed_systems", "system_mismatch"} <= set(_codes(result, "warning"))
@@ -496,11 +496,18 @@ class TestCheckCitations:
             "Bre et al. (2018), Tian and Gurley (2020), Weng and Paal (2022) "
             "and Meddage et al. (2022)."
         )
-        result = check_citations(_paper(text), "jweia")
+        result = check_citations(_paper(text), "eng_structures")
         assert result["system"] == "author_date"
         assert result["uncited"] == []
         assert _codes(result) == ["system_mismatch"]
         assert "Bre et al. (2018)" in result["issues"][0]["message"]
+
+        # JWEIA uses Elsevier Harvard (author-date) references: no mismatch there,
+        # but numbered citations are one.
+        assert _codes(check_citations(_paper(text), "jweia")) == []
+        result = check_citations(_paper("Works [1-4].", references=NUMBERED_REFS), "jweia")
+        assert result["expected_system"] == "author_date"
+        assert _codes(result) == ["system_mismatch"]
 
         result = check_citations(_paper("Works [1-4].", references=NUMBERED_REFS), "asce_jse")
         assert result["expected_system"] == "author_date"
@@ -579,19 +586,23 @@ class TestCheckCitations:
             captions=["그림 1. 하중-변위 곡선"],
             tables=[{"caption": "표 1. 실험 결과", "headers": ["a"], "rows": [["1"]]}],
         )
-        result = check_citations(paper, "ksce_jce")
+        result = check_citations(paper, "eng_structures")
         assert result["system"] == "numbered"
         assert result["expected_system"] == "numbered"
         assert result["figures"]["cited"] == [1]
         assert result["tables"]["cited"] == [1]
         assert result["issues"] == []
+        # KSCE J. Civ. Eng. (Elsevier, 2025-) uses APA author-date references.
+        assert _codes(check_citations(paper, "ksce_jce")) == ["system_mismatch"]
 
         ad = _paper("김철수 등(2020)은 실험을 수행하였다. 그림 1 참조.", references=refs[:1])
         ad["figure_captions"] = ["그림 1. 곡선"]
         result = check_citations(ad, "ksce_jce")
         assert result["system"] == "author_date"
+        assert result["expected_system"] == "author_date"
         assert result["uncited"] == []
-        assert _codes(result) == ["system_mismatch"]
+        assert _codes(result) == []
+        assert _codes(check_citations(ad, "eng_structures")) == ["system_mismatch"]
 
     def test_labels_define_reference_numbers(self):
         refs = [
@@ -646,7 +657,8 @@ class TestCheckCitations:
 
     def test_superscript_journal_without_detected_citations(self):
         result = check_citations(_paper("Superscript citations¹˒² only."), "aci_sj")
-        assert result["expected_system"] == "numbered"
+        # ACI accepts numerical or parenthetical (Harvard) references: no system enforced.
+        assert result["expected_system"] is None
         assert result["system"] == "none"
         assert "uncited_reference" not in _codes(result)
         assert _codes(result) == ["citations_not_detected"]
@@ -672,7 +684,15 @@ def _expected_from_text(guideline):
 class TestExpectedSystem:
     @pytest.mark.parametrize(
         "key, expected",
-        [("jweia", "numbered"), ("asce_jse", "author_date"), ("eng_structures", "numbered")],
+        [
+            ("jweia", "author_date"),  # Elsevier Harvard
+            ("ksce_jce", "author_date"),  # APA (Elsevier, 2025-)
+            ("asce_jse", "author_date"),
+            ("eng_structures", "numbered"),  # Elsevier Vancouver
+            ("struct_safety", "numbered"),
+            ("const_build_mat", "numbered"),
+            ("aci_sj", None),  # numerical or parenthetical accepted
+        ],
     )
     def test_named_journals(self, key, expected):
         guideline = load_guideline(key)
@@ -707,7 +727,7 @@ def test_sample_paper_runs():
         "ok",
     ):
         assert key in result
-    assert result["expected_system"] == "numbered"
+    assert result["expected_system"] == "author_date"  # JWEIA: Elsevier Harvard
     assert result["figures"]["count"] == len(paper["figure_captions"])
     assert result["tables"]["count"] == len(paper["tables"])
     assert isinstance(result["ok"], bool)

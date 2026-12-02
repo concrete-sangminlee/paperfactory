@@ -3,7 +3,7 @@
 import copy
 
 import pytest
-from _paper_fixtures import add_citations
+from _paper_fixtures import add_citations, author_date_references
 
 from utils.guidelines import UnknownJournalError
 from utils.submission_utils import (
@@ -102,14 +102,45 @@ class TestChecklistRobustness:
 
 class TestChecklistJournalAware:
     def test_asce_specific_items(self):
+        # ASCE: Practical Applications is optional and the abstract has no hard minimum;
+        # the 250-300 words of the ASCE Word template are advisory.
         result = submission_checklist(_paper(abstract=" ".join(["w"] * 120)), "asce_jse")
-        assert _item(result, "Practical Applications")["passed"] is False
-        assert _item(result, "Abstract meets journal minimum (150+ words)")["passed"] is False
+        pa = _item(result, "Practical Applications")
+        assert pa["passed"] is False and pa["required"] is False
+        assert _item(result, "Abstract meets journal minimum") is None
+        advisory = _item(result, "Abstract length as recommended (250-300 words)")
+        assert advisory["passed"] is False and advisory["required"] is False
+        assert _item(result, "Abstract within word limit")["passed"] is True
 
     def test_reference_style_must_match_journal(self):
         item = _item(submission_checklist(_paper(), "asce_jse"), "Reference list style")
         assert item["passed"] is False  # numbered list submitted to an author-date journal
-        assert _item(submission_checklist(_paper(), "jweia"), "Reference list style")["passed"]
+        assert _item(submission_checklist(_paper(), "eng_structures"), "Reference list style")[
+            "passed"
+        ]
+        # JWEIA (Elsevier Harvard) and KSCE J. Civ. Eng. (APA) are author-date journals.
+        for key in ("jweia", "ksce_jce"):
+            assert not _item(submission_checklist(_paper(), key), "Reference list style")["passed"]
+            harvard = _paper(references=author_date_references())
+            assert _item(submission_checklist(harvard, key), "Reference list style")["passed"]
+
+    def test_aci_accepts_numerical_or_parenthetical_references(self):
+        # ACI Author Guidelines: numerical (Vancouver) or parenthetical (Harvard) lists.
+        for refs in (None, author_date_references()):
+            paper = _paper(references=refs) if refs else _paper()
+            assert _item(submission_checklist(paper, "aci_sj"), "Reference list style") is None
+
+    def test_highlights_encouraged_journals_do_not_block_ready(self):
+        # Computers & Structures, Cement and Concrete Composites, JBE: highlights encouraged.
+        for key in ("comput_struct", "cem_con_comp", "jbe"):
+            result = submission_checklist(_paper(highlights=[]), key, figures=["f"] * 7)
+            item = _item(result, "Highlights provided")
+            assert item["passed"] is False and item["required"] is False
+            assert result["ready"] is True, key
+        # ...but they stay required where the guide says so.
+        result = submission_checklist(_paper(highlights=[]), "eng_structures", figures=["f"] * 7)
+        assert _item(result, "Highlights provided")["required"] is True
+        assert result["ready"] is False
 
     def test_duplicate_references_block_submission(self):
         refs = _paper()["references"]
@@ -125,7 +156,7 @@ class TestChecklistJournalAware:
                 {"heading": "CONCLUSIONS", "content": ""},
             ]
         )
-        result = submission_checklist(paper, "jweia", figures=["f"] * 7)
+        result = submission_checklist(paper, "struct_safety", figures=["f"] * 7)
         advisory = [i for i in result["items"] if not i["required"]]
         assert any("Methodology" in i["description"] and not i["passed"] for i in advisory)
         assert result["ready"] is True
@@ -232,12 +263,27 @@ class TestReformatPaper:
             reformat_paper(_paper(), "jweia", "not_a_journal")
 
     def test_target_specific_warnings(self):
+        # Thin-Walled Structures encourages (does not require) a graphical abstract.
         new = reformat_paper(_paper(graphical_abstract=None), "eng_structures", "thin_walled")
-        assert any("graphical abstract" in w for w in new["_warnings"])
+        assert not any("graphical abstract" in w for w in new.get("_warnings", []))
         new = reformat_paper(_paper(), "jweia", "asce_jse")
-        assert any("Practical Applications" in w for w in new["_warnings"])
-        new = reformat_paper(_paper(keywords="a; b"), "jweia", "eesd")
+        assert any("recommends a Practical Applications" in w for w in new["_warnings"])
+        new = reformat_paper(_paper(keywords="; ".join("abcdefgh")), "jweia", "eesd")
         assert any("keywords" in w for w in new["_warnings"])
+        new = reformat_paper(_paper(highlights=[]), "eng_structures", "comput_struct")
+        assert any("Computers & Structures encourages highlights" in w for w in new["_warnings"])
+
+    def test_reformat_to_ksce_uses_apa_and_alphabetical_order(self):
+        new = reformat_paper(_paper(references=ELSEVIER_REFS), "eng_structures", "ksce_jce")
+        refs = new["references"]
+        assert new["_reformatted"]["references_converted"] is True
+        assert [r.split(",")[0] for r in refs] == ["Bre", "Der Kiureghian", "Weng"]
+        assert "(2018)" in refs[0]  # APA: year in parentheses after the authors
+
+    def test_reformat_to_jweia_converts_to_author_date(self):
+        new = reformat_paper(_paper(references=ELSEVIER_REFS), "eng_structures", "jweia")
+        assert new["_reformatted"]["references_converted"] is True
+        assert not any(r.startswith("[") for r in new["references"])
 
     def test_warnings_use_journal_name(self):
         new = reformat_paper(_paper(highlights=[]), "asce_jse", "jweia")

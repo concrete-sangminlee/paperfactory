@@ -24,6 +24,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 import traceback
 
@@ -628,11 +629,15 @@ def cmd_ref_from_doi(args) -> int:
     from utils.reference_verifier import CrossrefUnavailable, reference_from_doi
 
     style = args.style
-    if args.journal:
+    key = _journal(args.journal) if args.journal else None
+    if key and not style:
         from utils.citation_check import check_citations
 
-        expected = check_citations({}, _journal(args.journal)).get("expected_system")
-        style = style or ("author_date" if expected == "author_date" else "numbered")
+        expected = check_citations({}, key).get("expected_system")
+        style = "author_date" if expected == "author_date" else "numbered"
+        ref_style = str(load_guideline(key).get("references", {}).get("style", ""))
+        if expected == "author_date" and re.search(r"\bapa\b", ref_style, re.IGNORECASE):
+            style = "apa"  # KSCE J. Civ. Eng.
     style = style or "numbered"
     exit_code = EXIT_OK
     for i, doi in enumerate(args.doi, start=args.index):

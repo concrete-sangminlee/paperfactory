@@ -17,10 +17,10 @@
       "Discussion",
       "Conclusions",
       "Declaration of Competing Interest",
-      "Declaration of Generative AI",
       "CRediT Author Statement",
       "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
@@ -50,15 +50,15 @@
     "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
   },
   "references": {
-    "style": "Elsevier Numbered",
+    "style": "Elsevier Numbered with Titles",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] H. Kim, K. Kim, H. Kim, Vision-based object detection and tracking for autonomous navigation of construction robots, Autom. Constr. 108 (2019) 102964.",
-      "[2] C.M. Eastman, P. Teicholz, R. Sacks, K. Liston, BIM Handbook: A Guide to Building Information Modeling for Owners, Managers, Designers, Engineers and Contractors, third ed., Wiley, Hoboken, NJ, 2018.",
-      "[3] S.C. Kang, H.L. Chi, E.Miranda, iWalk: Agent navigation using interactive and immersive augmented reality, in: Proc. Int. Symp. Autom. Robot. Constr. (ISARC), Seoul, Korea, 2011, pp. 586-591."
+      "[1] R. Volk, J. Stengel, F. Schultmann, Building Information Modeling (BIM) for existing buildings — Literature review and future needs, Autom. Constr. 38 (2014) 109–127. https://doi.org/10.1016/j.autcon.2013.10.023.",
+      "[2] C.V. Dung, L.D. Anh, Autonomous concrete crack detection using deep fully convolutional neural network, Autom. Constr. 99 (2019) 52–58. https://doi.org/10.1016/j.autcon.2018.11.028.",
+      "[3] B. Chen, H. Zhang, G. Wang, J. Huo, Y. Li, L. Li, Automatic concrete infrastructure crack semantic segmentation using deep learning, Autom. Constr. 152 (2023) 104950. https://doi.org/10.1016/j.autcon.2023.104950."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text, sentence case. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages. DOI highly encouraged. More than 6 authors: list first 6 then et al.",
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4) Volume (Year) first–last page or article number. https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted. More than 6 authors: list first 6 then et al.",
     "doi_required": true,
     "journal_abbreviation": "Autom. Constr."
   },
@@ -87,9 +87,10 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Preprint posting on SSRN allowed.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Letter to the Editor"],
     "review_type": "Single-anonymized peer review (minimum two reviewers)",
-    "ai_policy": "AI tools may support preparation but must be declared. Statement: 'During the preparation of this work the author(s) used [NAME OF TOOL] in order to [REASON].' Placed before references. Does not apply to basic tools (grammar, spelling, reference checkers).",
     "discussion_policy": "Comments on published papers should be emailed directly to the Editor, NOT submitted via the electronic submission system",
     "supporting_organizations": ["eCAADe", "IAARC", "C.I.B."],
     "submission_system": "Editorial Manager"
