@@ -248,7 +248,10 @@ def validate_references(references, guideline: dict, check_style: bool = True) -
 def _style_issues(entries, parsed, guideline) -> list[dict]:
     from utils.reference_styles import order_references, render, style_for_journal
 
-    spec = style_for_journal(guideline)
+    numbered_entries = sum(1 for _i, text in entries if _LABEL_RE.match(text))
+    # ACI accepts numerical or parenthetical (Harvard) lists: check the one used.
+    variant = "parenthetical" if numbered_entries * 2 < len(entries) else None
+    spec = style_for_journal(guideline, variant)
     publisher = str(guideline.get("publisher", "")).lower()
     # Elsevier: "References can be in any style or format as long as the style is
     # consistent ... Our journal reference style will be applied at proof stage."

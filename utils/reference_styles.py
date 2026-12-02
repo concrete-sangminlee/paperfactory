@@ -438,6 +438,9 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
                 f"pp. {ref.pages}", f"pp. {_pages(ref.pages, spec.page_dash)}"
             )
         if ref.type == "web" and ref.url and not ref.doi:
+            # Elsevier: "Cancer Research UK, Title. http://..., 2003 (accessed 13 March 2003)."
+            if ref.publisher:
+                out.add(f", {ref.publisher}")
             out.end().add(f" {ref.url}")
             if year:
                 out.add(f", {year}")
@@ -488,6 +491,8 @@ def _r_elsevier_vancouver(ref: Reference, spec: StyleSpec) -> list[Run]:
                 out.add(f" {_sentence(ref.container)}")
         if ref.edition:
             out.add(" " + _edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            out.runs[-1] = (out.runs[-1][0].rstrip(".") + f" [{ref.note}].", out.runs[-1][1])
         if ref.number and ref.type != "standard":
             out.add(f" {_sentence(ref.number)}")
         pub = _place_publisher(ref)
@@ -514,7 +519,7 @@ def _r_elsevier_harvard(ref: Reference, spec: StyleSpec) -> list[Run]:
     if ref.type == "standard" and not names:
         names = [ref.publisher or ref.number]
     head = ", ".join(n for n in names if n)
-    out.add(f"{head}, {_year_text(ref)}." if head else f"{_year_text(ref)}.")
+    out.add(_sentence(f"{head}, {_year_text(ref)}" if head else _year_text(ref)))
     if ref.title:
         title = ref.title
         if ref.type == "standard" and ref.number and ref.number not in names:
@@ -620,7 +625,7 @@ def _r_apa(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
             out.add(", ").add(ref.volume, "i")
             if ref.issue:
                 out.add(f"({ref.issue})")
-        elif ref.issue and not generic:
+        elif ref.issue:
             out.add(f", ({ref.issue})")
         if page:
             out.add(f", {page}")
@@ -692,7 +697,9 @@ def _r_asce(ref: Reference, spec: StyleSpec) -> list[Run]:
         out.end()
     else:
         if ref.container and ref.type in ("chapter", "conference"):
-            prefix = "In Proc., " if ref.type == "conference" else "In "
+            prefix = "In "
+            if ref.type == "conference" and not re.match(r"(?i)proc", ref.container):
+                prefix = "In Proc., "
             out.add(" " + prefix).add(ref.container, "i")
             if ref.editors:
                 eds = _join(

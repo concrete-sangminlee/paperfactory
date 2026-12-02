@@ -231,21 +231,33 @@ class TestReformatPaper:
         new = reformat_paper(paper, "jweia", "asce_jse")
         refs = new["references"]
         assert [r.split(",")[0] for r in refs] == ["Bre", "Der Kiureghian", "Weng"]
-        assert refs[0].startswith("Bre, F., Gimenez, J.M., Fachinotti, V.D. (2018).")
+        # ASCE's own layout (chk-14): it used to be an APA-like "Bre, F., ... (2018)."
+        assert refs[0].startswith(
+            'Bre, F., J. M. Gimenez, and V. D. Fachinotti. 2018. "Prediction of wind pressure'
+        )
+        assert "Energy Build., 158, 1429-1441. https://doi.org/" in refs[0]
         assert new["_original_references"] == paper["references"]
         assert new["_reformatted"]["references_converted"] is True
-        assert any("in-text citations" in w for w in new["_warnings"])
+        assert any("In-text citations updated" in w for w in new["_warnings"])
 
     def test_author_date_to_numbered(self):
         ad = reformat_paper(_paper(references=ELSEVIER_REFS), "jweia", "asce_jse")
         back = reformat_paper(ad, "asce_jse", "eng_structures")
         assert all(r.startswith(f"[{i}] ") for i, r in enumerate(back["references"], 1))
-        assert "Energy Build. 158 (2018) 1429-1441" in back["references"][0]
+        # Engineering Structures is Elsevier Vancouver (minimal page ranges).
+        assert "Energy Build 2018;158:1429\u201341" in back["references"][0]
 
-    def test_same_family_not_converted(self):
+    def test_numbered_to_numbered_converts_to_target_layout(self):
+        # ref-05: numbered -> numbered used to leave the Elsevier strings unchanged.
         new = reformat_paper(_paper(references=ELSEVIER_REFS), "jweia", "eng_structures")
-        assert new["references"] == ELSEVIER_REFS
-        assert "_original_references" not in new
+        assert new["references"][0].startswith("[1] Bre F, Gimenez JM, Fachinotti VD. Prediction")
+        assert new["_original_references"] == ELSEVIER_REFS
+
+    def test_same_style_not_converted(self):
+        vancouver = reformat_paper(_paper(references=ELSEVIER_REFS), "jbe", "eng_structures")
+        again = reformat_paper(vancouver, "eng_structures", "struct_safety")
+        assert again["references"] == vancouver["references"]
+        assert again["_reformatted"]["references_converted"] is False
 
     def test_conversion_can_be_disabled(self):
         new = reformat_paper(

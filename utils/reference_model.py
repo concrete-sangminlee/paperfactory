@@ -550,7 +550,9 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         return None
     if len(tokens) == 1:  # journal name only, e.g. an online-first article
         name = tokens[0]
-        abbreviated = re.search(r"[A-Za-z]{1,12}\.(?:\s|$|-)", name)
+        abbreviated = re.search(r"[A-Za-z]{1,12}\.(?:\s|-)", name) or re.search(
+            r"\b[A-Z][a-z]{0,6}\.$", name
+        )
         if _journal_like(name.rstrip(".")) and (
             abbreviated or re.search(r"\b(?:Journal|Proceedings|Transactions|Review)\b", name)
         ):
@@ -651,8 +653,8 @@ _STANDARD_RE = re.compile(
     r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)\b[^,]*\d"
 )
 _CONFERENCE_RE = re.compile(
-    r"\b(?:Conference|Conf\.|Proceedings|Proc\.|Symposium|Symp\.|Congress|Workshop|"
-    r"Colloquium|Meeting|Convention)\b",
+    r"\b(?:Conference|Proceedings|Symposium|Congress|Workshop|Colloquium|Meeting|Convention)\b"
+    r"|\b(?:Conf|Proc|Symp)\.",
     re.IGNORECASE,
 )
 _THESIS_RE = re.compile(
@@ -660,7 +662,7 @@ _THESIS_RE = re.compile(
     r"|\b(?:thesis|dissertation)\b",
     re.IGNORECASE,
 )
-_REPORT_RE = re.compile(r"\b(?:Report|Rep\.|Technical Note|Tech\. Rep\.)\b", re.IGNORECASE)
+_REPORT_RE = re.compile(r"\b(?:Report|Technical Note)\b|\b(?:Rep|Tech\. Rep)\.", re.IGNORECASE)
 _EDITION_RE = re.compile(
     r"^(?P<ed>\w+|\d+(?:st|nd|rd|th))\s+(?:ed\.?|edn\.?|edition)$", re.IGNORECASE
 )
@@ -676,14 +678,51 @@ def _is_publisher(text: str) -> bool:
     return bool(_PUBLISHER_WORDS.search(text))
 
 
+_ABBREVIATION_WORDS = {
+    "proc",
+    "conf",
+    "symp",
+    "int",
+    "natl",
+    "univ",
+    "dept",
+    "inst",
+    "assoc",
+    "soc",
+    "vol",
+    "no",
+    "eng",
+    "struct",
+    "civ",
+    "mech",
+    "res",
+    "j",
+    "rev",
+    "trans",
+    "tech",
+    "rep",
+    "co",
+    "inc",
+    "ltd",
+}
+
+
 def _sentences(text: str) -> list[str]:
-    """Split ASCE-style detail sentences ("ACI 318-89. Farmington Hills, MI: ACI")."""
-    parts = re.split(r"(?<=[^\s.]{3})\.\s+(?=[A-Z0-9])", text)
-    out = []
-    for part in parts:
-        # "2nd ed. Reston, VA: ASCE" splits after "ed" (two letters): handle explicitly.
-        out += [p for p in re.split(r"(?<=\bed)\.\s+(?=[A-Z])", part) if p]
-    return out
+    """Split ASCE-style detail sentences ("ACI 318-89. Farmington Hills, MI: ACI").
+
+    A period after a common abbreviation ("Proc. 28th ISARC") does not end a sentence.
+    """
+    out, start = [], 0
+    for m in re.finditer(r"(?<=[^\s.]{2})\.\s+(?=[A-Z0-9])", text):
+        word = re.search(r"([A-Za-z]+)$", text[: m.start()])
+        if word and word.group(1).lower() in _ABBREVIATION_WORDS:
+            continue
+        if word and len(word.group(1)) < 3 and word.group(1).lower() != "ed":
+            continue
+        out.append(text[start : m.start()])
+        start = m.end()
+    out.append(text[start:])
+    return [p for p in out if p.strip()]
 
 
 def _parse_details(text: str, year: str | None, layout: str) -> dict:
@@ -700,6 +739,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
     seen_year = False
     sentences = _sentences(text) if layout in ("author_date", "sentence") else [text]
     numbers: list[str] = []
+    expect_container = False
     for s_idx, sentence in enumerate(sentences):
         tokens = _split_top_level(sentence.strip().rstrip("."), ",")
         sent_words: list[str] = []
@@ -708,6 +748,10 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
             tok = tok.strip()
             bare = tok.rstrip(".") if not re.search(r"\b(?:ed|pp)\.$", tok) else tok
             low = bare.lower()
+            if expect_container and "container" not in out and not re.search(r"\d{4}", bare):
+                out["container"] = bare
+                expect_container = False
+                continue
             m_in = re.match(r"^in:?\s+(.+)$", bare, re.IGNORECASE)
             if m_in and (bare.lower().startswith("in:") or _CONFERENCE_RE.search(bare)):
                 inner = m_in.group(1).strip()
@@ -716,8 +760,17 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
                     names = parse_authors(m_ed.group("names"))
                     if names:
                         out["editors"] = names[0]
+                        expect_container = True
                         continue
                 out["container"] = inner
+                if _CONFERENCE_RE.search(inner):
+                    out["type"] = "conference"
+                continue
+            if re.match(
+                r"(?i)(?:report|rep\.|technical report|tech\. rep\.|research report)\b", bare
+            ):
+                out["number"] = bare
+                out["type"] = "report"
                 continue
             m_ed = _EDITORS_RE.match(bare)
             if m_ed and "container" not in out:
@@ -801,7 +854,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
     if place:
         out["place"] = place
     if numbers:
-        out["number"] = ", ".join(numbers)
+        out["number"] = ", ".join(([out["number"]] if out.get("number") else []) + numbers)
     if post:
         out["extra"] = ", ".join(post)
     return out
@@ -843,7 +896,7 @@ def _parse_author_date(work: str, year: str | None) -> dict | None:
         y = re.escape(year[:4])
         pattern = rf"\(\s*{y}([a-z])?\s*\)|(?<![\w\-]){y}([a-z])?(?![\w\-])"
     else:
-        pattern = r"\(\s*n\.\s?d\.\s*\)()()"
+        pattern = r"\(\s*n\.\s?d\.\s*\)()()|(?<![\w.])n\.\s?d\.(?=[\s,]|$)()()"
     for m in re.finditer(pattern, work):
         block = work[: m.start()].strip().rstrip(",")
         after = work[m.end() :]
@@ -1069,12 +1122,12 @@ def _infer_type(ref: Reference, parsed: dict) -> str:
         return "standard"
     if ref.container:
         return "chapter" if (ref.editors or ref.publisher) else "article"
-    if ref.number and _REPORT_RE.search(ref.number):
+    if explicit == "report" or (ref.number and _REPORT_RE.search(ref.number)):
         return "report"
+    if ref.url and not ref.doi and not (ref.edition or ref.place or ref.editors):
+        return "web"
     if ref.publisher or ref.edition or ref.place:
         return "book"
-    if ref.url and not ref.doi:
-        return "web"
     return "misc"
 
 
