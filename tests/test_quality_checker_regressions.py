@@ -3,7 +3,7 @@
 import datetime
 
 import pytest
-from _paper_fixtures import add_citations, author_date_references
+from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references, real_tables
 
 from utils.quality_checker import (
     _count_body_words,
@@ -20,6 +20,7 @@ THIS_YEAR = datetime.date.today().year
 
 def _paper(**overrides):
     base = {
+        **GATE_FIELDS,
         "title": "ML-Based Wind Pressure Prediction Using TPU Database",
         "authors": "S.M. Lee, J.H. Kim",
         "abstract": " ".join(["word"] * 200),
@@ -30,7 +31,7 @@ def _paper(**overrides):
             {"heading": "RESULTS AND DISCUSSION", "content": " ".join(["text"] * 2500)},
             {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 800)},
         ],
-        "tables": [{"caption": f"Table {i}."} for i in range(3)],
+        "tables": real_tables(3),
         "references": [
             f"[{i}] A. Author, Title {i}, J. Eng. {i} ({THIS_YEAR - 1}) 1-10. "
             f"https://doi.org/10.1000/test{i}"
@@ -162,10 +163,10 @@ class TestRequiredSectionsUseGuideline:
             ),
         ],
     )
-    def test_synonyms_and_numbering_satisfy_jweia_structure(self, headings):
+    def test_synonyms_and_numbering_satisfy_jweia_structure(self, headings, figs):
         # JWEIA uses Elsevier Harvard (author-date) references.
         paper = _paper(sections=_sections(*headings), references=author_date_references())
-        result = check_paper(paper, "jweia")
+        result = check_paper(paper, "jweia", figures=figs[:7])
         assert _check(result, "required_sections")["passed"] is True
         assert _check(result, "journal_sections")["passed"] is True
         assert result["score"] == 100
@@ -244,7 +245,7 @@ class TestRequiredSectionsUseGuideline:
         assert a["matter"]["Acknowledgments"] is True
 
     @pytest.mark.parametrize("journal", ["jweia", "eng_structures"])
-    def test_demo_structure_scores_100(self, journal):
+    def test_demo_structure_scores_100(self, journal, figs):
         # Mirrors examples/demo_*/generate_paper.py (same headings and front matter).
         extra = {"references": author_date_references()} if journal == "jweia" else {}
         paper = _paper(
@@ -254,7 +255,7 @@ class TestRequiredSectionsUseGuideline:
             figure_captions=[f"Fig. {i}." for i in range(1, 9)],
             **extra,
         )
-        result = check_paper(paper, journal, figures=[f"fig{i}.png" for i in range(8)])
+        result = check_paper(paper, journal, figures=figs)
         assert result["score"] == 100
         assert result["passed"] is True
 

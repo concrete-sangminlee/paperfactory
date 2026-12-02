@@ -1,8 +1,19 @@
+from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references, real_tables
+
 from utils.ai_reviewer import review_paper
 
 
 def _make_good_paper():
+    paper = _good_paper_base()
+    paper["sections"][2]["content"] += " Further analysis text." * 2400
+    return add_citations(paper)
+
+
+def _good_paper_base():
     return {
+        **GATE_FIELDS,
+        "highlights": ["Highlight one", "Highlight two", "Highlight three"],
+        "data_availability": "Data available on request.",
         "title": "ML Wind Pressure Prediction",
         "authors": "A. Author",
         "abstract": (
@@ -16,7 +27,7 @@ def _make_good_paper():
                 "heading": "INTRODUCTION",
                 "content": (
                     "Wind loads are critical. "
-                    * 100
+                    * 200
                     + "Despite advances, gaps remain in this area. However, existing methods have limitations. "
                     "This study addresses these gaps by proposing a novel approach."
                 ),
@@ -42,8 +53,8 @@ def _make_good_paper():
                 ),
             },
         ],
-        "tables": [{"caption": "Table 1.", "headers": ["A"], "rows": [["1"]]}] * 3,
-        "references": [f"[{i}] Author, Title ({2024}). doi:10.1000/{i}" for i in range(1, 25)],
+        "tables": real_tables(3),
+        "references": author_date_references(24),
         "figure_captions": [f"Fig. {i}." for i in range(1, 8)],
     }
 
@@ -65,14 +76,11 @@ def _make_weak_paper():
 
 
 class TestReviewPaper:
-    def test_good_paper_gets_minor_or_accept(self):
-        result = review_paper(_make_good_paper(), "jweia", figures=["f"] * 7)
-        assert result["major_issues"] <= 2
-        assert (
-            "Accept" in result["decision"]
-            or "Minor" in result["decision"]
-            or "Major" in result["decision"]
-        )
+    def test_good_paper_gets_minor_or_accept(self, figs):
+        result = review_paper(_make_good_paper(), "jweia", figures=figs[:7])
+        assert result["quality"]["passed"] is True
+        assert result["major_issues"] == 0
+        assert result["decision"].startswith(("Accept", "Minor"))
 
     def test_weak_paper_gets_major_or_reject(self):
         result = review_paper(_make_weak_paper(), "jweia")

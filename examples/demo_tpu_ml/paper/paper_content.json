@@ -263,5 +263,6 @@
   ],
   "conflict_of_interest": "The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
   "data_availability": "The wind pressure data used in this study were generated synthetically with the stochastic model described in Section 2 to demonstrate the proposed framework; the generating script reproduces them exactly (fixed random seed). The TPU aerodynamic database is publicly available at https://db.wind.arch.t-kougei.ac.jp/.",
-  "acknowledgments": "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic database publicly available."
+  "acknowledgments": "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic database publicly available.",
+  "ai_declaration": "This manuscript is a demonstration produced with the PaperFactory AI research-paper agent. The text, code and figures were generated with AI assistance; all numerical results are computed by the accompanying script, and every reference was verified against its Crossref record. It is not a peer-reviewed study."
 }

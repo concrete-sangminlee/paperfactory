@@ -3,6 +3,7 @@
 import datetime
 
 import pytest
+from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references, real_tables
 
 from utils.ai_reviewer import _has_recent_year, review_paper
 
@@ -22,20 +23,23 @@ def _paper(headings=("INTRODUCTION", "METHODOLOGY", "RESULTS AND DISCUSSION", "C
         {"heading": h, "content": texts.get(i, "Discussion text. " * 50)}
         for i, h in enumerate(headings)
     ]
+    # Filler so that the body meets the 6,000-word gate (kept out of the core texts).
+    sections.append({"heading": "APPENDIX A. DETAILS", "content": "Detail text. " * 2300})
     base = {
+        **GATE_FIELDS,
         "title": "ML Wind Pressure Prediction",
+        "authors": "A. Author",
+        "keywords": "wind; machine learning",
+        "data_availability": "Data available on request.",
         "abstract": "Results show that the proposed model achieved R2 of 0.99. " * 12,
         "sections": sections,
-        "tables": [{}] * 3,
-        "references": [
-            f"[{i}] A. Author, Title, J. Eng. 1 ({THIS_YEAR - 1}) 1-2. doi:10.1000/{i}"
-            for i in range(1, 25)
-        ],
+        "tables": real_tables(3),
+        "references": author_date_references(24),
         "figure_captions": [f"Fig. {i}." for i in range(1, 8)],
         "highlights": ["One highlight", "Two highlight", "Three highlight"],
     }
     base.update(kw)
-    return base
+    return add_citations(base)
 
 
 def _structure_comments(result):
@@ -73,6 +77,7 @@ class TestStructure:
 
     def test_unknown_journal_key_gives_generic_review(self):
         result = review_paper(_paper(), "not_a_journal")
+        assert result["quality"] is None
         assert result["major_issues"] == 0
 
 
@@ -111,11 +116,20 @@ class TestReferencesAndMetrics:
 class TestDecision:
     def test_only_minor_issues_is_not_major_revision(self):
         # 0 major issues but several minor ones: previously "Major revision required".
-        paper = _paper(abstract="Short abstract.", tables=[], figure_captions=[])
+        old = author_date_references(24, year=THIS_YEAR - 15)
+        paper = _paper(
+            ("INTRODUCTION", "METHODOLOGY", "RESULTS", "CONCLUSIONS"),
+            abstract="Short abstract.",
+            references=old,
+        )
         result = review_paper(paper, "jweia")
         assert result["major_issues"] == 0 and result["minor_issues"] > 2
         assert result["decision"] == "Minor revision required"
 
     def test_highlights_over_journal_limit_flagged(self):
+        # Required highlights over the character limit are a critical gate -> major.
         result = review_paper(_paper(highlights=["x" * 90] * 3), "eng_structures")
-        assert any(c["section"] == "Highlights" for c in result["comments"])
+        assert any(
+            c["severity"] == "major" and c["comment"].startswith("Highlights")
+            for c in result["comments"]
+        )

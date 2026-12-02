@@ -2281,6 +2281,13 @@ paper_content = {
         "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic "
         "database publicly available."
     ),
+    # JWEIA (Elsevier) requires a generative-AI declaration before the references.
+    "ai_declaration": (
+        "This manuscript is a demonstration produced with the PaperFactory AI research-paper "
+        "agent. The text, code and figures were generated with AI assistance; all numerical "
+        "results are computed by the accompanying script, and every reference was verified "
+        "against its Crossref record. It is not a peer-reviewed study."
+    ),
 }
 
 # ── Number figures and tables in order of first citation (Elsevier) ──────────

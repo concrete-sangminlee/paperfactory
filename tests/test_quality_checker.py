@@ -1,7 +1,7 @@
 import datetime
 
 import pytest
-from _paper_fixtures import add_citations
+from _paper_fixtures import GATE_FIELDS, add_citations
 
 from utils.quality_checker import _count_body_words, check_paper, load_guideline
 
@@ -12,6 +12,7 @@ THIS_YEAR = datetime.date.today().year
 def _make_paper(**overrides):
     """Create a minimal valid paper_content dict with overrides."""
     base = {
+        **GATE_FIELDS,
         "title": "ML-Based Wind Pressure Prediction Using TPU Database",
         "authors": "S.M. Lee, J.H. Kim",
         "abstract": " ".join(["word"] * 200),
@@ -40,9 +41,9 @@ def _make_paper(**overrides):
 
 
 class TestCheckPaperPass:
-    def test_valid_paper_passes(self):
+    def test_valid_paper_passes(self, figs):
         paper = _make_paper()
-        result = check_paper(paper, "jweia")
+        result = check_paper(paper, "eng_structures", figures=figs[:7])
         assert result["passed"] is True
         assert result["score"] >= 90
         # Must pass for the right reason, not only via the score threshold.
@@ -195,7 +196,12 @@ class TestAllJournals:
         ],
     )
     def test_valid_paper_passes_all_journals(self, journal_key):
-        paper = _make_paper(abstract=" ".join(["word"] * 100))
+        # Journal-mandatory extras: EESD novelty statement, ACI Research Significance.
+        extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
+        paper = _make_paper(abstract=" ".join(["word"] * 100), **extra)
+        paper["sections"].insert(
+            1, {"heading": "RESEARCH SIGNIFICANCE", "content": " ".join(["sig"] * 80)}
+        )
         result = check_paper(paper, journal_key)
         assert result["passed"] is True
         assert result["score"] >= 70
