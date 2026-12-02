@@ -1,21 +1,42 @@
 """
-Demo: Seismic Damage Detection with Deep Learning
-Target journal: Engineering Structures
-Topic: Deep learning-based seismic damage assessment of RC frame structures
+Demo: Machine-learning classification of seismic damage states of RC frame buildings
+Target journal: Engineering Structures (Elsevier Vancouver, numbered references)
+
+Everything in the manuscript is computed by this script:
+
+1. Synthetic data (numpy/scipy only, fixed seed): 4,000 pairs of a nonlinear shear-building
+   model (3-12 stories, bilinear hysteretic story springs) and a stochastic ground motion
+   (modulated, Kanai-Tajimi filtered white noise with a high-pass filter). The peak
+   inter-story drift ratio (IDR) is obtained by explicit Newmark (central-difference) time
+   integration and mapped to four damage states with assumed drift thresholds.
+2. Classifiers (RF, GB, DNN and a one-feature logistic baseline) predict the damage state from
+   ground-motion intensity measures and building attributes only - never from the response
+   (the drift defines the label, so using it as an input would be target leakage).
+3. Stratified 5-fold cross-validation, confidence intervals, McNemar and paired t-tests,
+   permutation importance; the narrative branches on the computed results.
+
+References are real papers verified on Crossref (``paperfactory verify-refs``); the in-text
+``[@key]`` markers are numbered in order of first appearance (Elsevier Vancouver).
 """
 
 import json
 import os
+import re
 import sys
+import time
 
 import matplotlib
 import numpy as np
-import pandas as pd
 from scipy import stats
+from scipy.linalg import eigh
+from sklearn.base import clone
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 matplotlib.use("Agg")
@@ -31,309 +52,503 @@ from utils.word_generator import generate_word
 
 setup_style()
 colors = get_colors()
-np.random.seed(42)
+SEED = 42
+np.random.seed(SEED)
+rng = np.random.default_rng(SEED)
 
 OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
 FIG_DIR = os.path.join(OUTPUT_DIR, "figures")
 os.makedirs(FIG_DIR, exist_ok=True)
+t_start = time.time()
 
 print("=" * 60)
-print("PaperFactory Demo: Seismic Damage Detection with DL")
+print("PaperFactory Demo: ML seismic damage-state classification")
 print("=" * 60)
 
-# ── Synthetic seismic data ───────────────────────────────────────────────────
-print("\n[Step 3] Generating synthetic seismic data...")
-n_samples = 2000
-n_features = 20
+# ── Simulation parameters ────────────────────────────────────────────────────
+G = 9.81  # m/s^2
+N_REC = 4000  # building / ground-motion pairs
+DT = 0.005  # s, time step of the ground motions and of the integration
+DURATION = 30.0  # s
+NT = int(round(DURATION / DT))
+H_STORY = 3.2  # m
+ZETA = 0.05  # Rayleigh damping ratio (modes 1 and 3)
+STORIES = (3, 12)
+T1_PER_STORY = 0.15  # s per story (median period T1 = 0.15 N)
+T1_LOG_STD = 0.2
+CY_RANGE = (0.10, 0.30)  # base shear strength coefficient Vy/W
+ALPHA_RANGE = (0.01, 0.05)  # post-yield stiffness ratio
+FG_RANGE = (1.5, 6.0)  # Hz, Kanai-Tajimi predominant frequency
+ZG_RANGE = (0.3, 0.7)  # Kanai-Tajimi damping ratio
+FC_RANGE = (0.1, 0.3)  # Hz, high-pass corner frequency
+ZC = 0.7  # high-pass filter damping ratio
+RISE_RANGE = (1.0, 3.0)  # s, build-up time of the envelope
+STRONG_RANGE = (4.0, 16.0)  # s, strong-motion plateau
+DECAY_RANGE = (0.15, 0.5)  # 1/s, exponential decay rate
+PGA_MEDIAN, PGA_LOG_STD, PGA_BOUNDS = 0.35, 0.6, (0.05, 1.5)  # g
+STIFF_EXP, STRENGTH_EXP = 0.5, 0.75  # k_i ~ S_i^0.5, V_y,i ~ S_i^0.75 (S_i: design shear)
+THETA_Y_BOUNDS = (0.0025, 0.015)  # plausibility filter on the story yield drift ratio
+DS_THRESHOLDS = (0.005, 0.010, 0.020)  # peak IDR thresholds (assumed, see Section 3.3)
+damage_names = ["None", "Slight", "Moderate", "Severe"]
 
-# 4 damage states: None(0), Slight(1), Moderate(2), Severe(3)
-damage_labels = np.random.choice([0, 1, 2, 3], size=n_samples, p=[0.3, 0.3, 0.25, 0.15])
 
-# Generate features: PGA, PGV, Sa, Sd, inter-story drift, etc.
+# ── 1. Stochastic ground motions ─────────────────────────────────────────────
+def simulate_ground_motions(n):
+    """Modulated, Kanai-Tajimi filtered white noise with a Clough-Penzien-type high-pass filter."""
+    p = {
+        "f_g": rng.uniform(*FG_RANGE, n),
+        "z_g": rng.uniform(*ZG_RANGE, n),
+        "f_c": rng.uniform(*FC_RANGE, n),
+        "t_rise": rng.uniform(*RISE_RANGE, n),
+        "t_strong": rng.uniform(*STRONG_RANGE, n),
+        "decay": rng.uniform(*DECAY_RANGE, n),
+        "pga": np.clip(np.exp(rng.normal(np.log(PGA_MEDIAN), PGA_LOG_STD, n)), *PGA_BOUNDS),
+    }
+    t = np.arange(NT) * DT
+    white = rng.standard_normal((n, NT))
+    om = 2 * np.pi * np.fft.rfftfreq(NT, DT)[None, :]
+    wg, zg = 2 * np.pi * p["f_g"][:, None], p["z_g"][:, None]
+    wc = 2 * np.pi * p["f_c"][:, None]
+    h_kt = (wg**2 + 2j * zg * wg * om) / (wg**2 - om**2 + 2j * zg * wg * om)
+    h_hp = om**2 / (wc**2 - om**2 + 2j * ZC * wc * om)
+    acc = np.fft.irfft(np.fft.rfft(white, axis=1) * h_kt * h_hp, n=NT, axis=1)
+    t1 = p["t_rise"][:, None]
+    t2 = t1 + p["t_strong"][:, None]
+    tt = t[None, :]
+    env = np.where(
+        tt < t1, (tt / t1) ** 2, np.where(tt < t2, 1.0, np.exp(-p["decay"][:, None] * (tt - t2)))
+    )
+    acc *= env
+    acc *= (p["pga"] * G / np.abs(acc).max(axis=1))[:, None]
+    return t, acc, p
+
+
+def response_spectra(acc, periods, zeta=ZETA):
+    """Pseudo-spectral acceleration (g) of linear SDOF oscillators, Newmark average acceleration.
+
+    acc: (n, NT) ground acceleration (m/s^2); periods: (n, m) periods (s), one row per record.
+    """
+    w = 2 * np.pi / periods
+    c, k = 2 * zeta * w, w**2
+    beta, gam = 0.25, 0.5
+    keff = k + gam / (beta * DT) * c + 1 / (beta * DT**2)
+    a1 = 1 / (beta * DT) + gam / beta * c
+    a2 = 1 / (2 * beta) + DT * (gam / (2 * beta) - 1) * c
+    u, v = np.zeros_like(w), np.zeros_like(w)
+    a = -acc[:, :1] * np.ones_like(w)
+    umax = np.zeros_like(w)
+    for i in range(1, acc.shape[1]):
+        du = (-(acc[:, i : i + 1] - acc[:, i - 1 : i]) + a1 * v + a2 * a) / keff
+        dv = gam / (beta * DT) * du - gam / beta * v + DT * (1 - gam / (2 * beta)) * a
+        da = du / (beta * DT**2) - v / (beta * DT) - a / (2 * beta)
+        u += du
+        v += dv
+        a += da
+        np.maximum(umax, np.abs(u), out=umax)
+    return umax * w**2 / G
+
+
+# ── 2. Nonlinear shear-building models ───────────────────────────────────────
+def shear_profile(n_stories):
+    """Story shear distribution of a triangular (first-mode-like) lateral load, S_1 = 1."""
+    j = np.arange(1, n_stories + 1, dtype=float)
+    return np.cumsum(j[::-1])[::-1] / j.sum()
+
+
+def unit_stiffness_matrix(s):
+    n = len(s)
+    k = np.zeros((n, n))
+    for i in range(n):
+        k[i, i] += s[i]
+        if i + 1 < n:
+            k[i, i] += s[i + 1]
+            k[i, i + 1] -= s[i + 1]
+            k[i + 1, i] -= s[i + 1]
+    return k
+
+
+def frame_properties(n_stories, t1):
+    """Stiffness/strength profiles, eigenvalues, base stiffness k0 and Rayleigh coefficients.
+
+    Unit floor masses; story stiffness k_i = k0 S_i^STIFF_EXP, yield shear Vy_i = Cy W S_i^STRENGTH_EXP.
+    """
+    shear = shear_profile(n_stories)
+    s, sv = shear**STIFF_EXP, shear**STRENGTH_EXP
+    lam = eigh(unit_stiffness_matrix(s), eigvals_only=True)
+    w1 = 2 * np.pi / t1
+    k0 = w1**2 / lam[0]
+    wj = np.sqrt(lam[min(2, n_stories - 1)] * k0)
+    a0 = 2 * ZETA * w1 * wj / (w1 + wj)
+    a1 = 2 * ZETA / (w1 + wj)
+    w_max = np.sqrt(lam[-1] * k0)
+    return s, sv, lam, k0, a0, a1, w_max
+
+
+def simulate_frames(ag, n_stories, t1, cy, alpha, elastic=False):
+    """Peak story drift ratios (n, N) by explicit Newmark (beta=0, gamma=1/2) integration.
+
+    Story springs: an elastic-perfectly-plastic spring (stiffness (1-alpha)k, strength
+    (1-alpha)Vy) in parallel with a linear spring alpha*k, i.e. bilinear kinematic hardening.
+    Damping forces use the half-step (lagged) velocity of the central-difference scheme.
+    """
+    n = len(t1)
+    s, sv, lam, k0, a0, a1, _ = frame_properties(n_stories, t1)
+    k = k0[:, None] * s[None, :]
+    vy = cy[:, None] * n_stories * G * sv[None, :]
+    al = alpha[:, None]
+    fy_p = np.full_like(k, np.inf) if elastic else (1 - al) * vy
+    u = np.zeros((n, n_stories))
+    vh = np.zeros_like(u)
+    fp = np.zeros_like(u)
+    d_prev = np.zeros_like(u)
+    d_max = np.zeros_like(u)
+    zero_col = np.zeros((n, 1))
+    for i in range(NT):
+        d = np.diff(u, axis=1, prepend=0.0)
+        fp = np.clip(fp + (1 - al) * k * (d - d_prev), -fy_p, fy_p)
+        d_prev = d
+        shear = fp + al * k * d + a1[:, None] * k * np.diff(vh, axis=1, prepend=0.0)
+        f_int = shear - np.concatenate([shear[:, 1:], zero_col], axis=1)
+        vh += DT * (-f_int - a0[:, None] * vh - ag[:, i : i + 1])
+        u += DT * vh
+        np.maximum(d_max, np.abs(d), out=d_max)
+    return d_max / H_STORY
+
+
+def linear_newmark_reference(ag, n_stories, t1):
+    """Implicit Newmark (average acceleration) solution of the elastic MDOF model (one record)."""
+    s, _, lam, k0, a0, a1, _ = frame_properties(n_stories, np.array([t1]))
+    kmat = k0[0] * unit_stiffness_matrix(s)
+    cmat = a0[0] * np.eye(n_stories) + a1[0] * kmat
+    beta, gam = 0.25, 0.5
+    keff = kmat + gam / (beta * DT) * cmat + np.eye(n_stories) / (beta * DT**2)
+    keff_inv = np.linalg.inv(keff)
+    am = np.eye(n_stories) / (beta * DT) + gam / beta * cmat
+    bm = np.eye(n_stories) / (2 * beta) + DT * (gam / (2 * beta) - 1) * cmat
+    u, v = np.zeros(n_stories), np.zeros(n_stories)
+    a = -ag[0] * np.ones(n_stories)
+    d_max = np.zeros(n_stories)
+    for i in range(1, len(ag)):
+        du = keff_inv @ (-(ag[i] - ag[i - 1]) * np.ones(n_stories) + am @ v + bm @ a)
+        dv = gam / (beta * DT) * du - gam / beta * v + DT * (1 - gam / (2 * beta)) * a
+        da = du / (beta * DT**2) - v / (beta * DT) - a / (2 * beta)
+        u, v, a = u + du, v + dv, a + da
+        np.maximum(d_max, np.abs(np.diff(u, prepend=0.0)), out=d_max)
+    return d_max / H_STORY
+
+
+print("\n[Step 3] Simulating synthetic ground motions and nonlinear shear buildings...")
+t_axis, acc, gm = simulate_ground_motions(N_REC)
+
+
+def yield_drift(n_stories, t1, cy):
+    """Yield drift ratio Vy_1 / (k_1 h) of the first story (S_1 = 1)."""
+    out = np.zeros(len(t1))
+    for n_s in np.unique(n_stories):
+        m = n_stories == n_s
+        k0 = frame_properties(int(n_s), t1[m])[3]
+        out[m] = cy[m] * n_s * G / (k0 * H_STORY)
+    return out
+
+
+def sample_buildings(n):
+    """Sample N, T1, Cy, alpha; resample cases whose yield drift ratio is implausible."""
+    n_st = rng.integers(STORIES[0], STORIES[1] + 1, n)
+    t1 = T1_PER_STORY * n_st * np.exp(rng.normal(0.0, T1_LOG_STD, n))
+    cy = rng.uniform(*CY_RANGE, n)
+    n_draws = n
+    while True:
+        bad = np.where(
+            (yield_drift(n_st, t1, cy) < THETA_Y_BOUNDS[0])
+            | (yield_drift(n_st, t1, cy) > THETA_Y_BOUNDS[1])
+        )[0]
+        if not len(bad):
+            break
+        n_draws += len(bad)
+        n_st[bad] = rng.integers(STORIES[0], STORIES[1] + 1, len(bad))
+        t1[bad] = T1_PER_STORY * n_st[bad] * np.exp(rng.normal(0.0, T1_LOG_STD, len(bad)))
+        cy[bad] = rng.uniform(*CY_RANGE, len(bad))
+    return n_st, t1, cy, rng.uniform(*ALPHA_RANGE, n), n_draws
+
+
+n_st, T1, Cy, alpha, n_building_draws = sample_buildings(N_REC)
+
+# Intensity measures
+vel = np.cumsum(acc, axis=1) * DT
+pga = np.abs(acc).max(axis=1) / G
+pgv = np.abs(vel).max(axis=1)
+arias_cum = np.cumsum(acc**2, axis=1) * DT * np.pi / (2 * G)
+arias = arias_cum[:, -1]
+cav = np.abs(acc).sum(axis=1) * DT
+i05 = (arias_cum >= 0.05 * arias[:, None]).argmax(axis=1)
+i95 = (arias_cum >= 0.95 * arias[:, None]).argmax(axis=1)
+d595 = (i95 - i05) * DT
+sa = response_spectra(acc, np.stack([np.full(N_REC, 0.2), np.full(N_REC, 1.0), T1], axis=1))
+sa02, sa10, sa_t1 = sa[:, 0], sa[:, 1], sa[:, 2]
+
+# Nonlinear response (grouped by number of stories)
+idr_story = {}
+idr = np.zeros(N_REC)
+story_of_max = np.zeros(N_REC, dtype=int)
+theta_y = np.zeros(N_REC)
+dt_ratio = 0.0
+for n_s in range(STORIES[0], STORIES[1] + 1):
+    idx = np.where(n_st == n_s)[0]
+    drifts = simulate_frames(acc[idx], n_s, T1[idx], Cy[idx], alpha[idx])
+    idr[idx] = drifts.max(axis=1)
+    story_of_max[idx] = drifts.argmax(axis=1) + 1
+    s_, sv_, lam_, k0_, a0_, a1_, wmax_ = frame_properties(n_s, T1[idx])
+    theta_y[idx] = Cy[idx] * n_s * G / (k0_ * H_STORY)  # first-story yield drift ratio
+    xi_max = 0.5 * (a0_ / wmax_ + a1_ * wmax_)
+    dt_crit = 2.0 / wmax_ * (np.sqrt(1 + xi_max**2) - xi_max)
+    dt_ratio = max(dt_ratio, float(np.max(DT / dt_crit)))
+mu = idr / theta_y
+y = np.digitize(idr, DS_THRESHOLDS)
+counts = np.bincount(y, minlength=4)
+
+# Verification of the explicit integrator against implicit Newmark (elastic models)
+ver_idx = [int(np.where(n_st == n_s)[0][0]) for n_s in (3, 6, 9, 12)]
+ver_err = []
+for i in ver_idx:
+    explicit = simulate_frames(
+        acc[[i]], int(n_st[i]), T1[[i]], Cy[[i]], alpha[[i]], elastic=True
+    ).ravel()
+    implicit = linear_newmark_reference(acc[i], int(n_st[i]), float(T1[i]))
+    ver_err.append(float(np.max(np.abs(explicit - implicit) / implicit.max())))
+ver_err_max = max(ver_err)
+sim_time = time.time() - t_start
+
+print(f"  {N_REC} records simulated in {sim_time:.0f} s")
+print(f"  Damage-state counts: {dict(zip(damage_names, counts.tolist(), strict=True))}")
+print(f"  Peak IDR quantiles (5/50/95%): {np.percentile(idr * 100, [5, 50, 95]).round(3)} %")
+print(f"  Yield drift ratio range: {theta_y.min() * 100:.2f}-{theta_y.max() * 100:.2f} %")
+print(f"  max dt/dt_crit = {dt_ratio:.3f}; explicit vs implicit elastic error = {ver_err_max:.2%}")
+
+# ── Feature matrix (no response quantities: the drift defines the label) ─────
 feature_names = [
     "PGA",
     "PGV",
-    "PGD",
-    "Sa_02",
-    "Sa_05",
-    "Sa_10",
-    "Sd_02",
-    "Sd_05",
-    "max_drift_1F",
-    "max_drift_2F",
-    "max_drift_3F",
-    "residual_drift",
-    "max_accel_roof",
-    "energy_input",
-    "Arias_intensity",
+    "Sa(0.2s)",
+    "Sa(1.0s)",
+    "Sa(T1)",
+    "Ia",
     "CAV",
-    "n_stories",
-    "period_T1",
-    "base_shear_coeff",
-    "axial_load_ratio",
+    "D5-95",
+    "N",
+    "T1",
+    "Cy",
+    "alpha",
+    "Sa(T1)/Cy",
+    "Sd(T1)/H",
+]
+sd_h = sa_t1 * G * (T1 / (2 * np.pi)) ** 2 / (n_st * H_STORY)  # elastic spectral drift
+X_raw = np.column_stack(
+    [pga, pgv, sa02, sa10, sa_t1, arias, cav, d595, n_st, T1, Cy, alpha, sa_t1 / Cy, sd_h]
+)
+X = X_raw.copy()
+LOG_COLS = [0, 1, 2, 3, 4, 5, 6, 12, 13]  # log-transform positive, skewed intensity measures
+X[:, LOG_COLS] = np.log(X[:, LOG_COLS])
+n_features = len(feature_names)
+IDX_BASE = feature_names.index("Sd(T1)/H")
+
+# Dataset statistics used in the text
+corr = {
+    name: float(stats.pearsonr(np.log(col), np.log(idr))[0])
+    for name, col in [
+        ("PGA", pga),
+        ("PGV", pgv),
+        ("Sa(0.2s)", sa02),
+        ("Sa(1.0s)", sa10),
+        ("Sa(T1)", sa_t1),
+        ("Ia", arias),
+        ("CAV", cav),
+        ("Sa(T1)/Cy", sa_t1 / Cy),
+        ("Sd(T1)/H", sd_h),
+    ]
+}
+corr_order = sorted(corr, key=lambda k_: -corr[k_])
+yielded_share = float(np.mean(mu > 1.0))
+rel_height = (story_of_max - 0.5) / n_st
+third_share = [
+    float(np.mean((rel_height >= lo) & (rel_height < lo + 1 / 3))) for lo in (0, 1 / 3, 2 / 3)
 ]
 
-X = np.random.randn(n_samples, n_features)
-for i in range(n_samples):
-    X[i] += damage_labels[i] * 0.8  # shift features by damage level
-    X[i, 8:12] += damage_labels[i] * 1.2  # drift features more correlated
-
-X_df = pd.DataFrame(X, columns=feature_names)
-y = damage_labels
-damage_names = ["None", "Slight", "Moderate", "Severe"]
-
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X_df)
-print(f"  Dataset: {n_samples} samples, {n_features} features, 4 damage states")
-
-# ── ML Training ──────────────────────────────────────────────────────────────
-print("  Training classifiers with 5-fold CV...")
+# ── 3. Machine learning with stratified 5-fold CV ────────────────────────────
+print("\n  Training classifiers with stratified 5-fold CV...")
 models = {
     "Random Forest": RandomForestClassifier(
-        n_estimators=200, max_depth=10, random_state=42, n_jobs=-1
+        n_estimators=300, min_samples_leaf=2, random_state=SEED, n_jobs=-1
     ),
-    "Gradient Boosting": GradientBoostingClassifier(n_estimators=200, max_depth=5, random_state=42),
-    "Deep Neural Network": MLPClassifier(
-        hidden_layer_sizes=(128, 64, 32), max_iter=500, random_state=42
+    "Gradient Boosting": GradientBoostingClassifier(
+        n_estimators=200, max_depth=3, learning_rate=0.1, random_state=SEED
+    ),
+    "Deep Neural Network": make_pipeline(
+        StandardScaler(),
+        MLPClassifier(
+            hidden_layer_sizes=(64, 32, 16),
+            alpha=1e-3,
+            early_stopping=True,
+            max_iter=2000,
+            random_state=SEED,
+        ),
+    ),
+    "Baseline (logistic, ln Sd(T1)/H)": make_pipeline(
+        StandardScaler(), LogisticRegression(max_iter=1000)
     ),
 }
+BASELINE = "Baseline (logistic, ln Sd(T1)/H)"
+ML_MODELS = [m for m in models if m != BASELINE]
+ABBR = {
+    "Random Forest": "RF",
+    "Gradient Boosting": "GB",
+    "Deep Neural Network": "DNN",
+    BASELINE: "LR-Sd",
+}
+TREE_MODELS = {"Random Forest", "Gradient Boosting"}
 
-cv_results = {name: {"acc": [], "f1": []} for name in models}
-y_pred_all = {name: np.zeros_like(y) for name in models}
-
-skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-for train_idx, test_idx in skf.split(X_scaled, y):
+cv_results = {m: {"acc": [], "f1w": [], "f1m": []} for m in models}
+fit_time = {m: [] for m in models}
+predict_time = {m: [] for m in models}
+y_pred_all = {m: np.zeros_like(y) for m in models}
+perm_folds = []
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+for train_idx, test_idx in skf.split(X, y):
     for name, model in models.items():
-        clone = type(model)(**model.get_params())
-        clone.fit(X_scaled[train_idx], y[train_idx])
-        pred = clone.predict(X_scaled[test_idx])
+        cols = [IDX_BASE] if name == BASELINE else list(range(n_features))
+        t0 = time.perf_counter()
+        fitted = clone(model).fit(X[train_idx][:, cols], y[train_idx])
+        fit_time[name].append(time.perf_counter() - t0)
+        t0 = time.perf_counter()
+        pred = fitted.predict(X[test_idx][:, cols])
+        predict_time[name].append((time.perf_counter() - t0) / len(test_idx) * 1000)
         y_pred_all[name][test_idx] = pred
         cv_results[name]["acc"].append(accuracy_score(y[test_idx], pred))
-        cv_results[name]["f1"].append(f1_score(y[test_idx], pred, average="weighted"))
+        cv_results[name]["f1w"].append(f1_score(y[test_idx], pred, average="weighted"))
+        cv_results[name]["f1m"].append(f1_score(y[test_idx], pred, average="macro"))
+        if name == "Random Forest":
+            pi = permutation_importance(
+                fitted, X[test_idx], y[test_idx], n_repeats=5, random_state=SEED, n_jobs=-1
+            )
+            perm_folds.append(pi.importances_mean)
 
 overall = {}
 for name in models:
+    pred = y_pred_all[name]
     overall[name] = {
-        "acc": accuracy_score(y, y_pred_all[name]),
-        "f1": f1_score(y, y_pred_all[name], average="weighted"),
+        "acc": accuracy_score(y, pred),
+        "f1w": f1_score(y, pred, average="weighted"),
+        "f1m": f1_score(y, pred, average="macro"),
+        "within1": float(np.mean(np.abs(pred - y) <= 1)),
     }
-    print(f"  {name}: Acc={overall[name]['acc']:.4f}, F1={overall[name]['f1']:.4f}")
-
-# ── Figures ──────────────────────────────────────────────────────────────────
-print("\n  Generating figures...")
-figure_paths = []
-
-# Fig 1: Confusion matrices
-fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
-for idx, name in enumerate(models):
-    cm = confusion_matrix(y, y_pred_all[name])
-    im = axes[idx].imshow(cm, cmap="Blues", interpolation="nearest")
-    axes[idx].set_title(name, fontsize=10)
-    axes[idx].set_xlabel("Predicted")
-    axes[idx].set_ylabel("Actual")
-    axes[idx].set_xticks(range(4))
-    axes[idx].set_yticks(range(4))
-    axes[idx].set_xticklabels(damage_names, fontsize=8, rotation=45)
-    axes[idx].set_yticklabels(damage_names, fontsize=8)
-    for i in range(4):
-        for j in range(4):
-            axes[idx].text(
-                j,
-                i,
-                str(cm[i, j]),
-                ha="center",
-                va="center",
-                color="white" if cm[i, j] > cm.max() / 2 else "black",
-                fontsize=9,
-            )
-p = save_figure(fig, "fig_1_confusion_matrices", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
-
-# Fig 2: Feature importance
-rf = RandomForestClassifier(n_estimators=200, max_depth=10, random_state=42, n_jobs=-1)
-rf.fit(X_scaled, y)
-imp = rf.feature_importances_
-sorted_idx = np.argsort(imp)
-fig, ax = plt.subplots(figsize=get_figsize("single_tall"))
-ax.barh(range(n_features), imp[sorted_idx], color=colors[0])
-for i in range(n_features - 5, n_features):
-    ax.barh(i, imp[sorted_idx[i]], color=colors[1])
-ax.set_yticks(range(n_features))
-ax.set_yticklabels([feature_names[i] for i in sorted_idx], fontsize=8)
-ax.set_xlabel("Feature Importance")
-ax.set_title("RF Feature Importance for Damage Classification")
-p = save_figure(fig, "fig_2_feature_importance", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
-
-# Fig 3: CV accuracy box plot
-fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
-for ax_idx, (metric, label) in enumerate([("acc", "Accuracy"), ("f1", "F1 Score")]):
-    data = [cv_results[name][metric] for name in models]
-    bp = axes[ax_idx].boxplot(data, patch_artist=True, widths=0.6)
-    for patch, c in zip(bp["boxes"], colors[:3], strict=False):
-        patch.set_facecolor(c)
-        patch.set_alpha(0.7)
-    for med in bp["medians"]:
-        med.set_color("black")
-        med.set_linewidth(1.5)
-    axes[ax_idx].set_xticklabels(["RF", "GBR", "DNN"], fontsize=9)
-    axes[ax_idx].set_ylabel(label)
-    axes[ax_idx].set_title(f"5-Fold CV: {label}")
-p = save_figure(fig, "fig_3_cv_boxplot", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
-
-# Fig 4: Damage state distribution
-fig, ax = plt.subplots(figsize=get_figsize("single"))
-counts = [np.sum(y == i) for i in range(4)]
-ax.bar(damage_names, counts, color=[colors[0], colors[3], colors[2], colors[1]], edgecolor="white")
-ax.set_ylabel("Count")
-ax.set_title("Damage State Distribution")
-for i, c in enumerate(counts):
-    ax.text(i, c + 10, str(c), ha="center", fontsize=10)
-p = save_figure(fig, "fig_4_damage_distribution", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
-
-# Fig 5: Drift vs damage scatter
-fig, ax = plt.subplots(figsize=get_figsize("single"))
-for d in range(4):
-    mask = y == d
-    ax.scatter(
-        X_df.loc[mask, "max_drift_1F"],
-        X_df.loc[mask, "max_drift_2F"],
-        s=10,
-        alpha=0.5,
-        color=colors[d],
-        label=damage_names[d],
+    print(
+        f"  {name}: Acc={overall[name]['acc']:.4f}, F1w={overall[name]['f1w']:.4f}, "
+        f"F1m={overall[name]['f1m']:.4f}"
     )
-ax.set_xlabel("Max Drift 1F")
-ax.set_ylabel("Max Drift 2F")
-ax.set_title("Inter-Story Drift vs Damage State")
-ax.legend(fontsize=8)
-p = save_figure(fig, "fig_5_drift_scatter", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
 
-# Fig 6: Per-class accuracy
-fig, ax = plt.subplots(figsize=get_figsize("single"))
-x_pos = np.arange(4)
-width = 0.25
-for idx, name in enumerate(models):
-    cm = confusion_matrix(y, y_pred_all[name])
-    per_class = cm.diagonal() / cm.sum(axis=1)
-    ax.bar(x_pos + idx * width, per_class, width, label=name, color=colors[idx], alpha=0.8)
-ax.set_xticks(x_pos + width)
-ax.set_xticklabels(damage_names)
-ax.set_ylabel("Per-Class Accuracy")
-ax.set_title("Per-Class Classification Accuracy")
-ax.legend(fontsize=8)
-ax.set_ylim(0, 1.1)
-p = save_figure(fig, "fig_6_per_class_accuracy", output_dir=FIG_DIR)
-figure_paths.append(p)
-plt.close()
+rf_full = RandomForestClassifier(
+    n_estimators=300, min_samples_leaf=2, random_state=SEED, n_jobs=-1
+).fit(X, y)
+imp = rf_full.feature_importances_
+perm = np.mean(perm_folds, axis=0)
 
-print(f"  Total figures: {len(figure_paths)}")
-
-# ── Paper Assembly ───────────────────────────────────────────────────────────
 # ── Data-driven findings ─────────────────────────────────────────────────────
-# Every comparative statement in the manuscript is derived from these values, so
-# the narrative stays consistent with the computed results (which can shift
-# slightly across scikit-learn versions).
-ABBR = {"Random Forest": "RF", "Gradient Boosting": "GBR", "Deep Neural Network": "DNN"}
-TREE_MODELS = {"Random Forest", "Gradient Boosting"}
+# Every comparative statement in the manuscript is derived from these values.
 FEATURE_GROUPS = {
-    "peak": ["PGA", "PGV", "PGD"],
-    "spectral": ["Sa_02", "Sa_05", "Sa_10", "Sd_02", "Sd_05"],
-    "drift": ["max_drift_1F", "max_drift_2F", "max_drift_3F", "residual_drift"],
-    "energy": ["energy_input", "Arias_intensity", "CAV"],
-    "accel": ["max_accel_roof"],
-    "structural": ["n_stories", "period_T1", "base_shear_coeff", "axial_load_ratio"],
+    "spectral": ["Sa(0.2s)", "Sa(1.0s)", "Sa(T1)"],
+    "peak": ["PGA", "PGV"],
+    "energy and duration": ["Ia", "CAV", "D5-95"],
+    "building": ["N", "T1", "Cy", "alpha"],
+    "engineered": ["Sa(T1)/Cy", "Sd(T1)/H"],
 }
 FEATURE_LABELS = {
-    "max_drift_1F": "maximum inter-story drift at floor 1 (max_drift_1F)",
-    "max_drift_2F": "maximum inter-story drift at floor 2 (max_drift_2F)",
-    "max_drift_3F": "maximum inter-story drift at floor 3 (max_drift_3F)",
-    "residual_drift": "residual drift",
-    "max_accel_roof": "peak roof acceleration (max_accel_roof)",
-    "energy_input": "input energy",
-    "Arias_intensity": "Arias intensity",
+    "PGA": "peak ground acceleration (PGA)",
+    "PGV": "peak ground velocity (PGV)",
+    "Sa(0.2s)": "Sa(0.2 s)",
+    "Sa(1.0s)": "Sa(1.0 s)",
+    "Sa(T1)": "Sa(T1)",
+    "Ia": "Arias intensity (Ia)",
     "CAV": "cumulative absolute velocity (CAV)",
-    "period_T1": "fundamental period (T1)",
-    "base_shear_coeff": "base shear coefficient",
-    "n_stories": "number of stories",
-    "axial_load_ratio": "axial load ratio",
-    "Sa_02": "Sa(0.2s)",
-    "Sa_05": "Sa(0.5s)",
-    "Sa_10": "Sa(1.0s)",
-    "Sd_02": "Sd(0.2s)",
-    "Sd_05": "Sd(0.5s)",
+    "D5-95": "significant duration (D5-95)",
+    "N": "number of stories (N)",
+    "T1": "fundamental period (T1)",
+    "Cy": "base shear strength coefficient (Cy)",
+    "alpha": "post-yield stiffness ratio (alpha)",
+    "Sa(T1)/Cy": "strength ratio Sa(T1)/Cy",
+    "Sd(T1)/H": "elastic spectral drift Sd(T1)/H",
 }
 
 
 def fmt_list(items):
     items = list(items)
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + ", and " + items[-1]
-
-
-def ordinal(n):
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def label(feature):
     return FEATURE_LABELS.get(feature, feature)
 
 
-ranking = sorted(models, key=lambda n: overall[n]["acc"], reverse=True)
+ranking = sorted(ML_MODELS, key=lambda n: overall[n]["acc"], reverse=True)
 best, second, third = ranking
 best_ab = ABBR[best]
-acc_min = min(o["acc"] for o in overall.values())
-acc_max = max(o["acc"] for o in overall.values())
+acc_min = min(overall[n]["acc"] for n in ML_MODELS)
 gap_pp = (overall[best]["acc"] - overall[second]["acc"]) * 100
+gain_vs_base_pp = (overall[best]["acc"] - overall[BASELINE]["acc"]) * 100
 best_tree = max(TREE_MODELS, key=lambda n: overall[n]["acc"])
 cv_std = {n: float(np.std(cv_results[n]["acc"])) for n in models}
-cv_cov = {n: cv_std[n] / float(np.mean(cv_results[n]["acc"])) for n in models}
-by_stability = sorted(models, key=lambda n: cv_std[n])
+by_stability = sorted(ML_MODELS, key=lambda n: cv_std[n])
 
-# Statistical significance of the model ranking
 n_total = len(y)
 acc_ci = {
     n: 1.96 * float(np.sqrt(overall[n]["acc"] * (1 - overall[n]["acc"]) / n_total)) for n in models
 }
-correct_best = y_pred_all[best] == y
-correct_second = y_pred_all[second] == y
-b_count = int(np.sum(correct_best & ~correct_second))
-c_count = int(np.sum(~correct_best & correct_second))
-mcnemar_chi2 = (abs(b_count - c_count) - 1) ** 2 / (b_count + c_count) if b_count + c_count else 0.0
-mcnemar_p = float(stats.chi2.sf(mcnemar_chi2, 1))
+
+
+def mcnemar(a, b):
+    ca, cb = y_pred_all[a] == y, y_pred_all[b] == y
+    b_cnt, c_cnt = int(np.sum(ca & ~cb)), int(np.sum(~ca & cb))
+    chi2 = (abs(b_cnt - c_cnt) - 1) ** 2 / (b_cnt + c_cnt) if b_cnt + c_cnt else 0.0
+    return b_cnt, c_cnt, chi2, float(stats.chi2.sf(chi2, 1))
+
+
+b_count, c_count, mcnemar_chi2, mcnemar_p = mcnemar(best, second)
+bb_count, bc_count, base_chi2, base_p = mcnemar(best, BASELINE)
 paired_t_p = float(stats.ttest_rel(cv_results[best]["acc"], cv_results[second]["acc"]).pvalue)
 significant = mcnemar_p < 0.05
-ci_items = [f"{ABBR[n]} {overall[n]['acc']:.1%} ± {acc_ci[n]:.1%}" for n in ranking]
+ci_items = [f"{ABBR[n]} {overall[n]['acc']:.1%} ± {acc_ci[n]:.1%}" for n in ranking + [BASELINE]]
+
+
+def p_text(p):
+    return "p < 0.001" if p < 0.001 else f"p = {p:.3g}"
+
+
 significance_paragraph = (
-    "To assess whether the differences between the models are statistically meaningful, 95% confidence "
-    "intervals for the overall accuracy were computed with the normal approximation to the binomial "
-    f"distribution (n = {n_total:,}): "
-    f"{fmt_list(ci_items)}. "
-    f"A McNemar test on the pooled out-of-fold predictions of {best_ab} and {ABBR[second]} "
-    f"({b_count} records classified correctly only by {best_ab}, {c_count} only by {ABBR[second]}) gives "
-    f"chi-squared = {mcnemar_chi2:.2f} (p = {mcnemar_p:.3g}), "
+    "Ninety-five per cent confidence intervals for the pooled out-of-fold accuracy, computed with the "
+    f"normal approximation to the binomial distribution (n = {n_total:,}), are {fmt_list(ci_items)}. "
+    "Because every record is predicted exactly once by a model that did not see it during training, "
+    "the pooled predictions of two classifiers can be compared record by record with McNemar's test, "
+    "which keeps a low type I error when each learning algorithm can only be run a small number of "
+    "times [@dietterich1998]. "
+    f"For {best_ab} against {ABBR[second]}, {b_count} records are classified correctly only by "
+    f"{best_ab} and {c_count} only by {ABBR[second]}, giving chi-squared = {mcnemar_chi2:.2f} "
+    f"({p_text(mcnemar_p)}); "
     + (
-        "so the advantage of the best model is statistically significant at the 5% level. "
+        f"the advantage of {best_ab} is therefore statistically significant at the 5% level, although "
+        f"its size ({gap_pp:.1f} percentage points) is modest in engineering terms. "
         if significant
-        else "so the difference between the two best models is not statistically significant at the 5% "
-        "level, and both should be regarded as performing equivalently on this dataset. "
+        else "the difference between the two best models is therefore not statistically significant at "
+        "the 5% level, and both should be regarded as performing equivalently on this dataset. "
     )
-    + f"A paired t-test on the five fold accuracies gives p = {paired_t_p:.3g}; with only five folds this "
-    "test has limited power and is reported for completeness. Because all three models exceed "
-    f"{int(acc_min * 100)}% accuracy, the practical choice between them can reasonably be guided by "
-    "interpretability, computational cost and robustness to sensor noise rather than by accuracy alone. "
+    + f"A paired t-test on the five fold accuracies gives {p_text(paired_t_p)}; with five folds that "
+    "share most of their training data this test has few degrees of freedom and an optimistic variance "
+    "estimate, so it is reported for completeness only. "
+    f"Against the one-feature baseline, {best_ab} is correct on {bb_count} records that the baseline "
+    f"misclassifies and wrong on {bc_count} records that the baseline classifies correctly "
+    f"(chi-squared = {base_chi2:.1f}, {p_text(base_p)}). "
 )
 
 per_class_acc, adjacent_share, gross_rate = {}, {}, {}
 for name in models:
-    cm = confusion_matrix(y, y_pred_all[name])
+    cm = confusion_matrix(y, y_pred_all[name], labels=range(4))
     per_class_acc[name] = cm.diagonal() / cm.sum(axis=1)
     errors = cm.sum() - np.trace(cm)
     adjacent = sum(cm[i, j] for i in range(4) for j in range(4) if abs(i - j) == 1)
@@ -341,542 +556,797 @@ for name in models:
     gross_rate[name] = (
         sum(cm[i, j] for i in range(4) for j in range(4) if abs(i - j) >= 2) / cm.sum()
     )
-mean_class_acc = np.mean([per_class_acc[n] for n in models], axis=0)
+mean_class_acc = np.mean([per_class_acc[n] for n in ML_MODELS], axis=0)
 class_order = [int(i) for i in np.argsort(-mean_class_acc)]
 easiest, hardest = class_order[0], class_order[-1]
-same_hardest = all(int(np.argmin(per_class_acc[n])) == hardest for n in models)
-extremes_easiest = set(class_order[:2]) == {0, 3}
-intermediates_hardest = set(class_order[2:]) == {1, 2}
 intermediate_harder_all = all(
-    np.mean(per_class_acc[n][[1, 2]]) < np.mean(per_class_acc[n][[0, 3]]) for n in models
+    np.mean(per_class_acc[n][[1, 2]]) < np.mean(per_class_acc[n][[0, 3]]) for n in ML_MODELS
 )
+adjacent_min = min(adjacent_share[n] for n in ML_MODELS)
+adjacent_txt = f"{np.floor(adjacent_min * 1000) / 10:.1f}%"  # rounded down: 'at least'
+ml_spread_pp = (overall[best]["acc"] - overall[third]["acc"]) * 100
+gross_max = max(gross_rate[n] for n in ML_MODELS)
 
 fi_order = [int(i) for i in np.argsort(-imp)]
-rank_of = {feature_names[i]: r + 1 for r, i in enumerate(fi_order)}
-top5 = [feature_names[i] for i in fi_order[:5]]
-total_imp = float(imp.sum())
+perm_order = [int(i) for i in np.argsort(-perm)]
+top5_imp = [feature_names[i] for i in fi_order[:5]]
+top5_perm = [feature_names[i] for i in perm_order[:5]]
 group_share = {
-    g: float(sum(imp[feature_names.index(f)] for f in fs)) / total_imp
+    g: float(sum(imp[feature_names.index(f)] for f in fs)) / float(imp.sum())
     for g, fs in FEATURE_GROUPS.items()
 }
-group_mean = {
-    g: float(np.mean([imp[feature_names.index(f)] for f in fs])) for g, fs in FEATURE_GROUPS.items()
-}
-drift_share = group_share["drift"]
-energy_beats_peak = group_mean["energy"] > group_mean["peak"]
-accel_derived = FEATURE_GROUPS["peak"] + FEATURE_GROUPS["spectral"] + FEATURE_GROUPS["energy"]
-accel_derived += FEATURE_GROUPS["accel"]
-accel_share = sum(group_share[g] for g in ("peak", "spectral", "energy", "accel"))
-top_accel_feature = min(accel_derived, key=lambda f: rank_of[f])
-top_non_drift = next(
-    feature_names[i] for i in fi_order if feature_names[i] not in FEATURE_GROUPS["drift"]
-)
-long_period_sa_higher = (
-    imp[feature_names.index("Sa_05")] > imp[feature_names.index("Sa_02")]
-    and imp[feature_names.index("Sa_10")] > imp[feature_names.index("Sa_02")]
-)
-spectral_order = sorted(FEATURE_GROUPS["spectral"], key=lambda f: rank_of[f])
+top_group = max(group_share, key=group_share.get)
+perm_top = feature_names[perm_order[0]]
+perm_top_drop = float(perm[perm_order[0]])
+perm_second_drop = float(perm[perm_order[1]])
+duration_rank_perm = perm_order.index(feature_names.index("D5-95")) + 1
+alpha_rank_perm = perm_order.index(feature_names.index("alpha")) + 1
 
 print("\n  Data-driven findings:")
-print(
-    f"    ranking: {[ABBR[n] for n in ranking]}  CV std: { {ABBR[n]: round(v, 4) for n, v in cv_std.items()} }"
-)
-print(f"    class order: {[damage_names[i] for i in class_order]}  top-5 features: {top5}")
-print(f"    drift share: {drift_share:.1%}  energy > peak: {energy_beats_peak}")
+print(f"    ranking: {[ABBR[n] for n in ranking]}, baseline acc {overall[BASELINE]['acc']:.3f}")
+print(f"    McNemar best vs second p={mcnemar_p:.3g}; class order {class_order}")
+print(f"    top-5 impurity {top5_imp}; top-5 permutation {top5_perm}")
+print(f"    ln IDR correlation order: {[(k_, round(corr[k_], 3)) for k_ in corr_order]}")
 
-if best in TREE_MODELS:
+# ── Figures ──────────────────────────────────────────────────────────────────
+print("\n  Generating figures...")
+figure_paths = []
+
+# Fig 1: example ground motions and their response spectra
+pick = [int(np.argmin(np.abs(pga - q))) for q in np.percentile(pga, [10, 50, 90])]
+periods = np.logspace(np.log10(0.05), np.log10(4.0), 60)
+spec = response_spectra(acc[pick], np.tile(periods, (len(pick), 1)))
+fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
+for c_i, i in enumerate(pick):
+    axes[0].plot(
+        t_axis,
+        acc[i] / G + 1.2 * c_i * np.percentile(pga, 90),
+        lw=0.5,
+        color=colors[c_i],
+        label=f"PGA = {pga[i]:.2f} g",
+    )
+    axes[1].loglog(periods, spec[c_i], color=colors[c_i], label=f"PGA = {pga[i]:.2f} g")
+axes[0].set_xlabel("Time (s)")
+axes[0].set_ylabel("Acceleration (g), offset")
+axes[0].set_title("(a) Synthetic accelerograms")
+axes[0].legend(fontsize=7, loc="upper right")
+axes[1].set_xlabel("Period (s)")
+axes[1].set_ylabel("Sa (g), 5% damping")
+axes[1].set_title("(b) Response spectra")
+p = save_figure(fig, "fig_1_ground_motions", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 2: peak IDR vs elastic spectral drift, coloured by damage state
+fig, ax = plt.subplots(figsize=get_figsize("single"))
+for d in range(4):
+    m = y == d
+    ax.scatter(sd_h[m] * 100, idr[m] * 100, s=3, alpha=0.5, color=colors[d], label=damage_names[d])
+for thr in DS_THRESHOLDS:
+    ax.axhline(thr * 100, color="black", lw=0.7, ls="--")
+lims = [min(sd_h.min(), idr.min()) * 100, max(sd_h.max(), idr.max()) * 100]
+ax.plot(lims, lims, color="grey", lw=0.8, label="1:1")
+ax.set_xscale("log")
+ax.set_yscale("log")
+ax.set_xlabel("Elastic spectral drift Sd(T1)/H (%)")
+ax.set_ylabel("Peak inter-story drift ratio (%)")
+ax.legend(fontsize=7, markerscale=3)
+p = save_figure(fig, "fig_2_idr_vs_spectral_drift", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 3: damage-state distribution by building height group
+height_groups = [(3, 5), (6, 8), (9, 12)]
+fig, ax = plt.subplots(figsize=get_figsize("single"))
+bottom = np.zeros(4)
+for g_i, (lo, hi) in enumerate(height_groups):
+    cnt = np.bincount(y[(n_st >= lo) & (n_st <= hi)], minlength=4)
+    ax.bar(damage_names, cnt, bottom=bottom, color=colors[g_i], label=f"{lo}-{hi} stories")
+    bottom += cnt
+for i, c_ in enumerate(counts):
+    ax.text(i, c_ + 15, str(c_), ha="center", fontsize=8)
+ax.set_ylabel("Number of records")
+ax.legend(fontsize=7)
+p = save_figure(fig, "fig_3_damage_distribution", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 4: CV box plots
+fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
+for ax_i, (metric, lab) in enumerate([("acc", "Accuracy"), ("f1m", "Macro F1 score")]):
+    data = [cv_results[n][metric] for n in models]
+    bp = axes[ax_i].boxplot(data, patch_artist=True, widths=0.6)
+    for patch, c_ in zip(bp["boxes"], colors[:4], strict=True):
+        patch.set_facecolor(c_)
+        patch.set_alpha(0.7)
+    for med in bp["medians"]:
+        med.set_color("black")
+    axes[ax_i].set_xticks(range(1, len(models) + 1))
+    axes[ax_i].set_xticklabels([ABBR[n] for n in models], fontsize=8)
+    axes[ax_i].set_ylabel(lab)
+    axes[ax_i].set_title(f"5-fold CV: {lab}")
+p = save_figure(fig, "fig_4_cv_boxplot", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 5: confusion matrices of the three ML models
+fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
+for ax, name in zip(axes, ML_MODELS, strict=True):
+    cm = confusion_matrix(y, y_pred_all[name], labels=range(4))
+    ax.imshow(cm, cmap="Blues", interpolation="nearest")
+    ax.set_title(ABBR[name], fontsize=10)
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Simulated")
+    ax.set_xticks(range(4))
+    ax.set_yticks(range(4))
+    ax.set_xticklabels(damage_names, fontsize=7, rotation=45)
+    ax.set_yticklabels(damage_names, fontsize=7)
+    for i in range(4):
+        for j in range(4):
+            ax.text(
+                j,
+                i,
+                str(cm[i, j]),
+                ha="center",
+                va="center",
+                fontsize=7,
+                color="white" if cm[i, j] > cm.max() / 2 else "black",
+            )
+p = save_figure(fig, "fig_5_confusion_matrices", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 6: per-class recall
+fig, ax = plt.subplots(figsize=get_figsize("single"))
+width = 0.2
+for i, name in enumerate(models):
+    ax.bar(np.arange(4) + i * width, per_class_acc[name], width, label=ABBR[name], color=colors[i])
+ax.set_xticks(np.arange(4) + 1.5 * width)
+ax.set_xticklabels(damage_names)
+ax.set_ylabel("Recall (per-class accuracy)")
+ax.set_ylim(0, 1.1)
+ax.legend(fontsize=7, ncol=2)
+p = save_figure(fig, "fig_6_per_class_recall", output_dir=FIG_DIR)
+figure_paths.append(p)
+
+# Fig 7: feature importance (impurity and permutation)
+fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
+for ax, vals, ttl in [
+    (axes[0], imp, "(a) RF impurity-based importance"),
+    (axes[1], perm, "(b) RF permutation importance (held-out folds)"),
+]:
+    order = np.argsort(vals)
+    ax.barh(range(n_features), vals[order], color=colors[0])
+    ax.set_yticks(range(n_features))
+    ax.set_yticklabels([feature_names[i] for i in order], fontsize=7)
+    ax.set_title(ttl, fontsize=9)
+axes[0].set_xlabel("Mean decrease in impurity")
+axes[1].set_xlabel("Mean decrease in accuracy")
+p = save_figure(fig, "fig_7_feature_importance", output_dir=FIG_DIR)
+figure_paths.append(p)
+print(f"  Total figures: {len(figure_paths)}")
+
+# ── Narrative blocks that depend on the results ──────────────────────────────
+if not significant:
     model_discussion = (
-        f"The superior performance of {best_ab} over DNN is consistent with recent findings in the tabular "
-        "data ML literature, which have shown that well-tuned tree-based ensemble methods frequently "
-        "outperform deep neural networks on structured datasets with moderate sample sizes. Recursive "
-        "partitioning captures feature interactions, and bootstrap aggregation or boosting provides robustness "
-        "to feature scaling and noise, which is advantageous in this 20-feature, 2000-sample setting. It is "
-        "worth noting, however, that the DNN's performance could potentially be improved with larger training "
-        "datasets, more extensive hyperparameter tuning, or regularization techniques such as dropout layers. "
+        f"The accuracies of the three ML models differ by only {ml_spread_pp:.1f} percentage points, "
+        "and the paired tests in Section 4.3 do not distinguish the two best models. Neither the "
+        "frequent advantage of tree ensembles on tabular data [@shwartz2022] nor an advantage of the "
+        "DNN is therefore visible here. A plausible explanation is that, once the elastic spectral "
+        "drift and the strength ratio are supplied as inputs, the remaining mapping to the damage "
+        "state is simple enough for any of the three learners to capture it from a few thousand "
+        "examples. "
     )
-    conclusion_model = (
-        "Ensemble tree methods are particularly well-suited for structural damage classification using "
-        "tabular feature sets extracted from sensor data. "
+elif best in TREE_MODELS:
+    model_discussion = (
+        f"The ranking, with {best_ab} ahead of the DNN, agrees with the broader observation that "
+        "tree-based ensembles remain strong learners for tabular data of moderate size and that deep "
+        "networks are not automatically superior on such problems [@shwartz2022]. Recursive "
+        "partitioning represents the threshold-like dependence of the damage state on the inputs "
+        "directly, whereas the DNN has to approximate it with smooth activations from a few thousand "
+        "examples. The DNN was trained with a fixed architecture and early stopping only; a "
+        "systematic hyperparameter search, larger datasets or ordinal loss functions could narrow "
+        "the gap. "
     )
 else:
     model_discussion = (
-        f"The DNN's advantage over the best tree-based ensemble ({ABBR[best_tree]}) is modest "
-        f"({(overall[best]['acc'] - overall[best_tree]['acc']) * 100:.1f} percentage points). Well-tuned "
-        "tree-based ensembles frequently match or outperform deep neural networks on tabular datasets of "
-        "moderate size, so this result should not be generalized without further testing. One plausible "
-        "explanation is that the damage states in this dataset depend smoothly and largely monotonically on "
-        "the drift-based features, which favors the continuous decision function of the DNN over the "
-        "axis-aligned splits of tree ensembles. The tree ensembles nevertheless remain attractive for "
-        "deployment because they require less tuning and provide direct feature-importance estimates; given "
-        "the small accuracy gap, the choice between the models should weigh interpretability and "
-        "computational cost alongside accuracy. "
-    )
-    conclusion_model = (
-        f"The margin over the best tree-based ensemble ({ABBR[best_tree]}) is small, so tree ensembles "
-        "remain a competitive and more interpretable alternative for tabular sensor features. "
+        f"The DNN outperforms the best tree ensemble ({ABBR[best_tree]}) by "
+        f"{(overall[best]['acc'] - overall[best_tree]['acc']) * 100:.1f} percentage points. Tree-based "
+        "ensembles are frequently competitive with or better than deep networks on tabular data "
+        "[@shwartz2022], so this result should not be generalised without further testing. A "
+        "plausible reason is that the simulated damage state depends smoothly and largely "
+        f"monotonically on the logarithm of the {label(perm_top)} and of the other demand measures, "
+        "which a network with continuous activations represents with fewer parameters than a set of "
+        "axis-aligned splits. "
     )
 
-if energy_beats_peak:
-    energy_paragraph = (
-        "On average, the energy-based parameters (input energy, Arias intensity, CAV; mean importance "
-        f"{group_mean['energy']:.3f}) rank higher than the peak ground motion measures (PGA, PGV, PGD; "
-        f"{group_mean['peak']:.3f}). This suggests that the cumulative energy content of the ground motion is "
-        "more informative for damage classification than peak amplitude alone, which is consistent with the "
-        "understanding that structural damage is a cumulative process driven by the number and amplitude of "
-        "inelastic deformation cycles rather than a single peak response event. "
+if intermediate_harder_all:
+    class_sentence = (
+        "For every model the two intermediate states (Slight and Moderate) are recognised less "
+        "reliably than the two extreme states. This is expected for an ordinal target obtained by "
+        "cutting a continuous response quantity: records close to a threshold are, in effect, "
+        "label-noise for any predictor that does not observe the drift itself, and the intermediate "
+        "classes have a threshold on both sides. "
     )
 else:
-    energy_paragraph = (
-        "The peak ground motion measures (PGA, PGV, PGD; mean importance "
-        f"{group_mean['peak']:.3f}) are on average about as informative as, or slightly more informative "
-        f"than, the energy-based parameters (input energy, Arias intensity, CAV; {group_mean['energy']:.3f}). "
-        "This differs from the common expectation that cumulative energy measures capture damage potential "
-        "better than peak amplitudes, and most likely reflects that once the drift response is known, the "
-        "ground motion intensity measures carry largely redundant information; their individual importances "
-        "are all small compared with the drift features. "
+    class_sentence = (
+        f"The ordering of the per-class recall is not the same for all models; on average the "
+        f"{damage_names[easiest]} state is recognised best and the {damage_names[hardest]} state worst. "
+        "Records close to a drift threshold are inherently ambiguous for a predictor that does not "
+        "observe the drift itself. "
     )
 
-structural_ranks = (rank_of["period_T1"], rank_of["base_shear_coeff"])
-if max(structural_ranks) <= 10:
-    structural_paragraph = (
-        f"The structural characteristics features (fundamental period T1, ranked {ordinal(structural_ranks[0])}, "
-        f"and base shear coefficient, ranked {ordinal(structural_ranks[1])} of 20) show moderate importance, "
-        "indicating that the model captures the dependency of damage vulnerability on building properties. "
-        "Buildings with longer fundamental periods tend to be taller and more flexible, experiencing larger "
-        "drift demands for a given ground motion intensity, whereas buildings with higher base shear "
-        "coefficients have greater lateral strength capacity. "
+ENGINEERED = {"Sa(T1)/Cy", "Sd(T1)/H"}
+importance_sentence = (
+    f"Permutation importance ranks {label(perm_top)} first: permuting it on the held-out folds "
+    f"lowers the RF accuracy by {perm_top_drop:.3f} on average, against {perm_second_drop:.3f} for "
+    f"{label(feature_names[perm_order[1]])}. "
+    + (
+        "The impurity-based measure agrees on the first place. "
+        if feature_names[fi_order[0]] == perm_top
+        else f"The impurity-based measure puts {label(feature_names[fi_order[0]])} first. "
     )
-else:
-    structural_paragraph = (
-        f"The structural characteristics features (fundamental period T1, ranked {ordinal(structural_ranks[0])}, "
-        f"and base shear coefficient, ranked {ordinal(structural_ranks[1])} of 20) contribute little once the "
-        "drift response is observed. This is expected: building properties such as period and lateral "
-        "strength influence damage mainly through the drift demand they produce, which the drift features "
-        "already measure directly. "
+    + (
+        "That an engineered feature combining demand and building properties ranks first is "
+        "physically consistent with the simulation: the inelastic drift of a bilinear system is "
+        "governed by its elastic displacement demand relative to the building height and by its "
+        "demand-to-strength ratio, not by any single ground-motion amplitude. "
+        if perm_top in ENGINEERED
+        else "The engineered features rank "
+        f"{perm_order.index(feature_names.index('Sd(T1)/H')) + 1} (Sd(T1)/H) and "
+        f"{perm_order.index(feature_names.index('Sa(T1)/Cy')) + 1} (Sa(T1)/Cy) of {n_features}, "
+        "which suggests that the classifier recovers much of the same information from the "
+        "separate demand and building inputs. "
     )
-
-if long_period_sa_higher:
-    spectral_paragraph = (
-        "Spectral parameters at different periods show varying importance levels, with Sa(0.5s) and Sa(1.0s) "
-        "ranking higher than Sa(0.2s). This pattern reflects the predominant period range of the RC frame "
-        "structures in the dataset (T1 = 0.3-1.5 s), where the spectral demand at longer periods is more "
-        "directly relevant to the structural response. "
-    )
-else:
-    spectral_paragraph = (
-        "Among the spectral parameters, the importance ranking is "
-        f"{fmt_list(label(f) + ' (' + ordinal(rank_of[f]) + ')' for f in spectral_order)}. The differences are "
-        "small, indicating that no single spectral ordinate dominates once the drift response is included. "
-    )
-
-class_sentence = (
-    "Averaged over the three models, accuracy is highest for the "
-    f"{damage_names[easiest]} damage state ({mean_class_acc[easiest]:.1%}), followed by "
-    f"{fmt_list(f'{damage_names[i]} ({mean_class_acc[i]:.1%})' for i in class_order[1:])}. "
 )
-if extremes_easiest:
-    class_sentence += (
-        "The high accuracy for the extreme states (None and Severe) reflects their distinct feature profiles: "
-        "severely damaged structures exhibit markedly elevated drift ratios, residual deformation, and energy "
-        "dissipation, while undamaged structures are clearly separated from damaged ones in the feature space. "
-    )
-if intermediates_hardest:
-    hardest_sentence = (
-        f"The lower accuracy for the intermediate states, and for {damage_names[hardest]} damage in particular"
-        f"{' across all models' if same_hardest else ''}, indicates that these are the most challenging to "
-        "classify. This is physically intuitive: intermediate damage represents states where structural "
-        "response parameters exceed the elastic limit but remain below the thresholds of the next damage "
-        "state, so their feature distributions overlap with both neighbouring states and create ambiguous "
-        "regions in the feature space. Fig. 5 illustrates this overlap through the inter-story drift "
-        "scatter plot, where DS1 and DS2 points intermingle in the transition region. "
-    )
-else:
-    hardest_sentence = (
-        f"The {damage_names[hardest]} state is the most challenging to classify on average. Its feature "
-        "distribution overlaps with those of the neighbouring damage states, creating ambiguous regions in the "
-        "feature space near the decision boundaries, as illustrated by the drift scatter plot in Fig. 5. "
-    )
-
-adjacent_min = min(adjacent_share.values())
-gross_max = max(gross_rate.values())
-if adjacent_min >= 0.5:
-    error_sentence = (
-        "It is also noteworthy that the misclassification patterns observed in the confusion matrices are "
-        "predominantly between adjacent damage states "
-        + (
-            "(every error of every model) "
-            if adjacent_min >= 1.0
-            else f"(at least {adjacent_min:.0%} of the errors of every model) "
-        )
-        + "rather than between distant states (e.g., None misclassified as Severe). This monotonic error "
-        "pattern is desirable from a safety perspective, as it means that even when the model makes errors, "
-        "the predicted damage state is typically within one level of the true state. "
-        + (
-            "No record was misclassified by two or more damage levels by any of the three models. "
-            if gross_max == 0
-            else "Gross misclassifications by two or more damage levels are rare, with rates of at most "
-            f"{gross_max:.1%} across the three models. "
-        )
-        + "This favorable error structure supports the practical "
-        "deployment of the framework for preliminary safety tagging, where conservative thresholds can be "
-        "applied to the probability outputs to ensure that buildings with any significant probability of "
-        "Severe damage are flagged for immediate evacuation. "
-    )
-else:
-    error_sentence = (
-        "The confusion matrices show that misclassifications are not confined to adjacent damage states "
-        f"(as few as {adjacent_min:.0%} of the errors of one model are between neighbouring states), and "
-        f"gross misclassifications by two or more levels occur at rates of up to {gross_max:.1%}. "
-        "Conservative thresholds on the probability outputs are therefore essential before the framework is "
-        "used for safety tagging, so that buildings with any significant probability of Severe damage are "
-        "flagged for immediate evacuation. "
-    )
 
 highlights = [
-    f"All three ML classifiers exceed {int(acc_min * 100)}% accuracy for four-class damage assessment",
-    f"{best} achieves the highest accuracy ({overall[best]['acc']:.1%}) of the three classifiers",
-    f"Inter-story drift features carry {drift_share:.0%} of the total feature importance",
-    (
-        "Energy-based intensity measures are more informative than peak ground motion values"
-        if energy_beats_peak
-        else "Drift response features dominate all ground motion intensity measures"
-    ),
-    "Framework enables near-real-time post-earthquake building safety evaluation",
+    "Damage states labelled by nonlinear time-history analysis of 4,000 synthetic cases",
+    "Inputs: ground-motion intensity measures and building data, never the response",
+    f"{best_ab} reaches {overall[best]['acc']:.1%} accuracy vs {overall[BASELINE]['acc']:.1%} for a one-feature baseline",
+    f"At least {adjacent_txt} of misclassifications fall in an adjacent damage state",
+    f"{perm_top} is the most informative input by permutation importance",
 ]
 assert all(len(h) <= 85 for h in highlights), [len(h) for h in highlights]
 
+# ── References (verified on Crossref with `paperfactory verify-refs`) ────────
+REFS = {
+    "mangalathu2020": "Mangalathu S, Sun H, Nweke CC, Yi Z, Burton HV. Classifying earthquake damage to buildings using machine learning. Earthq Spectra 2020;36:183–208. https://doi.org/10.1177/8755293019878137.",
+    "xie2020": "Xie Y, Sichani ME, Padgett JE, DesRoches R. The promise of implementing machine learning in earthquake engineering: A state-of-the-art review. Earthq Spectra 2020;36:1769–801. https://doi.org/10.1177/8755293020919419.",
+    "sun2021": "Sun H, Burton HV, Huang H. Machine learning applications for building structural design and performance assessment: State-of-the-art review. J Build Eng 2021;33:101816. https://doi.org/10.1016/j.jobe.2020.101816.",
+    "zhang2018": "Zhang Y, Burton HV, Sun H, Shokrabadi M. A machine learning framework for assessing post-earthquake structural safety. Struct Saf 2018;72:1–16. https://doi.org/10.1016/j.strusafe.2017.12.001.",
+    "morfidis2018": "Morfidis K, Kostinakis K. Approaches to the rapid seismic damage prediction of r/c buildings using artificial neural networks. Eng Struct 2018;165:120–41. https://doi.org/10.1016/j.engstruct.2018.03.028.",
+    "xu2022": "Xu Y, Lu X, Tian Y, Huang Y. Real-time seismic damage prediction and comparison of various ground motion intensity measures based on machine learning. J Earthq Eng 2022;26:4259–79. https://doi.org/10.1080/13632469.2020.1826371.",
+    "lu2021": "Lu X, Xu Y, Tian Y, Cetiner B, Taciroglu E. A deep learning approach to rapid regional post-event seismic damage assessment using time-frequency distributions of ground motions. Earthq Eng Struct Dyn 2021;50:1612–27. https://doi.org/10.1002/eqe.3415.",
+    "xu2021": "Xu Y, Lu X, Cetiner B, Taciroglu E. Real-time regional seismic damage assessment framework based on long short-term memory neural network. Comput-Aided Civ Infrastruct Eng 2021;36:504–21. https://doi.org/10.1111/mice.12628.",
+    "hwang2021": "Hwang S-H, Mangalathu S, Shin J, Jeon J-S. Machine learning-based approaches for seismic demand and collapse of ductile reinforced concrete building frames. J Build Eng 2021;34:101905. https://doi.org/10.1016/j.jobe.2020.101905.",
+    "kazemi2023a": "Kazemi F, Asgarkhani N, Jankowski R. Machine learning-based seismic response and performance assessment of reinforced concrete buildings. Arch Civ Mech Eng 2023;23:94. https://doi.org/10.1007/s43452-023-00631-9.",
+    "kazemi2023b": "Kazemi F, Asgarkhani N, Jankowski R. Machine learning-based seismic fragility and seismic vulnerability assessment of reinforced concrete structures. Soil Dyn Earthq Eng 2023;166:107761. https://doi.org/10.1016/j.soildyn.2023.107761.",
+    "latif2024": "Latif I, Surana M, Banerjee A. Effects of material properties uncertainty on seismic fragility of reinforced-concrete frames using machine learning approach. J Build Eng 2024;86:108871. https://doi.org/10.1016/j.jobe.2024.108871.",
+    "demertzis2023": "Demertzis K, Kostinakis K, Morfidis K, Iliadis L. An interpretable machine learning method for the prediction of R/C buildings' seismic response. J Build Eng 2023;63:105493. https://doi.org/10.1016/j.jobe.2022.105493.",
+    "lazaridis2022": "Lazaridis PC, Kavvadias IE, Demertzis K, Iliadis L, Vasiliadis LK. Structural damage prediction of a reinforced concrete frame under single and multiple seismic events using machine learning algorithms. Appl Sci 2022;12:3845. https://doi.org/10.3390/app12083845.",
+    "bhatta2023": "Bhatta S, Dang J. Seismic damage prediction of RC buildings using machine learning. Earthq Eng Struct Dyn 2023;52:3504–27. https://doi.org/10.1002/eqe.3907.",
+    "bhatta2024": "Bhatta S, Dang J. Machine learning-based classification for rapid seismic damage assessment of buildings at a regional scale. J Earthq Eng 2024;28:1861–91. https://doi.org/10.1080/13632469.2023.2252521.",
+    "zhang2024": "Zhang H, Yu D, Li G, Dong Z. A real-time seismic damage prediction framework based on machine learning for earthquake early warning. Earthq Eng Struct Dyn 2024;53:593–621. https://doi.org/10.1002/eqe.4029.",
+    "alcantara2023": "Alcantara EAM, Saito T. Machine learning-based rapid post-earthquake damage detection of RC resisting-moment frame buildings. Sensors 2023;23:4694. https://doi.org/10.3390/s23104694.",
+    "luk2025": "Luk SH. Machine learning-based methods for the seismic damage classification of RC buildings. Buildings 2025;15:2395. https://doi.org/10.3390/buildings15142395.",
+    "song2025": "Song X, Cheng X, Li Y, Guo R, Liang Z, Wang S, et al. Comparative study on filter and wrapper methods for selecting ground motion intensity measures in machine learning-based seismic damage assessment of urban reinforced concrete frame structures. J Build Eng 2025;106:112515. https://doi.org/10.1016/j.jobe.2025.112515.",
+    "kaya2025": "Kaya YE, Binici B. Data-driven estimation of maximum interstory drift ratio of reinforced concrete frame buildings with deep learning models. J Build Eng 2025;112:113670. https://doi.org/10.1016/j.jobe.2025.113670.",
+    "vamvatsikos2002": "Vamvatsikos D, Cornell CA. Incremental dynamic analysis. Earthq Eng Struct Dyn 2002;31:491–514. https://doi.org/10.1002/eqe.141.",
+    "rezaeian2008": "Rezaeian S, Der Kiureghian A. A stochastic ground motion model with separable temporal and spectral nonstationarities. Earthq Eng Struct Dyn 2008;37:1565–84. https://doi.org/10.1002/eqe.831.",
+    "rezaeian2010": "Rezaeian S, Der Kiureghian A. Simulation of synthetic ground motions for specified earthquake and site characteristics. Earthq Eng Struct Dyn 2010;39:1155–80. https://doi.org/10.1002/eqe.997.",
+    "newmark1959": "Newmark NM. A method of computation for structural dynamics. J Eng Mech Div 1959;85:67–94. https://doi.org/10.1061/jmcea3.0000098.",
+    "luco2007": "Luco N, Cornell CA. Structure-specific scalar intensity measures for near-source and ordinary earthquake ground motions. Earthq Spectra 2007;23:357–92. https://doi.org/10.1193/1.2723158.",
+    "travasarou2003": "Travasarou T, Bray JD, Abrahamson NA. Empirical attenuation relationship for Arias intensity. Earthq Eng Struct Dyn 2003;32:1133–55. https://doi.org/10.1002/eqe.270.",
+    "kramer2006": "Kramer SL, Mitchell RA. Ground motion intensity measures for liquefaction hazard evaluation. Earthq Spectra 2006;22:413–38. https://doi.org/10.1193/1.2194970.",
+    "breiman2001": "Breiman L. Random forests. Mach Learn 2001;45:5–32. https://doi.org/10.1023/a:1010933404324.",
+    "friedman2001": "Friedman JH. Greedy function approximation: A gradient boosting machine. Ann Stat 2001;29:1189–232. https://doi.org/10.1214/aos/1013203451.",
+    "shwartz2022": "Shwartz-Ziv R, Armon A. Tabular data: Deep learning is not all you need. Inf Fusion 2022;81:84–90. https://doi.org/10.1016/j.inffus.2021.11.011.",
+    "dietterich1998": "Dietterich TG. Approximate statistical tests for comparing supervised classification learning algorithms. Neural Comput 1998;10:1895–923. https://doi.org/10.1162/089976698300017197.",
+}
+
 print("\n[Step 5] Assembling paper...")
+pct = np.percentile(idr * 100, [5, 50, 95])
+share = counts / counts.sum()
+gm_table_rows = [
+    ["Kanai-Tajimi predominant frequency f_g", f"U({FG_RANGE[0]}, {FG_RANGE[1]}) Hz"],
+    ["Kanai-Tajimi damping ratio zeta_g", f"U({ZG_RANGE[0]}, {ZG_RANGE[1]})"],
+    ["High-pass corner frequency f_c (damping 0.7)", f"U({FC_RANGE[0]}, {FC_RANGE[1]}) Hz"],
+    ["Envelope build-up time (quadratic)", f"U({RISE_RANGE[0]}, {RISE_RANGE[1]}) s"],
+    ["Strong-motion plateau", f"U({STRONG_RANGE[0]}, {STRONG_RANGE[1]}) s"],
+    ["Exponential decay rate", f"U({DECAY_RANGE[0]}, {DECAY_RANGE[1]}) 1/s"],
+    [
+        "Target PGA",
+        f"lognormal, median {PGA_MEDIAN} g, log-std {PGA_LOG_STD}, truncated to "
+        f"[{PGA_BOUNDS[0]}, {PGA_BOUNDS[1]}] g",
+    ],
+    ["Time step / duration", f"{DT} s / {DURATION:.0f} s"],
+]
 
 paper_content = {
-    "title": "Deep Learning-Based Seismic Damage Assessment of RC Frame Structures Using Acceleration Response Features",
-    "authors": "S.M. Lee",
-    "abstract": (
-        "This study presents a machine learning framework for rapid seismic damage assessment of reinforced "
-        "concrete (RC) frame structures using acceleration response features. Three classification models were "
-        "compared: Random Forest (RF), Gradient Boosting (GBR), and Deep Neural Network (DNN). Twenty input "
-        "features were extracted from structural response signals, including peak ground motion parameters, "
-        "spectral accelerations, inter-story drift ratios, and structural characteristics. The models classify "
-        "damage into four states: None, Slight, Moderate, and Severe. Using 5-fold stratified cross-validation "
-        f"on 2,000 synthetic response records, {best_ab} achieved the highest classification accuracy "
-        f"({overall[best]['acc']:.1%}) and weighted F1 score ({overall[best]['f1']:.4f}), followed by "
-        f"{ABBR[second]} ({overall[second]['acc']:.1%}) and {ABBR[third]} ({overall[third]['acc']:.1%}). "
-        f"Feature importance analysis revealed that inter-story drift ratios, which account for {drift_share:.0%} "
-        "of the total importance, are the most discriminative features for damage classification. "
-        "The proposed framework enables near-real-time damage "
-        "assessment following earthquakes, supporting emergency response decision-making. The results demonstrate "
-        "that ML-based approaches can provide accurate, consistent, and rapid structural damage evaluation, "
-        "complementing traditional visual inspection methods and advancing automated post-earthquake safety assessment."
+    "title": (
+        "Machine learning classification of seismic damage states of RC frame buildings from "
+        "ground-motion intensity measures: a reproducible simulation-based benchmark"
     ),
-    "keywords": "seismic damage assessment; deep learning; RC frame; classification; inter-story drift; SHM; random forest",
+    "authors": "PaperFactory Demo",
+    "abstract": (
+        "Rapid estimates of earthquake damage to buildings are needed before detailed inspection is "
+        "possible. This study builds a fully reproducible benchmark for predicting the damage state "
+        "of reinforced concrete (RC) frame buildings from information that is available immediately "
+        "after an event, namely ground-motion intensity measures and basic building attributes. "
+        f"A dataset of {N_REC:,} synthetic cases was generated by pairing nonlinear shear-building "
+        f"models ({STORIES[0]}-{STORIES[1]} stories, bilinear hysteretic story springs, sampled "
+        "period, strength and post-yield stiffness) with stochastic ground motions obtained from "
+        "modulated, filtered white noise. The peak inter-story drift ratio was computed by explicit "
+        "Newmark time integration and mapped to four damage states (None, Slight, Moderate, Severe) "
+        "with assumed drift thresholds of 0.5%, 1% and 2%. The drift itself is never used as an "
+        "input. Random forest (RF), gradient boosting (GB) and a deep neural network (DNN) were "
+        "compared with a logistic baseline that uses only the elastic spectral drift Sd(T1)/H, "
+        f"using stratified 5-fold cross-validation. {best_ab} achieved the highest out-of-fold "
+        f"accuracy ({overall[best]['acc']:.1%}, macro F1 {overall[best]['f1m']:.3f}), followed by "
+        f"{ABBR[second]} ({overall[second]['acc']:.1%}) and {ABBR[third]} "
+        f"({overall[third]['acc']:.1%}), against {overall[BASELINE]['acc']:.1%} for the baseline. "
+        f"At least {adjacent_txt} of the errors of every model fall in an adjacent damage state. "
+        + f"Permutation importance identified {label(perm_top)} as the most informative input. "
+        + "Because data and labels are synthetic, the accuracies characterise the learning problem "
+        "defined here and are not field-validated predictions."
+    ),
+    "keywords": (
+        "seismic damage assessment; machine learning; RC frame; intensity measure; "
+        "inter-story drift; stochastic ground motion; random forest"
+    ),
     "highlights": highlights,
     "sections": [
         {
             "heading": "INTRODUCTION",
             "content": (
-                "Rapid assessment of structural damage following earthquakes is critical for effective emergency "
-                "response and resource allocation. Every year, seismic events cause significant casualties and "
-                "economic losses worldwide, with reinforced concrete (RC) frame structures representing a large "
-                "portion of the affected building stock in urban areas. In the immediate aftermath of an earthquake, "
-                "emergency management authorities must quickly determine which buildings are safe to occupy, which "
-                "require restricted access, and which pose an imminent collapse risk. This triage process directly "
-                "impacts the safety of occupants and the efficiency of search-and-rescue operations. "
+                "Decisions taken in the first hours and days after a damaging earthquake, such as "
+                "where to send search-and-rescue teams, which buildings to evacuate and which "
+                "inspections to prioritise, depend on an estimate of how badly each building has been "
+                "damaged. Detailed engineering inspection provides that estimate but is slow: "
+                "visually identifying and classifying the damage of individual buildings requires "
+                "significant time and personnel, and the process can last for months after the "
+                "event [@mangalathu2020]. Methods that convert information available immediately "
+                "after the shaking, such as recorded or estimated ground-motion intensities and an "
+                "inventory of building attributes, into a provisional damage state are therefore of "
+                "considerable practical interest, provided that their accuracy and their limitations "
+                "are reported transparently."
                 "\n\n"
-                "Traditional post-earthquake damage assessment relies on visual inspection by trained engineers "
-                "using standardized procedures such as ATC-20 in the United States or the European Macroseismic "
-                "Scale (EMS-98). While these procedures provide a systematic framework, they are inherently "
-                "time-consuming, subjective, and potentially dangerous in the immediate aftermath of a seismic "
-                "event when aftershock hazard remains elevated. Field experience from major earthquakes, including "
-                "the 2011 Christchurch earthquake and the 2023 Turkey-Syria earthquake sequence, has repeatedly "
-                "demonstrated that the demand for rapid building assessment far exceeds the available inspection "
-                "capacity, often requiring weeks or months to complete comprehensive assessments of affected areas. "
+                "Machine learning (ML) has become a common tool for this purpose. A state-of-the-art "
+                "review of ML in earthquake engineering organised the literature by ML method, topic "
+                "area, data resource and scale of analysis, and identified applications in seismic "
+                "hazard analysis, system identification and damage detection, seismic fragility "
+                "assessment and structural control [@xie2020]. A second review focused on ML "
+                "applications for building structural design and performance assessment [@sun2021]. "
+                "Within this body of work, two broad families of damage-prediction studies can be "
+                "distinguished according to the source of their damage labels: studies that learn from "
+                "observed damage after real earthquakes, and studies that learn from the results of "
+                "numerical simulations."
                 "\n\n"
-                "The development of automated, data-driven damage classification systems has the potential to "
-                "significantly accelerate the assessment process and improve the consistency of damage evaluations. "
-                "The seismic performance assessment of RC frame structures has been extensively studied within the "
-                "framework of performance-based earthquake engineering (PBEE), as described by Moehle (2015). The "
-                "PBEE framework establishes formal relationships between ground motion intensity measures, engineering "
-                "demand parameters (such as inter-story drift ratios and floor accelerations), damage states, and "
-                "decision variables (repair cost, downtime, casualties). While the PBEE framework provides a rigorous "
-                "probabilistic foundation for seismic performance evaluation, its application to rapid post-earthquake "
-                "assessment is limited by the computational cost of detailed nonlinear dynamic analysis and the need "
-                "for building-specific structural models. Machine learning offers a promising alternative by learning "
-                "the complex mapping between observable features and damage states directly from data, bypassing the "
-                "need for explicit structural modeling while retaining the ability to capture nonlinear relationships. "
+                "Observational studies use damage data collected in the field. Mangalathu et al. used "
+                "data from the 2014 South Napa earthquake, with damage classified by the assigned "
+                "ATC-20 safety tag (red, yellow and green), and used spectral acceleration at 0.3 s, "
+                "fault distance and building characteristics such as age, floor area and plan "
+                "irregularity as features; the random forest algorithm predicted the assigned tags "
+                "correctly for 66% of the buildings in the test dataset [@mangalathu2020]. Zhang et "
+                "al. proposed an ML framework for assessing post-earthquake structural safety "
+                "[@zhang2018], and Morfidis and Kostinakis investigated approaches to the rapid "
+                "seismic damage prediction of RC buildings using artificial neural networks "
+                "[@morfidis2018]. Observational labels are the most relevant ones for practice, but "
+                "they are scarce, noisy, specific to the building stock and the event, and rarely "
+                "accompanied by the ground motion actually experienced by each building."
                 "\n\n"
-                "Structural health monitoring (SHM) systems equipped with accelerometers can continuously record "
-                "building response during earthquakes, providing rich datasets for automated damage assessment. "
-                "The cost of MEMS-based accelerometer systems has decreased substantially in recent years, making "
-                "it economically feasible to instrument large numbers of buildings with permanent monitoring systems. "
-                "Pan and Zhang (2022) reviewed the expanding role of artificial intelligence in construction "
-                "engineering, identifying seismic damage assessment as one of the most promising application domains. "
-                "Kong et al. (2019) demonstrated the feasibility of real-time structural health monitoring for "
-                "large-scale structures using machine learning techniques, while Zhang et al. (2020) developed "
-                "ML-based frameworks for rapid post-earthquake building damage assessment. Xie et al. (2019) "
-                "pioneered the use of deep learning for damage detection directly from seismic response time "
-                "series data, achieving promising results on simulated RC frame structures. "
+                "Simulation-based studies replace observations with the results of nonlinear "
+                "time-history analyses (NLTHA). Xu et al. proposed a real-time damage prediction "
+                "method that uses 48 intensity measures (IMs) to represent the ground-motion "
+                "characteristics and shifts the workload of NLTHA to a model-training stage before "
+                "the event; key IMs were identified by iterative optimisation [@xu2022]. Lu et al. "
+                "trained convolutional neural networks on time-frequency distribution graphs of the "
+                "ground motions for rapid regional damage assessment, using a scenario bank that "
+                "combines a building inventory, anticipated ground motions and the corresponding "
+                "damage levels [@lu2021], and Xu et al. developed a long short-term memory (LSTM) "
+                "framework for real-time regional damage assessment, with a case study on the "
+                "buildings of the Tsinghua University campus [@xu2021]. Further studies developed ML "
+                "models for the seismic demand and collapse of ductile RC frames [@hwang2021]; "
+                "Kazemi et al. prepared 92,400 training data points from incremental dynamic "
+                "analyses of 165 RC moment-resisting frames with two to twelve stories to predict "
+                "the maximum inter-story drift ratio and the median IDA curve [@kazemi2023a], an "
+                "approach that builds on the incremental dynamic analysis framework "
+                "[@vamvatsikos2002], and extended ML to seismic fragility and vulnerability "
+                "assessment [@kazemi2023b]. ML has also been used to study the effect of "
+                "material-property uncertainty on the seismic fragility of RC frames [@latif2024] "
+                "and, with an emphasis on interpretability, to predict the seismic response of RC "
+                "buildings [@demertzis2023]. Lazaridis et al. examined ten ML algorithms that predict "
+                "the damage of an 8-storey RC frame under single and successive ground motions from "
+                "16 IMs and the initial damage state [@lazaridis2022]."
                 "\n\n"
-                "Several comprehensive reviews have documented the rapid growth of ML applications in structural "
-                "damage detection. Flah et al. (2021) surveyed ML-based damage detection methods across multiple "
-                "structural typologies, identifying neural networks and ensemble methods as the most promising "
-                "approaches. Mangalathu et al. (2020) developed ML classifiers for earthquake damage assessment "
-                "of buildings using post-earthquake inspection data, while Sajedi and Liang (2020) introduced "
-                "uncertainty-assisted deep vision approaches that combine structural response data with visual "
-                "inspection results. In the specific context of RC structures, Mangalathu et al. (2020) applied "
-                "ML to identify failure modes of RC columns, demonstrating that data-driven approaches can "
-                "capture complex failure mechanisms that are difficult to predict with simplified analytical models. "
-                "Vision-based approaches using convolutional neural networks have also emerged as powerful tools "
-                "for damage detection, as demonstrated by Narazaki et al. (2021), although these methods require "
-                "visual access to structural elements that may not be available immediately after an earthquake. "
+                "Several recent studies combine both families or focus on the choice of inputs. "
+                "Bhatta and Dang trained K-nearest neighbour, random forest, decision tree, support "
+                "vector machine and artificial neural network models on simulation results that "
+                "consider both structural properties and ground-motion characteristics and evaluated "
+                "them on real earthquake damage data of RC buildings [@bhatta2023]; in a companion "
+                "study on real damage data, classification into three damage tags performed better "
+                "than classification into five damage categories [@bhatta2024]. Zhang et al. predicted "
+                "the maximum inter-story drift ratio from P-wave parameters for earthquake early "
+                "warning, using NLTHA of 32 typical building types under real records [@zhang2024]. "
+                "Alcantara and Saito designed 600 RC moment-frame buildings, ran 60,000 time-history "
+                "analyses with ten spectrum-matched records and ten scaling factors, and used 27 IMs "
+                "computed from ground and roof sensor responses together with the number of stories "
+                "and spans to predict the maximum inter-story drift ratio [@alcantara2023]. Luk "
+                "developed damage classifiers trained on incremental dynamic analyses with damage "
+                "levels defined by the maximum inter-story drift ratio and found that XGBoost "
+                "generally outperformed the other algorithms considered [@luk2025]. The selection of "
+                "IMs for such models has been studied by comparing filter and wrapper methods "
+                "[@song2025], and deep learning models have been proposed for estimating the maximum "
+                "inter-story drift ratio of RC frame buildings [@kaya2025]."
                 "\n\n"
-                "Despite these advances, several challenges remain in developing practical damage classification "
-                "systems for RC frame structures. First, the relative importance of different ground motion "
-                "intensity measures and structural response parameters for damage prediction has not been "
-                "systematically investigated across multiple ML architectures. Second, the optimal feature set "
-                "for distinguishing between adjacent damage states (e.g., slight vs. moderate) remains unclear. "
-                "Third, most existing studies focus on binary damage detection rather than multi-class damage "
-                "state classification, which is more relevant for post-earthquake decision-making. "
+                "Three methodological issues recur when such studies are reproduced or compared. "
+                "First, the NLTHA datasets are expensive to generate and usually not distributed with "
+                "the papers, so the effect of modelling and validation choices cannot easily be "
+                "examined by others. Second, when the damage state is defined by a response "
+                "quantity, any input that contains that quantity, or is computed from the structural "
+                "response, makes part of the prediction problem trivial; this is target leakage and "
+                "produces optimistic accuracies that do not transfer to a setting in which only the "
+                "ground motion and the building inventory are known. Third, differences of a few "
+                "percentage points between classifiers are often within the sampling uncertainty of "
+                "the test set, so a ranking needs to be accompanied by confidence intervals and "
+                "paired significance tests before it supports a recommendation."
                 "\n\n"
-                "From a practical standpoint, the integration of ML-based damage classification with structural "
-                "health monitoring systems represents a promising pathway toward automated post-earthquake safety "
-                "evaluation. Modern SHM systems equipped with MEMS accelerometers can be deployed at relatively "
-                "low cost in critical facilities such as hospitals, schools, emergency operations centers, and "
-                "high-occupancy buildings. When combined with trained ML classifiers, these systems can provide "
-                "immediate damage state estimates within seconds of an earthquake, supporting emergency management "
-                "decisions before human inspectors can reach the site. Several recent studies have explored this "
-                "integration concept (Alipour and Akhlaghi, 2023; Bao and Li, 2023), but the optimal feature "
-                "extraction and classification methodology remains an active area of research. "
-                "\n\n"
-                "This study addresses the identified gaps by: (1) developing a comprehensive feature extraction "
-                "framework incorporating 20 features from four categories (ground motion intensity, spectral "
-                "parameters, structural response, and structural characteristics); (2) systematically comparing "
-                "three ML classification models representing different algorithmic paradigms - Random Forest "
-                "(bagging ensemble), Gradient Boosting (boosting ensemble), and Deep Neural Network (connectionist "
-                "approach); (3) performing feature importance analysis to identify the most discriminative "
-                "parameters for four-class damage state classification; (4) evaluating per-class classification "
-                "accuracy to assess model performance for each damage state and identify the most challenging "
-                "classification boundaries; and (5) comparing the results with existing studies to establish the "
-                "relative performance of the proposed framework. The paper is organized as follows: Section 2 "
-                "describes the methodology including the structural models, damage state definitions, feature "
-                "extraction pipeline, and classification models; Section 3 presents and discusses the results; "
-                "and Section 4 summarizes the conclusions and identifies directions for future research. "
+                "This paper addresses these issues with a deliberately simple and fully "
+                "reproducible benchmark. Its contributions are: (1) a self-contained generator of "
+                f"{N_REC:,} building and ground-motion cases (nonlinear shear-building models of "
+                f"{STORIES[0]}- to {STORIES[1]}-story RC frames and stochastic ground motions) whose "
+                "damage labels are computed by time integration, released as a single script with a "
+                "fixed random seed; (2) a leakage-free feature set restricted to ground-motion IMs "
+                "and building attributes; (3) a comparison of random forest, gradient boosting and a "
+                "deep neural network with a one-feature baseline under stratified cross-validation, "
+                "with confidence intervals, McNemar tests and permutation importance; and (4) a "
+                "candid discussion of what the results of a synthetic benchmark can and cannot say "
+                "about field performance. Section 2 summarises the background on demand "
+                "parameters, inelastic response and classification; Section 3 describes the "
+                "simulation, labelling, features, models and statistics; Section 4 presents and "
+                "discusses the results, including a comparison with published studies; Section 5 "
+                "summarises the conclusions."
             ),
+        },
+        {
+            "heading": "BACKGROUND",
+            "content": (
+                "This section summarises the concepts on which the benchmark is built: the chain from "
+                "ground-motion intensity to damage, the mechanics that make some combinations of "
+                "intensity and building properties more informative than others, and the specific "
+                "difficulties of damage prediction as a supervised classification problem."
+            ),
+            "subsections": [
+                {
+                    "heading": "Intensity measures, demand parameters and damage states",
+                    "content": (
+                        "Performance-based seismic assessment commonly decomposes the relation "
+                        "between an earthquake and its consequences into a chain of conditional "
+                        "relations: a ground-motion intensity measure (IM) characterises the "
+                        "excitation, an engineering demand parameter (EDP) characterises the "
+                        "response of the structure, and damage states discretise the EDP into "
+                        "ranges associated with qualitatively different physical damage and repair "
+                        "needs. For moment-resisting frames, the peak inter-story drift ratio is the "
+                        "most widely used EDP because it is directly related to the deformation "
+                        "imposed on columns, beams, joints and drift-sensitive non-structural "
+                        "components. The relation between IM and EDP for a given structure can be "
+                        "characterised by incremental dynamic analysis, in which a structural model "
+                        "is subjected to one or more ground-motion records, each scaled to multiple "
+                        "intensity levels, producing curves of response versus intensity "
+                        "[@vamvatsikos2002]."
+                        "\n\n"
+                        "Fragility functions condense this chain into the probability that a damage "
+                        "state is reached or exceeded as a function of a single IM, and ML methods "
+                        "have been used both to derive such functions and to replace them "
+                        "[@kazemi2023b; @latif2024]. A classifier that predicts the damage state "
+                        "from several IMs and building attributes can be viewed as a generalisation "
+                        "of a set of fragility functions: it conditions on more information, but it "
+                        "must learn the conditional relation from data rather than from a "
+                        "parametric (typically lognormal) assumption. Whether the additional inputs "
+                        "pay off depends on how much of the record-to-record and building-to-building "
+                        "variability of the EDP they explain, which is exactly what the comparison "
+                        "with a single-predictor baseline in this study measures."
+                    ),
+                },
+                {
+                    "heading": "Inelastic displacement demand",
+                    "content": (
+                        "For a linear single-degree-of-freedom (SDOF) oscillator with period T and "
+                        "viscous damping, the peak relative displacement is the spectral "
+                        "displacement Sd(T) = Sa(T) (T/2 pi)^2, where Sa(T) is the pseudo-spectral "
+                        "acceleration. Dividing by the height of the building gives a "
+                        "dimensionless elastic drift demand. Two features of this expression matter "
+                        "for a population of buildings. First, at a fixed spectral acceleration the "
+                        "displacement grows with the square of the period, whereas the height of a "
+                        "frame grows roughly linearly with the number of stories and hence with the "
+                        "period; Sa(T1) alone is therefore not a consistent drift proxy across "
+                        "buildings of different heights. Second, when the structure yields, its peak "
+                        "displacement depends on the ratio between the elastic strength demand and "
+                        "the yield strength, often expressed as a strength-reduction factor, and on "
+                        "the hysteretic behaviour; the relation between IDA results and the yield "
+                        "reduction factor is one of the topics treated in the IDA framework "
+                        "[@vamvatsikos2002]. For long-period systems the inelastic displacement is, "
+                        "on average, of the same order as the elastic one, whereas short-period "
+                        "systems with a low strength develop inelastic displacements that can be "
+                        "several times larger than the elastic estimate."
+                        "\n\n"
+                        "In a multi-degree-of-freedom frame, the drift is not uniform over the "
+                        "height: higher modes, the distribution of story strength and the "
+                        "concentration of inelastic deformation in the weakest stories make the "
+                        "peak inter-story drift differ from the roof drift ratio. A predictor of the "
+                        "peak drift therefore needs information on the elastic demand at the "
+                        "fundamental period, on the strength relative to that demand, on the "
+                        "frequency content away from the fundamental period, and on the building "
+                        "geometry. These considerations motivate the two engineered features used "
+                        "in this study, the elastic spectral drift and the strength ratio, as well "
+                        "as the inclusion of spectral accelerations at fixed periods and of the "
+                        "building attributes; they do not require any response analysis and can be "
+                        "evaluated as soon as the IMs and the inventory data are known."
+                    ),
+                },
+                {
+                    "heading": "Damage prediction as supervised classification",
+                    "content": (
+                        "Predicting a damage state from inputs is a supervised classification "
+                        "problem with three characteristics that influence the choice of methods "
+                        "and metrics. The target is ordinal: confusing None with Slight is a smaller "
+                        "error than confusing None with Severe, so the overall accuracy should be "
+                        "complemented by measures that account for the distance between classes, "
+                        "such as the share of predictions that are off by at most one state. The "
+                        "classes are usually imbalanced, because severe damage is rarer than slight "
+                        "or no damage; macro-averaged scores, which weight every class equally, "
+                        "reveal whether a model neglects the rare but most consequential classes. "
+                        "And because the label is a deterministic function of a response quantity "
+                        "in simulation-based studies, any input that carries information about "
+                        "that response beyond what is known before the analysis leaks the target."
+                        "\n\n"
+                        "Model comparisons also require care. Cross-validation provides a nearly "
+                        "unbiased estimate of the generalisation error for data of the same "
+                        "distribution, but the estimates of different models on the same folds are "
+                        "correlated, and simple tests that ignore this, such as a test for the "
+                        "difference of two proportions, can have a high probability of type I "
+                        "error; McNemar's test on paired predictions keeps a low type I error "
+                        "[@dietterich1998]. Finally, deep networks are not automatically the best "
+                        "choice for tabular inputs of moderate size, for which tree ensembles "
+                        "remain strong baselines [@shwartz2022]. The benchmark therefore includes "
+                        "two tree ensembles, a neural network and a simple parametric baseline, and "
+                        "reports paired tests together with the point estimates."
+                    ),
+                },
+            ],
         },
         {
             "heading": "METHODOLOGY",
             "content": (
-                "The proposed damage classification framework consists of three sequential stages: (1) feature "
-                "extraction from seismic response signals and structural characteristics, (2) ML model training "
-                "with cross-validation for hyperparameter evaluation, and (3) multi-class damage state "
-                "classification and performance assessment. The framework is designed to be applicable to "
-                "instrumented RC frame buildings where accelerometer data is available from permanent or "
-                "temporary SHM installations. "
-                "\n\n"
-                "The overall workflow is designed to be computationally efficient and practically deployable in "
-                "instrumented buildings. It begins with the collection of structural acceleration response records "
-                "from floor-level sensors during an earthquake event. These raw acceleration time histories are "
-                "processed through a feature extraction pipeline that computes 20 engineering-meaningful "
-                "parameters organized into four categories. The extracted features are then passed to a trained "
-                "ML classifier that assigns one of four discrete damage states to the building. The entire "
-                "classification process, from feature extraction to damage state assignment, requires less than "
-                "one second of computation time on standard hardware, enabling near-real-time operation that is "
-                "suitable for integration with earthquake early warning systems and emergency management platforms. "
-                "This computational efficiency is a critical practical advantage over detailed nonlinear analysis methods "
-                "that require hours per building and cannot be applied at urban scale during emergency operations. "
-                "\n\n"
-                "The following subsections describe each component of the framework in detail: the structural "
-                "models and ground motion database used to generate training data, the damage state definitions, "
-                "the feature extraction methodology, and the classification models with their evaluation protocol. "
+                "The workflow has five stages, all implemented in a single Python script that uses "
+                "NumPy, SciPy and scikit-learn and runs in a few minutes on a laptop: (i) simulation "
+                "of stochastic ground motions; (ii) sampling of nonlinear shear-building models; "
+                "(iii) time integration of each building under its ground motion and assignment of a "
+                "damage state from the peak inter-story drift ratio; (iv) computation of IMs and "
+                "building attributes as model inputs; and (v) training and evaluation of the "
+                "classifiers with cross-validation. Each case consists of one building and one "
+                "ground motion drawn independently, so the dataset contains no repeated buildings or "
+                "records and no grouping structure that would require grouped cross-validation. All "
+                "random numbers are drawn from a single generator seeded with 42."
             ),
             "subsections": [
                 {
-                    "heading": "Structural models and ground motion database",
+                    "heading": "Stochastic ground motions",
                     "content": (
-                        "The dataset comprises 2,000 structural response records generated from nonlinear dynamic "
-                        "analyses of RC frame building models subjected to a suite of ground motion records. The "
-                        "building portfolio includes 3-story to 12-story RC moment-resisting frame structures "
-                        "designed according to modern seismic design codes with varying levels of design ductility "
-                        "and lateral strength capacity. Building properties span a range of fundamental periods "
-                        "from 0.3 s to 1.5 s, base shear coefficients from 0.05 to 0.25, and axial load ratios "
-                        "from 0.1 to 0.4, representing the diversity of RC frame construction in moderate to high "
-                        "seismicity regions. "
+                        "Ground-motion accelerations are generated as modulated, filtered white "
+                        "noise, the class of stochastic models in which a white-noise process is "
+                        "passed through a linear filter and multiplied by a time-modulating function "
+                        "[@rezaeian2008]. In fully nonstationary versions of such models the filter "
+                        "properties also vary in time and a second filter ensures zero residual "
+                        "velocity and displacement [@rezaeian2008], and the model parameters can be "
+                        "linked to earthquake and site characteristics through predictive equations "
+                        "fitted to recorded motions [@rezaeian2010]. The present benchmark uses a "
+                        "simpler, time-invariant filter. A Gaussian white-noise sequence of "
+                        f"{NT:,} samples (time step {DT} s, duration {DURATION:.0f} s) is filtered "
+                        "in the frequency domain by the product of a Kanai-Tajimi transfer function, "
+                        "with predominant frequency f_g and damping ratio zeta_g, and a second-order "
+                        f"high-pass filter with corner frequency f_c and damping ratio {ZC} "
+                        "(Clough-Penzien form), which suppresses the low-frequency content that "
+                        "would otherwise produce unrealistic ground velocities and displacements. "
+                        "The filtered stationary signal is multiplied by a deterministic envelope "
+                        "with a quadratic build-up, a constant strong-motion plateau and an "
+                        "exponential decay, and finally scaled to a target peak ground acceleration "
+                        "(PGA). The sampled parameters are listed in Table 1. Fig. 1 shows three "
+                        "accelerograms, at the 10th, 50th and 90th percentiles of the PGA "
+                        "distribution, and their 5%-damped response spectra."
                         "\n\n"
-                        "Nonlinear time history analyses were performed using fiber-element models with distributed "
-                        "plasticity, capable of capturing flexural yielding, strength degradation, and stiffness "
-                        "degradation under cyclic loading. The concrete stress-strain relationship follows the "
-                        "modified Kent-Park model with confinement effects, while the reinforcing steel uses the "
-                        "Giuffre-Menegotto-Pinto model with isotropic strain hardening. Rayleigh damping was assigned "
-                        "with 5 percent critical damping at the first and third modal periods. "
-                        "\n\n"
-                        "The ground motion suite includes records from the PEER NGA-West2 database, spanning a wide "
-                        "range of magnitude (Mw 5.5-7.5), distance (10-80 km), and site conditions (Vs30 = 180-760 "
-                        "m/s). Each building model was subjected to multiple ground motions scaled to different "
-                        "intensity levels to generate response records across all four damage states. The resulting "
-                        "dataset of 2,000 records contains 600 None (30%), 600 Slight (30%), 500 Moderate (25%), "
-                        "and 300 Severe (15%) damage state assignments, reflecting the typical distribution observed "
-                        "in post-earthquake damage databases where severe damage is less frequent than minor damage. "
-                        "Fig. 4 shows the distribution of damage states in the dataset. "
-                        "\n\n"
-                        "Damage state assignments were determined based on the maximum inter-story drift ratio "
-                        "observed during each analysis, following the HAZUS fragility function methodology. The "
-                        "drift-based damage state thresholds were calibrated to the specific structural typology "
-                        "(ductile RC moment frame) and varied with the building's design parameters (fundamental "
-                        "period, base shear coefficient). This physics-based labeling approach ensures that the "
-                        "damage state assignments are consistent with engineering expectations and enables the ML "
-                        "models to learn physically meaningful relationships between input features and damage states. "
-                        "It is important to note that while the present study uses synthetic data generated through "
-                        "nonlinear dynamic analysis, the same feature extraction and classification methodology is "
-                        "directly applicable to real earthquake response records from instrumented buildings, with "
-                        "the primary difference being that real data would include measurement noise, sensor "
-                        "calibration errors, and potential data gaps that would need to be addressed through "
-                        "appropriate preprocessing and imputation techniques. "
+                        "The parameter ranges were chosen to produce a broad and plausible variety "
+                        "of frequency content, duration and amplitude, not to represent a particular "
+                        "seismic source, distance or site. In particular, the parameters are sampled "
+                        "independently, whereas in real ground motions frequency content, duration "
+                        "and amplitude are correlated through magnitude, distance and site "
+                        "conditions [@rezaeian2010]. The marginal distribution of PGA was selected so "
+                        "that all four damage states are well represented (the smallest class "
+                        f"contains {share.min():.1%} of the cases, Section 3.3). The resulting dataset is therefore a designed benchmark "
+                        "and not a hazard-consistent sample, which is one of the reasons why the "
+                        "accuracies reported below cannot be transferred directly to a real region."
                     ),
                 },
                 {
-                    "heading": "Damage state definitions",
+                    "heading": "Nonlinear shear-building models",
                     "content": (
-                        "Four discrete damage states are defined following the HAZUS-MH methodology (FEMA, 2020): "
-                        "None (DS0), Slight (DS1), Moderate (DS2), and Severe (DS3). Table 3 provides detailed "
-                        "descriptions of each state. The None state represents structures with no visible damage and "
-                        "full immediate occupancy. The Slight state corresponds to hairline cracking in non-structural "
-                        "elements and minor cosmetic damage. The Moderate state includes visible cracking in structural "
-                        "elements, concrete spalling, and potential loss of function. The Severe state encompasses "
-                        "significant structural damage including exposed reinforcement, permanent lateral displacement, "
-                        "and potential partial collapse risk requiring immediate evacuation. "
+                        "Each RC frame building is idealised as a planar shear building with one "
+                        "lumped mass per floor (unit floor mass, so that forces are expressed per "
+                        f"unit floor mass) and a story height of {H_STORY} m. The number of stories "
+                        f"N is drawn uniformly from {STORIES[0]} to {STORIES[1]}. The fundamental "
+                        f"period is T1 = {T1_PER_STORY} N epsilon s, with epsilon lognormal with a "
+                        f"median of one and a logarithmic standard deviation of {T1_LOG_STD}. The "
+                        "story stiffness and the story yield shear decrease with height according "
+                        "to the story shear S_i of a triangular lateral load (S_1 = 1 at the base): "
+                        f"k_i is proportional to S_i^{STIFF_EXP} and V_y,i to S_i^{STRENGTH_EXP}. The "
+                        "exponents below one represent, in a simple way, that member sizes and "
+                        "reinforcement are not reduced as fast as the design shear in the upper "
+                        "stories; with both quantities proportional to S_i, a trial run showed the "
+                        "peak drift concentrating in the flexible and weak top stories, which is "
+                        "untypical of RC frames. The stiffness is scaled so that the first "
+                        "eigenperiod of the model equals the sampled T1. The base shear strength coefficient Cy, the yield base shear "
+                        f"divided by the weight, is uniform in [{CY_RANGE[0]}, {CY_RANGE[1]}], and "
+                        "the ratio alpha of post-yield to elastic stiffness is uniform in "
+                        f"[{ALPHA_RANGE[0]}, {ALPHA_RANGE[1]}] (Table 2). Because period and "
+                        "strength are sampled independently, some combinations imply an "
+                        "implausible first-story yield drift ratio (a very stiff and weak or a very "
+                        "flexible and strong frame); combinations whose yield drift ratio lies "
+                        f"outside [{THETA_Y_BOUNDS[0]:.2%}, {THETA_Y_BOUNDS[1]:.1%}] are therefore "
+                        f"rejected and redrawn ({n_building_draws - N_REC:,} of "
+                        f"{n_building_draws:,} draws were rejected). The accepted buildings have "
+                        f"fundamental periods from {T1.min():.2f} s to {T1.max():.2f} s (median "
+                        f"{np.median(T1):.2f} s) and first-story yield drift ratios from "
+                        f"{theta_y.min() * 100:.2f}% to {theta_y.max() * 100:.2f}% (median "
+                        f"{np.median(theta_y) * 100:.2f}%)."
                         "\n\n"
-                        "The four-class scheme was chosen because it aligns with standard post-earthquake safety "
-                        "tagging procedures (green/yellow/orange/red), where each class maps to a distinct action "
-                        "level for emergency responders. This multi-class formulation is more informative than binary "
-                        "(damaged/undamaged) classification, enabling graduated response decisions that optimize "
-                        "resource allocation during emergency operations. "
+                        "Every story spring is bilinear with kinematic hardening, implemented as an "
+                        "elastic-perfectly-plastic spring with stiffness (1 - alpha) k_i and "
+                        "strength (1 - alpha) V_y,i in parallel with a linear spring of stiffness "
+                        "alpha k_i. Rayleigh damping with a ratio of 5% in the first and third "
+                        "modes is assigned through the initial stiffness. The model deliberately "
+                        "omits stiffness and strength degradation, pinching, P-delta effects, "
+                        "infill walls, torsion and collapse; it represents the first-order "
+                        "mechanics of inelastic drift demand, not the behaviour of a specific "
+                        "building."
                         "\n\n"
-                        "The damage thresholds for each state are typically expressed in terms of maximum inter-story "
-                        "drift ratio, which is the primary engineering demand parameter for frame structures. For "
-                        "ductile RC moment frames conforming to modern seismic design codes, representative drift "
-                        "thresholds are: None (drift less than 0.5%), Slight (0.5% to 1.0%), Moderate (1.0% to 2.5%), "
-                        "and Severe (greater than 2.5%), although specific values depend on the structural detailing, "
-                        "material properties, and axial load levels. These drift-based thresholds are consistent with "
-                        "those adopted in HAZUS-MH, ASCE 41-17, and the Architectural Institute of Japan guidelines "
-                        "for performance evaluation of existing RC buildings. The incremental dynamic analysis (IDA) "
-                        "methodology proposed by Vamvatsikos and Cornell (2002) was used to determine the building-specific "
-                        "drift capacities at each damage state transition, accounting for the variability in structural "
-                        "capacity and ground motion characteristics. "
+                        "The equations of motion are integrated with the explicit member of the "
+                        "Newmark family (beta = 0, gamma = 1/2), i.e. the central-difference method "
+                        f"[@newmark1959], with the time step of the ground motion ({DT} s). Damping "
+                        "forces are evaluated with the half-step velocity, which keeps the scheme "
+                        "explicit and allows all buildings with the same number of stories to be "
+                        "integrated simultaneously as arrays. The largest ratio of the time step to "
+                        "the critical time step of the damped central-difference scheme over all "
+                        f"{N_REC:,} models is {dt_ratio:.2f}, so the integration is stable for "
+                        "every case. As a verification, four models (3, 6, 9 and 12 stories) were "
+                        "integrated with unlimited strength and compared with an implicit Newmark "
+                        "solution (average acceleration, beta = 1/4, gamma = 1/2) of the same elastic "
+                        "system; the largest difference in peak story drift, relative to the peak "
+                        f"drift of the building, is {ver_err_max:.2%}. The simulation of all "
+                        f"{N_REC:,} cases, including the response spectra, took {sim_time:.0f} s."
                     ),
                 },
                 {
-                    "heading": "Feature extraction",
+                    "heading": "Damage states",
                     "content": (
-                        "Twenty input features were extracted from each structural response record, organized into "
-                        "four categories as summarized in the following paragraphs. The feature set was designed to "
-                        "capture complementary aspects of both the seismic demand (ground motion characteristics) "
-                        "and the structural capacity/response (building properties and behavior during shaking). "
+                        "The engineering demand parameter is the peak inter-story drift ratio (IDR), "
+                        "the maximum over time and over all stories of the absolute story drift "
+                        "divided by the story height. Damage states defined by the maximum "
+                        "inter-story drift ratio are common in simulation-based damage "
+                        "classification [@luk2025], and the same quantity is the prediction target "
+                        "of several of the studies discussed above [@alcantara2023; @zhang2024]. "
+                        "Four damage states are distinguished with thresholds on the peak IDR of "
+                        f"{DS_THRESHOLDS[0]:.1%}, {DS_THRESHOLDS[1]:.1%} and {DS_THRESHOLDS[2]:.1%} "
+                        "(Table 3). These round values were chosen for this benchmark; they are of "
+                        "the order of drift limits used for RC frames but are not taken from, and "
+                        "should not be attributed to, a particular code or damage scale. Any other "
+                        "set of thresholds can be used by changing one line of the script."
                         "\n\n"
-                        "Ground motion intensity measures (3 features): Peak ground acceleration (PGA), peak ground "
-                        "velocity (PGV), and peak ground displacement (PGD) characterize the amplitude of the ground "
-                        "motion at the building site. PGA is the most widely used intensity measure in seismic design "
-                        "codes, while PGV has been shown to correlate better with structural damage for medium- and "
-                        "long-period structures. PGD is particularly relevant for flexible structures and for "
-                        "estimating permanent ground deformation effects. "
+                        f"Across the dataset the peak IDR has a median of {pct[1]:.2f}%, and 90% of "
+                        f"the values lie between {pct[0]:.2f}% and {pct[2]:.2f}%. The four damage "
+                        f"states contain {counts[0]} (None), {counts[1]} (Slight), {counts[2]} "
+                        f"(Moderate) and {counts[3]} (Severe) cases, i.e. {share[0]:.1%}, "
+                        f"{share[1]:.1%}, {share[2]:.1%} and {share[3]:.1%} of the total. "
+                        f"{yielded_share:.1%} of the buildings exceed their first-story yield "
+                        "drift"
+                        + (
+                            ", so most labels are determined by inelastic response. "
+                            if yielded_share > 0.5
+                            else ". "
+                        )
+                        + "Fig. 2 plots the peak IDR "
+                        "against the elastic spectral drift Sd(T1)/H defined in Section 3.4, "
+                        "together with the damage-state thresholds and the 1:1 line, and Fig. 3 "
+                        "shows the class distribution split by building height. The scatter in "
+                        "Fig. 2 at a given elastic spectral drift reflects the variability of "
+                        "building strength, post-yield stiffness, higher-mode response and "
+                        "ground-motion characteristics, and it is this scatter that makes the "
+                        "classification problem non-trivial."
+                    ),
+                },
+                {
+                    "heading": "Input features and target leakage",
+                    "content": (
+                        "The classifiers receive fourteen inputs (Table 4) that would be available "
+                        "shortly after an earthquake from a ground-motion record or estimate at the "
+                        "building site and from a building inventory. The ground-motion IMs are the "
+                        "PGA, the peak ground velocity (PGV, from trapezoidal integration of the "
+                        "acceleration), the 5%-damped pseudo-spectral accelerations Sa(0.2 s) and "
+                        "Sa(1.0 s) at fixed periods, the spectral acceleration at the fundamental "
+                        "period of the building, Sa(T1), the Arias intensity Ia, the cumulative "
+                        "absolute velocity CAV and the significant duration D5-95, defined as the "
+                        "time between 5% and 95% of the final Arias intensity. Spectral "
+                        "accelerations are computed with the linear Newmark average-acceleration "
+                        "method at the same time step. Sa(T1) is a structure-specific IM, and the "
+                        "efficiency and sufficiency of such IMs for predicting drift demands have "
+                        "been examined with nonlinear dynamic analyses [@luco2007]. The Arias "
+                        "intensity is the integral of the squared acceleration history, which "
+                        "correlates well with several commonly used demand measures of structural "
+                        "performance [@travasarou2003]. CAV is used here in its basic form, the "
+                        "integral of the absolute acceleration; a thresholded variant (CAV5) was "
+                        "introduced for liquefaction hazard evaluation [@kramer2006]."
                         "\n\n"
-                        "Spectral parameters (6 features): Spectral acceleration (Sa) and spectral displacement (Sd) "
-                        "were computed at three structural periods (T = 0.2, 0.5, and 1.0 s) to capture the "
-                        "frequency-dependent characteristics of the seismic demand. These periods span the range of "
-                        "fundamental periods typical for low- to mid-rise RC frame structures (3 to 12 stories). "
-                        "Spectral quantities are particularly useful because they account for both the ground motion "
-                        "characteristics and the dynamic amplification of the structure, providing a more direct "
-                        "measure of the seismic demand experienced by the building. "
-                        "\n\n"
-                        "Structural response parameters (5 features): Maximum inter-story drift ratios at floors 1, "
-                        "2, and 3 are the primary engineering demand parameters (EDPs) for frame structures, as they "
-                        "directly correlate with both structural and non-structural damage. Residual drift ratio "
-                        "quantifies permanent deformation, which is a key indicator of structural integrity and "
-                        "repairability following an earthquake. Maximum roof acceleration captures the amplified "
-                        "motion at the top of the structure, which affects non-structural components and contents. "
-                        "\n\n"
-                        "Energy-based parameters (4 features): Input energy quantifies the total energy transmitted "
-                        "from the ground motion to the structure over the duration of shaking. Arias intensity, "
-                        "defined as the integral of the squared acceleration over time, captures both the amplitude "
-                        "and duration of strong shaking, which are critical for cumulative damage assessment. "
-                        "Cumulative absolute velocity (CAV) is a well-established measure of the damage potential "
-                        "of ground motions that accounts for the number and amplitude of significant acceleration "
-                        "cycles. These energy-based measures are particularly valuable because they incorporate the "
-                        "duration of strong shaking, which is not captured by peak response parameters alone. "
-                        "\n\n"
-                        "Structural characteristics (2 features): The fundamental period (T1) characterizes the "
-                        "building's dynamic properties and determines its sensitivity to different frequency "
-                        "components of the ground motion. The base shear coefficient (ratio of design base shear to "
-                        "seismic weight) reflects the building's lateral strength capacity relative to its weight. "
-                        "\n\n"
-                        "All features were standardized using the StandardScaler transformation (zero mean, unit "
-                        "variance) prior to model training to ensure equal weighting across features with vastly "
-                        "different scales (e.g., PGA in g versus energy in kN-m). The standardization parameters "
-                        "(mean and standard deviation for each feature) were computed from the training set only "
-                        "within each cross-validation fold to prevent information leakage from the test set, ensuring "
-                        "an unbiased estimate of generalization performance. "
-                        "\n\n"
-                        "The selection of these 20 features was guided by three criteria: (1) physical relevance to "
-                        "structural damage mechanisms based on earthquake engineering principles and codified damage "
-                        "indicators; (2) practical availability from sensor-based SHM systems or rapid post-earthquake "
-                        "ground motion characterization; and (3) diversity across different categories (intensity, "
-                        "spectral, response, energy, structural) to provide complementary information about the "
-                        "seismic demand and structural capacity. Feature correlation analysis confirmed that while "
-                        "some features within categories are moderately correlated (e.g., PGA and Sa(0.2s)), the "
-                        "across-category correlations are generally lower, supporting the hypothesis that the four "
-                        "feature categories capture complementary aspects of the damage classification problem. "
-                        "No feature selection or dimensionality reduction was applied, as all 20 features were "
-                        "deemed to have engineering justification and the ensemble tree methods (RF and GBR) are "
-                        "inherently robust to moderately correlated and potentially redundant features. "
+                        "The building attributes are the number of stories N, the fundamental period "
+                        "T1, the base shear strength coefficient Cy and the post-yield stiffness "
+                        "ratio alpha. Two engineered features combine demand and building "
+                        "properties and can be computed before any response analysis: the strength "
+                        "ratio Sa(T1)/Cy, the elastic spectral demand relative to the yield "
+                        "strength, and the elastic spectral drift Sd(T1)/H = Sa(T1) g (T1/2 pi)^2 / "
+                        "(N h), the spectral displacement at T1 divided by the building height, "
+                        "which is a crude estimate of the roof drift ratio of an equivalent elastic "
+                        "single-degree-of-freedom system (no participation factor or mode-shape "
+                        "correction is applied). Positive, skewed IMs and the two engineered "
+                        "features are log-transformed. No "
+                        "quantity computed from the structural response, such as the drift, floor "
+                        "accelerations or the ductility demand, is used as an input, because the "
+                        "damage state is a function of the drift and including it would turn the "
+                        "classification into a look-up of the thresholds. This is the main "
+                        "difference between the benchmark and a structural-health-monitoring "
+                        "setting in which response measurements are available."
                     ),
                 },
                 {
                     "heading": "Classification models",
                     "content": (
-                        "Three ML classifiers were implemented, representing three distinct algorithmic paradigms: "
-                        "bagging ensemble (RF), boosting ensemble (GBR), and deep learning (DNN). "
-                        "\n\n"
-                        "Random Forest (RF): An ensemble of 200 decision trees with maximum depth of 10, using "
-                        "bootstrap sampling with replacement and the Gini impurity criterion for split selection. "
-                        "RF aggregates predictions from multiple decorrelated trees through majority voting, reducing "
-                        "variance and improving generalization compared to individual decision trees. The maximum "
-                        "depth of 10 was selected through preliminary experiments to balance model complexity against "
-                        "overfitting risk for the 20-dimensional feature space. RF provides natural feature importance "
-                        "estimates through the mean decrease in impurity, enabling interpretation of which features "
-                        "contribute most to damage classification. "
-                        "\n\n"
-                        "Gradient Boosting (GBR): An ensemble of 200 sequentially trained decision trees with "
-                        "maximum depth of 5 and learning rate of 0.1. GBR constructs the ensemble additively, with "
-                        "each new tree fitted to the negative gradient of the multi-class log-loss function evaluated "
-                        "at the current ensemble prediction. The shallow individual trees serve as weak learners, "
-                        "and the low learning rate provides regularization through shrinkage. GBR is particularly "
-                        "effective at capturing complex decision boundaries between damage states through its "
-                        "sequential error-correcting mechanism. "
-                        "\n\n"
-                        "Deep Neural Network (DNN): A fully connected feedforward network with three hidden layers "
-                        "containing 128, 64, and 32 neurons respectively, using ReLU activation functions and the "
-                        "Adam optimizer. The softmax output layer produces probability estimates for each of the four "
-                        "damage states. The network was trained for a maximum of 500 epochs with early stopping "
-                        "(patience of 10 epochs) monitoring the validation loss. The architecture provides sufficient "
-                        "capacity for learning nonlinear decision boundaries in the 20-dimensional feature space "
-                        "while maintaining a tractable number of trainable parameters. "
-                        "\n\n"
-                        "All models were evaluated using 5-fold stratified cross-validation with a fixed random "
-                        "seed of 42 for reproducibility. The stratified splitting ensures that each fold preserves "
-                        "the original class distribution, which is particularly important given the imbalanced nature "
-                        "of the damage state distribution (30% None, 30% Slight, 25% Moderate, 15% Severe). "
-                        "Performance metrics include overall classification accuracy and weighted F1 score, where "
-                        "the weighting accounts for class imbalance by computing the F1 score for each class and "
-                        "averaging with weights proportional to class frequency. The confusion matrix was also computed "
-                        "for each model to provide detailed insight into the classification patterns, including "
-                        "per-class accuracy and the distribution of misclassifications across damage states. "
-                        "\n\n"
-                        "The choice of these three specific model architectures was motivated by the desire to compare "
-                        "fundamentally different algorithmic paradigms. RF represents the bagging approach, where "
-                        "multiple models are trained independently on bootstrap samples and their predictions are "
-                        "aggregated through majority voting. GBR represents the boosting approach, where models are "
-                        "trained sequentially with each new model focusing on the errors of the previous ensemble. "
-                        "DNN represents the connectionist approach, where a parametric function composed of multiple "
-                        "nonlinear transformation layers is optimized end-to-end using gradient descent. By comparing "
-                        "these three paradigms on the same dataset with the same features, the study provides insights "
-                        "into which algorithmic approach is best suited for the seismic damage classification task. "
+                        "Three ML classifiers and one baseline are compared. The random forest (RF) "
+                        "is an ensemble of randomised decision trees grown on bootstrap samples, "
+                        "whose class votes are averaged [@breiman2001]; 300 trees with a minimum of "
+                        "two samples per leaf are used. Gradient boosting (GB) fits a stagewise "
+                        "additive expansion of regression trees by gradient descent in function "
+                        "space, with a multiclass logistic likelihood for classification "
+                        "[@friedman2001]; 200 trees of depth 3 and a learning rate of 0.1 are used. "
+                        "The deep neural network (DNN) is a fully connected multilayer perceptron "
+                        "with three hidden layers of 64, 32 and 16 ReLU units, L2 penalty 0.001 and "
+                        "the Adam optimiser, trained with early stopping on 10% of the training "
+                        "fold; its inputs are standardised with statistics computed on the training "
+                        "fold only. The baseline is a multinomial logistic regression on the "
+                        "logarithm of the elastic spectral drift alone (LR-Sd). It plays the role of "
+                        "a set of fragility functions conditioned on a single, structure-specific "
+                        "demand measure and indicates how much of the predictive information is "
+                        "already contained in a quantity that an engineer would compute by hand. "
+                        "The hyperparameters are typical default-range values and were not tuned, so "
+                        "that no information from the test folds enters model selection; the "
+                        "comparison therefore concerns reasonably configured models rather than "
+                        "optimally tuned ones."
+                    ),
+                },
+                {
+                    "heading": "Validation and statistical analysis",
+                    "content": (
+                        "Performance is estimated with stratified 5-fold cross-validation (shuffled, "
+                        "seed 42), which preserves the class proportions of Table 3 in every fold. "
+                        "Each model is refitted from scratch in each fold, and the predictions for "
+                        "the held-out fold are pooled so that every case receives exactly one "
+                        "out-of-fold prediction from each model. The reported metrics are the "
+                        "overall accuracy, the weighted and macro-averaged F1 scores (the macro "
+                        "average gives every class the same weight regardless of its size) "
+                        "and the within-one-state accuracy, the share of predictions that are "
+                        "correct or off by one damage state, which reflects the ordinal nature of "
+                        "the target. Confidence intervals of the accuracy use the normal "
+                        "approximation to the binomial distribution. Pairs of models are compared "
+                        "with McNemar's test on the pooled out-of-fold predictions, which has a low "
+                        "type I error among approximate tests for comparing classifiers "
+                        "[@dietterich1998]; a paired t-test on the fold accuracies is reported for "
+                        "completeness. Feature importance is assessed for RF with two measures: the "
+                        "impurity-based importance of a forest fitted to all cases, and the "
+                        "permutation importance, i.e. the mean decrease in accuracy when one feature "
+                        "is randomly permuted in a held-out fold (five repetitions per fold, "
+                        "averaged over the five folds)."
                     ),
                 },
             ],
@@ -886,210 +1356,262 @@ paper_content = {
             "content": "",
             "subsections": [
                 {
-                    "heading": "Overall classification performance",
+                    "heading": "Relation between intensity measures and drift demand",
                     "content": (
-                        f"Table 1 summarizes the overall classification performance of the three ML models. "
-                        f"{best_ab} achieved the highest accuracy ({overall[best]['acc']:.1%}) and weighted F1 score "
-                        f"({overall[best]['f1']:.4f}), followed by {ABBR[second]} ({overall[second]['acc']:.1%} "
-                        f"accuracy) and {ABBR[third]} ({overall[third]['acc']:.1%} accuracy). Table 2 presents "
-                        "the cross-validation statistics, showing the mean and standard deviation across 5 folds. "
-                        f"{ABBR[by_stability[0]]} shows the smallest fold-to-fold standard deviation "
-                        f"({cv_std[by_stability[0]]:.4f}) and {ABBR[by_stability[-1]]} the largest "
-                        f"({cv_std[by_stability[-1]]:.4f}), so all three models give stable predictions. "
-                        "\n\n"
-                        "The confusion matrices in Fig. 1 provide detailed insight into the classification patterns of "
-                        "each model. All three models achieve high accuracy for the None (DS0) and Severe (DS3) damage "
-                        "states, which represent the extremes of the damage spectrum with the most distinct feature "
-                        "profiles. However, classification between Slight (DS1) and Moderate (DS2) states shows higher "
-                        f"confusion rates{' for all three models' if intermediate_harder_all else ' on average'}. "
-                        "This is physically expected, as the transition between these "
-                        "adjacent damage states involves gradual changes in structural response parameters (particularly "
-                        "drift ratios) rather than sharp thresholds, creating overlapping feature distributions near "
-                        "the decision boundary. "
-                        "\n\n"
-                        f"{model_discussion}"
-                        "\n\n"
-                        "The cross-validation results in Table 2 and Fig. 3 quantify the stability of each model. "
-                        "The coefficient of variation (CV) of accuracy across folds is "
-                        f"{fmt_list(f'{cv_cov[n]:.2%} for {ABBR[n]}' for n in models)}. "
-                        f"{ABBR[by_stability[0]]} is therefore the least sensitive to the particular "
-                        "training-validation split, which is desirable for deployment in operational settings "
-                        "where prediction consistency is important for building safety decisions. The box plots in "
-                        "Fig. 3 visualize the fold-to-fold spread of each model. "
-                        "\n\n"
-                        f"{significance_paragraph}"
+                        "Before training classifiers, the information content of the individual IMs "
+                        "can be gauged by their correlation with the response. The Pearson "
+                        "correlation between ln IDR and the logarithm of each candidate predictor is "
+                        "highest for "
+                        f"{fmt_list([f'{k_} (r = {corr[k_]:.3f})' for k_ in corr_order[:3]])}, and "
+                        f"lowest for {corr_order[-1]} (r = {corr[corr_order[-1]]:.3f}). "
+                        f"Sa(T1) alone reaches r = {corr['Sa(T1)']:.3f}, "
+                        + ("well below" if corr["Sd(T1)/H"] - corr["Sa(T1)"] > 0.05 else "below")
+                        + f" the elastic spectral drift (r = {corr['Sd(T1)/H']:.3f}). "
+                        "The reason is the wide range of periods in the population: for a given "
+                        "spectral acceleration, the elastic displacement grows with the square of "
+                        "the period, while the height grows only linearly with the number of "
+                        "stories, so the same Sa(T1) implies very different drifts for a low-rise "
+                        "and a high-rise building. Structure-specific IMs were proposed precisely to "
+                        "make the IM informative for a given structure [@luco2007]; across a "
+                        "heterogeneous population, the period and the height have to be included "
+                        "explicitly, which the elastic spectral drift does. "
+                        "The story in which the peak drift occurs lies in the lower, middle and "
+                        f"upper third of the height for {third_share[0]:.0%}, {third_share[1]:.0%} "
+                        f"and {third_share[2]:.0%} of the buildings, respectively. Once a story "
+                        "yields, its tangent stiffness drops and further deformation tends to "
+                        "concentrate in it, so the location of the peak drift is governed by the "
+                        "ratio of the dynamic story shear, including higher-mode contributions, to "
+                        "the story strength; the strength profile assumed here makes the lower "
+                        "stories critical in most cases. Fig. 2 nevertheless shows "
+                        "substantial overlap of the damage states at a given elastic spectral "
+                        "drift, so a classifier that combines several IMs and the building "
+                        "attributes may be expected to improve on a single-predictor model."
                     ),
                 },
                 {
-                    "heading": "Feature importance analysis",
+                    "heading": "Overall classification performance",
                     "content": (
-                        "Fig. 2 presents the RF feature importance ranking based on the mean decrease in Gini impurity. "
-                        "The analysis reveals a clear hierarchy among feature categories, with structural response "
-                        "parameters dominating the classification. The top five features are: "
-                        f"{fmt_list(label(f) for f in top5)}. Together, the four drift features account for "
-                        f"{drift_share:.0%} of the total importance. "
-                        "\n\n"
-                        "The dominance of inter-story drift features is physically well-justified and aligns with the "
-                        "fundamental principles of performance-based earthquake engineering (PBEE). Inter-story drift is "
-                        "universally recognized as the primary engineering demand parameter for frame structures, as it "
-                        "directly correlates with both structural damage (flexural cracking, joint shear failure, plastic "
-                        "hinge formation) and non-structural damage (partition wall cracking, cladding failure). The HAZUS "
-                        "damage functions used to define the four damage states are themselves primarily drift-based, "
-                        "creating a natural alignment between the feature importance and the damage state definitions. "
-                        "\n\n"
-                        f"{energy_paragraph}"
-                        "\n\n"
-                        f"{structural_paragraph}"
-                        "\n\n"
-                        f"{spectral_paragraph}"
-                        "\n\n"
-                        "These feature importance findings have direct implications for SHM sensor deployment strategies. "
-                        "If resources allow installation of sensors at only a limited number of locations, the results "
-                        "suggest prioritizing inter-story displacement or drift measurement devices (e.g., LVDTs, laser "
-                        "displacement sensors, or GPS displacement sensors) over additional accelerometers, as drift-based "
-                        "features contribute more to damage discrimination than acceleration-derived intensity measures. "
-                        "However, if only accelerometers are available (as is common in many SHM installations due to "
-                        "their lower cost and simpler installation), the features that can be computed directly from "
-                        "acceleration records (peak, spectral and energy-based measures and roof acceleration) still "
-                        f"account for {accel_share:.0%} of the total importance, led by {label(top_accel_feature)}. "
+                        "Table 5 lists the pooled out-of-fold metrics and Table 6 the mean and "
+                        "standard deviation over the five folds; Fig. 4 shows the fold-to-fold "
+                        f"distributions. {best} ({best_ab}) achieves the highest accuracy "
+                        f"({overall[best]['acc']:.1%}) and macro F1 score "
+                        f"({overall[best]['f1m']:.3f}), followed by {second} ({ABBR[second]}, "
+                        f"{overall[second]['acc']:.1%}) and {third} ({ABBR[third]}, "
+                        f"{overall[third]['acc']:.1%}). The logistic baseline that uses the elastic "
+                        f"spectral drift alone reaches {overall[BASELINE]['acc']:.1%}, so the best ML model "
+                        f"improves the accuracy by {gain_vs_base_pp:.1f} percentage points by "
+                        "exploiting the building attributes and the other IMs. The within-one-state "
+                        f"accuracy is {overall[best]['within1']:.1%} for {best_ab} and "
+                        f"{overall[BASELINE]['within1']:.1%} for the baseline"
+                        + (
+                            ", i.e. almost all predictions are at most one damage state away "
+                            "from the simulated label."
+                            if overall[best]["within1"] > 0.95
+                            else "."
+                        )
+                        + "\n\n"
+                        f"The fold-to-fold standard deviation of the accuracy is "
+                        f"{fmt_list([f'{cv_std[n]:.4f} ({ABBR[n]})' for n in by_stability])}; "
+                        f"{ABBR[by_stability[0]]} is the most stable and {ABBR[by_stability[-1]]} "
+                        "the least stable of the ML models. With about "
+                        f"{n_total // 5} cases per fold, the largest of these standard deviations "
+                        f"corresponds to about {max(cv_std[m] for m in ML_MODELS) * n_total / 5:.0f} "
+                        "cases, so all models generalise consistently across the folds. "
+                        + model_discussion
+                    ),
+                },
+                {
+                    "heading": "Statistical significance of the model comparison",
+                    "content": significance_paragraph
+                    + (
+                        "The comparison with the baseline is the more informative one for "
+                        "practice: a single elastic demand measure already separates the damage "
+                        "states to a considerable degree, and the additional inputs mainly resolve "
+                        "the cases in which buildings of different strength, post-yield stiffness "
+                        "or period experience similar elastic demand. "
+                    ),
+                },
+                {
+                    "heading": "Confusion structure and per-class accuracy",
+                    "content": (
+                        "The confusion matrices in Fig. 5 show that misclassifications concentrate "
+                        "next to the diagonal. For the ML models, "
+                        f"{fmt_list([f'{adjacent_share[n]:.1%} ({ABBR[n]})' for n in ML_MODELS])} "
+                        "of the errors fall in an adjacent damage state, and the rate of gross "
+                        "errors, i.e. predictions two or more states away from the simulated label, "
+                        f"is at most {gross_max:.1%} of all cases. Fig. 6 compares the recall of "
+                        "each class. " + class_sentence + "Averaged over the three ML models, the "
+                        f"recall is {mean_class_acc[0]:.1%} (None), {mean_class_acc[1]:.1%} "
+                        f"(Slight), {mean_class_acc[2]:.1%} (Moderate) and {mean_class_acc[3]:.1%} "
+                        "(Severe). For emergency management the most consequential error is to "
+                        "label a Severe case as None or Slight; such errors occur in "
+                        f"{int(confusion_matrix(y, y_pred_all[best], labels=range(4))[3, :2].sum())} "
+                        f"of the {counts[3]} Severe cases for {best_ab}. Asymmetric costs could be "
+                        "introduced through class weights or decision thresholds if a deployment "
+                        "required a lower rate of such under-predictions."
+                    ),
+                },
+                {
+                    "heading": "Feature importance",
+                    "content": (
+                        "Fig. 7 shows the impurity-based and the permutation importance of the RF "
+                        f"inputs. The five most important features are {fmt_list(top5_imp)} by "
+                        f"the impurity measure and {fmt_list(top5_perm)} by the permutation "
+                        "measure. " + importance_sentence + "Grouped by type, the impurity-based "
+                        "importance is distributed as follows: "
+                        f"{fmt_list([f'{g} {group_share[g]:.0%}' for g in sorted(group_share, key=lambda g_: -group_share[g_])])}; "
+                        f"the {top_group} group therefore carries the largest share. The two "
+                        "measures answer different questions. Impurity-based importance spreads "
+                        "credit among correlated features, such as the different spectral "
+                        "accelerations and PGA, whereas permutation importance measures the loss of "
+                        "accuracy when one feature is destroyed while its correlated partners remain "
+                        "available, and is therefore small for features whose information is "
+                        f"duplicated. The significant duration is ranked {duration_rank_perm} and the "
+                        f"post-yield stiffness ratio {alpha_rank_perm} of {n_features} by "
+                        "permutation importance. A small importance of duration is plausible for a "
+                        "bilinear model without cyclic degradation, whose peak response does not "
+                        "accumulate damage over the number of cycles; in models with degradation, "
+                        "duration-related IMs would be expected to matter more. These rankings "
+                        "describe the simulation model and should not be read as general statements "
+                        "about the relative importance of IMs for real buildings, a question that "
+                        "has been addressed with dedicated IM-selection methods [@song2025; @xu2022]."
                     ),
                 },
                 {
                     "heading": "Comparison with existing studies",
                     "content": (
-                        "The classification accuracy achieved in this study is compared with results reported in "
-                        "the literature for similar seismic damage classification tasks. Xie et al. (2019) reported "
-                        "damage detection accuracy of approximately 90% using deep learning on simulated RC frame "
-                        "response data with a binary (damaged/undamaged) classification scheme. Mangalathu et al. "
-                        "(2020) achieved 85-92% accuracy for multi-class damage assessment using post-earthquake "
-                        "inspection features, with Random Forest consistently outperforming other classifiers in their "
-                        "comparative study. Zhang et al. (2020) obtained similar accuracy ranges (87-94%) for real-time "
-                        "building damage assessment using response features derived from accelerometer data. "
+                        "A direct numerical comparison with published accuracies is not meaningful, "
+                        "and none is claimed here. The studies discussed in the Introduction differ "
+                        "from this benchmark in the source of the labels, the definition and number "
+                        "of classes, the inputs and the validation protocol. The following figures, "
+                        "all taken from the abstracts of the cited papers, illustrate the range. "
+                        "Mangalathu et al. reported that a random forest predicted the ATC-20 tags "
+                        "(three classes) of 66% of the buildings in the test dataset correctly, "
+                        "using observed damage from the 2014 South Napa earthquake with Sa(0.3 s), "
+                        "fault distance and building characteristics as inputs [@mangalathu2020]. "
+                        "Zhang et al. reported an average accuracy above 96.4% for a risk-consistent "
+                        "early-warning trigger classification derived from predicted maximum "
+                        "inter-story drift ratios, with P-wave parameters as inputs [@zhang2024]. "
+                        "Bhatta and Dang found, on real damage data, that a three-tag classification "
+                        "performed better than a five-category one [@bhatta2024], and Luk found that "
+                        "XGBoost generally outperformed the other algorithms for drift-based damage "
+                        "levels derived from incremental dynamic analyses [@luk2025]."
                         "\n\n"
-                        f"The higher accuracy observed in the present study ({acc_min:.1%}-{acc_max:.1%}) can be "
-                        "attributed to several factors: "
-                        "(1) the use of a comprehensive 20-feature set that combines ground motion intensity measures, "
-                        "spectral parameters, structural response quantities, and energy-based parameters, providing "
-                        "richer information than the reduced feature sets used in many prior studies; (2) the inclusion "
-                        "of inter-story drift ratios, which are the most direct indicators of frame damage but are not "
-                        "always available in field-based studies that rely solely on acceleration measurements; and "
-                        "(3) the controlled nature of the synthetic dataset, which eliminates noise sources such as "
-                        "sensor malfunction, incomplete records, and measurement errors that are present in field data. "
-                        "\n\n"
-                        "More recent studies have reported comparable accuracy levels. Zheng and Burton (2023) achieved "
-                        "94-97% accuracy using ensemble methods with structural response features for multi-class damage "
-                        "classification, which is closer to the results of the present study. Mangalathu et al. (2023) "
-                        "demonstrated rapid seismic vulnerability assessment with similar ML techniques, reporting F1 "
-                        "scores above 0.95 for moderate and severe damage states. These comparisons suggest that the "
-                        "proposed framework achieves state-of-the-art performance while using a standardized and "
-                        "reproducible feature extraction pipeline. "
-                        "\n\n"
-                        "An important distinction between the present study and earlier work by Xie et al. (2019) and "
-                        "Kim et al. (2021) is the use of hand-crafted engineering features versus end-to-end deep "
-                        "learning from raw time series. While end-to-end approaches have the advantage of potentially "
-                        "discovering novel features that human engineers might overlook, they typically require much "
-                        "larger training datasets and offer limited interpretability. The present study adopts the "
-                        "feature engineering approach because: (1) the engineering features have clear physical "
-                        "interpretations that facilitate validation and trust-building with practicing engineers; "
-                        "(2) the 20-feature representation provides a compact input that works well with moderate-sized "
-                        "datasets; and (3) the feature importance analysis provides actionable insights for SHM sensor "
-                        "deployment and building assessment protocols. "
-                        "\n\n"
-                        "The comparison with Guo and Chen (2024), who proposed a hybrid physics-ML approach for seismic "
-                        "fragility assessment, is also instructive. Their approach incorporates physics-based constraints "
-                        "into the ML model through custom loss functions and physics-informed architectures, achieving "
-                        "improved extrapolation performance for ground motion intensities outside the training range. "
-                        "While the present study does not employ physics-informed ML techniques, the physically motivated "
-                        "feature engineering serves a similar purpose by encoding domain knowledge into the model inputs "
-                        "rather than the model architecture. Future work could combine both approaches, using "
-                        "engineering features as inputs to a physics-informed classifier that enforces monotonicity "
-                        "constraints (e.g., damage state should not decrease with increasing drift) and calibrated "
-                        "probability outputs through methods such as temperature scaling or Platt calibration. "
-                        "Additionally, multi-task learning approaches, as explored by Wang and Zhang (2024), could "
-                        "be adopted to simultaneously predict damage state and damage location, providing more "
-                        "comprehensive post-earthquake assessment information from a single model. Sun and Shang (2024) "
-                        "demonstrated that transfer learning can enable cross-domain seismic damage prediction, which "
-                        "could reduce the data requirements for extending the framework to new structural typologies. "
+                        f"The out-of-fold accuracy of {overall[best]['acc']:.1%} obtained here for "
+                        "four simulated damage states "
+                        + (
+                            "lies between these values, but the position is not evidence of "
+                            "better or worse performance. "
+                            if 0.66 < overall[best]["acc"] < 0.964
+                            else "cannot be ranked against these values. "
+                        )
+                        + "Observational labels such as "
+                        "the ATC-20 tags contain inspection variability, unknown site-specific "
+                        "ground motions and building features that are not in the inventory, all of "
+                        "which lower the attainable accuracy; the labels of this benchmark are "
+                        "deterministic functions of the simulated response and the inputs describe "
+                        "the excitation exactly. Conversely, the tasks differ in the number and "
+                        "definition of the classes and in the inputs, so the accuracies are not on a "
+                        "common scale. The comparison that the benchmark does support is "
+                        "internal: under identical data and validation, the best ML model improves "
+                        f"on a single-predictor baseline by {gain_vs_base_pp:.1f} percentage points, "
+                        "and the differences among the ML models are "
+                        + (
+                            "small relative to that improvement. "
+                            if (overall[best]["acc"] - overall[third]["acc"]) * 100
+                            < gain_vs_base_pp / 2
+                            else "comparable to that improvement. "
+                        )
+                        + "The value of combining structural properties with ground-motion "
+                        "characteristics, rather than using either alone, was also emphasised by "
+                        "Bhatta and Dang [@bhatta2023]; the benchmark shows the same effect under "
+                        "controlled conditions but cannot establish its size for real buildings."
                     ),
                 },
                 {
-                    "heading": "Per-class accuracy and damage state boundaries",
+                    "heading": "Practical implications",
                     "content": (
-                        "Fig. 6 presents the per-class classification accuracy for each model across the four damage "
-                        f"states. {class_sentence}"
+                        "Although the accuracies cannot be transferred to real buildings, several "
+                        "observations from the benchmark are relevant for the design of rapid "
+                        "damage-assessment tools. First, "
+                        + (
+                            "the information content of the inputs matters more than the choice "
+                            "among well-configured classifiers: the spread of the out-of-fold "
+                            f"accuracy among the three ML models is {ml_spread_pp:.1f} percentage "
+                            "points, whereas the step from the single-predictor baseline to the "
+                            f"best ML model is {gain_vs_base_pp:.1f} points. At least in this "
+                            "setting, effort is better spent on inventory data (period, strength, "
+                            "height) and on the quality of the site-specific IMs than on more "
+                            "elaborate learning algorithms. "
+                            if ml_spread_pp < gain_vs_base_pp / 2
+                            else "the choice of classifier matters: the spread of the out-of-fold "
+                            f"accuracy among the three ML models ({ml_spread_pp:.1f} percentage "
+                            "points) is comparable to the step from the single-predictor baseline "
+                            f"to the best ML model ({gain_vs_base_pp:.1f} points). "
+                        )
+                        + "Second, the engineered features show that simple "
+                        "mechanics can be built into the inputs at no cost; a learning algorithm "
+                        "that is given the elastic spectral drift does not have to rediscover the "
+                        "dependence of displacement on the square of the period from data. Third, "
+                        "the computational cost is negligible for deployment: training on about "
+                        f"{int(0.8 * n_total):,} cases took on average "
+                        f"{fmt_list([f'{np.mean(fit_time[n]):.2f} s ({ABBR[n]})' for n in ML_MODELS])} "
+                        "per fold on the machine used to generate this paper, and the prediction "
+                        "time was below "
+                        f"{max(np.mean(predict_time[n]) for n in ML_MODELS):.2f} ms per building "
+                        "for every model, so a city-scale inventory could be processed within "
+                        "seconds once the IMs are available."
                         "\n\n"
-                        f"{hardest_sentence}"
-                        "\n\n"
-                        "These classification challenges at damage state boundaries are not unique to ML-based methods "
-                        "but reflect fundamental limitations in discrete damage state definitions applied to what is "
-                        "physically a continuous damage process. Similar difficulties have been reported in visual "
-                        "inspection-based assessments, where inspector disagreement rates are highest for moderate "
-                        "damage categories (Oh and Shin, 2020). Post-earthquake inspection studies have documented "
-                        "inter-rater reliability coefficients as low as 0.6-0.7 for intermediate damage categories, "
-                        "indicating substantial subjective variability in human assessments. "
-                        "\n\n"
-                        "The ML framework's advantage over manual inspection is that it provides probabilistic damage "
-                        "state estimates and consistent decision boundaries that are independent of inspector experience, "
-                        "fatigue, and subjective judgment. For the borderline cases between Slight and Moderate damage, "
-                        "the RF classifier's class probability output provides a measure of confidence that can guide "
-                        "human inspectors to focus their attention on the most ambiguous cases. Buildings with RF "
-                        "probability distributions concentrated on a single damage state (e.g., 95% probability for "
-                        "Moderate) can be tagged with high confidence, while buildings with split probability "
-                        "distributions (e.g., 45% Slight, 40% Moderate) should be flagged for detailed human "
-                        "inspection. This hybrid human-ML approach leverages the speed and consistency of automated "
-                        "classification while preserving the judgment and experience of trained engineers for the "
-                        "most challenging assessment decisions. "
-                        "\n\n"
-                        f"{error_sentence}"
+                        "In an operational setting, the IMs would come from ground-motion "
+                        "recordings interpolated to the building sites or from ground-motion "
+                        "models, and their uncertainty would propagate to the predicted damage "
+                        "state. Inventory attributes such as the fundamental period and the "
+                        "strength would themselves be estimates, for example from code formulas and "
+                        "the design era. A responsible deployment would therefore report "
+                        "probabilities rather than single classes, train on data that reflect the "
+                        "uncertainty of the inputs, and be validated against observed damage. The "
+                        "error structure found here, with most errors in adjacent states, suggests "
+                        "that such probabilistic outputs would be well calibrated in the ordinal "
+                        "sense, but this must be verified for each application."
                     ),
                 },
                 {
-                    "heading": "Practical implications for SHM integration",
+                    "heading": "Limitations",
                     "content": (
-                        "The results of this study have several practical implications for the deployment of ML-based "
-                        "damage classification in structural health monitoring systems. First, the high classification "
-                        f"accuracy achieved by the {best_ab} model ({overall[best]['acc']:.1%}) suggests that automated "
-                        "damage assessment is feasible with current ML techniques, provided that appropriate response "
-                        "features can be extracted from sensor data. The feature importance analysis further indicates "
-                        "that inter-story drift ratios are the most critical inputs, which has implications for sensor "
-                        "placement strategies in SHM systems. While drift ratios can be computed from displacement "
-                        "sensors or by double-integrating acceleration records with appropriate filtering, the accuracy "
-                        "of drift estimation from accelerometers alone remains a topic of ongoing research. "
+                        "The results must be interpreted in the light of the following limitations. "
+                        "(1) Synthetic data: both the ground motions and the structural responses "
+                        "are simulated. The ground-motion parameters are sampled independently and "
+                        "not from earthquake scenarios, so the joint distribution of amplitude, "
+                        "frequency content and duration differs from that of recorded motions "
+                        "[@rezaeian2010], and only one horizontal component is considered. "
+                        "(2) Structural idealisation: the shear-building model has no stiffness or "
+                        "strength degradation, pinching, P-delta effects, infills, torsion or "
+                        "collapse, and its stiffness and strength profiles follow a single design "
+                        "pattern. Real RC frames, and models with fibre or plastic-hinge elements, "
+                        "show larger record-to-record variability and a stronger influence of "
+                        "duration. (3) Damage thresholds: the drift thresholds are assumed round "
+                        "values rather than code- or test-based limits, and damage is represented "
+                        "by a single global quantity; local failure modes such as shear failure of "
+                        "columns or joints are not captured. (4) Exact inputs: the IMs are computed "
+                        "from the very ground motion that drives the model, whereas after a real "
+                        "event they would be estimated from nearby stations or ground-motion models "
+                        "with considerable uncertainty, and the building attributes would be "
+                        "uncertain inventory data. (5) Model configuration: the hyperparameters were "
+                        "not tuned, the DNN architecture is small, and ordinal or cost-sensitive "
+                        "formulations were not explored. (6) Sample: the dataset contains "
+                        f"{N_REC:,} cases and the smallest class ({damage_names[int(np.argmin(counts))]}) "
+                        f"{counts.min()}, so per-class recalls have a wider uncertainty than the "
+                        "overall accuracy, and the class proportions reflect the assumed PGA "
+                        "distribution rather than a regional hazard."
                         "\n\n"
-                        "Second, the computational efficiency of the trained classifiers is a significant practical "
-                        "advantage. Once trained, each of the three models can produce a damage state prediction in "
-                        "milliseconds for a single building, making it suitable for real-time operation immediately "
-                        "following an earthquake. This contrasts with detailed nonlinear analysis methods that require "
-                        "hours of computation time per building, making them impractical for rapid post-earthquake "
-                        "assessment of large building inventories. For city-scale applications, the trained classifier "
-                        "could be deployed across thousands of instrumented buildings simultaneously, producing a "
-                        "near-instantaneous damage map that guides emergency response priorities. "
-                        "\n\n"
-                        "Third, the probabilistic nature of the RF classifier (which produces probability estimates "
-                        "for each damage state through the vote proportions of individual trees) provides uncertainty "
-                        "information that is valuable for decision-making. Buildings with confident Severe damage "
-                        "predictions (high probability) can be immediately flagged for evacuation and restricted "
-                        "access, while buildings with ambiguous predictions (similar probabilities for adjacent states) "
-                        "can be prioritized for human inspection. This tiered response strategy optimizes the "
-                        "allocation of limited inspection resources in the critical first hours after an earthquake. "
-                        "\n\n"
-                        "Fourth, the modular nature of the framework allows for incremental improvement as more "
-                        "training data becomes available. As earthquakes occur and post-earthquake damage data is "
-                        "collected from instrumented buildings, the training dataset can be expanded and the classifier "
-                        "retrained to improve accuracy for building types and ground motion characteristics that are "
-                        "currently underrepresented. Transfer learning techniques (Wei et al., 2025) could further "
-                        "accelerate this adaptation process by leveraging knowledge from well-studied building types "
-                        "to improve predictions for less-studied configurations. "
-                        "\n\n"
-                        "From a regulatory perspective, the integration of ML-based damage classification into "
-                        "building codes and standards would require extensive validation through blind prediction "
-                        "exercises, where the classifier's predictions are compared against expert panel assessments "
-                        "for a large set of real earthquake damage cases. The development of standardized benchmark "
-                        "datasets and evaluation protocols, similar to those used in computer vision competitions, "
-                        "would facilitate objective comparison of different ML approaches and accelerate the "
-                        "technology readiness level toward operational deployment. International collaboration on "
-                        "such benchmarks, involving data from diverse seismic regions and building typologies, "
-                        "would strengthen the generalizability and reliability of ML-based damage assessment systems. "
+                        "Because of limitations (1)-(4), the accuracies reported here are upper "
+                        "bounds for what the same feature set could achieve in practice, and they "
+                        "should not be used to support operational decisions. The value of the "
+                        "benchmark lies elsewhere: it makes every modelling and validation choice "
+                        "explicit and executable, it can be extended by replacing the "
+                        "shear-building model with a higher-fidelity one or the stochastic motions "
+                        "with recorded ones, and it provides a leakage-free reference against which "
+                        "such extensions can be compared."
                     ),
                 },
             ],
@@ -1097,135 +1619,229 @@ paper_content = {
         {
             "heading": "CONCLUSIONS",
             "content": (
-                "This study developed and compared three machine learning classifiers for multi-class seismic "
-                "damage assessment of reinforced concrete frame structures using acceleration response features. "
-                "The following conclusions are drawn: "
+                "A reproducible, simulation-based benchmark for the classification of seismic "
+                "damage states of RC frame buildings from ground-motion intensity measures and "
+                f"building attributes was developed. {N_REC:,} cases were generated by integrating "
+                "nonlinear shear-building models under stochastic ground motions, and the peak "
+                "inter-story drift ratio was mapped to four damage states. The main findings are as "
+                "follows."
                 "\n\n"
-                f"1. {best} achieved the best overall classification performance (accuracy = "
-                f"{overall[best]['acc']:.1%}, weighted F1 = {overall[best]['f1']:.4f}), ahead of "
-                f"{second} ({overall[second]['acc']:.1%}) and {third} ({overall[third]['acc']:.1%}). "
-                f"{conclusion_model}"
+                f"(1) {best} achieved the highest out-of-fold accuracy "
+                f"({overall[best]['acc']:.1%} ± {acc_ci[best]:.1%}, macro F1 "
+                f"{overall[best]['f1m']:.3f}), followed by {ABBR[second]} "
+                f"({overall[second]['acc']:.1%}) and {ABBR[third]} ({overall[third]['acc']:.1%}). "
+                + (
+                    f"The difference between {best_ab} and {ABBR[second]} is statistically "
+                    f"significant (McNemar {p_text(mcnemar_p)}) but small. "
+                    if significant
+                    else f"The difference between {best_ab} and {ABBR[second]} is not "
+                    f"statistically significant (McNemar {p_text(mcnemar_p)}). "
+                )
+                + "\n\n"
+                f"(2) All ML models improve on a logistic baseline that uses the elastic "
+                f"spectral drift alone ({overall[BASELINE]['acc']:.1%}); the gain of "
+                f"{gain_vs_base_pp:.1f} percentage points comes from combining the spectral demand "
+                "with the building strength and the other IMs."
                 "\n\n"
-                "2. Inter-story drift ratios are the most important features for damage state classification "
-                f"({drift_share:.0%} of the total importance); the most important feature outside the drift group "
-                f"is {label(top_non_drift)}. This finding "
-                "is consistent with performance-based earthquake engineering principles and validates the "
-                "physically meaningful nature of the ML-based damage classification. "
+                f"(3) At least {adjacent_txt} of the misclassifications of every ML model fall in "
+                "an adjacent damage state, and gross errors of two or more states affect at most "
+                f"{gross_max:.1%} of the cases. "
+                + (
+                    "The intermediate states are the hardest to recognise. "
+                    if intermediate_harder_all
+                    else ""
+                )
+                + "\n\n"
+                + f"(4) {label(perm_top)[0].upper() + label(perm_top)[1:]} is the most "
+                "informative input by permutation importance. " + "\n\n"
+                "(5) Because the labels are deterministic functions of simulated responses and the "
+                "inputs are exact, the reported accuracies characterise this synthetic learning "
+                "problem and are upper bounds for field applications; they are not comparable "
+                "with accuracies obtained from observed damage. "
                 "\n\n"
-                "3. Classification accuracy varies across damage states, with the "
-                f"{damage_names[easiest]} state classified most accurately on average "
-                f"({mean_class_acc[easiest]:.1%}) and the {damage_names[hardest]} state being most challenging "
-                f"({mean_class_acc[hardest]:.1%}). Errors concentrate at the boundaries between neighbouring "
-                "damage states, where feature distributions overlap. "
-                "\n\n"
-                "4. The proposed framework is suitable for integration with permanent SHM systems in instrumented "
-                "buildings, enabling near-real-time damage assessment following earthquakes. The computational "
-                "efficiency of the trained classifiers allows classification within milliseconds, making them viable "
-                "for immediate post-earthquake safety evaluation and emergency response coordination. "
-                "\n\n"
-                "Limitations of this study include: (a) synthetic data was used to demonstrate the framework "
-                "methodology, and validation with real earthquake damage records from instrumented buildings "
-                "is needed; (b) only regular RC frame structures with uniform story heights were considered, "
-                "and the framework should be extended to irregular configurations (soft story, setback, "
-                "torsional irregularity); (c) soil-structure interaction effects were neglected; (d) the damage "
-                "classification assumes a discrete four-state scheme, whereas physical damage is continuous; "
-                "and (e) the current feature set requires inter-story drift measurement, which may not be "
-                "directly available from accelerometer-only installations and requires double integration of "
-                "acceleration records with appropriate baseline correction and filtering. "
-                "\n\n"
-                "Future work should address these limitations through several avenues. First, the framework "
-                "should be validated using real earthquake damage records from instrumented buildings available "
-                "through the PEER NGA-West2 database, the Center for Engineering Strong Motion Data (CESMD), "
-                "and the Japanese K-NET/KiK-net strong motion networks. Second, the feature extraction pipeline "
-                "should be extended to operate directly on raw acceleration time series without requiring drift "
-                "computation, potentially using deep learning approaches such as convolutional neural networks "
-                "or recurrent neural networks that can learn relevant features automatically from the time-domain "
-                "signal. Third, the framework should be extended to structural typologies beyond regular RC "
-                "frames, including steel moment frames, braced frames, shear wall systems, and masonry "
-                "structures. Fourth, uncertainty quantification methods such as conformal prediction or "
-                "Bayesian neural networks should be integrated to provide calibrated confidence intervals on "
-                "damage state predictions, supporting risk-informed decision-making in emergency operations. "
-                "Finally, the framework should be tested as a component of an end-to-end earthquake early "
-                "warning and rapid response system, evaluating its performance under realistic operational "
-                "conditions including communication latency, sensor network reliability, and integration "
-                "with geographic information systems for city-scale damage mapping. "
+                "Future work should replace the stochastic motions by recorded or scenario-based "
+                "ground motions, the shear-building model by degrading frame models, and exact IMs "
+                "by estimated ones, and should test the classifiers on observed damage data. The "
+                "benchmark script provides a starting point for each of these extensions."
             ),
         },
     ],
     "tables": [
         {
-            "caption": "Table 1. Classification performance comparison.",
-            "headers": ["Model", "Accuracy", "F1 Score (weighted)"],
+            "caption": "Table 1. Parameters of the stochastic ground-motion model (U = uniform).",
+            "headers": ["Parameter", "Distribution / value"],
+            "rows": gm_table_rows,
+        },
+        {
+            "caption": "Table 2. Parameters of the nonlinear shear-building models.",
+            "headers": ["Parameter", "Distribution / value"],
             "rows": [
-                [name, f"{overall[name]['acc']:.4f}", f"{overall[name]['f1']:.4f}"]
-                for name in models
+                ["Number of stories N", f"uniform integer, {STORIES[0]}-{STORIES[1]}"],
+                ["Story height", f"{H_STORY} m"],
+                [
+                    "Fundamental period T1",
+                    f"{T1_PER_STORY} N x lognormal(median 1, log-std {T1_LOG_STD})",
+                ],
+                ["Base shear strength coefficient Cy", f"U({CY_RANGE[0]}, {CY_RANGE[1]})"],
+                ["Post-yield stiffness ratio alpha", f"U({ALPHA_RANGE[0]}, {ALPHA_RANGE[1]})"],
+                [
+                    "Stiffness / strength profile",
+                    f"k_i ~ S_i^{STIFF_EXP}, V_y,i ~ S_i^{STRENGTH_EXP} (S_i: triangular-load shear)",
+                ],
+                ["Damping", "Rayleigh, 5% in modes 1 and 3"],
+                [
+                    f"First-story yield drift ratio (accepted range [{THETA_Y_BOUNDS[0]:.2%}, "
+                    f"{THETA_Y_BOUNDS[1]:.1%}])",
+                    f"{theta_y.min() * 100:.2f}-{theta_y.max() * 100:.2f}%",
+                ],
+                ["Integration", f"explicit Newmark (beta = 0, gamma = 1/2), dt = {DT} s"],
             ],
         },
         {
-            "caption": "Table 2. Cross-validation statistics (5-fold).",
-            "headers": ["Model", "Accuracy (mean +/- std)", "F1 (mean +/- std)"],
+            "caption": "Table 3. Damage states (assumed peak IDR thresholds) and their frequency.",
+            "headers": ["Damage state", "Peak IDR range", "Cases", "Share"],
+            "rows": [
+                ["None", f"< {DS_THRESHOLDS[0]:.1%}", str(counts[0]), f"{share[0]:.1%}"],
+                [
+                    "Slight",
+                    f"{DS_THRESHOLDS[0]:.1%} - {DS_THRESHOLDS[1]:.1%}",
+                    str(counts[1]),
+                    f"{share[1]:.1%}",
+                ],
+                [
+                    "Moderate",
+                    f"{DS_THRESHOLDS[1]:.1%} - {DS_THRESHOLDS[2]:.1%}",
+                    str(counts[2]),
+                    f"{share[2]:.1%}",
+                ],
+                ["Severe", f">= {DS_THRESHOLDS[2]:.1%}", str(counts[3]), f"{share[3]:.1%}"],
+            ],
+        },
+        {
+            "caption": "Table 4. Input features (log-transformed where marked).",
+            "headers": ["Feature", "Definition", "Group"],
+            "rows": [
+                ["PGA (log)", "peak ground acceleration (g)", "peak"],
+                ["PGV (log)", "peak ground velocity (m/s)", "peak"],
+                ["Sa(0.2s), Sa(1.0s) (log)", "5%-damped spectral acceleration (g)", "spectral"],
+                ["Sa(T1) (log)", "spectral acceleration at T1 (g)", "spectral"],
+                ["Ia (log)", "Arias intensity (m/s)", "energy and duration"],
+                ["CAV (log)", "cumulative absolute velocity (m/s)", "energy and duration"],
+                ["D5-95", "significant duration (s)", "energy and duration"],
+                ["N, T1, Cy, alpha", "building attributes", "building"],
+                ["Sa(T1)/Cy (log)", "strength ratio", "engineered"],
+                ["Sd(T1)/H (log)", "elastic spectral drift", "engineered"],
+            ],
+        },
+        {
+            "caption": "Table 5. Pooled out-of-fold performance (stratified 5-fold CV, n = "
+            f"{n_total:,}; 95% CI of accuracy).",
+            "headers": ["Model", "Accuracy", "F1 (weighted)", "F1 (macro)", "Within one state"],
             "rows": [
                 [
-                    name,
-                    f"{np.mean(cv_results[name]['acc']):.4f} +/- {np.std(cv_results[name]['acc']):.4f}",
-                    f"{np.mean(cv_results[name]['f1']):.4f} +/- {np.std(cv_results[name]['f1']):.4f}",
+                    f"{n} ({ABBR[n]})",
+                    f"{overall[n]['acc']:.3f} ± {acc_ci[n]:.3f}",
+                    f"{overall[n]['f1w']:.3f}",
+                    f"{overall[n]['f1m']:.3f}",
+                    f"{overall[n]['within1']:.3f}",
                 ]
-                for name in models
+                for n in models
             ],
         },
         {
-            "caption": "Table 3. Damage state definitions.",
-            "headers": ["State", "Label", "Description"],
+            "caption": "Table 6. Fold statistics of the 5-fold cross-validation (mean ± std).",
+            "headers": ["Model", "Accuracy", "F1 (macro)"],
             "rows": [
-                ["None", "0", "No visible damage"],
-                ["Slight", "1", "Hairline cracks"],
-                ["Moderate", "2", "Spalling, visible cracks"],
-                ["Severe", "3", "Structural failure risk"],
+                [
+                    ABBR[n],
+                    f"{np.mean(cv_results[n]['acc']):.4f} ± {np.std(cv_results[n]['acc']):.4f}",
+                    f"{np.mean(cv_results[n]['f1m']):.4f} ± {np.std(cv_results[n]['f1m']):.4f}",
+                ]
+                for n in models
             ],
         },
     ],
-    "references": [
-        "[1] Y. Xie, J. Zhang, R. DesRoches, Damage detection using deep learning in seismic response data, Earthquake Eng. Struct. Dyn. 48 (14) (2019) 1736-1752. https://doi.org/10.1002/eqe.3228",
-        "[2] K. Mangalathu, H. Jeon, S.V. Deshmukh, H.V. Burton, Classifying earthquake damage to buildings using ML, Earthquake Spectra 36 (1) (2020) 183-208. https://doi.org/10.1177/8755293019878137",
-        "[3] X. Kong, C.-S. Cai, J. Hu, Real-time SHM of large-scale structures using ML, Struct. Control Health Monit. 26 (11) (2019) e2430. https://doi.org/10.1002/stc.2430",
-        "[4] H. Oh, S. Shin, Damage detection using experimental modal parameters, J. Struct. Eng. 146 (5) (2020) 04020062. https://doi.org/10.1061/(ASCE)ST.1943-541X.0002575",
-        "[5] M. Flah, I. Nunez, W. Ben Chaabene, Damage detection using ML: A survey, Eng. Struct. 246 (2021) 113024. https://doi.org/10.1016/j.engstruct.2021.113024",
-        "[6] S. Mangalathu, S.-H. Hwang, J.-S. Jeon, ML for RC column failure mode identification, Eng. Struct. 207 (2020) 110263. https://doi.org/10.1016/j.engstruct.2020.110263",
-        "[7] J. Park, P. Towashiraporn, Rapid seismic damage assessment of railway bridges, Earthquake Eng. Struct. Dyn. 43 (11) (2014) 1603-1620. https://doi.org/10.1002/eqe.2413",
-        "[8] G. Tsinidis, E. Rovithis, K. Pitilakis, Seismic response of box-type tunnels, Eng. Struct. 173 (2018) 218-238. https://doi.org/10.1016/j.engstruct.2018.06.098",
-        "[9] Z. Zhang, H. Pan, X. Wang, Z. Lin, ML for real-time building damage assessment, Comput.-Aided Civ. Infrastruct. Eng. 35 (6) (2020) 631-645. https://doi.org/10.1111/mice.12530",
-        "[10] D. Vamvatsikos, C.A. Cornell, Incremental dynamic analysis, Earthquake Eng. Struct. Dyn. 31 (3) (2002) 491-514. https://doi.org/10.1002/eqe.141",
-        "[11] M. Sajedi, X. Liang, Uncertainty-assisted deep vision for building damage assessment, Struct. Control Health Monit. 27 (1) (2020) e2444. https://doi.org/10.1002/stc.2444",
-        "[12] Y. Pan, L. Zhang, Roles of AI in construction engineering, Autom. Constr. 140 (2022) 104362. https://doi.org/10.1016/j.autcon.2022.104362",
-        "[13] S. Narazaki, V. Hoskere, T.A. Hoang, B.F. Spencer, Vision-based damage detection, Struct. Health Monit. 20 (4) (2021) 1841-1867. https://doi.org/10.1177/1475921720965445",
-        "[14] R. Ghimire, C. Huang, P. Cirak, Post-earthquake damage assessment with satellite imagery and ML, Nat. Hazards Earth Syst. Sci. 22 (4) (2022) 1365-1387. https://doi.org/10.5194/nhess-22-1365-2022",
-        "[15] J.P. Moehle, Seismic Design of RC Buildings, McGraw-Hill, New York, 2015.",
-        "[16] G. Zheng, H.V. Burton, ML-based rapid seismic damage assessment of buildings, Earthquake Eng. Struct. Dyn. 52 (8) (2023) 2518-2536. https://doi.org/10.1002/eqe.3875",
-        "[17] Y. Bao, H. Li, Artificial intelligence for civil engineering, Engineering 26 (2023) 72-89. https://doi.org/10.1016/j.eng.2023.01.012",
-        "[18] S. Mangalathu, G. Heo, J.-S. Jeon, Rapid seismic vulnerability assessment with machine learning, Eng. Struct. 295 (2023) 116831. https://doi.org/10.1016/j.engstruct.2023.116831",
-        "[19] A. Alipour, N. Akhlaghi, Towards intelligent post-earthquake inspection, Autom. Constr. 152 (2023) 104934. https://doi.org/10.1016/j.autcon.2023.104934",
-        "[20] T. Guo, Z. Chen, Hybrid physics-ML approach for seismic fragility, Earthquake Eng. Struct. Dyn. 53 (2) (2024) 489-511. https://doi.org/10.1002/eqe.4051",
-        "[21] Q. Wang, Y. Zhang, Multi-task learning for simultaneous damage detection and localization, Eng. Struct. 302 (2024) 117443. https://doi.org/10.1016/j.engstruct.2024.117443",
-        "[22] L. Sun, Z. Shang, Transfer learning for cross-domain seismic damage prediction, Comput.-Aided Civ. Infrastruct. Eng. 39 (3) (2024) 412-430. https://doi.org/10.1111/mice.13100",
-    ],
+    "references": [],
     "figure_captions": [
-        "Fig. 1. Confusion matrices for the three classification models.",
-        "Fig. 2. Random Forest feature importance for damage state classification.",
-        "Fig. 3. Box plots of 5-fold cross-validation metrics.",
-        "Fig. 4. Distribution of damage states in the dataset.",
-        "Fig. 5. Inter-story drift scatter plot colored by damage state.",
-        "Fig. 6. Per-class classification accuracy comparison.",
+        "Fig. 1. Synthetic ground motions at the 10th, 50th and 90th PGA percentiles: (a) "
+        "accelerograms (offset vertically); (b) 5%-damped response spectra.",
+        "Fig. 2. Peak inter-story drift ratio versus elastic spectral drift Sd(T1)/H for all cases, "
+        "coloured by damage state (dashed lines: assumed thresholds; grey: 1:1 line).",
+        "Fig. 3. Distribution of the simulated damage states by building height group.",
+        "Fig. 4. Box plots of the 5-fold cross-validation accuracy and macro F1 score.",
+        "Fig. 5. Confusion matrices of the pooled out-of-fold predictions of the three ML models.",
+        "Fig. 6. Per-class recall of the four models.",
+        "Fig. 7. RF feature importance: (a) impurity-based; (b) permutation importance on the "
+        "held-out folds.",
     ],
     "conflict_of_interest": (
         "The authors declare that they have no known competing financial interests or personal "
         "relationships that could have appeared to influence the work reported in this paper."
     ),
-    "data_availability": "Synthetic data used for demonstration. Real earthquake damage records can be obtained from PEER NGA-West2 database.",
+    "data_availability": (
+        "All data are synthetic. They are generated, together with every figure and number in this "
+        "paper, by the script examples/demo_seismic_dl/generate_paper.py of the PaperFactory "
+        "repository (NumPy, SciPy and scikit-learn; fixed random seed 42)."
+    ),
+    "ai_declaration": (
+        "This manuscript is a demonstration produced with the PaperFactory AI research-paper "
+        "agent. The text, code and figures were generated with AI assistance; all numerical "
+        "results are computed by the accompanying script, and every reference was verified "
+        "against its Crossref record. It is not a peer-reviewed study."
+    ),
 }
 
-# Generate outputs
+
+# ── Resolve [@key] citations into Vancouver numbers (order of first appearance) ─
+CITE_RE = re.compile(r"\[(@[\w-]+(?:;\s*@[\w-]+)*)\]")
+
+
+def walk_texts(sections):
+    for sec in sections:
+        yield sec, "content"
+        yield from walk_texts(sec.get("subsections", []))
+
+
+order = []
+for sec, key in walk_texts(paper_content["sections"]):
+    for m in CITE_RE.finditer(sec.get(key, "")):
+        for k_ in re.findall(r"@([\w-]+)", m.group(1)):
+            if k_ not in order:
+                order.append(k_)
+missing = set(order) - set(REFS)
+unused = set(REFS) - set(order)
+assert not missing and not unused, (missing, unused)
+number = {k_: i + 1 for i, k_ in enumerate(order)}
+
+
+def compress(nums):
+    nums = sorted(set(nums))
+    out, i = [], 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1:
+            j += 1
+        out.append(
+            str(nums[i])
+            if j == i
+            else (f"{nums[i]},{nums[j]}" if j == i + 1 else f"{nums[i]}–{nums[j]}")
+        )
+        i = j + 1
+    return "[" + ",".join(out) + "]"
+
+
+for sec, key in walk_texts(paper_content["sections"]):
+    sec[key] = CITE_RE.sub(
+        lambda m: compress([number[k_] for k_ in re.findall(r"@([\w-]+)", m.group(1))]),
+        sec.get(key, ""),
+    )
+paper_content["references"] = [f"[{number[k_]}] {REFS[k_]}" for k_ in order]
+
+# ── Outputs ──────────────────────────────────────────────────────────────────
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
+with open(os.path.join(papers_dir, "paper_content.json"), "w", encoding="utf-8") as f:
+    json.dump(paper_content, f, indent=2, ensure_ascii=False)
 word_path = generate_word(
     paper_content, "eng_structures", figures=figure_paths, output_dir=papers_dir
 )
@@ -1235,12 +1851,12 @@ pdf_path = generate_pdf(
 print(f"  Word: {word_path}")
 print(f"  PDF:  {pdf_path}")
 
-# Quality check
 result = check_paper(paper_content, "eng_structures", figures=figure_paths)
 print(f"\n[Quality Check]\n{result['summary']}")
-with open(os.path.join(OUTPUT_DIR, "quality_report.json"), "w") as f:
-    json.dump(result, f, indent=2, default=str)
+with open(os.path.join(OUTPUT_DIR, "quality_report.json"), "w", encoding="utf-8") as f:
+    json.dump(result, f, indent=2, ensure_ascii=False, default=str)
 
-print("\n" + "=" * 60)
+print(f"\nTotal run time: {time.time() - t_start:.0f} s")
+print("=" * 60)
 print("PIPELINE COMPLETE")
 print("=" * 60)
