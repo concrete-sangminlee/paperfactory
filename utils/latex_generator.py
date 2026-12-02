@@ -27,7 +27,6 @@ from utils.word_generator import (
     _as_sections,
     _as_text,
     _check_content,
-    _competing_interests,
     _contains_hangul,
     _describe_figure,
     _document_layout,
@@ -42,6 +41,7 @@ from utils.word_generator import (
     _resolve_output_dir,
     _safe_stem,
     _section_parts,
+    _statements,
     _strip_heading_number,
     _table_parts,
 )
@@ -331,8 +331,9 @@ def generate_latex(
     paper_content:
         Dict with keys: title, authors, abstract, keywords, sections (with
         nested subsections), tables, references, figure_captions, highlights,
-        practical_applications, notation, data_availability, acknowledgments.
-        Every key is optional.
+        practical_applications, notation, data_availability, acknowledgments,
+        conflict_of_interest, credit_statement / author_contributions, funding,
+        ai_declaration.  Every key is optional.
     journal_key:
         Key matching a journal (e.g. "asce_jse", "eng_structures"); aliases
         accepted by :func:`utils.guidelines.resolve_journal_key` work too.
@@ -381,9 +382,7 @@ def generate_latex(
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     references = _as_items(paper_content.get("references"))
-    data_avail = _as_text(paper_content.get("data_availability"), "\n\n").strip()
-    acknowledgments = _as_text(paper_content.get("acknowledgments"), "\n\n").strip()
-    competing = _competing_interests(paper_content)
+    statements = _statements(paper_content)
 
     lines = []
 
@@ -528,16 +527,12 @@ def generate_latex(
                 lines += _latex_figure(path, caption, n)
         elif block == "notation" and notation and not layout["front_notation"]:
             lines += _latex_notation(labels["notation"], notation)
-        elif block == "data_availability" and data_avail:
-            lines += [f"\\section*{{{_escape_line(labels[block])}}}", _escape_latex(data_avail), ""]
-        elif block == "acknowledgments" and acknowledgments:
+        elif statements.get(block):
             lines += [
                 f"\\section*{{{_escape_line(labels[block])}}}",
-                _escape_latex(acknowledgments),
+                _escape_latex(statements[block]),
                 "",
             ]
-        elif block == "competing_interests" and competing:
-            lines += [f"\\section*{{{_escape_line(labels[block])}}}", _escape_latex(competing), ""]
         elif block == "references" and references:
             # Nothing in the body uses \cite, so without \nocite BibTeX would
             # produce an empty reference list.

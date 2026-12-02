@@ -218,12 +218,16 @@ class TestGuidelineInterpretation:
         "key,order,front",
         [
             (
+                # ASCE template: Data Availability -> Acknowledgments -> Notation -> References
                 "asce_jse",
                 [
                     "data_availability",
+                    "credit",
+                    "funding",
                     "acknowledgments",
                     "notation",
                     "competing_interests",
+                    "ai_declaration",
                     "references",
                     "tables",
                     "figures",
@@ -234,10 +238,13 @@ class TestGuidelineInterpretation:
                 # ACI Author Guidelines: Acknowledgments -> Notation -> References -> lists
                 "aci_sj",
                 [
+                    "credit",
+                    "funding",
                     "acknowledgments",
                     "data_availability",
                     "notation",
                     "competing_interests",
+                    "ai_declaration",
                     "references",
                     "tables",
                     "figures",
@@ -248,9 +255,12 @@ class TestGuidelineInterpretation:
                 "jbe",
                 [
                     "notation",
+                    "credit",
                     "competing_interests",
                     "data_availability",
+                    "funding",
                     "acknowledgments",
+                    "ai_declaration",
                     "references",
                     "figures",
                     "tables",
@@ -260,9 +270,12 @@ class TestGuidelineInterpretation:
             (
                 "eng_structures",
                 [
+                    "funding",
                     "acknowledgments",
                     "competing_interests",
+                    "credit",
                     "data_availability",
+                    "ai_declaration",
                     "references",
                     "tables",
                     "figures",
@@ -270,14 +283,19 @@ class TestGuidelineInterpretation:
                 True,
             ),
             (
+                # MDPI back matter: Author Contributions, Funding, Data Availability,
+                # Acknowledgments, Conflicts of Interest, References
                 "buildings_mdpi",
                 [
                     "tables",
                     "figures",
                     "notation",
+                    "credit",
+                    "funding",
                     "data_availability",
                     "acknowledgments",
                     "competing_interests",
+                    "ai_declaration",
                     "references",
                 ],
                 False,
