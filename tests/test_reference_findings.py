@@ -504,3 +504,33 @@ class TestCli:
         assert code == 0 and data["references"][0].startswith("Kim, S., 2026. Accepted paper.")
         assert data["reference_records"][0]["key"] == "inpress"
         assert len(data["reference_records"]) == len(data["references"]) == 8
+
+
+class TestVerifierJournalStyles:
+    RECORD = {
+        "doi": "10.1016/j.enbuild.2017.11.045",
+        "title": "Prediction of wind pressure coefficients",
+        "author_details": [
+            {"family": "Bre", "given": "Facundo"},
+            {"family": "Gimenez", "given": "Juan M."},
+        ],
+        "year": 2018,
+        "journal": "Energy and Buildings",
+        "volume": "158",
+        "pages": "1429-1441",
+        "type": "journal-article",
+    }
+
+    def test_format_record_in_journal_styles(self):
+        from utils.reference_verifier import format_record
+
+        assert format_record(self.RECORD, style="asce_jse") == (
+            'Bre, F., and J. M. Gimenez. 2018. "Prediction of wind pressure coefficients." '
+            "Energy Build., 158, 1429-1441. https://doi.org/10.1016/j.enbuild.2017.11.045."
+        )
+        assert format_record(self.RECORD, style="eng_structures", index=4) == (
+            "[4] Bre F, Gimenez JM. Prediction of wind pressure coefficients. Energy Build "
+            "2018;158:1429\u201341. https://doi.org/10.1016/j.enbuild.2017.11.045."
+        )
+        with pytest.raises(ValueError):
+            format_record(self.RECORD, style="chicago")

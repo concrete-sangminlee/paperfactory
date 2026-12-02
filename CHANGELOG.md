@@ -22,7 +22,7 @@
 - `utils/rich_text.py`: `*italic*`/`**bold**` markup for references; Word and PDF render it (and italicise journal names when the journal style does), LaTeX converts it to `\textit`/`\textbf`.
 - `utils/citation_rewrite.py`: `reformat_paper()` rewrites in-text citations for the new list (`[n]` <-> `(Author, Year)`, renumbering in order of first citation).
 - `import_bib_records()` / `paperfactory import-bib -j JOURNAL`: BibTeX entries are kept as structured records with their cite keys (`paper_content["reference_records"]`), which the LaTeX export writes back with their original keys and entry types.
-- `validate_references()` checks entries against the journal's own format (author format, order of elements, journal abbreviation, author limit, numbering, alphabetical order, mixed styles), with `severity`, `code` and the `expected` entry; the checklist gains "Reference entries follow the journal format" (required outside Elsevier). `validate-refs --no-style`; `convert-refs --markup`.
+- `validate_references()` checks entries against the journal's own format (author format, order of elements, journal abbreviation, author limit, numbering, alphabetical order, mixed styles), with `severity`, `code` and the `expected` entry; the checklist gains "Reference entries follow the journal format" (required outside Elsevier). `validate-refs --no-style`; `convert-refs --markup`; `reference_from_doi()` / `format_record()` accept a journal key and `ref-from-doi -j` uses that journal's exact format.
 
 ### Fixed
 - `validate-refs` printed 0-based reference indices; they now match the `[n]` labels.

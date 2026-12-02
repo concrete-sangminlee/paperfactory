@@ -33,6 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
+from utils.guidelines import UnknownJournalError
 from utils.journal_abbrev import abbreviate, expand
 from utils.reference_model import (
     Author,
@@ -1069,7 +1070,7 @@ def reference_runs(text: str, journal_key=None) -> list[Run]:
         return runs
     try:
         spec = style_for_journal(journal_key)
-    except Exception:  # unknown journal: plain text
+    except (UnknownJournalError, ValueError):  # unknown journal: plain text
         return runs
     if not spec.italic_journal:
         return runs

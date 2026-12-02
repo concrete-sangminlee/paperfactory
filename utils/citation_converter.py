@@ -22,6 +22,7 @@ well-formed input.
 
 from __future__ import annotations
 
+from utils.guidelines import UnknownJournalError
 from utils.reference_model import Reference, parse_reference, reference_from_fields
 from utils.reference_styles import (
     STYLES,
@@ -84,7 +85,7 @@ def convert_style(references: list, target_style: str, markup: bool | None = Non
             return format_references(references, key, markup=bool(markup))
         try:
             style_for_journal(key)
-        except Exception as exc:  # unknown journal key
+        except UnknownJournalError as exc:
             raise ValueError(
                 f"Unknown style '{target_style}'. Choose: ['numbered', 'author_date', 'apa'] "
                 "or a journal key / journal style name"

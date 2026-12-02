@@ -24,7 +24,6 @@ import argparse
 import io
 import json
 import os
-import re
 import sys
 import traceback
 
@@ -645,17 +644,9 @@ def cmd_ref_from_doi(args) -> int:
     """Format a reference from its DOI using Crossref metadata (no hand-typing)."""
     from utils.reference_verifier import CrossrefUnavailable, reference_from_doi
 
-    style = args.style
     key = _journal(args.journal) if args.journal else None
-    if key and not style:
-        from utils.citation_check import check_citations
-
-        expected = check_citations({}, key).get("expected_system")
-        style = "author_date" if expected == "author_date" else "numbered"
-        ref_style = str(load_guideline(key).get("references", {}).get("style", ""))
-        if expected == "author_date" and re.search(r"\bapa\b", ref_style, re.IGNORECASE):
-            style = "apa"  # KSCE J. Civ. Eng.
-    style = style or "numbered"
+    # With -j the journal's exact reference format is used (renderer, abbreviations).
+    style = args.style or key or "numbered"
     exit_code = EXIT_OK
     for i, doi in enumerate(args.doi, start=args.index):
         try:

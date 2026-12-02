@@ -575,11 +575,12 @@ for r in report["results"]:          # status: verified / mismatch / not_found /
     print(r["index"], r["status"], r["issues"], r["suggestion"])
 
 ref = reference_from_doi("10.1016/j.enbuild.2017.11.045", style="numbered", index=1)
+ref = reference_from_doi("10.1016/j.enbuild.2017.11.045", style="asce_jse")  # 저널 형식 그대로
 ```
 
 ```bash
 paperfactory verify-refs -p paper.json --strict      # exit 1 unless every reference is verified
-paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia -n 1
+paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia -n 1   # -j: 그 저널의 정확한 형식
 ```
 
 ### Citation Check (`utils/citation_check.py`)
