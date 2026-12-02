@@ -1,0 +1,53 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1016/j.enbuild.2017.11.045",
+    "title": [
+      "Prediction of wind pressure coefficients on building surfaces using artificial neural networks"
+    ],
+    "subtitle": [],
+    "original-title": [],
+    "author": [
+      {
+        "given": "Facundo",
+        "family": "Bre",
+        "sequence": "first"
+      },
+      {
+        "given": "Juan M.",
+        "family": "Gimenez",
+        "sequence": "additional"
+      },
+      {
+        "given": "Víctor D.",
+        "family": "Fachinotti",
+        "sequence": "additional"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          1
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2018,
+          1
+        ]
+      ]
+    },
+    "container-title": [
+      "Energy and Buildings"
+    ],
+    "volume": "158",
+    "page": "1429-1441",
+    "type": "journal-article",
+    "publisher": "Elsevier BV",
+    "score": 1
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1016/j.engstruct.2018.01.008",
+    "title": [
+      "Classification of failure mode and prediction of shear strength for reinforced concrete beam-column joints using machine learning techniques"
+    ],
+    "subtitle": [],
+    "original-title": [],
+    "author": [
+      {
+        "given": "Sujith",
+        "family": "Mangalathu",
+        "sequence": "first"
+      },
+      {
+        "given": "Jong-Su",
+        "family": "Jeon",
+        "sequence": "additional"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          4
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2018,
+          4
+        ]
+      ]
+    },
+    "container-title": [
+      "Engineering Structures"
+    ],
+    "volume": "160",
+    "page": "85-94",
+    "type": "journal-article",
+    "publisher": "Elsevier BV",
+    "score": 1
+  }
+}

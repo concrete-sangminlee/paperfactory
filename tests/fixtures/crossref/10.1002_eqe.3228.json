@@ -1,0 +1,64 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1002/eqe.3228",
+    "title": [
+      "Advancing fracture fragility assessment of pre‐Northridge welded column splices"
+    ],
+    "subtitle": [],
+    "original-title": [],
+    "author": [
+      {
+        "given": "Biao",
+        "family": "Song",
+        "sequence": "first"
+      },
+      {
+        "given": "Carmine",
+        "family": "Galasso",
+        "sequence": "additional"
+      },
+      {
+        "given": "Amit",
+        "family": "Kanvinde",
+        "sequence": "additional"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019,
+          12,
+          15
+        ]
+      ]
+    },
+    "published-print": {
+      "date-parts": [
+        [
+          2020,
+          2
+        ]
+      ]
+    },
+    "published-online": {
+      "date-parts": [
+        [
+          2019,
+          12,
+          15
+        ]
+      ]
+    },
+    "container-title": [
+      "Earthquake Engineering &amp; Structural Dynamics"
+    ],
+    "volume": "49",
+    "issue": "2",
+    "page": "132-154",
+    "type": "journal-article",
+    "publisher": "Wiley",
+    "score": 1
+  }
+}
