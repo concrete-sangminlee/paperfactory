@@ -3,10 +3,13 @@
 Run with: streamlit run app.py
 """
 
+import io
 import json
 import os
+import shutil
 import sys
 import tempfile
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,25 +23,44 @@ except ImportError:
 from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # noqa: E402
 from utils.ai_reviewer import review_paper  # noqa: E402
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
-from utils.guidelines import list_journals  # noqa: E402
+from utils.guidelines import list_journals, load_guideline  # noqa: E402
+from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json  # noqa: E402
 from utils.quality_checker import check_paper  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
 
 st.set_page_config(page_title="PaperFactory", page_icon="📝", layout="wide")
 
-JOURNALS = list_journals()
+_SKIPPED_JOURNALS = []
+JOURNALS = list_journals(skipped=_SKIPPED_JOURNALS)
 JOURNAL_KEYS = [j["key"] for j in JOURNALS]
 JOURNAL_LABELS = {j["key"]: f"{j['key']} — {j['name']}" for j in JOURNALS}
+FIGURE_TYPES = ["png", "jpg", "jpeg", "tif", "tiff", "eps", "pdf", "svg"]
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
 def journal_select(label: str, key: str) -> str:
-    """Selectbox over every bundled journal guideline."""
+    """Selectbox over every available journal guideline."""
     default = JOURNAL_KEYS.index("jweia") if "jweia" in JOURNAL_KEYS else 0
     return st.selectbox(label, JOURNAL_KEYS, index=default, key=key, format_func=JOURNAL_LABELS.get)
 
 
+def _parse_paper(raw, source: str, container=st):
+    """Parse paper JSON (bytes in UTF-8/BOM/UTF-16/CP949, or text); show errors, never raise."""
+    try:
+        paper, encoding = parse_paper_json(raw, source)
+    except PaperFileError as e:
+        container.error(str(e))
+        return None
+    if encoding not in ("utf-8", "text"):
+        container.info(f"{source} was decoded as {encoding.upper()}; saving it as UTF-8 is safer.")
+    return paper
+
+
 def paper_input(key: str, height: int = 250):
-    """Paper JSON from an uploaded file or a text area. Returns dict or None."""
+    """Paper JSON from this tab's upload / text area, else the shared sidebar paper.
+
+    Returns a dict or None.
+    """
     uploaded = st.file_uploader("Upload paper_content JSON", type=["json"], key=f"{key}_file")
     text = st.text_area(
         "…or paste paper_content JSON",
@@ -46,25 +68,95 @@ def paper_input(key: str, height: int = 250):
         key=f"{key}_text",
         placeholder='{"title": "...", "abstract": "...", "sections": [...]}',
     )
-    raw = uploaded.getvalue().decode("utf-8") if uploaded is not None else text
-    if not raw or not raw.strip():
-        return None
-    try:
-        paper = json.loads(raw)
-    except json.JSONDecodeError as e:
-        st.error(f"Invalid JSON: {e}")
-        return None
-    if not isinstance(paper, dict):
-        st.error("paper_content must be a JSON object")
-        return None
-    return paper
+    if uploaded is not None:
+        return _parse_paper(uploaded.getvalue(), uploaded.name)
+    if text and text.strip():
+        return _parse_paper(text, "pasted JSON")
+    if SHARED_PAPER is not None:
+        st.caption("Using the paper loaded in the sidebar.")
+        return SHARED_PAPER
+    return None
+
+
+def _figure_dir() -> str:
+    """Per-session folder for uploaded figures (removed with the session)."""
+    holder = st.session_state.get("_figure_tmp")
+    if holder is None:
+        holder = tempfile.TemporaryDirectory(prefix="paperfactory-figs-")
+        st.session_state["_figure_tmp"] = holder
+    return holder.name
+
+
+def figure_inputs() -> list:
+    """Figures from the sidebar: uploaded files plus paths on this server."""
+    uploads = st.file_uploader(
+        "Upload figures", type=FIGURE_TYPES, accept_multiple_files=True, key="fig_upload"
+    )
+    paths_text = st.text_area(
+        "…or figure paths on this server (one per line)",
+        key="fig_paths",
+        height=80,
+        placeholder="outputs/figures/fig_1_model_comparison.png",
+    )
+    figures = []
+    for item in uploads or []:
+        name = os.path.basename(item.name) or "figure.png"
+        path = os.path.join(_figure_dir(), name)
+        data = item.getvalue()
+        if not os.path.exists(path) or os.path.getsize(path) != len(data):
+            with open(path, "wb") as f:
+                f.write(data)
+        figures.append(path)
+    missing = []
+    for line in (paths_text or "").replace(",", "\n").splitlines():
+        path = line.strip()
+        if not path:
+            continue
+        (figures if os.path.isfile(path) else missing).append(path)
+    if missing:
+        st.warning(f"Figure file(s) not found: {', '.join(missing)}")
+    return figures
+
+
+# ── Sidebar: shared paper and figures ────────────────────────────────────────
+with st.sidebar:
+    st.header("Shared inputs")
+    st.caption("Used by every tab whose own paper input is empty.")
+    _shared_upload = st.file_uploader("Paper JSON", type=["json"], key="shared_file")
+    _shared_text = st.text_area("…or paste paper JSON", key="shared_text", height=120)
+    if _shared_upload is not None:
+        SHARED_PAPER = _parse_paper(_shared_upload.getvalue(), _shared_upload.name)
+    elif _shared_text and _shared_text.strip():
+        SHARED_PAPER = _parse_paper(_shared_text, "shared paper JSON")
+    else:
+        SHARED_PAPER = None
+    st.subheader("Figures")
+    FIGURES = figure_inputs()
+    st.caption(
+        f"{len(FIGURES)} figure file(s) will be used for checks and export."
+        if FIGURES
+        else "No figure files: checks count the paper's figure captions instead."
+    )
 
 
 st.title("📝 PaperFactory")
 st.markdown("**AI Research Paper Agent for Civil Engineering**")
+for _item in _SKIPPED_JOURNALS:
+    st.warning(f"Journal '{_item['key']}' skipped: {_item['error']}")
 
 tabs = st.tabs(
-    ["Pipeline", "Quality Check", "AI Review", "Data Sources", "Submission", "Export", "Journals"]
+    [
+        "Pipeline",
+        "Quality Check",
+        "AI Review",
+        "References",
+        "Analytics",
+        "Data Sources",
+        "Submission",
+        "Export",
+        "Revision",
+        "Journals",
+    ]
 )
 
 # ── Tab 1: Pipeline ──────────────────────────────────────────────────────────
@@ -80,6 +172,7 @@ with tabs[0]:
     topic = st.text_area(
         "Research Topic",
         placeholder="e.g., ML-based wind pressure prediction on low-rise buildings",
+        key="topic",
     )
     if topic.strip():
         sources = suggest_sources(topic)
@@ -90,8 +183,15 @@ with tabs[0]:
         else:
             st.info("No matching public data source; synthetic data may be needed.")
 
-    runs = list_runs()
     st.subheader("Saved Runs")
+    skipped_runs = []
+    try:
+        runs = list_runs(skipped=skipped_runs)
+    except OSError as e:  # e.g. the runs folder is unreadable
+        runs = []
+        st.warning(f"Could not list pipeline runs: {e}")
+    for item in skipped_runs:
+        st.warning(f"Skipped unreadable run {item['path']}: {item['error']}")
     if runs:
         for r in runs:
             st.markdown(
@@ -99,6 +199,10 @@ with tabs[0]:
                 f"{r['current_step']} ({r['progress']:.0%})"
             )
             st.progress(r["progress"])
+        st.caption(
+            "Advance or revert a run with `paperfactory step complete|revert -r RUN_ID`; "
+            "check a run's manuscript with `paperfactory check -r RUN_ID`."
+        )
     else:
         st.caption("No saved runs yet. Create one with `paperfactory new`.")
 
@@ -112,7 +216,7 @@ with tabs[1]:
         if paper is None:
             st.warning("Provide paper_content JSON first.")
         else:
-            result = check_paper(paper, qc_journal)
+            result = check_paper(paper, qc_journal, figures=FIGURES or None)
             col1, col2 = st.columns(2)
             col1.metric("Quality Score", f"{result['score']}/100")
             col2.metric("Status", "PASS ✅" if result["passed"] else "FAIL ❌")
@@ -131,7 +235,7 @@ with tabs[2]:
         if paper is None:
             st.warning("Provide paper_content JSON first.")
         else:
-            result = review_paper(paper, review_journal)
+            result = review_paper(paper, review_journal, figures=FIGURES or None)
             st.metric("Decision", result["decision"])
             col1, col2 = st.columns(2)
             col1.metric("Major Issues", result["major_issues"])
@@ -140,8 +244,130 @@ with tabs[2]:
                 severity_color = "🔴" if c["severity"] == "major" else "🟡"
                 st.markdown(f"{severity_color} **[{c['section']}]** {c['comment']}")
 
-# ── Tab 4: Data Sources ─────────────────────────────────────────────────────
+# ── Tab 4: References ───────────────────────────────────────────────────────
 with tabs[3]:
+    st.header("References & Citations")
+    paper = paper_input("refs", height=200)
+    refs_journal = journal_select("Journal", key="refs_journal")
+    refs = []
+    if paper is not None:
+        raw_refs = paper.get("references") or []
+        if isinstance(raw_refs, str):
+            raw_refs = raw_refs.splitlines()
+        elif not isinstance(raw_refs, (list, tuple)):
+            st.error("'references' must be a list of strings.")
+            raw_refs = []
+        refs = [str(r) for r in raw_refs if str(r).strip()]
+    col1, col2 = st.columns(2)
+    run_validate = col1.button("Validate format & duplicates", key="refs_validate")
+    run_citations = col2.button("Check in-text citations", key="refs_cite")
+    st.markdown(
+        "**Crossref verification** looks every reference up online (DOI exists, title, first "
+        "author and year match). It needs network access and takes about a second per reference."
+    )
+    col3, col4 = st.columns(2)
+    run_online = col3.button("Verify on Crossref (online)", key="refs_verify_online")
+    run_cached = col4.button("Verify from cache only (offline)", key="refs_verify_cache")
+
+    if (run_validate or run_citations or run_online or run_cached) and paper is None:
+        st.warning("Provide paper_content JSON first.")
+    elif run_validate:
+        from utils.reference_utils import check_duplicates, validate_references
+
+        issues = validate_references(refs, load_guideline(refs_journal))
+        duplicates = check_duplicates(refs)
+        st.metric("References", len(refs))
+        for issue in issues:
+            idx = issue.get("index")
+            label = idx + 1 if isinstance(idx, int) else "?"
+            st.markdown(f"❌ **[{label}]** {issue.get('issue', issue)}")
+        for dup in duplicates:
+            st.markdown(f"❌ duplicate: [{dup['index_a'] + 1}] and [{dup['index_b'] + 1}]")
+        if not issues and not duplicates:
+            st.success("No format issues or duplicates found.")
+    elif run_citations:
+        from utils.citation_check import check_citations
+
+        result = check_citations(paper, refs_journal, figures=FIGURES or None)
+        st.metric("Citation check", "PASS ✅" if result["ok"] else "FAIL ❌")
+        st.caption(f"In-text citation system: {result['system']}")
+        for issue in result["issues"]:
+            icon = "❌" if issue["severity"] == "critical" else "⚠️"
+            st.markdown(f"{icon} **[{issue['severity'].upper()}]** {issue['message']}")
+        if not result["issues"]:
+            st.success("Citations, figures and tables are consistent.")
+    elif run_online or run_cached:
+        from utils.reference_verifier import verify_references
+
+        if not refs:
+            st.warning("The paper has no references to verify.")
+        else:
+            with st.spinner("Checking references on Crossref…"):
+                report = verify_references(refs, online=bool(run_online))
+            st.metric("Verified", "ALL ✅" if report["ok"] else "NOT ALL ❌")
+            st.dataframe(
+                [
+                    {
+                        "#": r["index"],
+                        "Status": r["status"],
+                        "Issues": "; ".join(r.get("issues") or []),
+                        "Reference": r["reference"][:120],
+                    }
+                    for r in report["results"]
+                ],
+                hide_index=True,
+            )
+            if not report["online"]:
+                st.caption("Offline mode: only cached Crossref records were used.")
+
+# ── Tab 5: Analytics ────────────────────────────────────────────────────────
+with tabs[4]:
+    st.header("Analytics & Abstract")
+    paper = paper_input("an", height=200)
+    an_journal = journal_select("Journal (abstract word limit)", key="an_journal")
+    if st.button("Analyze", key="an_run"):
+        if paper is None:
+            st.warning("Provide paper_content JSON first.")
+        else:
+            from utils.abstract_generator import improve_abstract
+            from utils.paper_analytics import analyze_paper
+
+            result = analyze_paper(paper)
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Total words", result["word_stats"]["total_words"])
+            col2.metric("Flesch-Kincaid grade", result["readability"]["flesch_kincaid_grade"])
+            col3.metric("Vocabulary (TTR)", result["vocabulary"]["type_token_ratio"])
+            balance = result["section_balance"]
+            st.dataframe(
+                [
+                    {
+                        "Section": sec,
+                        "Words": words,
+                        "Share": f"{balance['section_proportions'].get(sec, 0):.0%}",
+                    }
+                    for sec, words in balance["section_words"].items()
+                ],
+                hide_index=True,
+            )
+            limit = (load_guideline(an_journal).get("manuscript_structure") or {}).get(
+                "abstract_word_limit"
+            ) or 250
+            st.subheader("Abstract")
+            abstract = paper.get("abstract") or ""
+            if not abstract:
+                st.info("The paper has no abstract yet.")
+            else:
+                feedback = improve_abstract(abstract, paper, max_words=limit)
+                col1, col2 = st.columns(2)
+                col1.metric("Abstract score", f"{feedback['score']}/100")
+                col2.metric("Abstract words", f"{feedback['word_count']}/{limit}")
+                for s in feedback["suggestions"]:
+                    st.markdown(f"- {s}")
+                if feedback.get("improved"):
+                    st.text_area("Suggested abstract", feedback["improved"], key="an_improved")
+
+# ── Tab 6: Data Sources ─────────────────────────────────────────────────────
+with tabs[5]:
     st.header("Research Data Sources")
     all_sources = list_sources()
     fields = sorted({f for s in all_sources for f in s.get("fields", [])})
@@ -156,8 +382,8 @@ with tabs[3]:
             st.markdown(f"**Data types:** {', '.join(s.get('data_types', []))}")
             st.markdown(f"**Format:** {s.get('format', 'N/A')}")
 
-# ── Tab 5: Submission ────────────────────────────────────────────────────────
-with tabs[4]:
+# ── Tab 7: Submission ────────────────────────────────────────────────────────
+with tabs[6]:
     st.header("Submission Preparation")
     sub_tab1, sub_tab2 = st.tabs(["Checklist", "Cover Letter"])
 
@@ -168,7 +394,7 @@ with tabs[4]:
             if paper is None:
                 st.warning("Provide paper_content JSON first.")
             else:
-                result = submission_checklist(paper, sub_journal)
+                result = submission_checklist(paper, sub_journal, figures=FIGURES or None)
                 st.metric("Ready to Submit", "YES ✅" if result["ready"] else "NO ❌")
                 for item in result["items"]:
                     icon = "✅" if item["passed"] else "❌"
@@ -187,12 +413,41 @@ with tabs[4]:
                 st.text_area("Cover Letter", letter, height=400, key="cl_out")
                 st.download_button("Download cover letter", letter, file_name="cover_letter.txt")
 
-# ── Tab 6: Export ────────────────────────────────────────────────────────────
-with tabs[5]:
+
+def _latex_zip(paper: dict, journal: str, figures: list, tmp: str) -> tuple[str, bytes]:
+    """Generate .tex/.bib with the figures next to them and return (zip name, zip bytes)."""
+    from utils.latex_generator import generate_latex
+
+    local = []
+    for path in figures:
+        target = os.path.join(tmp, os.path.basename(path))
+        if not os.path.exists(target):
+            shutil.copyfile(path, target)
+        local.append(target)
+    tex, _ = generate_latex(paper, journal, local or None, output_dir=tmp)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name in sorted(os.listdir(tmp)):
+            zf.write(os.path.join(tmp, name), arcname=name)
+    return os.path.splitext(os.path.basename(tex))[0] + ".zip", buffer.getvalue()
+
+
+# ── Tab 8: Export ────────────────────────────────────────────────────────────
+with tabs[7]:
     st.header("Export Manuscript")
     paper = paper_input("export", height=200)
     export_journal = journal_select("Journal", key="export_journal")
-    fmt = st.radio("Format", ["Word (.docx)", "PDF (.pdf)"], horizontal=True, key="export_fmt")
+    fmt = st.radio(
+        "Format",
+        ["Word (.docx)", "PDF (.pdf)", "LaTeX (.zip: .tex + .bib + figures)"],
+        horizontal=True,
+        key="export_fmt",
+    )
+    st.caption(
+        f"{len(FIGURES)} figure file(s) from the sidebar will be included."
+        if FIGURES
+        else "Add figure files in the sidebar to embed them in the manuscript."
+    )
     if st.button("Generate", key="export_run"):
         if paper is None:
             st.warning("Provide paper_content JSON first.")
@@ -202,25 +457,98 @@ with tabs[5]:
                     if fmt.startswith("Word"):
                         from utils.word_generator import generate_word
 
-                        path = generate_word(paper, export_journal, None, output_dir=tmp)
-                        mime = (
-                            "application/vnd.openxmlformats-officedocument."
-                            "wordprocessingml.document"
-                        )
-                    else:
+                        path = generate_word(paper, export_journal, FIGURES or None, output_dir=tmp)
+                        name, mime = os.path.basename(path), DOCX_MIME
+                    elif fmt.startswith("PDF"):
                         from utils.pdf_generator import generate_pdf
 
-                        path = generate_pdf(paper, export_journal, None, output_dir=tmp)
-                        mime = "application/pdf"
-                    with open(path, "rb") as f:
-                        data = f.read()
-                st.success(f"Generated {os.path.basename(path)}")
-                st.download_button("Download", data, file_name=os.path.basename(path), mime=mime)
+                        path = generate_pdf(paper, export_journal, FIGURES or None, output_dir=tmp)
+                        name, mime = os.path.basename(path), "application/pdf"
+                    else:
+                        name, data = _latex_zip(paper, export_journal, FIGURES, tmp)
+                        mime, path = "application/zip", None
+                    if path:
+                        with open(path, "rb") as f:
+                            data = f.read()
+                st.success(f"Generated {name}")
+                st.download_button(
+                    "Download", data, file_name=name, mime=mime, key="export_download"
+                )
             except (KeyError, TypeError, ValueError, OSError) as e:
                 st.error(f"Export failed: {type(e).__name__}: {e}")
 
-# ── Tab 7: Journals ──────────────────────────────────────────────────────────
-with tabs[6]:
+# ── Tab 9: Revision ──────────────────────────────────────────────────────────
+with tabs[8]:
+    st.header("Response to Reviewers")
+    st.markdown(
+        "After a *major/minor revision* decision: load the paper and the reviewer comments, "
+        "answer each comment, then download the point-by-point response letter."
+    )
+    paper = paper_input("rev", height=150)
+    comments_text = st.text_area(
+        "Reviewer comments (JSON list)",
+        key="rev_comments",
+        height=150,
+        placeholder='[{"reviewer": "Reviewer 1", "comment": "...", "section": "Methods", '
+        '"type": "major"}]',
+    )
+    if st.button("Create revision record", key="rev_create"):
+        from utils.revision_tracker import create_revision
+
+        try:
+            comments, _ = parse_json_bytes(comments_text or "", "reviewer comments")
+        except PaperFileError as e:
+            st.error(str(e))
+            comments = None
+        if isinstance(comments, dict):
+            comments = comments.get("comments")
+        if paper is None:
+            st.warning("Provide paper_content JSON first.")
+        elif comments is not None and (
+            not isinstance(comments, list) or not all(isinstance(c, dict) for c in comments)
+        ):
+            st.error("Reviewer comments must be a JSON list of objects with a 'comment' key.")
+        elif comments is not None:
+            st.session_state["revision"] = create_revision(paper, comments)
+
+    revision = st.session_state.get("revision")
+    if revision:
+        summary = revision["summary"]
+        st.caption(
+            f"{summary['total']} comments ({summary['major']} major, {summary['minor']} minor)"
+        )
+        for c in revision["comments"]:
+            with st.expander(f"#{c['id']} {c['reviewer']} [{c['type']}] — {c['section']}"):
+                st.markdown(c["comment"])
+                st.text_area("Response", key=f"rev_resp_{c['id']}", value=c.get("response", ""))
+                st.text_area(
+                    "Changes made", key=f"rev_chg_{c['id']}", value=c.get("changes_made", "")
+                )
+        if st.button("Generate response letter", key="rev_letter"):
+            from utils.revision_tracker import address_comment, generate_response_letter
+
+            for c in revision["comments"]:
+                response = st.session_state.get(f"rev_resp_{c['id']}", "").strip()
+                changes = st.session_state.get(f"rev_chg_{c['id']}", "").strip()
+                if response:
+                    address_comment(revision, c["id"], response, changes)
+            letter = generate_response_letter(revision)
+            pending = revision["summary"]["total"] - revision["summary"]["addressed"]
+            if pending:
+                st.warning(f"{pending} comment(s) are not answered yet.")
+            st.text_area("Response letter", letter, height=400, key="rev_out")
+            st.download_button(
+                "Download response letter", letter, file_name="response_to_reviewers.txt"
+            )
+            st.download_button(
+                "Download revision record (JSON)",
+                json.dumps(revision, indent=2, ensure_ascii=False),
+                file_name="revision_record.json",
+                key="rev_record_download",
+            )
+
+# ── Tab 10: Journals ─────────────────────────────────────────────────────────
+with tabs[9]:
     st.header("Supported Journals")
     st.dataframe(
         [
