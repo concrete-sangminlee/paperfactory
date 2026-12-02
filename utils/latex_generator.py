@@ -435,14 +435,10 @@ def generate_latex(
     if not rules["numbered"]:
         lines.append(r"\setcounter{secnumdepth}{0}")
     if references and doc_class == "ascelike":
-        # ascelike v3 (2025) issues \\bibliographystyle{ascelike} itself and a second one
-        # makes BibTeX stop with "Illegal, another \\bibstyle command"; older releases
-        # do not, so only set it for those.
-        lines += [
-            r"\makeatletter",
-            r"\@ifclasslater{ascelike}{2025/01/01}{}{\bibliographystyle{ascelike}}",
-            r"\makeatother",
-        ]
+        # ascelike issues \\bibliographystyle{ascelike} itself (\\AtEndOfClass in v2.3 of
+        # 2013 as well as in v3 of 2025); a second one makes BibTeX stop with
+        # "Illegal, another \\bibstyle command", so none is added here.
+        pass
     elif references:
         lines.append(f"\\bibliographystyle{{{_bibliography_style(doc_class, guideline)}}}")
     lines.append("")

@@ -166,6 +166,9 @@ _NAME_EXTEND_RE = re.compile(
     rf"(?<![\w'\u2019\-])(?P<author>{_AUTHOR})(?:(?P<and>{_AND})|(?P<comma>{_COMMA}))$"
 )
 _PAREN_RE = re.compile(r"\(([^()]{4,400})\)")
+# A capitalised word directly before a surname: the first half of a compound
+# surname without particle ("Mohajeri Nav", "German Paal").
+_COMPOUND_HEAD_RE = re.compile(rf"(?<![\w'\u2019\-])(?P<head>{_SURNAME}) $")
 _PAREN_ITEM_RE = re.compile(
     rf"\s*{_LEADIN}(?P<names>(?P<persons>{_NAMES})|(?P<corp>{_CORPORATE}))"
     rf"(?:\s*,\s*|\s+)(?P<years>{_YEARS})(?:\s*,\s*{_LOCATOR})?\s*[.,]?\s*"
@@ -507,16 +510,26 @@ def _citation(surname, year, raw, names, authors, et_al) -> dict:
     }
 
 
-def _narrative_group(before: str):
+def _narrative_group(before: str, compound: bool = False):
     """Parse the name group that ends *before* (text preceding ``(2020)``).
 
-    Returns ``(start, names_text, authors, et_al)`` or ``None``.
+    Returns ``(start, names_text, authors, et_al)`` or ``None``.  With
+    *compound*, a capitalised word directly before the last surname is taken
+    as part of it ("Mohajeri Nav et al.", "Weng and German Paal"); ``None``
+    when there is no such word.
     """
     tail = _NAME_TAIL_RE.search(before)
     if not tail:
         return None
     author, et_al, start = tail.group("author"), bool(tail.group("etal")), tail.start()
     rest = before[:start]
+    if compound:
+        head = _COMPOUND_HEAD_RE.search(rest)
+        if not head or head.group("head").lower() in _FUNCTION_WORDS | _LABEL_WORDS:
+            return None
+        author = f"{head.group('head')} {author}"
+        start = head.start()
+        rest = before[:start]
     ext = None if et_al else _NAME_EXTEND_RE.search(rest)
     linked = et_al or bool(
         ext and ext.group("and") is not None and _valid_author(ext.group("author"), True)
@@ -559,8 +572,16 @@ def _author_date_spans(text: str) -> list[tuple[int, dict]]:
         if _THE_BEFORE_RE.search(before[:start]) or _NOT_CITATION_AFTER_RE.match(text, m.end()):
             continue
         raw = text[window + start : m.end()]
+        alt = _narrative_group(before, compound=True)
         for year in _split_years(m.group("years")):
             cit = _citation(authors[0], year, raw, names, authors, et_al)
+            if alt is not None:
+                # Tried only when the plain reading matches no reference.
+                a_start, a_names, a_authors, a_et_al = alt
+                a_raw = text[window + a_start : m.end()]
+                cit["alternative"] = _citation(
+                    a_authors[0], year, a_raw, a_names, a_authors, a_et_al
+                )
             found.append((window + start, cit))
 
     # Parenthetical: "(Smith, 2020; Kim and Park, 2021a)", "(FEMA, 2020)".
@@ -679,6 +700,9 @@ def _match_entries(citation: dict, entries) -> list[int]:
             continue
         if keys & entry.keys or (lead_pattern and lead_pattern.match(entry.lead)):
             matches.append(index)
+
+    if not matches and isinstance(citation.get("alternative"), dict):
+        return _match_entries(citation["alternative"], entries)
 
     if len(matches) > 1 and suffix:
         narrowed = [i for i in matches if entries[i - 1].suffix == suffix]
