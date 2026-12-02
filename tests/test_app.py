@@ -98,3 +98,190 @@ def test_topic_suggests_sources(at):
     at.run()
     assert not at.exception
     assert "TPU" in _markdown(at)
+
+
+# ── Hardening regressions (cli-07, cli-09, cli-11, cli-12, sec-04, sec-06, sec-07) ──
+
+PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00"
+    b"\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00"
+    b"\x00\x00\x00IEND\xaeB`\x82"
+)
+
+
+def _click(app, key):
+    _by_key(app.button, key).click()
+    app.run()
+    assert not app.exception, app.exception
+
+
+def test_new_tabs_and_controls(at):
+    labels = [t.label for t in at.tabs]
+    for label in ("References", "Analytics", "Revision", "Export"):
+        assert label in labels
+    keys = {b.key for b in at.button}
+    assert {"refs_validate", "refs_cite", "refs_verify_online", "refs_verify_cache"} <= keys
+    assert {"an_run", "rev_create"} <= keys
+    assert any("LaTeX" in o for o in _by_key(at.radio, "export_fmt").options)
+    assert _by_key(at.file_uploader, "fig_upload").accept_multiple_files
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "cp949", "utf-16"])
+def test_upload_bom_cp949_utf16(at, encoding):
+    paper = json.loads(SAMPLE_JSON)
+    paper["title"] = "풍압 예측 " + paper["title"]
+    data = json.dumps(paper, ensure_ascii=False).encode(encoding)
+    _by_key(at.file_uploader, "qc_file").set_value(("paper.json", data, "application/json"))
+    at.run()
+    _click(at, "qc_run")
+    assert not at.error, [e.value for e in at.error]
+    assert any(m.label == "Quality Score" for m in at.metric)
+
+
+def test_pasted_bom_text_is_accepted(at):
+    _by_key(at.text_area, "qc_text").input("﻿" + SAMPLE_JSON)
+    _click(at, "qc_run")
+    assert not at.error and any(m.label == "Quality Score" for m in at.metric)
+
+
+def test_docx_upload_is_a_clean_error(at):
+    _by_key(at.file_uploader, "qc_file").set_value(
+        ("paper.json", b"PK\x03\x04garbage", "application/json")
+    )
+    at.run()
+    assert not at.exception
+    assert any("not JSON" in e.value for e in at.error)
+
+
+def test_shared_sidebar_paper_is_used(at):
+    _by_key(at.sidebar.text_area, "shared_text").input(SAMPLE_JSON)
+    at.run()
+    _click(at, "qc_run")
+    assert any(m.label == "Quality Score" for m in at.metric)
+    assert not any("Provide paper_content" in w.value for w in at.warning)
+
+
+def test_uploaded_figures_reach_checks_and_export(at, monkeypatch):
+    figures = [(f"fig_{i}.png", PNG, "image/png") for i in range(2)]
+    _by_key(at.file_uploader, "fig_upload").set_value(figures)
+    at.run()
+    _by_key(at.text_area, "qc_text").input(SAMPLE_JSON)
+    _click(at, "qc_run")
+    assert "Figures: 2 (min: 6)" in _markdown(at)
+
+    import utils.word_generator as wg
+
+    seen = {}
+    real = wg.generate_word
+
+    def spy(paper, journal, figures=None, output_dir=None):
+        seen["figures"] = figures
+        return real(paper, journal, figures, output_dir=output_dir)
+
+    monkeypatch.setattr(wg, "generate_word", spy)
+    _by_key(at.text_area, "export_text").input(SAMPLE_JSON)
+    _click(at, "export_run")
+    assert [os.path.basename(p) for p in seen["figures"]] == ["fig_0.png", "fig_1.png"]
+    assert any("Generated" in s.value for s in at.success)
+
+
+def test_latex_export(at):
+    _by_key(at.text_area, "export_text").input(SAMPLE_JSON)
+    _by_key(at.radio, "export_fmt").set_value("LaTeX (.zip: .tex + .bib + figures)")
+    _click(at, "export_run")
+    assert any(s.value.startswith("Generated") and ".zip" in s.value for s in at.success)
+
+
+def test_references_validate_and_citations(at):
+    _by_key(at.text_area, "refs_text").input(SAMPLE_JSON)
+    _click(at, "refs_validate")
+    assert any(m.label == "References" for m in at.metric)
+    _click(at, "refs_cite")
+    assert any(m.label == "Citation check" for m in at.metric)
+
+
+def test_reference_verification_online_and_cached(at, monkeypatch):
+    import utils.reference_verifier as rv
+
+    calls = []
+
+    def fake_fetch(url):
+        calls.append(url)
+        return 404, None
+
+    monkeypatch.setattr(rv, "_default_fetch", fake_fetch)
+    _by_key(at.text_area, "refs_text").input(SAMPLE_JSON)
+    _click(at, "refs_verify_cache")
+    assert not calls and any("Offline mode" in c.value for c in at.caption)
+    _click(at, "refs_verify_online")
+    assert calls  # only the explicit online button goes to the network
+    assert any(m.label == "Verified" for m in at.metric)
+
+
+def test_analytics_uses_journal_abstract_limit(at):
+    _by_key(at.text_area, "an_text").input(SAMPLE_JSON)
+    _by_key(at.selectbox, "an_journal").set_value("aci_sj")
+    _click(at, "an_run")
+    metrics = {m.label: m.value for m in at.metric}
+    assert "Total words" in metrics and metrics["Abstract words"].endswith("/150")
+
+
+def test_revision_workflow(at):
+    comments = [
+        {"reviewer": "Reviewer 1", "comment": "Add refs.", "type": "major"},
+        {"reviewer": "Reviewer 2", "comment": "Fix typo.", "type": "minor"},
+    ]
+    _by_key(at.text_area, "rev_text").input(SAMPLE_JSON)
+    _by_key(at.text_area, "rev_comments").input(json.dumps(comments))
+    _click(at, "rev_create")
+    _by_key(at.text_area, "rev_resp_1").input("We added five references.")
+    at.run()
+    _click(at, "rev_letter")
+    letter = _by_key(at.text_area, "rev_out").value
+    assert "We added five references." in letter and "PENDING" in letter
+    assert any("not answered" in w.value for w in at.warning)
+
+
+def test_corrupt_run_does_not_blank_the_ui(tmp_path, monkeypatch):
+    monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(tmp_path))
+    bad = tmp_path / "run_bad"
+    bad.mkdir()
+    (bad / "pipeline_state.json").write_text(
+        json.dumps({"topic": "t", "journal_key": "jweia", "steps_completed": None}),
+        encoding="utf-8",
+    )
+    (tmp_path / "run_worse").mkdir()
+    (tmp_path / "run_worse" / "pipeline_state.json").write_text(
+        json.dumps({"topic": "t", "journal_key": "jweia", "steps_completed": 5}), encoding="utf-8"
+    )
+    app = AppTest.from_file(APP, default_timeout=60)
+    app.run()
+    assert not app.exception, app.exception
+    assert any("Skipped unreadable run" in w.value for w in app.warning)
+    assert "qc_run" in {b.key for b in app.button}
+
+
+def test_broken_custom_guideline_does_not_blank_the_ui(tmp_path, monkeypatch):
+    (tmp_path / "broken.json").write_text('{"journal_name": ', encoding="utf-8")
+    monkeypatch.setenv("PAPERFACTORY_GUIDELINES_DIR", str(tmp_path))
+    app = AppTest.from_file(APP, default_timeout=60)
+    app.run()
+    assert not app.exception, app.exception
+    assert any("broken" in w.value for w in app.warning)
+    assert len(_by_key(app.selectbox, "qc_journal").options) == 15
+
+
+def test_streamlit_config_limits_uploads_and_telemetry():
+    # Parsed by hand: tomllib only exists on Python 3.11+.
+    with open(os.path.join(ROOT, ".streamlit", "config.toml"), encoding="utf-8") as f:
+        settings = {}
+        section = ""
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if line.startswith("["):
+                section = line.strip("[]")
+            elif "=" in line:
+                name, value = (part.strip() for part in line.split("=", 1))
+                settings[f"{section}.{name}"] = value
+    assert 1 <= int(settings["server.maxUploadSize"]) <= 50
+    assert settings["browser.gatherUsageStats"] == "false"

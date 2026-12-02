@@ -138,7 +138,8 @@ pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 
 > Use an **editable** install (`-e`): the CLI and utilities read the bundled
 > `guidelines/` folder from the clone. Custom journal files can live elsewhere via
-> `PAPERFACTORY_GUIDELINES_DIR`.
+> `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
+> 15 bundled ones (a file with a bundled key overrides it).
 
 ### 2. Run
 
@@ -501,17 +502,30 @@ Includes: TPU, PEER NGA-West2, CESMD, NIST, DesignSafe, K-NET/KiK-net, COSMOS.
 ```python
 from pipeline import PaperPipeline
 
-# Start new pipeline
+# Start a new pipeline: the run is saved right away; keep its run_id
 pipeline = PaperPipeline("ML wind pressure prediction", "jweia")
+run_id = pipeline.state.run_id
 print(pipeline.show_status())
 
-# Complete steps with outputs
-pipeline.complete_step(references=[...])
+# Complete steps with their outputs (returns quality-gate warnings)
+warnings = pipeline.complete_step(references=[...], note="18 papers approved")
 pipeline.complete_step(research_design={...})
 
-# Resume from saved state
-pipeline = PaperPipeline.resume("outputs/papers/run_xxx/pipeline_state.json")
+# Later / in another session: resume this run by id (or by folder / state file)
+pipeline = PaperPipeline.resume(run_id=run_id)
 ```
+
+| Step | `complete_step()` / `update_outputs()` keywords | Quality gate (warnings; `strict=True` raises `StepGateError`) |
+|:-----|:-----|:-----|
+| `literature_review` | `references=[...]` | ≥ 15 references, ≥ 50 % from the last 5 years |
+| `research_design` | `research_design={"novelty", "figures", "tables", ...}` | novelty statement, ≥ 6 planned figures, ≥ 3 tables |
+| `code_execution` | `code_outputs={...}`, `figure_paths=[...]` | ≥ 6 figure files that exist |
+| `result_analysis` | `analysis_results={"comparisons", "limitations", ...}` | ≥ 3 comparisons, ≥ 3 limitations |
+| `paper_writing` | `paper_content={...}` | critical `check_paper()` checks |
+
+Only the fields passed are written (earlier outputs are kept), and a keyword that does not
+belong to the current step raises `ValueError` listing the allowed ones. `update_outputs()`
+saves outputs mid-step without completing it; `add_note()` annotates a step.
 
 Step back when results need rework (e.g. Step 4 → Step 3), list runs, or locate the latest one:
 
@@ -524,20 +538,36 @@ latest = find_state()       # path to the most recent pipeline_state.json
 ```
 
 Runs are stored under `outputs/papers/<run_id>/` (override with `PAPERFACTORY_RUNS_DIR`).
-State files are written atomically and journal keys are validated on creation.
+State files are written atomically and journal keys are validated on creation. A run's id is
+its folder name: a runs folder that is moved, synced or mounted elsewhere is resumed and saved
+in place. Unreadable state files are skipped by `list_runs()` with a warning.
 
 ## Command-Line Interface
 
 `pip install -e .` installs the `paperfactory` command (or run `python cli.py ...`).
-Every command exits non-zero on errors; `--strict` turns quality gates into exit codes for
-CI, and `--json` gives machine-readable output.
+Every command exits non-zero on errors (`Error: ...`, no traceback; `--debug` shows one);
+`--strict` turns quality gates into exit codes for CI, and `--json` gives machine-readable
+output. Output is UTF-8 even when piped on Windows code pages, and paper JSON may be UTF-8
+(with or without BOM), UTF-16 or CP949.
 
 ```bash
 paperfactory journals                                   # 15 supported journals
-paperfactory new -t "ML wind pressure prediction" -j jweia
-paperfactory status                                     # most recent run (or -r RUN_ID)
+paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
+paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
 paperfactory runs                                       # all saved runs
 
+# Record pipeline progress (only the current step's outputs are accepted)
+paperfactory step complete -r RUN_ID --references refs.json --note "approved: 18 papers"
+paperfactory step complete -r RUN_ID --design design.json
+paperfactory step complete -r RUN_ID --figures outputs/figures --code-outputs code.json
+paperfactory step complete -r RUN_ID --analysis analysis.json --strict
+paperfactory step save     -r RUN_ID --paper paper.json   # store without completing
+paperfactory step revert   -r RUN_ID --to code_execution --note "R² below target"
+paperfactory step note     -r RUN_ID "searching Scopus"
+
+# Paper commands take -p paper.json, or -r RUN_ID for the run's paper, figures and journal
+paperfactory check      -r RUN_ID --strict              # check the run's manuscript
+paperfactory export     -r RUN_ID --format docx         # writes into the run folder
 paperfactory check      -p paper.json -j jweia --strict # quality gate (exit 1 on FAIL)
 paperfactory review     -p paper.json -j jweia          # simulated peer review
 paperfactory checklist  -p paper.json -j jweia          # submission readiness
@@ -550,11 +580,18 @@ paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.js
 paperfactory cover-letter -p paper.json -j jweia -e "Prof. Kim" -o letter.txt
 
 paperfactory analytics  -p paper.json -v                # readability & balance
-paperfactory abstract   -p paper.json [-g]              # score or generate abstract
-paperfactory import-bib -b refs.bib -o refs.json
-paperfactory convert-refs -p paper.json -s apa
+paperfactory abstract   -p paper.json -j aci_sj [-g -o paper.json]  # journal word limit (-m overrides)
+paperfactory import-bib -b refs.bib -o refs.json [--into paper.json]
+paperfactory convert-refs -p paper.json -s apa [-o converted.json]
 paperfactory templates [-g ml_comparison -t "topic" -j jweia -o skeleton.json]
-paperfactory sources    -t "seismic damage of RC frames"
+paperfactory sources    -t "seismic damage of RC frames"   # or --field earthquake_engineering
+
+# After a revision decision: response to reviewers
+paperfactory revision init    -p paper.json -c comments.json      # → revision_record.json
+paperfactory revision status                                      # pending comments
+paperfactory revision address --id 1 --response "..." --changes "..."   (or --response-file)
+paperfactory revision letter  -o response.txt --strict            # exit 1 while comments are pending
+paperfactory revision diff    --old paper_v1.json --new paper_v2.json
 ```
 
 Journal keys are case-insensitive and accept aliases (`jcsr`, `cbm`, `ccc`, `aic`, …);
@@ -567,12 +604,18 @@ pip install -e ".[ui]"
 streamlit run app.py
 ```
 
-7 tabs: Pipeline (saved runs + data-source suggestions), Quality Check, AI Review,
-Data Sources, Submission (checklist + downloadable cover letter), Export (Word/PDF
-download) and Journals. Paper JSON can be pasted or uploaded.
+10 tabs: Pipeline (saved runs + data-source suggestions), Quality Check, AI Review,
+References (format/duplicates, in-text citation check, Crossref verification behind an
+explicit *online* button), Analytics (readability, section balance, abstract vs the journal
+limit), Data Sources, Submission (checklist + downloadable cover letter), Export (Word, PDF,
+or LaTeX as a .zip with .tex/.bib/figures), Revision (response-to-reviewers letter) and
+Journals. Paper JSON can be pasted or uploaded per tab, or once in the sidebar for every tab;
+figures are uploaded (or given as server paths) in the sidebar and used by the checks and the
+export. `.streamlit/config.toml` limits uploads to 25 MB per file and disables usage statistics.
 
-Docker: `docker build -t paperfactory . && docker run -p 8501:8501 paperfactory`
-(non-root user, health check on `/_stcore/health`).
+Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 paperfactory`
+(non-root user, health check on `/_stcore/health`). The UI has no login: publish the port on
+`127.0.0.1` as shown, not on all interfaces.
 
 ---
 
@@ -633,7 +676,7 @@ paperfactory/
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── app.py                  # Streamlit web UI (streamlit run app.py)
-├── cli.py                  # `paperfactory` command-line interface (21 commands)
+├── cli.py                  # `paperfactory` command-line interface (23 commands + step/revision actions)
 ├── pyproject.toml          # Packaging, ruff, pytest, coverage config
 ├── requirements.txt        # Runtime dependencies (requirements-dev.txt for dev tools)
 ├── Dockerfile              # Streamlit UI container
@@ -661,6 +704,9 @@ paperfactory/
 │   ├── paper_analytics.py  # Readability scores, vocabulary, section balance
 │   ├── abstract_generator.py # Auto-generate/improve abstracts
 │   ├── bibtex_import.py    # Import .bib files into paper_content
+│   ├── reference_verifier.py # Crossref verification of references
+│   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
+│   ├── paper_io.py         # Tolerant paper JSON reading (BOM, UTF-16, CP949)
 │   └── equation_utils.py   # Equation extraction, numbering, rendering
 ├── tests/                  # pytest suite: one file per module + CLI, web UI, guidelines,
 │   │                       # integration tests (see CI badge)
@@ -682,6 +728,8 @@ paperfactory/
 | `ModuleNotFoundError` | `pip install -e ".[ui]"` inside a virtual environment |
 | `Guideline not found for journal ...` | Run `paperfactory journals` for valid keys; the error suggests the closest match |
 | `No guideline files found` | Install from a clone with `pip install -e .`, or set `PAPERFACTORY_GUIDELINES_DIR` |
+| `Unknown output(s) for step ...` | `complete_step()` / `step complete` only accept the current step's outputs; the message lists them |
+| `Corrupt pipeline state: ...` | The run's `pipeline_state.json` was edited by hand; fix the named field (`runs` skips such runs) |
 | WebSearch not working | Allow web access when prompted. Requires Claude Max Plan. |
 
 ---

@@ -4,32 +4,52 @@
 Examples::
 
     paperfactory new --topic "..." --journal jweia
+    paperfactory step complete --run-id RUN_ID --references refs.json --note "approved"
     paperfactory status [--run-id RUN_ID]
     paperfactory runs
     paperfactory check --paper paper.json --journal jweia [--strict] [--json]
+    paperfactory check --run-id RUN_ID              # paper, figures and journal of a run
     paperfactory export --paper paper.json --journal jweia --format docx latex pdf
+    paperfactory revision init --paper paper.json --comments comments.json
     paperfactory journals [--json]
 
 Every command exits with status 0 on success, 1 on a user/input error and,
 with ``--strict``, 1 when a quality gate fails — so the CLI is safe to use in
-scripts and CI.
+scripts and CI.  Output is always UTF-8, also when piped on Windows code pages.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from pipeline.orchestrator import PaperPipeline, find_state, list_runs  # noqa: E402
+from pipeline.orchestrator import (  # noqa: E402
+    STEP_OUTPUTS,
+    WORK_STEPS,
+    PaperPipeline,
+    StepGateError,
+    find_state,
+    get_runs_dir,
+    list_runs,
+)
 from utils.guidelines import (  # noqa: E402
+    GuidelineError,
     UnknownJournalError,
     list_journals,
     load_guideline,
     resolve_journal_key,
+)
+from utils.paper_io import (  # noqa: E402
+    PaperFileError,
+    load_paper_json,
+    read_json_file,
+    write_json_file,
 )
 
 __version__ = "1.1.0"
@@ -37,12 +57,31 @@ __version__ = "1.1.0"
 EXIT_OK = 0
 EXIT_ERROR = 1
 
+#: File types collected when a directory is passed to ``--figures``.
+FIGURE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".eps", ".pdf", ".svg")
+
 
 class CLIError(Exception):
     """A user-facing error: printed to stderr without a traceback."""
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
+
+
+def _configure_stdio() -> None:
+    """Make stdout/stderr UTF-8 so Korean/Greek text never crashes a cp949/cp1252 pipe."""
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if encoding in ("utf8", "utf_8") or not isinstance(stream, io.TextIOWrapper):
+            continue
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError, io.UnsupportedOperation):  # detached / closed stream
+            pass
+
+
+def _warn(message: str) -> None:
+    print(f"Warning: {message}", file=sys.stderr)
 
 
 def _print_json(data) -> None:
@@ -56,97 +95,191 @@ def _journal(key: str) -> str:
         raise CLIError(str(e)) from None
 
 
-def _load_paper(path: str) -> dict:
-    """Load paper_content from a JSON file, raising CLIError on any problem."""
-    if not os.path.exists(path):
+def _read_json(path: str, what: str = "JSON file"):
+    """Read any JSON value from *path* (UTF-8/BOM/UTF-16/CP949), raising CLIError."""
+    if not os.path.isfile(path):
         raise CLIError(f"File not found: {path}")
     try:
-        with open(path, encoding="utf-8") as f:
-            paper = json.load(f)
-    except json.JSONDecodeError as e:
-        raise CLIError(f"Invalid JSON in {path}: {e}") from None
-    if not isinstance(paper, dict):
-        raise CLIError(f"{path} must contain a JSON object (paper_content dict)")
+        value, encoding = read_json_file(path)
+    except PaperFileError as e:
+        raise CLIError(str(e)) from None
+    if encoding not in ("utf-8", "text"):
+        _warn(f"{path} was decoded as {encoding.upper()}; save it as UTF-8 to avoid surprises")
+    return value
+
+
+def _load_paper(path: str) -> dict:
+    """Load paper_content from a JSON file, raising CLIError on any problem."""
+    if not os.path.isfile(path):
+        raise CLIError(f"File not found: {path}")
+    try:
+        paper, encoding = load_paper_json(path)
+    except PaperFileError as e:
+        raise CLIError(str(e)) from None
+    if encoding not in ("utf-8", "text"):
+        _warn(f"{path} was decoded as {encoding.upper()}; save it as UTF-8 to avoid surprises")
     return paper
 
 
 def _write_text(path: str, text: str) -> None:
-    directory = os.path.dirname(os.path.abspath(path))
-    os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+    try:
+        directory = os.path.dirname(os.path.abspath(path))
+        os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    except OSError as e:
+        raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _split_figures(value: str | None) -> list | None:
+def _write_json(path: str, value) -> None:
+    try:
+        write_json_file(path, value)
+    except OSError as e:
+        raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
+
+
+def _figure_list(value: str | None, warn_missing: bool = True) -> list | None:
+    """Comma-separated figure paths; a directory expands to the image files inside it."""
     if not value:
         return None
-    figures = [p.strip() for p in value.split(",") if p.strip()]
+    figures = []
+    for item in (p.strip() for p in value.split(",")):
+        if not item:
+            continue
+        if os.path.isdir(item):
+            figures += sorted(
+                os.path.join(item, f)
+                for f in os.listdir(item)
+                if f.lower().endswith(FIGURE_EXTENSIONS)
+            )
+        else:
+            figures.append(item)
     missing = [p for p in figures if not os.path.exists(p)]
-    if missing:
-        print(f"Warning: figure file(s) not found: {', '.join(missing)}", file=sys.stderr)
+    if missing and warn_missing:
+        _warn(f"figure file(s) not found: {', '.join(missing)}")
     return figures
 
 
 def _references(paper: dict) -> list:
-    refs = paper.get("references", [])
+    refs = paper.get("references")
+    if refs is None:
+        return []
     if isinstance(refs, str):
-        refs = [r for r in refs.splitlines() if r.strip()]
-    return list(refs)
-
-
-# ── Pipeline commands ────────────────────────────────────────────────────────
-
-
-def cmd_new(args) -> int:
-    """Start a new paper generation pipeline."""
-    try:
-        pipeline = PaperPipeline(args.topic, args.journal)
-    except ValueError as e:
-        raise CLIError(str(e)) from None
-    path = pipeline.state.save()
-    print(pipeline.show_status())
-    print(f"\nPipeline created: {pipeline.state.run_id}")
-    print(f"State saved to: {path}")
-    print("\nNext: Open Claude Code and provide the topic to start Step 1 (Literature Review).")
-    return EXIT_OK
+        return [r for r in refs.splitlines() if r.strip()]
+    if isinstance(refs, (list, tuple)):
+        return list(refs)
+    raise CLIError(f"'references' must be a list of strings, got {type(refs).__name__}")
 
 
 def _resume(run_id: str | None) -> PaperPipeline:
     state_path = find_state(run_id)
     if not state_path:
         if run_id:
-            raise CLIError(f"Pipeline not found: {run_id}")
+            raise CLIError(f"Pipeline not found: {run_id} (runs folder: {get_runs_dir()})")
         raise CLIError("No pipeline found. Use 'paperfactory new' to create one.")
     try:
         return PaperPipeline.resume(state_path)
-    except (ValueError, KeyError, json.JSONDecodeError) as e:
-        raise CLIError(f"Corrupt pipeline state {state_path}: {e}") from None
+    except (ValueError, TypeError, AttributeError, KeyError) as e:
+        detail = str(e) if state_path in str(e) else f"{state_path}: {e}"
+        raise CLIError(f"Corrupt pipeline state: {detail}") from None
+
+
+def _paper_context(args, journal_required: bool = True):
+    """Resolve ``(paper, journal, figures, pipeline)`` from ``-p`` or ``-r``.
+
+    With ``--run-id`` the run's stored ``paper_content`` is used, its journal is
+    the default for ``--journal`` and its ``figure_paths`` the default for
+    ``--figures``.
+    """
+    pipeline = None
+    if getattr(args, "run_id", None):
+        pipeline = _resume(args.run_id)
+        paper = pipeline.state.paper_content
+        if not paper:
+            raise CLIError(
+                f"Run {pipeline.state.run_id} has no paper_content yet. Store it with "
+                f"'paperfactory step save -r {pipeline.state.run_id} --paper paper.json' "
+                "or pass --paper."
+            )
+    else:
+        paper = _load_paper(args.paper)
+    journal = None
+    if getattr(args, "journal", None):
+        journal = _journal(args.journal)
+    elif pipeline is not None:
+        journal = pipeline.state.journal_key
+    elif journal_required:
+        raise CLIError("--journal/-j is required (or use --run-id to take the run's journal)")
+    figures = _figure_list(getattr(args, "figures", None))
+    if figures is None and pipeline is not None and pipeline.state.figure_paths:
+        figures = [str(p) for p in pipeline.state.figure_paths]
+    return paper, journal, figures, pipeline
+
+
+# ── Pipeline commands ────────────────────────────────────────────────────────
+
+
+def cmd_new(args) -> int:
+    """Start a new paper generation pipeline (saved immediately)."""
+    try:
+        pipeline = PaperPipeline(args.topic, args.journal)
+    except ValueError as e:
+        raise CLIError(str(e)) from None
+    run_id = pipeline.state.run_id
+    if args.json:
+        _print_json(pipeline.state.to_dict() | {"state_path": pipeline.state.state_path})
+        return EXIT_OK
+    print(pipeline.show_status())
+    print(f"\nPipeline created: {run_id}")
+    print(f"State saved to: {pipeline.state.state_path}")
+    print(
+        "\nNext: run Step 1 (Literature Review) in Claude Code, then record it with\n"
+        f"  paperfactory step complete -r {run_id} --references refs.json --note '...'"
+    )
+    return EXIT_OK
+
+
+def _gate_lines(pipeline: PaperPipeline) -> list[str]:
+    if pipeline.is_complete:
+        return []
+    return pipeline.check_step()
 
 
 def cmd_status(args) -> int:
     """Show pipeline status."""
     pipeline = _resume(args.run_id)
+    gate = _gate_lines(pipeline)
     if args.json:
-        _print_json(pipeline.state.to_dict() | {"progress": pipeline.progress})
-    else:
-        print(pipeline.show_status())
+        _print_json(
+            pipeline.state.to_dict() | {"progress": pipeline.progress, "gate_warnings": gate}
+        )
+        return EXIT_OK
+    print(pipeline.show_status())
+    if gate:
+        print(f"\nQuality gate for {pipeline.state.current_step.value}:")
+        for warning in gate:
+            print(f"  - {warning}")
     return EXIT_OK
 
 
 def cmd_resume(args) -> int:
-    """Resume a pipeline."""
+    """Resume a pipeline (default: the most recent run)."""
     pipeline = _resume(args.run_id)
     print(pipeline.show_status())
     if pipeline.is_complete:
         print("\nPipeline is complete.")
     else:
         print(f"\nTo continue, open Claude Code and work on: {pipeline.current_step_description}")
+        print(f"Record the step with: paperfactory step complete -r {pipeline.state.run_id} ...")
     return EXIT_OK
 
 
 def cmd_runs(args) -> int:
-    """List saved pipeline runs."""
-    runs = list_runs()
+    """List saved pipeline runs (unreadable runs are skipped with a warning)."""
+    skipped = []
+    runs = list_runs(skipped=skipped)
+    for item in skipped:
+        _warn(f"skipped unreadable run {item['path']}: {item['error']}")
     if args.json:
         _print_json(runs)
         return EXIT_OK
@@ -161,6 +294,135 @@ def cmd_runs(args) -> int:
     return EXIT_OK
 
 
+def _load_references_file(path: str) -> list:
+    """References from JSON (list or {"references": [...]}), .bib, or text (one per line)."""
+    if path.lower().endswith(".bib"):
+        from utils.bibtex_import import import_bib
+
+        if not os.path.isfile(path):
+            raise CLIError(f"File not found: {path}")
+        return import_bib(path)
+    if path.lower().endswith(".json"):
+        value = _read_json(path)
+        if isinstance(value, dict):
+            value = value.get("references")
+        if not isinstance(value, list):
+            raise CLIError(f"{path} must hold a JSON list of references or a 'references' list")
+        return value
+    if not os.path.isfile(path):
+        raise CLIError(f"File not found: {path}")
+    with open(path, "rb") as f:
+        data = f.read()
+    from utils.paper_io import decode_json_bytes
+
+    try:
+        text, _ = decode_json_bytes(data, path)
+    except PaperFileError as e:
+        raise CLIError(str(e)) from None
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def _json_object(path: str, what: str) -> dict:
+    value = _read_json(path)
+    if not isinstance(value, dict):
+        raise CLIError(f"{path} must contain a JSON object ({what})")
+    return value
+
+
+def _step_outputs(args) -> dict:
+    """Collect step outputs from the ``step complete/save`` options."""
+    outputs = {}
+    if args.outputs:
+        outputs.update(_json_object(args.outputs, 'step outputs, e.g. {"references": [...]}'))
+    if args.references:
+        outputs["references"] = _load_references_file(args.references)
+    if args.design:
+        outputs["research_design"] = _json_object(args.design, "research_design")
+    if args.code_outputs:
+        outputs["code_outputs"] = _json_object(args.code_outputs, "code_outputs")
+    if args.figures:
+        outputs["figure_paths"] = _figure_list(args.figures, warn_missing=False)
+    if args.analysis:
+        outputs["analysis_results"] = _json_object(args.analysis, "analysis_results")
+    if args.paper:
+        outputs["paper_content"] = _load_paper(args.paper)
+    return outputs
+
+
+def cmd_step_complete(args) -> int:
+    """Store the current step's outputs, mark it complete and advance."""
+    pipeline = _resume(args.run_id)
+    step = pipeline.state.current_step.value
+    outputs = _step_outputs(args)
+    try:
+        gate = pipeline.complete_step(note=args.note, strict=args.strict, **outputs)
+    except StepGateError as e:
+        lines = "\n".join(f"  - {w}" for w in e.warnings)
+        raise CLIError(f"Step '{step}' was NOT completed (--strict):\n{lines}") from None
+    except (ValueError, TypeError, RuntimeError) as e:
+        raise CLIError(str(e)) from None
+    if args.json:
+        _print_json(
+            {
+                "run_id": pipeline.state.run_id,
+                "completed": step,
+                "current_step": pipeline.state.current_step.value,
+                "progress": pipeline.progress,
+                "gate_warnings": gate,
+                "state_path": pipeline.state.state_path,
+            }
+        )
+        return EXIT_OK
+    print(f"Completed: {step} ({pipeline.state.run_id})")
+    for warning in gate:
+        _warn(f"quality gate: {warning}")
+    nxt = pipeline.state.current_step.value
+    print(f"Current step: {nxt}  ({pipeline.progress:.0%} done)")
+    return EXIT_OK
+
+
+def cmd_step_save(args) -> int:
+    """Store outputs for the current step without completing it."""
+    pipeline = _resume(args.run_id)
+    outputs = _step_outputs(args)
+    if not outputs and not args.note:
+        raise CLIError("Nothing to save: pass outputs (e.g. --references, --paper) or --note")
+    try:
+        if outputs:
+            pipeline.update_outputs(**outputs)
+        if args.note:
+            pipeline.add_note(args.note)
+    except (ValueError, TypeError, RuntimeError) as e:
+        raise CLIError(str(e)) from None
+    saved = ", ".join(sorted(outputs)) or "note"
+    print(f"Saved {saved} for step {pipeline.state.current_step.value} ({pipeline.state.run_id})")
+    return EXIT_OK
+
+
+def cmd_step_revert(args) -> int:
+    """Return to an earlier step, discarding its outputs and those of later steps."""
+    pipeline = _resume(args.run_id)
+    try:
+        pipeline.revert_to(args.to, note=args.note)
+    except ValueError as e:
+        raise CLIError(str(e)) from None
+    print(f"Reverted {pipeline.state.run_id} to: {pipeline.state.current_step.value}")
+    print(f"Progress: {pipeline.progress:.0%}")
+    return EXIT_OK
+
+
+def cmd_step_note(args) -> int:
+    """Attach a note to a step without changing the step."""
+    pipeline = _resume(args.run_id)
+    try:
+        pipeline.add_note(args.text, step=args.step)
+    except ValueError as e:
+        raise CLIError(str(e)) from None
+    step = args.step or pipeline.state.current_step.value
+    print(f"Note saved for {step} ({pipeline.state.run_id})")
+    return EXIT_OK
+
+
 # ── Paper commands ───────────────────────────────────────────────────────────
 
 
@@ -168,13 +430,8 @@ def cmd_check(args) -> int:
     """Run quality check on a paper."""
     from utils.quality_checker import check_paper
 
-    paper = _load_paper(args.paper)
-    result = check_paper(
-        paper,
-        _journal(args.journal),
-        figures=_split_figures(args.figures),
-        verify_references=args.verify_refs,
-    )
+    paper, journal, figures, _ = _paper_context(args)
+    result = check_paper(paper, journal, figures=figures, verify_references=args.verify_refs)
     if args.json:
         _print_json(result)
     else:
@@ -186,23 +443,22 @@ def cmd_review(args) -> int:
     """Run AI reviewer simulation."""
     from utils.ai_reviewer import review_paper
 
-    paper = _load_paper(args.paper)
-    result = review_paper(paper, _journal(args.journal), figures=_split_figures(args.figures))
+    paper, journal, figures, _ = _paper_context(args)
+    result = review_paper(paper, journal, figures=figures)
     if args.json:
         _print_json(result)
     else:
         print(result["summary"])
-    return EXIT_OK
+    major = not str(result.get("decision", "")).lower().startswith(("accept", "minor"))
+    return EXIT_ERROR if args.strict and major else EXIT_OK
 
 
 def cmd_checklist(args) -> int:
     """Run the journal-specific submission checklist."""
     from utils.submission_utils import submission_checklist
 
-    paper = _load_paper(args.paper)
-    result = submission_checklist(
-        paper, _journal(args.journal), figures=_split_figures(args.figures)
-    )
+    paper, journal, figures, _ = _paper_context(args)
+    result = submission_checklist(paper, journal, figures=figures)
     if args.json:
         _print_json(result)
     else:
@@ -218,36 +474,39 @@ def cmd_cover_letter(args) -> int:
     """Generate a cover letter."""
     from utils.submission_utils import generate_cover_letter
 
-    paper = _load_paper(args.paper)
-    letter = generate_cover_letter(paper, _journal(args.journal), editor_name=args.editor)
-    print(letter)
+    paper, journal, _, _ = _paper_context(args)
+    letter = generate_cover_letter(paper, journal, editor_name=args.editor)
     if args.output:
         _write_text(args.output, letter)
+    if args.json:
+        _print_json({"letter": letter, "path": args.output})
+        return EXIT_OK
+    print(letter)
+    if args.output:
         print(f"\nSaved to: {args.output}")
     return EXIT_OK
 
 
 def cmd_export(args) -> int:
     """Export a paper to Word, LaTeX and/or PDF."""
-    paper = _load_paper(args.paper)
-    journal = _journal(args.journal)
-    figures = _split_figures(args.figures)
+    paper, journal, figures, pipeline = _paper_context(args)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
     outputs = {}
     for fmt in dict.fromkeys(args.format):  # de-duplicate, keep order
         try:
             if fmt == "docx":
                 from utils.word_generator import generate_word
 
-                outputs["docx"] = generate_word(paper, journal, figures, output_dir=args.output_dir)
+                outputs["docx"] = generate_word(paper, journal, figures, output_dir=output_dir)
             elif fmt == "latex":
                 from utils.latex_generator import generate_latex
 
-                tex, bib = generate_latex(paper, journal, figures, output_dir=args.output_dir)
+                tex, bib = generate_latex(paper, journal, figures, output_dir=output_dir)
                 outputs["tex"], outputs["bib"] = tex, bib
             elif fmt == "pdf":
                 from utils.pdf_generator import generate_pdf
 
-                outputs["pdf"] = generate_pdf(paper, journal, figures, output_dir=args.output_dir)
+                outputs["pdf"] = generate_pdf(paper, journal, figures, output_dir=output_dir)
         except (KeyError, TypeError, ValueError, OSError) as e:
             raise CLIError(f"{fmt} export failed: {type(e).__name__}: {e}") from None
     if args.json:
@@ -262,16 +521,18 @@ def cmd_reformat(args) -> int:
     """Reformat a paper for a different journal (e.g. after rejection)."""
     from utils.submission_utils import reformat_paper
 
-    paper = _load_paper(args.paper)
-    new_paper = reformat_paper(paper, _journal(args.from_journal), _journal(args.to_journal))
-    text = json.dumps(new_paper, indent=2, ensure_ascii=False)
+    paper, journal, _, _ = _paper_context(args, journal_required=False)
+    source = _journal(args.from_journal) if args.from_journal else journal
+    if not source:
+        raise CLIError("--from is required (or use --run-id to take the run's journal)")
+    new_paper = reformat_paper(paper, source, _journal(args.to_journal))
     if args.output:
-        _write_text(args.output, text)
+        _write_json(args.output, new_paper)
         print(f"Reformatted paper saved to: {args.output}")
     else:
-        print(text)
+        print(json.dumps(new_paper, indent=2, ensure_ascii=False))
     for warning in new_paper.get("_warnings", []):
-        print(f"Warning: {warning}", file=sys.stderr)
+        _warn(warning)
     return EXIT_OK
 
 
@@ -279,9 +540,9 @@ def cmd_validate_refs(args) -> int:
     """Validate references against a journal's reference rules."""
     from utils.reference_utils import check_duplicates, validate_references
 
-    paper = _load_paper(args.paper)
+    paper, journal, _, _ = _paper_context(args)
     refs = _references(paper)
-    issues = validate_references(refs, load_guideline(_journal(args.journal)))
+    issues = validate_references(refs, load_guideline(journal))
     duplicates = check_duplicates(refs)
     if args.json:
         _print_json({"count": len(refs), "issues": issues, "duplicates": duplicates})
@@ -313,7 +574,7 @@ def cmd_verify_refs(args) -> int:
     """Check every reference against Crossref (DOI exists, title/author/year match)."""
     from utils.reference_verifier import verify_references
 
-    paper = _load_paper(args.paper)
+    paper, _, _, _ = _paper_context(args, journal_required=False)
     refs = _references(paper)
     if not refs:
         raise CLIError("The paper has no references to verify.")
@@ -345,8 +606,8 @@ def cmd_check_citations(args) -> int:
     """Check in-text citations against the reference list and figure/table numbering."""
     from utils.citation_check import check_citations
 
-    paper = _load_paper(args.paper)
-    result = check_citations(paper, _journal(args.journal), figures=_split_figures(args.figures))
+    paper, journal, figures, _ = _paper_context(args)
+    result = check_citations(paper, journal, figures=figures)
     if args.json:
         _print_json(result)
     else:
@@ -389,7 +650,7 @@ def cmd_analytics(args) -> int:
     """Analyze paper readability and statistics."""
     from utils.paper_analytics import analyze_paper
 
-    paper = _load_paper(args.paper)
+    paper, _, _, _ = _paper_context(args, journal_required=False)
     result = analyze_paper(paper)
     if args.json:
         _print_json(result)
@@ -406,22 +667,56 @@ def cmd_analytics(args) -> int:
     return EXIT_OK
 
 
+DEFAULT_ABSTRACT_WORDS = 250
+
+
+def _abstract_limit(args, journal: str | None) -> tuple[int, str]:
+    """``(max_words, source)``: explicit -m, else the journal's limit, else 250."""
+    if args.max_words:
+        return args.max_words, "--max-words"
+    if journal:
+        limit = (load_guideline(journal).get("manuscript_structure") or {}).get(
+            "abstract_word_limit"
+        )
+        if isinstance(limit, int) and limit > 0:
+            return limit, f"{journal} limit"
+    return DEFAULT_ABSTRACT_WORDS, "default"
+
+
 def cmd_abstract(args) -> int:
-    """Generate or improve abstract."""
+    """Generate or improve abstract (word limit from -j/--journal unless -m is given)."""
     from utils.abstract_generator import generate_abstract, improve_abstract
 
-    paper = _load_paper(args.paper)
+    paper, journal, _, _ = _paper_context(args, journal_required=False)
+    max_words, limit_source = _abstract_limit(args, journal)
     if args.generate:
-        abstract = generate_abstract(paper, max_words=args.max_words)
-        print("Generated abstract:")
+        abstract = generate_abstract(paper, max_words=max_words)
+        if args.output:
+            _write_json(args.output, {**paper, "abstract": abstract})
+        if args.json:
+            _print_json(
+                {
+                    "abstract": abstract,
+                    "word_count": len(abstract.split()),
+                    "max_words": max_words,
+                    "path": args.output,
+                }
+            )
+            return EXIT_OK
+        print(f"Generated abstract (max {max_words} words, {limit_source}):")
         print(abstract)
+        if args.output:
+            print(f"\nPaper with the new abstract saved to: {args.output}")
         return EXIT_OK
     existing = paper.get("abstract", "")
     if not existing:
         raise CLIError("No abstract found. Use --generate to create one.")
-    result = improve_abstract(existing, paper, max_words=args.max_words)
+    result = improve_abstract(existing, paper, max_words=max_words)
+    if args.json:
+        _print_json(result | {"max_words": max_words})
+        return EXIT_OK
     print(f"Abstract score: {result['score']}/100")
-    print(f"Word count: {result['word_count']}")
+    print(f"Word count: {result['word_count']} (limit: {max_words}, {limit_source})")
     if result["suggestions"]:
         print("\nSuggestions:")
         for s in result["suggestions"]:
@@ -433,15 +728,25 @@ def cmd_import_bib(args) -> int:
     """Import references from BibTeX file."""
     from utils.bibtex_import import import_bib
 
-    if not os.path.exists(args.bib):
+    if not os.path.isfile(args.bib):
         raise CLIError(f"File not found: {args.bib}")
     refs = import_bib(args.bib)
+    if args.output:
+        _write_json(args.output, {"references": refs})
+    if args.into:
+        paper = _load_paper(args.into)
+        paper["references"] = refs
+        _write_json(args.into, paper)
+    if args.json:
+        _print_json(refs)
+        return EXIT_OK
     print(f"Imported {len(refs)} references:")
     for ref in refs:
         print(f"  {ref}")
     if args.output:
-        _write_text(args.output, json.dumps({"references": refs}, indent=2, ensure_ascii=False))
         print(f"\nSaved to: {args.output}")
+    if args.into:
+        print(f"References written into: {args.into}")
     return EXIT_OK
 
 
@@ -449,9 +754,17 @@ def cmd_convert_refs(args) -> int:
     """Convert reference citation style."""
     from utils.citation_converter import convert_style
 
-    paper = _load_paper(args.paper)
-    for ref in convert_style(_references(paper), args.style):
+    paper, _, _, _ = _paper_context(args, journal_required=False)
+    converted = convert_style(_references(paper), args.style)
+    if args.output:
+        _write_json(args.output, {**paper, "references": converted})
+    if args.json:
+        _print_json(converted)
+        return EXIT_OK
+    for ref in converted:
         print(ref)
+    if args.output:
+        print(f"\nPaper with converted references saved to: {args.output}", file=sys.stderr)
     return EXIT_OK
 
 
@@ -467,12 +780,13 @@ def cmd_templates(args) -> int:
             )
         journal = _journal(args.journal) if args.journal else ""
         skeleton = generate_skeleton(args.generate, topic=args.topic or "", journal_key=journal)
-        text = json.dumps(skeleton, indent=2, ensure_ascii=False)
         if args.output:
-            _write_text(args.output, text)
+            _write_json(args.output, skeleton)
             print(f"Skeleton saved to: {args.output}")
         else:
-            print(text)
+            print(json.dumps(skeleton, indent=2, ensure_ascii=False))
+    elif args.json:
+        _print_json(list_templates())
     else:
         print("Available templates:")
         for t in list_templates():
@@ -481,14 +795,140 @@ def cmd_templates(args) -> int:
     return EXIT_OK
 
 
+# ── Revision (response to reviewers) ─────────────────────────────────────────
+
+
+def _load_record(path: str) -> dict:
+    record = _read_json(path)
+    if not isinstance(record, dict) or not isinstance(record.get("comments"), list):
+        raise CLIError(f"{path} is not a revision record (create one with 'revision init')")
+    return record
+
+
+def _load_comments(path: str) -> list:
+    value = _read_json(path)
+    if isinstance(value, dict):
+        value = value.get("comments", value.get("reviewer_comments"))
+    if not isinstance(value, list) or not all(isinstance(c, dict) for c in value):
+        raise CLIError(
+            f"{path} must hold a JSON list of comments like "
+            '[{"reviewer": "Reviewer 1", "comment": "...", "section": "...", "type": "major"}]'
+        )
+    missing = [i for i, c in enumerate(value, 1) if not str(c.get("comment") or "").strip()]
+    if missing:
+        raise CLIError(f"Comment(s) without text in {path}: #{', #'.join(map(str, missing))}")
+    return value
+
+
+def _text_option(text: str | None, path: str | None, name: str) -> str:
+    if path:
+        if not os.path.isfile(path):
+            raise CLIError(f"File not found: {path}")
+        with open(path, encoding="utf-8-sig") as f:
+            return f.read().strip()
+    if text is None:
+        raise CLIError(f"--{name} or --{name}-file is required")
+    return text
+
+
+def cmd_revision_init(args) -> int:
+    """Create a revision record from reviewer comments."""
+    from utils.revision_tracker import create_revision
+
+    paper, _, _, _ = _paper_context(args, journal_required=False)
+    if os.path.exists(args.record) and not args.force:
+        raise CLIError(f"{args.record} already exists (use --force to overwrite it)")
+    record = create_revision(paper, _load_comments(args.comments))
+    _write_json(args.record, record)
+    s = record["summary"]
+    print(f"Revision record: {args.record} ({s['total']} comments: {s['major']} major, ", end="")
+    print(f"{s['minor']} minor)")
+    print("Next: paperfactory revision address --record ... --id N --response ... --changes ...")
+    return EXIT_OK
+
+
+def cmd_revision_status(args) -> int:
+    """Show which reviewer comments are still pending."""
+    record = _load_record(args.record)
+    if args.json:
+        _print_json(record)
+        return EXIT_OK
+    s = record.get("summary", {})
+    print(f"Manuscript: {record.get('original_title', '')}")
+    print(f"Addressed: {s.get('addressed', 0)}/{s.get('total', len(record['comments']))}")
+    for c in record["comments"]:
+        mark = "done" if c.get("status") == "addressed" else "TODO"
+        text = str(c.get("comment", "")).replace("\n", " ")
+        print(f"  [{mark}] #{c.get('id')} {c.get('reviewer')} ({c.get('type')}): {text[:80]}")
+    return EXIT_OK
+
+
+def cmd_revision_address(args) -> int:
+    """Record the response to one reviewer comment."""
+    from utils.revision_tracker import address_comment
+
+    record = _load_record(args.record)
+    response = _text_option(args.response, args.response_file, "response")
+    changes = _text_option(args.changes, args.changes_file, "changes")
+    try:
+        address_comment(record, args.id, response, changes)
+    except KeyError as e:
+        raise CLIError(str(e.args[0] if e.args else e)) from None
+    _write_json(args.record, record)
+    s = record["summary"]
+    print(f"Comment #{args.id} addressed ({s['addressed']}/{s['total']}).")
+    return EXIT_OK
+
+
+def cmd_revision_letter(args) -> int:
+    """Write the point-by-point response-to-reviewers letter."""
+    from utils.revision_tracker import generate_response_letter
+
+    record = _load_record(args.record)
+    letter = generate_response_letter(record)
+    if args.output:
+        _write_text(args.output, letter)
+        print(f"Response letter saved to: {args.output}")
+    else:
+        print(letter)
+    pending = [c.get("id") for c in record["comments"] if c.get("status") != "addressed"]
+    if pending:
+        _warn(f"{len(pending)} comment(s) not addressed yet: #{', #'.join(map(str, pending))}")
+    return EXIT_ERROR if args.strict and pending else EXIT_OK
+
+
+def cmd_revision_diff(args) -> int:
+    """Compare the original and revised paper_content (word-level)."""
+    from utils.revision_tracker import track_changes
+
+    result = track_changes(_load_paper(args.old), _load_paper(args.new))
+    if args.json:
+        _print_json(result)
+        return EXIT_OK
+    print(f"Added words:   {result['added_words']}")
+    print(f"Removed words: {result['removed_words']}")
+    print(f"Net change:    {result['net_change']:+d}")
+    print(f"Similarity:    {result['similarity']:.1%}")
+    if result["sections_changed"]:
+        print("Sections changed: " + "; ".join(result["sections_changed"]))
+    return EXIT_OK
+
+
 # ── Reference commands ───────────────────────────────────────────────────────
 
 
 def cmd_sources(args) -> int:
-    """Suggest data sources for a topic."""
-    from utils.data_sources import suggest_sources
+    """Suggest data sources for a topic, or list the sources of a field."""
+    from utils.data_sources import list_sources, suggest_sources
 
-    sources = suggest_sources(args.topic)
+    if args.topic:
+        sources = suggest_sources(args.topic)
+        if args.field:
+            sources = [s for s in sources if args.field in s.get("fields", [])]
+    elif args.field:
+        sources = list_sources(args.field)
+    else:
+        raise CLIError("Give --topic and/or --field")
     if args.json:
         _print_json(sources)
         return EXIT_OK
@@ -496,7 +936,8 @@ def cmd_sources(args) -> int:
         print("No matching data sources found.")
         return EXIT_OK
     for s in sources:
-        print(f"\n[{s.get('key', '?')}] {s['name']} (relevance: {s['relevance_score']})")
+        score = f" (relevance: {s['relevance_score']})" if "relevance_score" in s else ""
+        print(f"\n[{s.get('key', '?')}] {s['name']}{score}")
         print(f"  URL: {s['url']}")
         print(f"  Access: {s['access']}")
         desc = s["description"]
@@ -506,7 +947,10 @@ def cmd_sources(args) -> int:
 
 def cmd_journals(args) -> int:
     """List supported journals."""
-    journals = list_journals()
+    skipped = []
+    journals = list_journals(skipped=skipped)
+    for item in skipped:
+        _warn(f"skipped journal '{item['key']}': {item['error']}")
     if args.json:
         _print_json(journals)
         return EXIT_OK
@@ -518,41 +962,115 @@ def cmd_journals(args) -> int:
 # ── Parser ───────────────────────────────────────────────────────────────────
 
 
+def _add_step_output_options(p) -> None:
+    g = p.add_argument_group("step outputs (only those of the current step are accepted)")
+    g.add_argument("--outputs", help='JSON object of outputs, e.g. {"references": [...]}')
+    g.add_argument(
+        "--references", help="Step 1: references (.json list, paper JSON, .bib or text file)"
+    )
+    g.add_argument("--design", help="Step 2: research_design JSON object")
+    g.add_argument("--code-outputs", help="Step 3: code_outputs JSON object")
+    g.add_argument(
+        "--figures", "-f", help="Step 3: figure_paths (comma-separated files or a folder)"
+    )
+    g.add_argument("--analysis", help="Step 4: analysis_results JSON object")
+    g.add_argument("--paper", "-p", help="Step 5: paper_content JSON file")
+    p.add_argument("--note", "-n", help="Note for this step (e.g. the user's approval)")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="paperfactory",
         description="PaperFactory — AI Research Paper Agent for Civil Engineering",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--debug", action="store_true", help="Show tracebacks for unexpected errors"
+    )
     sub = parser.add_subparsers(dest="command", metavar="<command>")
 
-    def add(name, func, help_text, paper=False, journal=False, json_flag=False):
-        p = sub.add_parser(name, help=help_text, description=help_text)
+    def add(name, func, help_text, paper=False, journal=False, json_flag=False, parent=sub):
+        p = parent.add_parser(name, help=help_text, description=help_text)
         if paper:
-            p.add_argument("--paper", "-p", required=True, help="paper_content JSON file")
+            src = p.add_mutually_exclusive_group(required=True)
+            src.add_argument("--paper", "-p", help="paper_content JSON file")
+            src.add_argument(
+                "--run-id",
+                "-r",
+                help="Use the paper_content, figures and journal stored in this pipeline run",
+            )
         if journal:
-            p.add_argument("--journal", "-j", required=True, help="Journal key (see 'journals')")
+            p.add_argument(
+                "--journal", "-j", help="Journal key (see 'journals'; default with -r: the run's)"
+            )
         if json_flag:
             p.add_argument("--json", action="store_true", help="Machine-readable JSON output")
         p.set_defaults(func=func)
         return p
 
     # Pipeline
-    p = add("new", cmd_new, "Start a new paper pipeline")
+    p = add("new", cmd_new, "Start a new paper pipeline (saved immediately)", json_flag=True)
     p.add_argument("--topic", "-t", required=True, help="Research topic")
     p.add_argument("--journal", "-j", required=True, help="Target journal key")
 
-    p = add("status", cmd_status, "Show pipeline status", json_flag=True)
+    p = add("status", cmd_status, "Show pipeline status and quality gate", json_flag=True)
     p.add_argument("--run-id", "-r", help="Specific run ID (default: most recent)")
 
-    p = add("resume", cmd_resume, "Resume a pipeline")
-    p.add_argument("--run-id", "-r", required=True, help="Run ID to resume")
+    p = add("resume", cmd_resume, "Show where to continue a pipeline")
+    p.add_argument("--run-id", "-r", help="Run ID (default: most recent)")
 
     add("runs", cmd_runs, "List saved pipeline runs", json_flag=True)
 
+    step = sub.add_parser(
+        "step",
+        help="Complete, save, revert or annotate a pipeline step",
+        description="Record pipeline progress. Output keywords per step: "
+        + "; ".join(f"{k}: {', '.join(v)}" for k, v in STEP_OUTPUTS.items()),
+    )
+    step_sub = step.add_subparsers(dest="step_command", metavar="<action>", required=True)
+
+    p = add(
+        "complete",
+        cmd_step_complete,
+        "Store the current step's outputs, mark it complete and advance",
+        json_flag=True,
+        parent=step_sub,
+    )
+    p.add_argument("--run-id", "-r", required=True, help="Run ID (see 'runs')")
+    _add_step_output_options(p)
+    p.add_argument(
+        "--strict", action="store_true", help="Refuse to complete if the quality gate fails"
+    )
+
+    p = add(
+        "save",
+        cmd_step_save,
+        "Store outputs of the current step without completing it",
+        parent=step_sub,
+    )
+    p.add_argument("--run-id", "-r", required=True, help="Run ID (see 'runs')")
+    _add_step_output_options(p)
+
+    p = add(
+        "revert",
+        cmd_step_revert,
+        "Return to an earlier step (its outputs and later ones are discarded)",
+        parent=step_sub,
+    )
+    p.add_argument("--run-id", "-r", required=True, help="Run ID (see 'runs')")
+    p.add_argument("--to", required=True, choices=[s.value for s in WORK_STEPS])
+    p.add_argument("--note", "-n", help="Why the step is redone")
+
+    p = add("note", cmd_step_note, "Attach a note to a step", parent=step_sub)
+    p.add_argument("--run-id", "-r", required=True, help="Run ID (see 'runs')")
+    p.add_argument("text", help="Note text")
+    p.add_argument(
+        "--step", choices=[s.value for s in WORK_STEPS], help="Step (default: current step)"
+    )
+
     # Paper quality & submission
     p = add("check", cmd_check, "Quality check a paper", paper=True, journal=True, json_flag=True)
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
     p.add_argument("--strict", action="store_true", help="Exit 1 if any critical check fails")
     p.add_argument(
         "--verify-refs", action="store_true", help="Also verify every reference on Crossref"
@@ -561,7 +1079,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = add(
         "review", cmd_review, "AI reviewer simulation", paper=True, journal=True, json_flag=True
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    p.add_argument(
+        "--strict", action="store_true", help="Exit 1 unless the decision is accept/minor"
+    )
 
     p = add(
         "checklist",
@@ -571,10 +1092,17 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
     p.add_argument("--strict", action="store_true", help="Exit 1 if not ready to submit")
 
-    p = add("cover-letter", cmd_cover_letter, "Generate cover letter", paper=True, journal=True)
+    p = add(
+        "cover-letter",
+        cmd_cover_letter,
+        "Generate cover letter",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
     p.add_argument("--editor", "-e", default="Editor-in-Chief", help="Editor name")
     p.add_argument("--output", "-o", help="Output file path")
 
@@ -593,11 +1121,15 @@ def build_parser() -> argparse.ArgumentParser:
         default=["docx"],
         help="Output format(s) (default: docx)",
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
-    p.add_argument("--output-dir", "-o", help="Output directory (default: outputs/papers)")
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    p.add_argument(
+        "--output-dir",
+        "-o",
+        help="Output directory (default: the run folder with -r, else outputs/papers)",
+    )
 
     p = add("reformat", cmd_reformat, "Reformat a paper for another journal", paper=True)
-    p.add_argument("--from", dest="from_journal", required=True, help="Current journal key")
+    p.add_argument("--from", dest="from_journal", help="Current journal key (default with -r)")
     p.add_argument("--to", dest="to_journal", required=True, help="Target journal key")
     p.add_argument("--output", "-o", help="Write reformatted paper JSON here")
 
@@ -631,7 +1163,7 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths")
+    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
     p.add_argument("--strict", action="store_true", help="Exit 1 on any critical issue")
 
     p = add("ref-from-doi", cmd_ref_from_doi, "Format reference(s) from DOI(s) via Crossref")
@@ -646,26 +1178,98 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--verbose", "-v", action="store_true", help="Show detailed breakdown")
 
-    p = add("abstract", cmd_abstract, "Generate or improve abstract", paper=True)
+    p = add(
+        "abstract",
+        cmd_abstract,
+        "Generate or improve abstract (journal word limit with -j)",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
     p.add_argument("--generate", "-g", action="store_true", help="Generate new abstract")
-    p.add_argument("--max-words", "-m", type=int, default=250, help="Max words")
+    p.add_argument(
+        "--max-words",
+        "-m",
+        type=int,
+        help=f"Max words (default: the journal's limit with -j, else {DEFAULT_ABSTRACT_WORDS})",
+    )
+    p.add_argument(
+        "--output", "-o", help="With --generate: write the paper JSON with the new abstract here"
+    )
 
-    p = add("import-bib", cmd_import_bib, "Import BibTeX references")
+    p = add("import-bib", cmd_import_bib, "Import BibTeX references", json_flag=True)
     p.add_argument("--bib", "-b", required=True, help="Path to .bib file")
-    p.add_argument("--output", "-o", help="Save as JSON")
+    p.add_argument("--output", "-o", help='Save as JSON ({"references": [...]})')
+    p.add_argument("--into", help="Write the references into this paper JSON (in place)")
 
-    p = add("convert-refs", cmd_convert_refs, "Convert citation style", paper=True)
+    p = add(
+        "convert-refs",
+        cmd_convert_refs,
+        "Convert citation style",
+        paper=True,
+        json_flag=True,
+    )
     p.add_argument("--style", "-s", required=True, choices=["numbered", "author_date", "apa"])
+    p.add_argument("--output", "-o", help="Write the paper JSON with converted references here")
 
-    p = add("templates", cmd_templates, "List or generate from templates")
+    p = add("templates", cmd_templates, "List or generate from templates", json_flag=True)
     p.add_argument("--generate", "-g", help="Template key to generate from")
     p.add_argument("--topic", "-t", help="Research topic for skeleton")
     p.add_argument("--journal", "-j", help="Target journal key")
     p.add_argument("--output", "-o", help="Output JSON path")
 
+    # Revision (after a major/minor revision decision)
+    rev = sub.add_parser(
+        "revision",
+        help="Response-to-reviewers workflow (init, status, address, letter, diff)",
+        description="Track reviewer comments and write the response letter.",
+    )
+    rev_sub = rev.add_subparsers(dest="revision_command", metavar="<action>", required=True)
+    record_help = "Revision record JSON (default: revision_record.json)"
+
+    p = add(
+        "init",
+        cmd_revision_init,
+        "Create a revision record from reviewer comments",
+        paper=True,
+        parent=rev_sub,
+    )
+    p.add_argument(
+        "--comments", "-c", required=True, help="JSON list of {reviewer, comment, section, type}"
+    )
+    p.add_argument("--record", default="revision_record.json", help=record_help)
+    p.add_argument("--force", action="store_true", help="Overwrite an existing record")
+
+    p = add("status", cmd_revision_status, "Show pending comments", json_flag=True, parent=rev_sub)
+    p.add_argument("--record", default="revision_record.json", help=record_help)
+
+    p = add("address", cmd_revision_address, "Respond to one comment", parent=rev_sub)
+    p.add_argument("--record", default="revision_record.json", help=record_help)
+    p.add_argument("--id", required=True, type=int, help="Comment id (see 'revision status')")
+    p.add_argument("--response", help="Response to the reviewer")
+    p.add_argument("--response-file", help="Read the response from a text file")
+    p.add_argument("--changes", help="Changes made to the manuscript")
+    p.add_argument("--changes-file", help="Read the changes from a text file")
+
+    p = add("letter", cmd_revision_letter, "Write the response letter", parent=rev_sub)
+    p.add_argument("--record", default="revision_record.json", help=record_help)
+    p.add_argument("--output", "-o", help="Output text file")
+    p.add_argument("--strict", action="store_true", help="Exit 1 if any comment is pending")
+
+    p = add(
+        "diff",
+        cmd_revision_diff,
+        "Compare original and revised paper",
+        json_flag=True,
+        parent=rev_sub,
+    )
+    p.add_argument("--old", required=True, help="Original paper_content JSON")
+    p.add_argument("--new", required=True, help="Revised paper_content JSON")
+
     # Reference data
     p = add("sources", cmd_sources, "Suggest data sources", json_flag=True)
-    p.add_argument("--topic", "-t", required=True, help="Research topic")
+    p.add_argument("--topic", "-t", help="Research topic")
+    p.add_argument("--field", help="Field, e.g. wind_engineering, earthquake_engineering")
 
     add("journals", cmd_journals, "List supported journals", json_flag=True)
 
@@ -673,6 +1277,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list | None = None) -> int:
+    _configure_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):
@@ -682,6 +1287,16 @@ def main(argv: list | None = None) -> int:
         return args.func(args)
     except CLIError as e:
         print(f"Error: {e}", file=sys.stderr)
+        return EXIT_ERROR
+    except (OSError, UnicodeError, GuidelineError, PaperFileError) as e:
+        # I/O and encoding problems are user-facing: no traceback unless --debug.
+        if args.debug:
+            traceback.print_exc()
+        if isinstance(e, OSError) and e.strerror and e.filename:
+            detail = f"{e.strerror}: {e.filename}"
+        else:
+            detail = f"{type(e).__name__}: {e}" if isinstance(e, UnicodeError) else str(e)
+        print(f"Error: {detail}", file=sys.stderr)
         return EXIT_ERROR
 
 
