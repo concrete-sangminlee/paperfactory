@@ -2,10 +2,15 @@
 
 The ``.tex`` file follows the journal guideline (document class, paper size,
 spacing, line numbers, heading numbering, back-matter order) and cites every
-entry of the companion ``.bib`` file via ``\\nocite{*}``.  Free-text references
-are converted to structured BibTeX entries when they can be parsed reliably
-and are otherwise kept verbatim (``@misc`` with a ``note``), so no reference
-text is ever lost or garbled.
+entry of the companion ``.bib`` file via ``\\nocite{*}``.  The ``.bib`` is built
+from the structured reference model (:mod:`utils.reference_model`): free-text
+references are parsed by the same parser as the citation converter and become
+``@article``, ``@book``, ``@incollection``, ``@inproceedings``, ``@techreport``,
+``@phdthesis`` or ``@misc`` entries with stable ``firstauthorYEARword`` cite
+keys; ``paper_content["reference_records"]`` (e.g. from
+:func:`utils.bibtex_import.import_bib_records`) is used as is, keeping the
+original cite keys.  A reference that cannot be parsed is kept verbatim
+(``@misc`` with a ``note``), so no reference text is ever lost or garbled.
 """
 
 from __future__ import annotations
@@ -20,6 +25,8 @@ from utils.guidelines import (
     reference_style_family,
     resolve_journal_key,
 )
+from utils.reference_model import Reference, cite_key, parse_reference, to_bibtex
+from utils.rich_text import parse_markup
 from utils.word_generator import (
     _all_text,
     _as_items,
@@ -217,8 +224,9 @@ def _bibliography_style(doc_class: str, guideline: dict) -> str:
         return "elsarticle-num" if numbered else "elsarticle-harv"
     if doc_class == "ascelike":
         return "ascelike"
-    # unsrt keeps citation order; plain would re-sort numbered lists alphabetically.
-    return "unsrt" if numbered else "apalike"
+    # unsrtnat keeps citation order (plain would re-sort numbered lists alphabetically)
+    # and, unlike unsrt, prints the doi/url fields; plainnat is its author-year twin.
+    return "unsrtnat" if numbered else "plainnat"
 
 
 _FIG_LABEL_RE = re.compile(
@@ -435,15 +443,14 @@ def generate_latex(
     if not rules["numbered"]:
         lines.append(r"\setcounter{secnumdepth}{0}")
     if references and doc_class == "ascelike":
-        # ascelike v3 (2025) issues \\bibliographystyle{ascelike} itself and a second one
-        # makes BibTeX stop with "Illegal, another \\bibstyle command"; older releases
-        # do not, so only set it for those.
-        lines += [
-            r"\makeatletter",
-            r"\@ifclasslater{ascelike}{2025/01/01}{}{\bibliographystyle{ascelike}}",
-            r"\makeatother",
-        ]
+        # ascelike issues \\bibliographystyle{ascelike} itself (v2.3 of 2013 in
+        # \\AtEndOfClass, v3 of 2025 likewise); a second one makes BibTeX stop with
+        # "Illegal, another \\bibstyle command".
+        pass
     elif references:
+        if doc_class == "article":
+            natbib = "numbers" if not _author_year(guideline) else "round"
+            lines.append(f"\\usepackage[{natbib}]{{natbib}}")
         lines.append(f"\\bibliographystyle{{{_bibliography_style(doc_class, guideline)}}}")
     lines.append("")
     lines.append(r"\begin{document}")
@@ -547,11 +554,9 @@ def generate_latex(
 
     # Write .bib
     bib_path = os.path.join(output_dir, f"{stem}.bib")
-    bib_lines = []
-    for i, ref in enumerate(references, 1):
-        bib_lines += _bib_entry(f"ref{i}", ref)
+    entries = bib_entries(references, paper_content.get("reference_records"))
     with open(bib_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(bib_lines))
+        f.write("\n".join(entries))
 
     return tex_path, bib_path
 
@@ -560,143 +565,6 @@ def generate_latex(
 # References -> BibTeX
 # ---------------------------------------------------------------------------
 
-_REF_LABEL_RE = re.compile(r"^\s*(?:\[\d+\]|\(\d+\)|\d+\.(?=\s))\s*")
-_DOI_RE = re.compile(r"10\.\d{4,9}/[^\s,;\"]+")
-_INITIALS_ONLY_RE = re.compile(r"^(?:[A-Z]\.?(?:\s*-\s*|\s+)?)+$")
-_AUTHOR_PART_RE = re.compile(
-    r"^(?:[A-Z]\.\s*(?:-\s*)?)+\s*[^\W\d_][^\s,]*(?:\s+[^\s,]+){0,5}$|^et\s+al\.?$"
-)
-_QUOTED_TITLE_RE = re.compile(
-    r"^(?P<author>.+?)[.,]?\s*\(?(?P<year>(?:19|20)\d{2}[a-z]?)\)?[.,]?\s*"
-    r"[\"“](?P<title>.+?)[.,]?[\"”][.,]?\s*(?P<rest>.*)$"
-)
-_JOURNAL_VOLUME_YEAR_RE = re.compile(
-    r",\s*(?P<journal>[^,]+?)\s+(?P<volume>\d+)\s*\((?P<year>(?:19|20)\d{2})\)"
-    r"\s*(?P<pages>[A-Za-z]?\d+(?:\s*[-–]+\s*[A-Za-z]?\d+)?)?"
-)
-
-
-def _bibtex_authors(text: str) -> str:
-    """Convert a reference's author list to BibTeX's ``A and B and C`` form.
-
-    Handles "A.B. Smith, C.D. Jones", "Kim, S., Lee, J., and Park, H." and
-    ASCE's "Evans, G. M., and J. C. Furlong"; "et al." becomes "others".
-    """
-    text = re.sub(r"\s*,?\s*et\s+al\.?\s*$", ", et al", text.strip())
-    tokens = [t.strip() for t in re.split(r",\s*(?:and\s+|&\s*)?|\s+and\s+|\s+&\s+", text)]
-    names = []
-    for token in tokens:
-        if not token:
-            continue
-        if token.lower().startswith("et al"):
-            names.append("others")
-        elif (
-            names
-            and names[-1] != "others"
-            and "," not in names[-1]
-            and _INITIALS_ONLY_RE.match(token)
-        ):
-            names[-1] = f"{names[-1]}, {token}"
-        else:
-            names.append(token)
-    # "Park, H" (period eaten by the year separator) -> "Park, H."
-    names = [re.sub(r"(\b[A-Z])$", r"\1.", name) for name in names]
-    return " and ".join(names)
-
-
-def _split_journal_details(rest: str) -> dict:
-    """Parse "Journal, Vol. 27, No. 5, pp. 1-10" / "Appl. Mech. Rev., 40 (1), 1-23"."""
-    rest = rest.strip().rstrip(".,; ")
-    if not rest:
-        return {}
-    journal, _, details = rest.partition(",")
-    fields = {"journal": journal.strip()}
-    volume = re.search(r"\bV(?:ol)?\.\s*(\d+)", details) or re.match(r"\s*(\d+)", details)
-    if volume:
-        fields["volume"] = volume.group(1)
-    number = re.search(r"\bNo\.\s*([\w-]+)", details) or re.search(r"\d+\s*\(([\w-]+)\)", details)
-    if number:
-        fields["number"] = number.group(1)
-    pages = re.search(r"\bpp?\.\s*([A-Za-z]?\d+(?:\s*[-–]+\s*[A-Za-z]?\d+)?)", details)
-    if not pages:
-        pages = re.search(r"\b([A-Za-z]?\d+\s*[-–]+\s*[A-Za-z]?\d+)\b", details)
-    if pages:
-        fields["pages"] = pages.group(1)
-    return fields
-
-
-def _parse_quoted_title(body: str) -> dict:
-    """ASCE / Springer / ACI styles: ``Authors. (Year). "Title." Journal, ...``."""
-    match = _QUOTED_TITLE_RE.match(body)
-    if not match:
-        return {}
-    fields = {
-        "author": _bibtex_authors(match.group("author")),
-        "year": match.group("year"),
-        "title": match.group("title").strip(),
-    }
-    fields.update(_split_journal_details(match.group("rest")))
-    return fields
-
-
-def _parse_elsevier(body: str) -> dict:
-    """Elsevier numbered style: ``A.B. Name, C.D. Name, Title, J. Name 50 (2020) 1-10``."""
-    parts = [p.strip() for p in body.split(",")]
-    n_authors = 0
-    for part in parts:
-        if _AUTHOR_PART_RE.match(part):
-            n_authors += 1
-        else:
-            break
-    if not n_authors or n_authors >= len(parts):
-        return {}
-    remaining = ", " + ", ".join(parts[n_authors:])
-    matches = list(_JOURNAL_VOLUME_YEAR_RE.finditer(remaining))
-    if not matches:
-        return {}
-    match = matches[-1]
-    title = remaining[: match.start()].strip(" ,")
-    if not title:
-        return {}
-    fields = {
-        "author": _bibtex_authors(", ".join(parts[:n_authors])),
-        "title": title,
-        "journal": match.group("journal").strip(),
-        "volume": match.group("volume"),
-        "year": match.group("year"),
-    }
-    if match.group("pages"):
-        fields["pages"] = match.group("pages")
-    return fields
-
-
-def _parse_reference(ref_text: str) -> dict:
-    """Parse a reference string into BibTeX fields (best-effort heuristic).
-
-    Always returns ``doi``/``year`` when present.  ``author``/``title``/
-    ``journal`` are only returned when the whole reference matched a known
-    style; callers fall back to keeping the text verbatim otherwise.
-    """
-    text = _as_text(ref_text).strip()
-    fields = {}
-    doi_match = _DOI_RE.search(text)
-    if doi_match:
-        fields["doi"] = doi_match.group().rstrip(".")
-    year_match = re.search(r"\b((?:19|20)\d{2})\b", _DOI_RE.sub("", text))
-    if year_match:
-        fields["year"] = year_match.group()
-
-    # Strip URL / DOI noise so it is not mistaken for volume or page numbers.
-    body = re.sub(r"https?://\S+", "", text)
-    body = re.sub(r"\b(?:doi|DOI)\s*:?\s*(?=10\.)", "", body)
-    body = _DOI_RE.sub("", body)
-    body = re.sub(r"[\s,;.]+$", "", body).strip()
-
-    parsed = _parse_quoted_title(body) or _parse_elsevier(body)
-    if parsed:
-        fields.update({k: v for k, v in parsed.items() if v})
-    return fields
-
 
 def _bib_escape(text: str) -> str:
     """Escape for a BibTeX field value.
@@ -704,34 +572,92 @@ def _bib_escape(text: str) -> str:
     BibTeX counts every ``{``/``}`` (it does not understand ``\\{``), so literal
     braces become ``\\textbraceleft{}``/``\\textbraceright{}`` to keep the value
     balanced; one stray brace would otherwise break the whole .bib file.
+    ``*italic*``/``**bold**`` markup becomes ``\\textit``/``\\textbf``.
     """
-    escaped = _escape_line(text)
-    return escaped.replace(r"\{", r"\textbraceleft{}").replace(r"\}", r"\textbraceright{}")
+    out = []
+    for chunk, style in parse_markup(_as_text(text)):
+        escaped = _escape_line(chunk)
+        escaped = escaped.replace(r"\{", r"\textbraceleft{}").replace(r"\}", r"\textbraceright{}")
+        if "i" in style:
+            escaped = f"\\textit{{{escaped}}}"
+        if "b" in style:
+            escaped = f"\\textbf{{{escaped}}}"
+        out.append(escaped)
+    return "".join(out)
 
 
-def _bib_value(name: str, value: str) -> str:
-    if name == "doi":
-        return re.sub(r"[\s{}%\\]", "", value)
-    if name == "pages":
-        return re.sub(r"\s*[-–]+\s*", "--", value)
-    escaped = _bib_escape(value)
-    # Double braces keep capitalisation ("RC", "Monte Carlo") under BibTeX styles.
-    return "{" + escaped + "}" if name == "title" else escaped
+def _parse_reference(ref_text: str) -> dict:
+    """BibTeX fields of a free-text reference (via :func:`parse_reference`).
+
+    Kept for backward compatibility; ``author``/``title``/``journal`` are only
+    returned when the reference was parsed.
+    """
+    ref = parse_reference(_as_text(ref_text))
+    fields: dict = {}
+    if ref.doi:
+        fields["doi"] = ref.doi
+    if ref.year:
+        fields["year"] = ref.year + ref.year_suffix
+    if not ref.parsed:
+        return fields
+    names = [
+        a.literal or (f"{a.family}, {a.initials(space=True)}" if a.given else a.family)
+        for a in ref.authors
+    ]
+    if ref.et_al:
+        names.append("others")
+    if names:
+        fields["author"] = " and ".join(names)
+    fields["title"] = ref.title
+    if ref.type == "article" and ref.container:
+        fields["journal"] = ref.container
+    for key, value in (
+        ("volume", ref.volume),
+        ("number", ref.issue),
+        ("pages", ref.pages or ref.article_number),
+    ):
+        if value:
+            fields[key] = value
+    return {k: v for k, v in fields.items() if v}
 
 
-def _bib_entry(key: str, ref: str) -> list[str]:
-    """One BibTeX entry for a free-text reference (structured or verbatim)."""
-    clean = _REF_LABEL_RE.sub("", _as_text(ref), count=1).strip()
-    fields = _parse_reference(clean)
-    if all(fields.get(k) for k in ("author", "title", "journal")):
-        lines = [f"@article{{{key},"]
-        for name in ("author", "title", "journal", "volume", "number", "pages", "year", "doi"):
-            if fields.get(name):
-                lines.append(f"  {name} = {{{_bib_value(name, fields[name])}}},")
-    else:
-        lines = [f"@misc{{{key},", f"  note = {{{_bib_escape(clean)}}},"]
-    lines += ["}", ""]
-    return lines
+def _bib_entry(key: str, ref) -> list[str]:
+    """One BibTeX entry (as lines) for a reference string or :class:`Reference`."""
+    record = ref if isinstance(ref, Reference) else parse_reference(_as_text(ref))
+    return to_bibtex(record, key, escape=_bib_escape).rstrip("\n").split("\n") + [""]
+
+
+def bib_entries(references, records=None) -> list[str]:
+    """BibTeX entries for a reference list, with unique, stable cite keys.
+
+    *records* (``paper_content["reference_records"]``: :class:`Reference`
+    objects or their dicts) are used instead of parsing when there is one per
+    reference; their own cite keys are kept.
+    """
+    refs = [r for r in _as_items(references) if _as_text(r).strip()]
+    items = []
+    if isinstance(records, (list, tuple)) and len(records) == len(refs) and records:
+        for rec in records:
+            if isinstance(rec, Reference):
+                items.append(rec)
+            elif isinstance(rec, dict):
+                items.append(Reference.from_dict(rec))
+            else:
+                items = []
+                break
+    if not items:
+        items = [parse_reference(_as_text(r)) for r in refs]
+    used: set[str] = set()
+    out = []
+    for ref in items:
+        base = re.sub(r"[^A-Za-z0-9_:\-]", "", cite_key(ref)) or "ref"
+        key, n = base, 0
+        while key in used:
+            key = base + "abcdefghijklmnopqrstuvwxyz"[n % 26] + ("" if n < 26 else str(n // 26))
+            n += 1
+        used.add(key)
+        out.append(to_bibtex(ref, key, escape=_bib_escape))
+    return out
 
 
 def _safe_filename(title: str) -> str:

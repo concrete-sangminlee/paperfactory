@@ -1288,6 +1288,9 @@ def cite_key(ref: Reference) -> str:
     """Stable cite key ``firstauthorYEARword`` (e.g. ``beskos1987boundary``)."""
     if ref.key:
         return ref.key
+    if not ref.parsed:
+        words = re.findall(r"[A-Za-z]+", _ascii(ref.text))
+        return (words[0].lower() if words else "ref") + (ref.year or "")
     name = ref.first_author or ref.number or ref.container or "ref"
     name_part = re.sub(r"[^a-z]", "", _ascii(name.split()[-1] if ref.authors else name).lower())
     if ref.authors and not ref.authors[0].literal:
@@ -1300,13 +1303,20 @@ def cite_key(ref: Reference) -> str:
     return (name_part[:20] or "ref") + (ref.year or "") + word
 
 
-def _bib_name(author: Author) -> str:
+def _bib_name(author: Author, escape) -> str:
+    """BibTeX name: ``{Corporate}``, ``Family, J. M.`` or ``Family, Jr., Given``.
+
+    Initials are written spaced ("J. M.") so that BibTeX sees two given names.
+    """
     if author.literal:
-        return "{" + author.literal + "}"
+        return "{" + escape(author.literal) + "}"
     given = author.given
-    family = author.family
+    if given and re.fullmatch(r"(?:[^\W\d_][a-z]{0,2}\.\s?-?\s?)+|[A-Z](?:-?[A-Z]){0,5}", given):
+        given = author.initials(space=True)
+    family = escape(author.family)
+    given = escape(given)
     if author.suffix:
-        return f"{family}, {author.suffix}, {given}".strip(", ")
+        return f"{family}, {escape(author.suffix)}, {given}".strip(", ")
     return f"{family}, {given}" if given else family
 
 
@@ -1333,13 +1343,13 @@ def to_bibtex(ref: Reference, key: str | None = None, escape=None) -> str:
     if ref.type == "chapter" and not ref.publisher and not ref.editors:
         btype = "inproceedings"
     fields: list[tuple[str, str]] = []
-    names = [_bib_name(a) for a in ref.authors]
+    names = [_bib_name(a, escape) for a in ref.authors]
     if ref.et_al:
         names.append("others")
     if names:
         fields.append(("author", " and ".join(names)))
     if ref.editors:
-        fields.append(("editor", " and ".join(_bib_name(a) for a in ref.editors)))
+        fields.append(("editor", " and ".join(_bib_name(a, escape) for a in ref.editors)))
     if ref.title:
         fields.append(("title", ref.title))
     if btype == "article":
@@ -1381,7 +1391,7 @@ def to_bibtex(ref: Reference, key: str | None = None, escape=None) -> str:
         elif name == "pages":
             lines.append(f"  {name} = {{{re.sub(r'-+', '--', value)}}},")
         elif name in ("author", "editor"):
-            lines.append(f"  {name} = {{{escape(value)}}},")
+            lines.append(f"  {name} = {{{value}}},")
         elif name == "title":
             lines.append(f"  {name} = {{{{{escape(value)}}}}},")
         else:
