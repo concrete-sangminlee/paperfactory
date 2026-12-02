@@ -131,3 +131,20 @@ class TestRendering:
 
     def test_first_author_family(self):
         assert first_author_family(ROUND_TRIP_REFS[6]) == "Der Kiureghian"
+
+
+def test_elsevier_harvard_volume_and_article_number():
+    # JWEIA guideline example layout: "Journal Vol, ArticleNo." -- the volume was
+    # parsed as part of the journal name and the article number as the volume.
+    from utils.citation_converter import _parse_ref
+
+    ref = (
+        "Meddage, D.P.P., Ekanayake, I.U., 2022. Explainable machine learning to predict wind "
+        "pressure. J. Wind Eng. Ind. Aerodyn. 226, 105027. https://doi.org/10.1016/j.jweia.2022.105027."
+    )
+    fields = _parse_ref(ref)
+    assert fields["journal"] == "J. Wind Eng. Ind. Aerodyn."
+    assert fields["volume"] == "226"
+    assert fields["pages"] == "105027"
+    pages = _parse_ref("Bre, F., 2018. Prediction. Energy Build. 158, 1429–1441.")
+    assert (pages["journal"], pages["volume"]) == ("Energy Build.", "158")

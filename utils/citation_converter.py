@@ -355,9 +355,17 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
     if year and re.search(rf"\s{year}[a-z]?$", journal):  # MDPI: "Buildings 2024"
         journal = re.sub(rf"\s{year}[a-z]?$", "", journal).strip()
         found_year = year
+    volume = None
+    vm = re.fullmatch(r"(?P<journal>.+?\D)\s+(?P<vol>\d+[A-Za-z]?)", journal)
+    if not found_year and vm and _journal_like(vm.group("journal")):
+        # Elsevier Harvard: "J. Wind Eng. Ind. Aerodyn. 226, 105027" (volume
+        # after the journal name, separated from the pages by a comma).
+        journal, volume = vm.group("journal").strip(), vm.group("vol")
     if not _journal_like(journal):
         return None
     out: dict = {"journal": journal}
+    if volume:
+        out["volume"] = volume
     for tok in tokens[1:]:
         tok = tok.strip().rstrip(".")
         if re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok):
