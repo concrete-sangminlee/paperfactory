@@ -446,6 +446,9 @@ _BLOCK_ALIASES = {
         "conflict of interest",
         "conflicts of interest",
     ),
+    "credit": ("credit", "author contribution"),
+    "funding": ("funding",),
+    "ai_declaration": ("declaration of generative ai", "generative ai", "use of generative ai"),
     "references": ("references",),
     "tables": ("tables",),
     "figures": ("figure captions", "figures"),
@@ -455,10 +458,26 @@ _DEFAULT_LABELS = {
     "data_availability": "Data Availability Statement",
     "acknowledgments": "Acknowledgments",
     "competing_interests": "Declaration of Competing Interest",
+    "credit": "CRediT Author Statement",
+    "funding": "Funding",
+    # Elsevier's recommended title; it goes immediately before the references.
+    "ai_declaration": (
+        "Declaration of generative AI and AI-assisted technologies in the manuscript "
+        "preparation process"
+    ),
     "references": "References",
     "tables": "Tables",
     "figures": "Figures",
 }
+#: Back-matter statements rendered from paper_content text fields.
+_STATEMENT_BLOCKS = (
+    "data_availability",
+    "acknowledgments",
+    "competing_interests",
+    "credit",
+    "funding",
+    "ai_declaration",
+)
 
 
 #: paper_content keys accepted for the competing-interest declaration.
@@ -468,15 +487,43 @@ COMPETING_INTEREST_KEYS = (
     "competing_interests",
     "declaration_of_competing_interest",
 )
+#: paper_content keys accepted for the generative-AI use declaration.
+AI_DECLARATION_KEYS = (
+    "ai_declaration",
+    "generative_ai_declaration",
+    "declaration_of_generative_ai",
+)
+#: paper_content keys accepted for the CRediT / author-contribution statement.
+CREDIT_KEYS = ("credit_statement", "credit_author_statement", "author_contributions")
+#: paper_content keys accepted for the funding statement.
+FUNDING_KEYS = ("funding",)
+
+_STATEMENT_KEYS = {
+    "data_availability": ("data_availability",),
+    "acknowledgments": ("acknowledgments", "acknowledgements"),
+    "competing_interests": COMPETING_INTEREST_KEYS,
+    "credit": CREDIT_KEYS,
+    "funding": FUNDING_KEYS,
+    "ai_declaration": AI_DECLARATION_KEYS,
+}
 
 
-def _competing_interests(paper_content: dict) -> str:
-    """Return the competing-interest declaration from whichever key the paper uses."""
-    for key in COMPETING_INTEREST_KEYS:
+def _first_text(paper_content: dict, keys) -> str:
+    for key in keys:
         text = _as_text(paper_content.get(key), "\n\n").strip()
         if text:
             return text
     return ""
+
+
+def _competing_interests(paper_content: dict) -> str:
+    """Return the competing-interest declaration from whichever key the paper uses."""
+    return _first_text(paper_content, COMPETING_INTEREST_KEYS)
+
+
+def _statements(paper_content: dict) -> dict:
+    """Text of every back-matter statement block ("" when the paper has none)."""
+    return {block: _first_text(paper_content, keys) for block, keys in _STATEMENT_KEYS.items()}
 
 
 def _document_layout(guideline: dict) -> dict:
@@ -502,12 +549,17 @@ def _document_layout(guideline: dict) -> dict:
         (guideline.get("figures_tables") or {}).get("placement", "end of manuscript")
     ).lower()
     floats_at_end = "end" in placement or "separate" in placement or "embedded" not in placement
-    if floats_at_end:
-        order = ["notation", "data_availability", "acknowledgments", "competing_interests"]
-        order += ["references", "tables", "figures"]
-    else:
-        order = ["tables", "figures", "notation", "data_availability", "acknowledgments"]
-        order += ["competing_interests", "references"]
+    back = ["notation", "credit", "data_availability", "funding", "acknowledgments"]
+    back += ["competing_interests", "ai_declaration", "references"]
+    order = back + ["tables", "figures"] if floats_at_end else ["tables", "figures"] + back
+    # Statements the guideline does not list go next to an anchor instead of a fixed
+    # slot: CRediT and funding before the acknowledgements (Elsevier prints CRediT
+    # above them) and the generative-AI declaration immediately before the references
+    # (Elsevier policy).
+    anchors = {"credit": "acknowledgments", "funding": "acknowledgments"}
+    anchors["ai_declaration"] = "references"
+    floating = [b for b in anchors if position(b) is None]
+    order = [b for b in order if b not in floating]
 
     intro = next((i for i, s in enumerate(sections) if s.startswith("introduction")), None)
     notation_pos = position("notation")
@@ -520,13 +572,11 @@ def _document_layout(guideline: dict) -> dict:
     slots = [i for i, b in enumerate(order) if position(b) is not None]
     for slot, block in zip(slots, sorted(listed, key=position), strict=True):
         order[slot] = block
+    for block in floating:
+        order.insert(order.index(anchors[block]), block)
 
     labels = dict(_DEFAULT_LABELS)
-    for block in ("notation", "data_availability", "acknowledgments", "competing_interests"):
-        pos = position(block)
-        if pos is not None:
-            labels[block] = raw_sections[pos]
-    for block in ("references",):
+    for block in ("notation", *_STATEMENT_BLOCKS, "references"):
         pos = position(block)
         if pos is not None:
             labels[block] = raw_sections[pos]
@@ -809,7 +859,9 @@ def generate_word(
     paper_content:
         Dict with keys: title, authors, abstract, keywords, sections, tables,
         references, figure_captions, practical_applications, highlights,
-        data_availability, acknowledgments, notation.  Every key is optional;
+        data_availability, acknowledgments, notation, conflict_of_interest,
+        credit_statement / author_contributions, funding and ai_declaration
+        (see :data:`_STATEMENT_KEYS` for accepted aliases).  Every key is optional;
         ``keywords``/``authors`` may be lists, ``references``/``highlights`` a
         newline-separated string.
     journal_key:
@@ -1044,20 +1096,13 @@ def generate_word(
             caption = custom_caption or _default_caption(cap_style, n, _describe_figure(fig_path))
             _add_caption(doc, caption, formatting)
 
-    def add_data_availability():
-        doc.add_paragraph()
-        _add_heading_l1(doc, labels["data_availability"], formatting, upper)
-        _add_body_text(doc, data_avail, formatting)
+    def add_statement(block):
+        def render():
+            doc.add_paragraph()
+            _add_heading_l1(doc, labels[block], formatting, upper)
+            _add_body_text(doc, statements[block], formatting)
 
-    def add_acknowledgments():
-        doc.add_paragraph()
-        _add_heading_l1(doc, labels["acknowledgments"], formatting, upper)
-        _add_body_text(doc, acknowledgments, formatting)
-
-    def add_competing_interests():
-        doc.add_paragraph()
-        _add_heading_l1(doc, labels["competing_interests"], formatting, upper)
-        _add_body_text(doc, competing, formatting)
+        return render
 
     def add_references():
         doc.add_page_break()
@@ -1068,14 +1113,10 @@ def generate_word(
             _apply_font(ref_run, formatting)
             _set_spacing(ref_para, formatting)
 
-    data_avail = _as_text(paper_content.get("data_availability"), "\n\n")
-    acknowledgments = _as_text(paper_content.get("acknowledgments"), "\n\n")
-    competing = _competing_interests(paper_content)
+    statements = _statements(paper_content)
     blocks = {
         "notation": (add_notation, bool(notation) and not layout["front_notation"]),
-        "data_availability": (add_data_availability, bool(data_avail.strip())),
-        "acknowledgments": (add_acknowledgments, bool(acknowledgments.strip())),
-        "competing_interests": (add_competing_interests, bool(competing)),
+        **{block: (add_statement(block), bool(statements[block])) for block in _STATEMENT_BLOCKS},
         "references": (add_references, bool(references)),
         "tables": (add_tables, bool(tables_data)),
         "figures": (add_figures, bool(fig_entries)),

@@ -198,7 +198,8 @@ def test_tall_figure_fits_on_the_page(tmp_path):
 
 
 def test_tables_and_figures_follow_references_when_guideline_says_end(tmp_path):
-    # ACI lists References, Notation, Tables, Figure Captions, Figures in that order.
+    # ACI Author Guidelines: Acknowledgments, List of Notations, References, Appendixes,
+    # List of Tables, List of Figures, in that order.
     content = {
         **BASE,
         "tables": [{"caption": "Table 1—X", "headers": ["a"], "rows": [["1"]]}],
@@ -207,7 +208,7 @@ def test_tables_and_figures_follow_references_when_guideline_says_end(tmp_path):
         "acknowledgments": "Thanks.",
     }
     texts = _texts(generate_word(content, "aci_sj", output_dir=str(tmp_path)))
-    order = [_index(texts, h) for h in ("ACKNOWLEDGMENTS", "REFERENCES", "NOTATION", "TABLES")]
+    order = [_index(texts, h) for h in ("ACKNOWLEDGMENTS", "NOTATION", "REFERENCES", "TABLES")]
     assert order == sorted(order)
     assert _index(texts, "TABLES") < _index(texts, "FIGURES")
 

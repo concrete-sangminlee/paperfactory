@@ -8,6 +8,28 @@ from the final reference/figure/table counts so that overrides stay consistent.
 
 from __future__ import annotations
 
+import datetime
+import re
+
+#: Distinct surnames for author-date fixture references (one per entry).
+SURNAMES = (
+    "Adams", "Baker", "Clark", "Davis", "Evans", "Fisher", "Green", "Harris", "Irwin",
+    "Jones", "King", "Lewis", "Moore", "Nelson", "Owens", "Parker", "Quinn", "Reed",
+    "Scott", "Turner", "Upton", "Vance", "Walker", "Young", "Zimmer",
+)  # fmt: skip
+
+_AUTHOR_YEAR_RE = re.compile(r"^\s*([A-Z][\w'-]+),.*?\b((?:19|20)\d{2})[a-z]?\b")
+
+
+def author_date_references(n: int = 19, year: int | None = None) -> list[str]:
+    """*n* Elsevier-Harvard style references with distinct first authors."""
+    year = year or datetime.date.today().year - 1
+    return [
+        f"{SURNAMES[i]}, A.B., {year}. Title {i + 1}. J. Eng. {i + 1}, 1–10. "
+        f"https://doi.org/10.1000/test{i + 1}."
+        for i in range(n)
+    ]
+
 
 def _first_text_section(sections):
     for section in sections or []:
@@ -19,9 +41,10 @@ def _first_text_section(sections):
 def add_citations(paper: dict, figures: list | None = None) -> dict:
     """Append in-text citations of every reference, figure and table to *paper*.
 
-    Numbered "[n] ..." references are cited as "[1]-[n]"; the Fig./Table sentence
-    covers ``figures`` (if given) or ``figure_captions`` and ``tables``.  Returns the
-    same dict for chaining.
+    Numbered "[n] ..." references are cited as "[1]-[n]"; an author-date list (every
+    entry starts "Surname, ... Year") is cited as "(Surname, Year; ...)".  The
+    Fig./Table sentence covers ``figures`` (if given) or ``figure_captions`` and
+    ``tables``.  Returns the same dict for chaining.
     """
     section = _first_text_section(paper.get("sections"))
     if section is None:
@@ -29,7 +52,11 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
     sentences = []
     refs = paper.get("references")
     n_refs = len(refs) if isinstance(refs, list) else 0
-    if n_refs == 1:
+    author_year = [isinstance(r, str) and _AUTHOR_YEAR_RE.match(r) for r in refs] if n_refs else []
+    if author_year and all(author_year):
+        cites = "; ".join(f"{m.group(1)}, {m.group(2)}" for m in author_year)
+        sentences.append(f"Previous work ({cites}) motivates this study.")
+    elif n_refs == 1:
         sentences.append("Previous work [1] motivates this study.")
     elif n_refs > 1:
         sentences.append(f"Previous work [1]-[{n_refs}] motivates this study.")

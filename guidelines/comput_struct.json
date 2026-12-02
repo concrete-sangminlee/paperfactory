@@ -15,9 +15,10 @@
       "Results and Discussion",
       "Conclusions",
       "Declaration of Competing Interest",
-      "Declaration of Generative AI",
+      "CRediT Author Statement",
       "Acknowledgements",
       "Data Availability Statement",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
@@ -25,8 +26,9 @@
     "abstract_note": "Concise and factual. State purpose, methods, principal results, and major conclusions. Avoid references and non-standard abbreviations.",
     "keywords_count": "1-7",
     "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only established abbreviations.",
-    "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces. Capture novel techniques and key insights.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Optional. Summarize contents in concise pictorial form.",
     "heading_format": {
@@ -48,17 +50,17 @@
     "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
   },
   "references": {
-    "style": "Elsevier Numbered",
+    "style": "Elsevier Vancouver (numbered)",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] K.J. Bathe, E.L. Wilson, Numerical Methods in Finite Element Analysis, Prentice-Hall, Englewood Cliffs, NJ, 1976.",
-      "[2] T. Belytschko, W.K. Liu, B. Moran, K.I. Elkhodary, Nonlinear Finite Elements for Continua and Structures, second ed., Wiley, Chichester, 2014.",
-      "[3] O.C. Zienkiewicz, R.L. Taylor, J.Z. Zhu, The Finite Element Method: Its Basis and Fundamentals, seventh ed., Butterworth-Heinemann, Oxford, 2013."
+      "[1] Bathe K-J, Iosilevich A, Chapelle D. An evaluation of the MITC shell elements. Comput Struct 2000;75:1–30. https://doi.org/10.1016/S0045-7949(99)00214-X.",
+      "[2] Lee P-S, Bathe K-J. Development of MITC isotropic triangular shell finite elements. Comput Struct 2004;82:945–62. https://doi.org/10.1016/j.compstruc.2004.02.004.",
+      "[3] Yan CA, Vescovini R, Dozio L. A framework based on physics-informed neural networks and extreme learning for the analysis of composite structures. Comput Struct 2022;265:106761. https://doi.org/10.1016/j.compstruc.2022.106761."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text, sentence case. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages. DOI highly encouraged. More than 6 authors: list first 6 then et al.",
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods (Der Kiureghian A, Ditlevsen O); up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Eng Struct, Struct Saf, Comput Struct); Year;Volume:first–last page with the last page shortened (105–12) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
     "doi_required": true,
-    "journal_abbreviation": "Comput. Struct."
+    "journal_abbreviation": "Comput Struct"
   },
   "figures_tables": {
     "placement": "Each figure as separate file or end of manuscript",
@@ -85,9 +87,10 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments. Italic for scalar variables, bold for vectors/matrices.",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Preprint posting on SSRN allowed.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper"],
     "review_type": "Single-anonymized peer review",
-    "ai_policy": "AI tools may support preparation but must be declared. Statement placed before references.",
     "submission_system": "Editorial Manager"
   }
 }

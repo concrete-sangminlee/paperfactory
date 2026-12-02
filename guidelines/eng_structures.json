@@ -22,6 +22,7 @@
       "CRediT Author Statement",
       "Data Availability Statement",
       "Appendices",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References"
     ],
     "abstract_word_limit": 250,
@@ -53,17 +54,17 @@
     "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
   },
   "references": {
-    "style": "Elsevier Numbered",
+    "style": "Elsevier Vancouver (numbered)",
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] S. Kim, J. Lee, Convolutional neural network for seismic damage classification of RC structures, Eng. Struct. 289 (2024) 116234.",
-      "[2] A.K. Chopra, Dynamics of Structures: Theory and Applications to Earthquake Engineering, fifth ed., Pearson, Hoboken, NJ, 2020.",
-      "[3] EN 1998-1, Eurocode 8: Design of Structures for Earthquake Resistance – Part 1, European Committee for Standardization, Brussels, 2004."
+      "[1] Mangalathu S, Jeon J-S. Classification of failure mode and prediction of shear strength for reinforced concrete beam-column joints using machine learning techniques. Eng Struct 2018;160:85–94. https://doi.org/10.1016/j.engstruct.2018.01.008.",
+      "[2] Liu D, Bao Y, Li H. Machine learning-based stochastic subspace identification method for structural modal parameters. Eng Struct 2023;274:115178. https://doi.org/10.1016/j.engstruct.2022.115178.",
+      "[3] Der Kiureghian A, Ditlevsen O. Aleatory or epistemic? Does it matter? Struct Saf 2009;31:105–12. https://doi.org/10.1016/j.strusafe.2008.06.020."
     ],
-    "formatting_rules": "Author surname then initials (no periods between initials). Article titles in regular text. Journal names in italics. Format: Journal Volume (Year) Pages. DOI highly encouraged.",
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods (Der Kiureghian A, Ditlevsen O); up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Eng Struct, Struct Saf, Comput Struct); Year;Volume:first–last page with the last page shortened (105–12) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
     "doi_required": true,
-    "journal_abbreviation": "Eng. Struct."
+    "journal_abbreviation": "Eng Struct"
   },
   "figures_tables": {
     "placement": "Each figure as separate file",
@@ -90,10 +91,11 @@
     "math_notation": "Italic for scalar variables, bold for vectors/matrices",
     "ethical_requirements": "Original unpublished work. All authors must use institutional/professional email.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "author_list_note": "Author list frozen once submitted for initial review",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Discussion"],
     "review_type": "Single-anonymized peer review",
-    "ai_policy": "AI tools may support preparation but never substitute for human expertise. Authors fully responsible.",
     "referee_suggestions": "Authors must name independent referees with institutional emails, not from own institution"
   }
 }

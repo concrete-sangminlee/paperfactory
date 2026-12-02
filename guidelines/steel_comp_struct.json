@@ -15,16 +15,20 @@
       "Results",
       "Discussion",
       "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
       "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
     "abstract_word_limit": 250,
     "abstract_note": "A concise summary of the work. State the objectives, principal methods, key results, and main conclusions. Do not include references or undefined abbreviations.",
-    "keywords_count": "4-8",
-    "keywords_note": "Specific keywords representing the main content. Avoid general terms and terms from the title where possible.",
+    "keywords_count": "1-7",
+    "keywords_note": "1 to 7 keywords in English for indexing; avoid multi-word keywords joined by 'and' or 'of'. Only established abbreviations.",
     "highlights_required": true,
-    "highlights_note": "3-5 bullet points, max 85 characters each including spaces. State the core findings clearly.",
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Optional. If provided, use TIFF, EPS, PDF, or MS Office format.",
     "heading_format": {
@@ -47,12 +51,13 @@
     "format": "Numbered in square brackets [1] in order of appearance",
     "list_format": "Numbered in order of citation",
     "examples": [
-      "[1] L. Gardner, D.A. Nethercot, Experiments on stainless steel hollow sections - Part 1: Material and cross-sectional behaviour, J. Constr. Steel Res. 60 (2004) 1291-1318.",
-      "[2] N.S. Trahair, M.A. Bradford, D.A. Nethercot, L. Gardner, The Behaviour and Design of Steel Structures to EC3, fourth ed., Taylor & Francis, London, 2008.",
-      "[3] B. Uy, Strength of short concrete filled high strength steel box columns, J. Constr. Steel Res. 57 (2001) 113-134."
+      "[1] L. Gardner, D.A. Nethercot, Experiments on stainless steel hollow sections—Part 1: Material and cross-sectional behaviour, J. Constr. Steel Res. 60 (2004) 1291–1318. https://doi.org/10.1016/j.jcsr.2003.11.006.",
+      "[2] B. Uy, Strength of short concrete filled high strength steel box columns, J. Constr. Steel Res. 57 (2001) 113–134. https://doi.org/10.1016/S0143-974X(00)00014-6.",
+      "[3] M. Mursi, B. Uy, Strength of slender concrete filled high strength steel box columns, J. Constr. Steel Res. 60 (2004) 1825–1848. https://doi.org/10.1016/j.jcsr.2004.05.002."
     ],
-    "formatting_rules": "Author initials then surname. Article titles in regular text. Journal names in italics and abbreviated (ISO). Format: Journal Volume (Year) Pages. DOI required.",
-    "doi_required": true
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4) Volume (Year) first–last page or article number. https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "J. Constr. Steel Res."
   },
   "figures_tables": {
     "placement": "embedded in text or end of manuscript",
@@ -78,6 +83,8 @@
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
     "ethical_requirements": "Original unpublished work, not under review elsewhere. Declaration of competing interest required.",
     "data_availability": "Data availability statement required",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "State-of-the-Art Review"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/JCSR)"

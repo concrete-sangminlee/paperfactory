@@ -110,14 +110,14 @@ Each step runs inside Claude Code using native tools:
 
 | Journal | Key | Field |
 |:--------|:----|:------|
-| KSCE J. Civil Engineering | `ksce_jce` | General (Korean) |
+| KSCE J. Civil Engineering | `ksce_jce` | General (English; Elsevier since 2025) |
 | Buildings (MDPI) | `buildings_mdpi` | Open Access |
 
 </td>
 </tr>
 </table>
 
-Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure, formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements.
+Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](guidelines/SOURCES.md). All 15 journals publish in English; Korean-language journals (e.g. 대한토목학회논문집) are not supported.
 
 ---
 

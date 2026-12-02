@@ -1,11 +1,15 @@
 {
   "journal_name": "KSCE Journal of Civil Engineering",
   "abbreviation": "KSCE J. Civ. Eng.",
-  "publisher": "Springer (Korean Society of Civil Engineers)",
+  "publisher": "Elsevier (on behalf of the Korean Society of Civil Engineers)",
+  "language": "English",
+  "publisher_note": "Published by Elsevier from 2025 (gold open access, online only; Springer-KSCE 2008-2024). Articles now carry 10.1016/j.kscej.* DOIs.",
   "scope": "All areas of civil engineering including structural engineering, geotechnical engineering, transportation engineering, water resources engineering, environmental engineering, construction management, surveying and geo-spatial engineering, tunnel engineering, coastal and harbor engineering, earthquake engineering, bridge engineering, AI and smart infrastructure. Open to Korean and international researchers.",
   "manuscript_structure": {
     "sections": [
-      "Title Page",
+      "Area of Specialization",
+      "Title",
+      "Author Names and Affiliations",
       "Abstract",
       "Keywords",
       "Introduction",
@@ -13,13 +17,20 @@
       "Results and Discussion",
       "Conclusions",
       "Acknowledgements",
+      "Nomenclature",
+      "ORCID",
+      "Declaration of Competing Interest",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
       "References",
       "Appendices"
     ],
+    "sections_note": "Guide order: area of specialization, title, author names, abstract and keywords, body, acknowledgments, nomenclature, ORCID (optional when not available), references, appendices. The body headings listed here are PaperFactory's default research-paper layout.",
     "abstract_word_limit": 250,
     "abstract_note": "Should state briefly the purpose, methods, principal results, and major conclusions. Avoid references and non-standard abbreviations.",
-    "keywords_count": "4-6",
-    "keywords_note": "Select terms that best represent the content. Avoid terms already used in the title.",
+    "word_limit": 8000,
+    "length_note": "Research papers should not exceed eight printed pages (about 8,000 words); technical notes and discussions/replies four printed pages (about 4,000 words). Extra pages may not exceed 50% of these limits.",
+    "keywords_count": "up to 7",
+    "keywords_note": "Maximum of seven keywords for indexing, in American spelling; avoid general and plural terms and multiple concepts (avoid 'and', 'of').",
     "highlights_required": false,
     "highlights_note": "Not required.",
     "graphical_abstract_required": false,
@@ -37,18 +48,18 @@
     "page_size": "A4",
     "page_numbers": true,
     "line_numbers": false,
-    "file_format": "Word (.doc/.docx) or LaTeX (Springer article class). PDF for review only."
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle class)"
   },
   "references": {
-    "style": "Springer Numbered",
-    "format": "Numbered in order of appearance, cited as [1], [2], etc.",
-    "list_format": "Numbered in order of citation",
+    "style": "APA 7th edition (author-date)",
+    "format": "(Author, Year) in text, APA style: one author (Al-Bayati, 2023); two authors (Lee & Kim, 2026); three or more authors (First Author et al., Year)",
+    "list_format": "Alphabetical by first author surname, then chronological",
     "examples": [
-      "[1] Park, R. and Paulay, T. (1975). Reinforced Concrete Structures, John Wiley & Sons, New York, NY, USA.",
-      "[2] Kim, S., Lee, J., and Park, H. (2023). \"Machine learning-based seismic damage prediction for RC buildings.\" KSCE Journal of Civil Engineering, Vol. 27, No. 5, pp. 2145-2158, DOI: 10.1007/s12205-023-1234-5.",
-      "[3] ACI Committee 318 (2019). Building Code Requirements for Structural Concrete (ACI 318-19), American Concrete Institute, Farmington Hills, MI, USA."
+      "Al-Bayati, A. F. (2023). Shear strength of circular and rectangular reinforced concrete columns. KSCE Journal of Civil Engineering, 27(5), 2073–2088. https://doi.org/10.1007/s12205-023-0027-y",
+      "Lee, J., & Kim, D.-G. (2026). Benefit-sacrifice trade-offs in UAM adoption in Seoul: A trip purpose-based analysis using the VAM. KSCE Journal of Civil Engineering, 30(6), Article 100503. https://doi.org/10.1016/j.kscej.2025.100503",
+      "Mangalathu, S., & Jeon, J.-S. (2018). Classification of failure mode and prediction of shear strength for reinforced concrete beam-column joints using machine learning techniques. Engineering Structures, 160, 85–94. https://doi.org/10.1016/j.engstruct.2018.01.008"
     ],
-    "formatting_rules": "Author surname then initials. Year in parentheses. Article titles in double quotes. Journal names in italics. Volume and pages required. DOI required where available.",
+    "formatting_rules": "APA 7th edition: Surname, A. B., Surname, C. D., & Surname, E. (Year). Title in sentence case. Journal Name in Full, Volume(Issue), first–last page or Article number. https://doi.org/... . List alphabetically, then chronologically. Every reference must be cited in the text and vice versa.",
     "doi_required": true
   },
   "figures_tables": {
@@ -72,10 +83,13 @@
     "units": "SI units required",
     "equations": "Numbered consecutively in parentheses at right margin",
     "math_notation": "MathType or Word equation editor, or LaTeX math environments",
-    "ethical_requirements": "Original unpublished work, not under review elsewhere. Conflict of interest statement required.",
+    "ethical_requirements": "Original unpublished work, not under review elsewhere. At least one-half of the Korean authors should be full or life members of KSCE. A competing interests statement is required even when there is nothing to declare.",
     "data_availability": "Data availability statement encouraged",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
     "manuscript_types": ["Research Paper", "Technical Note", "Review Paper", "Discussion"],
-    "review_type": "Single-anonymized (single-blind)",
+    "review_type": "Single anonymous peer review",
+    "open_access": "Gold open access from 2025; APC up to USD 1800; CC BY or CC BY-NC-ND.",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/ksce)"
   }
 }

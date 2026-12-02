@@ -43,7 +43,6 @@ from utils.word_generator import (
     _as_sections,
     _as_text,
     _check_content,
-    _competing_interests,
     _contains_hangul,
     _default_caption,
     _describe_figure,
@@ -58,6 +57,7 @@ from utils.word_generator import (
     _parse_margin,
     _resolve_output_dir,
     _section_parts,
+    _statements,
     _table_parts,
 )
 
@@ -548,9 +548,10 @@ def generate_pdf(
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     references = _as_items(paper_content.get("references"))
-    data_avail = _paragraphs(paper_content.get("data_availability"), styles["BodyText"])
-    acknowledgments = _paragraphs(paper_content.get("acknowledgments"), styles["BodyText"])
-    competing = _paragraphs(_competing_interests(paper_content), styles["BodyText"])
+    statements = {
+        block: _paragraphs(text, styles["BodyText"])
+        for block, text in _statements(paper_content).items()
+    }
 
     def add_tables():
         cap_style = fig_config.get("table_caption_style", "Table {n}. {desc}")
@@ -601,18 +602,10 @@ def generate_pdf(
 
     blocks = {
         "notation": (add_notation, bool(notation) and not layout["front_notation"]),
-        "data_availability": (
-            add_section(labels["data_availability"], data_avail),
-            bool(data_avail),
-        ),
-        "acknowledgments": (
-            add_section(labels["acknowledgments"], acknowledgments),
-            bool(acknowledgments),
-        ),
-        "competing_interests": (
-            add_section(labels["competing_interests"], competing),
-            bool(competing),
-        ),
+        **{
+            block: (add_section(labels[block], flowables), bool(flowables))
+            for block, flowables in statements.items()
+        },
         "references": (add_references, bool(references)),
         "tables": (add_tables, bool(tables)),
         "figures": (add_figures, bool(fig_entries)),

@@ -14,7 +14,12 @@ import os
 import re
 import unicodedata
 
-from utils.guidelines import UnknownJournalError, load_guideline, resolve_journal_key
+from utils.guidelines import (
+    UnknownJournalError,
+    load_guideline,
+    reference_style_family,
+    resolve_journal_key,
+)
 from utils.word_generator import (
     _all_text,
     _as_items,
@@ -22,7 +27,6 @@ from utils.word_generator import (
     _as_sections,
     _as_text,
     _check_content,
-    _competing_interests,
     _contains_hangul,
     _describe_figure,
     _document_layout,
@@ -37,6 +41,7 @@ from utils.word_generator import (
     _resolve_output_dir,
     _safe_stem,
     _section_parts,
+    _statements,
     _strip_heading_number,
     _table_parts,
 )
@@ -75,7 +80,7 @@ _DOCUMENT_CLASSES = {
     "struct_safety": "elsarticle",
     "const_build_mat": "elsarticle",
     "steel_comp_struct": "elsarticle",
-    "ksce_jce": "article",
+    "ksce_jce": "elsarticle",  # Elsevier from 2025
     "buildings_mdpi": "article",
 }
 
@@ -198,10 +203,16 @@ def _get_document_class(journal_key: str) -> str:
     return "article"
 
 
-def _bibliography_style(doc_class: str, guideline: dict) -> str:
+def _author_year(guideline: dict) -> bool:
+    """True when the journal's reference style is author-date (Harvard, APA, ASCE)."""
     refs = guideline.get("references") or {}
-    style = f"{_as_text(refs.get('style'))} {_as_text(refs.get('format'))}".lower()
-    numbered = "number" in style or "[1]" in style
+    family = reference_style_family(refs.get("style")) or reference_style_family(refs.get("format"))
+    # A journal that accepts both families (ACI) keeps the numbered default.
+    return family == "author_date"
+
+
+def _bibliography_style(doc_class: str, guideline: dict) -> str:
+    numbered = not _author_year(guideline)
     if doc_class == "elsarticle":
         return "elsarticle-num" if numbered else "elsarticle-harv"
     if doc_class == "ascelike":
@@ -320,8 +331,9 @@ def generate_latex(
     paper_content:
         Dict with keys: title, authors, abstract, keywords, sections (with
         nested subsections), tables, references, figure_captions, highlights,
-        practical_applications, notation, data_availability, acknowledgments.
-        Every key is optional.
+        practical_applications, notation, data_availability, acknowledgments,
+        conflict_of_interest, credit_statement / author_contributions, funding,
+        ai_declaration.  Every key is optional.
     journal_key:
         Key matching a journal (e.g. "asce_jse", "eng_structures"); aliases
         accepted by :func:`utils.guidelines.resolve_journal_key` work too.
@@ -370,9 +382,7 @@ def generate_latex(
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     references = _as_items(paper_content.get("references"))
-    data_avail = _as_text(paper_content.get("data_availability"), "\n\n").strip()
-    acknowledgments = _as_text(paper_content.get("acknowledgments"), "\n\n").strip()
-    competing = _competing_interests(paper_content)
+    statements = _statements(paper_content)
 
     lines = []
 
@@ -380,7 +390,10 @@ def generate_latex(
     # Preamble
     # ------------------------------------------------------------------
     if doc_class == "elsarticle":
-        lines.append(r"\documentclass[review,3p]{elsarticle}")
+        # elsarticle loads natbib in numbers mode unless told otherwise; author-date
+        # journals (JWEIA: Elsevier Harvard, KSCE: APA) need author-year labels.
+        options = "review,3p,authoryear" if _author_year(guideline) else "review,3p"
+        lines.append(f"\\documentclass[{options}]{{elsarticle}}")
     elif doc_class == "ascelike":
         lines.append(r"\documentclass[Journal]{ascelike}")
     else:
@@ -514,16 +527,12 @@ def generate_latex(
                 lines += _latex_figure(path, caption, n)
         elif block == "notation" and notation and not layout["front_notation"]:
             lines += _latex_notation(labels["notation"], notation)
-        elif block == "data_availability" and data_avail:
-            lines += [f"\\section*{{{_escape_line(labels[block])}}}", _escape_latex(data_avail), ""]
-        elif block == "acknowledgments" and acknowledgments:
+        elif statements.get(block):
             lines += [
                 f"\\section*{{{_escape_line(labels[block])}}}",
-                _escape_latex(acknowledgments),
+                _escape_latex(statements[block]),
                 "",
             ]
-        elif block == "competing_interests" and competing:
-            lines += [f"\\section*{{{_escape_line(labels[block])}}}", _escape_latex(competing), ""]
         elif block == "references" and references:
             # Nothing in the body uses \cite, so without \nocite BibTeX would
             # produce an empty reference list.

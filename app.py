@@ -558,7 +558,9 @@ with tabs[9]:
                 "Publisher": j["publisher"],
                 "Reference style": j["reference_style"],
                 "Abstract limit": j["abstract_word_limit"],
-                "Highlights": "required" if j["highlights_required"] else "",
+                "Highlights": "required"
+                if j["highlights_required"]
+                else ("encouraged" if j.get("highlights_recommended") else ""),
                 "Graphical abstract": "required" if j["graphical_abstract_required"] else "",
             }
             for j in JOURNALS

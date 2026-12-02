@@ -13,6 +13,9 @@
 - Web UI: sidebar with a shared paper JSON and figure uploads/server paths (used by Quality Check, AI Review, checklist, citation check and Export); new References (format, citations, Crossref verification behind an explicit *online* button plus a cache-only button), Analytics (readability, section balance, abstract vs the journal's limit) and Revision tabs; LaTeX export as a `.zip` with `.tex`, `.bib` and figures.
 - `.streamlit/config.toml`: 25 MB upload limit per file, usage statistics off. README documents publishing the Docker port on `127.0.0.1` only.
 - CLI: `--debug` (tracebacks for unexpected errors), `review --strict` (exit 1 unless accept/minor), `--json` for `new`, `cover-letter`, `abstract`, `import-bib`, `convert-refs` and `templates`, `convert-refs -o`, `import-bib --into paper.json`, `abstract -o` (write the generated abstract back), `sources --field`.
+- Word, PDF and LaTeX exports render the generative-AI declaration (`ai_declaration`), the CRediT / author-contribution statement (`credit_statement`, `author_contributions`) and `funding`, titled and placed as the journal lists them; when a journal does not list one, CRediT and funding go before the acknowledgements and the AI declaration immediately before the references (Elsevier policy). Previously the checker counted these fields as present while every generator dropped them.
+- `guidelines/SOURCES.md` records, per journal, where each guideline value comes from (guide for authors, Crossref, CSL), the date it was checked and the open questions.
+- New guideline fields: `manuscript_structure.word_limit` (checked as a `body_word_limit` warning), `highlights_recommended` and `practical_applications_required` (advisory checklist items), `abstract_word_recommended_minimum`; `utils.guidelines.reference_style_family()`.
 
 ### Fixed
 - `validate-refs` printed 0-based reference indices; they now match the `[n]` labels.
@@ -25,6 +28,19 @@
 - One unreadable custom guideline file crashed `paperfactory journals`, `check -j` and the web UI; it is now skipped with a warning (`GuidelineError` names the file).
 - `paperfactory abstract` ignored the journal's abstract word limit (always 250); `-j` now applies it (`-m` still overrides).
 - A cover-letter test hard-coded the year 2026 and would have failed from 2027-01-01; reference fixtures used fixed years that would stop counting as "recent" after 2029.
+- **Journal guidelines corrected against the official guides** (see `guidelines/SOURCES.md`):
+  - JWEIA references are Elsevier Harvard (author-date, alphabetical), not numbered; the checklist, `reformat_paper`, `check-citations`, `ref-from-doi` and the LaTeX export (`elsarticle` `authoryear` + `elsarticle-harv`) now follow that.
+  - KSCE J. Civ. Eng. is published by Elsevier (from 2025) in English, with APA author-date references in alphabetical order, a competing-interests and a generative-AI declaration, at most 7 keywords and about 8,000 words; LaTeX export uses `elsarticle`.
+  - Engineering Structures, Structural Safety and Computers & Structures use Elsevier Vancouver references.
+  - Construction and Building Materials: abstract limit 250 words (was 200), 1-7 keywords (was 4-6). JCSR and Structural Safety: 1-7 keywords (was 4-8). EESD: up to 7 keywords (no minimum; was 4-7) and the 22-page guidance.
+  - Graphical abstract is encouraged, not required, for JWEIA and Thin-Walled Structures; highlights are encouraged, not required, for Computers & Structures, Cement and Concrete Composites and JBE.
+  - ACI: SI units mandatory with dual units optional (was "dual units required"), the word-equivalent table (297 per page, 350/150 per figure, 550/200 per table), numerical or parenthetical references, Notation before References.
+  - ASCE: the unsourced 150-word abstract minimum is removed (the ASCE template's 250-300 words is advisory); Practical Applications is optional; 3-10 author keywords; figure formats BMP/EPS/PDF/PS/TIFF.
+  - MDPI Buildings: numbered references with abbreviated journal names (was "full names"), back matter in the MDPI order (Supplementary Materials ... Acknowledgments, Conflicts of Interest), no "alphabetical keywords" rule, 600 dpi PNG/JPEG/TIFF figures.
+  - Every Elsevier guideline lists the competing-interest and generative-AI declarations (the latter immediately before the references).
+  - Example references that were invented or pointed at other papers (8 journals) are replaced by real papers looked up on Crossref, each with its DOI and formatted in the journal style.
+- CLAUDE.md and README no longer claim Korean-body papers for KSCE J. Civ. Eng. (an English-only journal).
+- Tests that encoded the old data were updated (JWEIA numbered reference list, EESD 4-7 keywords, ASCE 150-word abstract minimum and required Practical Applications, KSCE numbered/`unsrt`, ACI numbered expectation and Notation order, Word back-matter order).
 
 ### Changed
 - `PaperPipeline(topic, journal_key)` writes its state file immediately (use `persist=False` for an in-memory run).

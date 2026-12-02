@@ -399,6 +399,6 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
         "_template": canonical_key,
         "_journal": journal_key,
     }
-    if structure.get("highlights_required"):
+    if structure.get("highlights_required") or structure.get("highlights_recommended"):
         skeleton["highlights"] = ["[FILL HIGHLIGHT — 3-5 bullet points, max 85 characters each]"]
     return skeleton
