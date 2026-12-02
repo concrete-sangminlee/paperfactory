@@ -1,0 +1,1390 @@
+"""Structured reference model and the single reference-string parser.
+
+Every reference tool in PaperFactory (style conversion, journal formatting,
+validation, BibTeX import/export, LaTeX export, Crossref verification) works
+on the same :class:`Reference` record, produced from a free-text reference
+by :func:`parse_reference` or from a BibTeX entry by
+:func:`reference_from_bibtex`.
+
+The parser understands the layouts used by the bundled journal guidelines:
+
+* Elsevier numbered with titles --
+  ``[1] F. Bre, J.M. Gimenez, Title, Energy Build. 158 (2018) 1429-1441.``
+  (also ``X. Name et al.`` author blocks, books and standards);
+* Elsevier Vancouver / Wiley -- ``Mangalathu S, Jeon J-S. Title. Eng Struct 2018;160:85–94.``;
+* Elsevier Harvard -- ``Davenport, A.G., 1961. Title. Proc. Inst. Civ. Eng. 19, 449–472.``;
+* APA / KSCE -- ``Lee, J., & Kim, D.-G. (2026). Title. Journal, 30(6), Article 100503.``;
+* ASCE -- ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``;
+* ACI (numbered and parenthetical) -- ``Bentz, E. C.; Vecchio, F. J.; and
+  Collins, M. P., “Title,” ACI Structural Journal, V. 103, No. 4, July-Aug. 2006,
+  pp. 614-624.``;
+* MDPI -- ``Zhou, Y.; Liu, X. Title. Buildings 2024, 14, 1604.``
+
+A reference that cannot be parsed confidently has ``parsed=False``; renderers
+then keep its text unchanged instead of rewriting it.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+
+from utils.reference_utils import (
+    _DOI_SPAN_RE,
+    _URL_RE,
+    extract_doi,
+    extract_year,
+    strip_numbering,
+)
+from utils.rich_text import strip_markup
+
+__all__ = [
+    "REFERENCE_TYPES",
+    "Author",
+    "Reference",
+    "cite_key",
+    "expand_page_range",
+    "parse_reference",
+    "parse_references",
+    "reference_from_bibtex",
+    "reference_from_fields",
+    "to_bibtex",
+]
+
+#: Reference types understood by the renderers.
+REFERENCE_TYPES = (
+    "article",
+    "book",
+    "chapter",
+    "conference",
+    "standard",
+    "report",
+    "thesis",
+    "web",
+    "misc",
+)
+
+
+# ── Model ────────────────────────────────────────────────────────────────────
+
+
+def initial_tokens(given: str) -> list[str]:
+    """Initials of a given name as tokens: 'J.M.' -> ['J', 'M'], 'L.-S.' -> ['L', '-S'].
+
+    Accepts initials with or without periods ('DM', 'K-J'), spaced initials
+    ('D. E.') and full given names ('Juan Manuel' -> ['J', 'M'],
+    'Lee-Sun' -> ['L', '-S']).  Short abbreviations written with a period
+    ('Th.') are kept as they are.
+    """
+    text = str(given or "").strip()
+    if not text:
+        return []
+    if re.fullmatch(r"[A-Z](?:-?[A-Z]){0,5}", text):  # Vancouver "DM", "K-J"
+        return [("-" if m.group(1) else "") + m.group(2) for m in re.finditer(r"(-)?([A-Z])", text)]
+    tokens = []
+    for word in text.split():
+        for k, piece in enumerate(p for p in word.split("-") if p):
+            hyphen = "-" if k else ""
+            groups = re.fullmatch(r"(?:[^\W\d_][a-z]{0,2}\.)+", piece)
+            if groups:  # already initials: "J.M.", "Th."
+                for g in re.findall(r"([^\W\d_][a-z]{0,2})\.", piece):
+                    tokens.append(hyphen + g[0].upper() + g[1:])
+                    hyphen = ""
+                continue
+            letters = [c for c in piece if c.isalpha()]
+            if letters:
+                tokens.append(hyphen + letters[0].upper())
+    return tokens
+
+
+def format_initials(given: str, dots: bool = True, space: bool = False) -> str:
+    """Render initials: 'J.M.' (dots), 'J. M.' (dots, space) or 'JM' (no dots).
+
+    A hyphenated given name keeps its hyphen ('L.-S.', 'L-S').
+    """
+    tokens = initial_tokens(given)
+    out = ""
+    for i, tok in enumerate(tokens):
+        hyphen = tok.startswith("-")
+        letter = tok.lstrip("-")
+        piece = letter + ("." if dots else "")
+        if hyphen:
+            out += "-" + piece
+        elif i and space and dots:
+            out += " " + piece
+        else:
+            out += piece
+    return out
+
+
+@dataclass
+class Author:
+    """One author: a person (``family`` + ``given``) or a ``literal`` name."""
+
+    family: str = ""
+    given: str = ""
+    literal: str = ""
+    suffix: str = ""
+
+    @property
+    def is_literal(self) -> bool:
+        return bool(self.literal) or not self.family
+
+    @property
+    def name(self) -> str:
+        """Family name (or literal) used for sorting and in-text citations."""
+        return self.literal or self.family
+
+    def initials(self, dots: bool = True, space: bool = False) -> str:
+        return format_initials(self.given, dots=dots, space=space)
+
+    def to_dict(self) -> dict:
+        if self.literal:
+            return {"literal": self.literal}
+        out = {"family": self.family, "given": self.given}
+        if self.suffix:
+            out["suffix"] = self.suffix
+        return out
+
+
+@dataclass
+class Reference:
+    """A structured bibliographic reference.
+
+    ``pages`` is a page range with a plain hyphen and the full last page
+    ("1429-1441", never the Vancouver short form "105-12"); a single article
+    number ("105027", "e2430") goes to ``article_number``; a page count
+    ("624 pp.") to ``extent``.  ``container`` is the journal, book or
+    proceedings name as written; ``journal_abbrev`` an explicit abbreviation
+    when one is known.  ``doi`` is bare (``10.xxxx/...``).
+    """
+
+    type: str = "article"
+    authors: list[Author] = field(default_factory=list)
+    et_al: bool = False
+    editors: list[Author] = field(default_factory=list)
+    title: str = ""
+    container: str = ""
+    journal_abbrev: str = ""
+    volume: str = ""
+    issue: str = ""
+    pages: str = ""
+    article_number: str = ""
+    extent: str = ""
+    year: str = ""
+    year_suffix: str = ""
+    month: str = ""
+    edition: str = ""
+    publisher: str = ""
+    place: str = ""
+    number: str = ""
+    doi: str = ""
+    url: str = ""
+    accessed: str = ""
+    note: str = ""
+    extra: str = ""
+    key: str = ""
+    raw: str = ""
+    parsed: bool = False
+    layout: str = ""
+
+    @property
+    def journal(self) -> str:
+        return self.container if self.type == "article" else ""
+
+    @property
+    def doi_url(self) -> str:
+        return f"https://doi.org/{self.doi}" if self.doi else ""
+
+    @property
+    def link(self) -> str:
+        return self.doi_url or self.url
+
+    @property
+    def first_author(self) -> str:
+        return self.authors[0].name if self.authors else ""
+
+    @property
+    def text(self) -> str:
+        """The reference text without its list number (and markup)."""
+        return strip_markup(strip_numbering(self.raw))
+
+    def to_dict(self) -> dict:
+        """JSON-friendly dict (empty fields omitted)."""
+        out: dict = {}
+        for name in self.__dataclass_fields__:
+            value = getattr(self, name)
+            if name in ("authors", "editors"):
+                value = [a.to_dict() for a in value]
+            if value not in ("", [], False, None):
+                out[name] = value
+        return out
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Reference:
+        data = dict(data or {})
+        for name in ("authors", "editors"):
+            data[name] = [
+                a if isinstance(a, Author) else Author(**dict(a)) for a in data.get(name) or []
+            ]
+        known = {k: v for k, v in data.items() if k in cls.__dataclass_fields__}
+        return cls(**known)
+
+    def to_fields(self) -> dict:
+        """The legacy ``citation_converter._parse_ref`` field dict."""
+        clean = self.text
+        fields: dict = {"raw": self.raw, "clean": clean, "_parsed": self.parsed}
+        if self.year:
+            fields["year"] = self.year + self.year_suffix
+        if self.doi:
+            fields["doi"] = self.doi_url
+        if self.url:
+            fields["url"] = self.url
+        if not self.parsed:
+            return fields
+        fields["authors_list"] = [a.to_dict() for a in self.authors]
+        fields["authors"] = ", ".join(
+            a.literal or f"{a.initials()} {a.family}".strip() for a in self.authors
+        )
+        fields["et_al"] = self.et_al
+        fields["title"] = self.title
+        if self.type == "article" and self.container:
+            fields["journal"] = self.container
+            for key in ("volume", "issue"):
+                if getattr(self, key):
+                    fields[key] = getattr(self, key)
+            if self.pages or self.article_number:
+                fields["pages"] = self.pages or self.article_number
+        else:
+            from utils.reference_styles import details_text  # circular-safe
+
+            rest = details_text(self, with_year=False)
+            if rest:
+                fields["rest"] = rest
+        if self.extra:
+            fields["extra"] = self.extra
+        return fields
+
+
+# ── Name parsing ─────────────────────────────────────────────────────────────
+
+_PARTICLES = {
+    "van",
+    "von",
+    "der",
+    "den",
+    "de",
+    "del",
+    "della",
+    "di",
+    "da",
+    "du",
+    "la",
+    "le",
+    "dos",
+    "das",
+    "ter",
+    "ten",
+    "bin",
+    "ibn",
+    "al",
+    "el",
+    "y",
+    "zu",
+}
+_SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv"}
+_ET_AL = {"et al", "et al.", "et. al.", "et.al.", "others"}
+_ET_AL_TAIL_RE = re.compile(r"\s*,?\s*\bet\.?\s*al\.?\s*$", re.IGNORECASE)
+_JOURNAL_STOPWORDS = {"of", "and", "in", "the", "for", "on", "&", "de", "und", "a", "an", "to"}
+_HANGUL_FIRST, _HANGUL_LAST = chr(0xAC00), chr(0xD7A3)
+_OPEN_QUOTES = '"\u201c\u00ab'
+_CLOSE_QUOTES = '"\u201d\u00bb'
+_DASHES = "\u2010\u2011\u2012\u2013\u2014\u2212"
+
+
+def _is_hangul(text: str) -> bool:
+    return any(_HANGUL_FIRST <= ch <= _HANGUL_LAST for ch in text)
+
+
+def _is_initials(token: str) -> bool:
+    """'F.', 'J.M.', 'J. M.', 'L.-S.', 'Th.'"""
+    compact = token.replace(" ", "")
+    groups = re.findall(r"([^\W\d_])([a-z]?)\.(-?)", compact)
+    if not groups or "".join(a + b + "." + c for a, b, c in groups) != compact:
+        return False
+    return all(a.isupper() for a, _b, _c in groups)
+
+
+def _is_surname(token: str) -> bool:
+    words = token.split()
+    if not 1 <= len(words) <= 4:
+        return False
+    capitalised = 0
+    for word in words:
+        if word.lower() in _PARTICLES:
+            continue
+        if not re.fullmatch(r"[^\W\d_][\w'\u2019.\-]*", word) or "_" in word:
+            return False
+        if not word[0].isupper():
+            return False
+        if word.endswith(".") and len(word) <= 3:  # an initial, not a surname
+            return False
+        if len(word.rstrip(".")) < 2 and not _is_hangul(word):  # "J" is an initial
+            return False
+        capitalised += 1
+    return capitalised >= 1
+
+
+def _initials_first(token: str) -> Author | None:
+    """'J.M. Gimenez' -> Author(family='Gimenez', given='J.M.')."""
+    m = re.match(r"^((?:[^\W\d_][a-z]?\.\s?-?\s?)+)\s*(.+)$", token)
+    if not m:
+        return None
+    given, family = m.group(1).strip(), m.group(2).strip()
+    if _is_initials(given) and _is_surname(family):
+        return Author(family=family, given=given.replace(" ", ""))
+    return None
+
+
+_VANCOUVER_NAME_RE = re.compile(r"[^\W\d_][^,;]*?\s+[A-Z](?:-?[A-Z]){0,4}")
+
+
+def _wiley_name(token: str) -> Author | None:
+    """'Boore DM' / 'Bathe K-J' -> Author (Vancouver / Wiley, initials without periods)."""
+    m = re.match(r"^(.+?)\s+([A-Z](?:-?[A-Z]){0,4})$", token)
+    if not m or not _is_surname(m.group(1)):
+        return None
+    return Author(family=m.group(1), given=format_initials(m.group(2)))
+
+
+def parse_authors(block: str) -> tuple[list[Author], bool] | None:
+    """Parse an author block into ``(authors, et_al)``; ``None`` if it is not one.
+
+    Handles initials-first ("F. Bre, J.M. Gimenez"), surname-first
+    ("Bre, F., & Gimenez, J. M."), ASCE ("Evans, G. M., and J. C. Furlong"),
+    ACI/MDPI semicolons ("Kim, S.; Lee, J."), Vancouver/Wiley ("Boore DM,
+    Bathe K-J"), a trailing "et al." ("J. Tian et al.") and Korean names.
+    """
+    text = block.strip().strip(",;").strip()
+    if not text or any(q in text for q in _OPEN_QUOTES + _CLOSE_QUOTES):
+        return None
+    et_al = False
+    if _ET_AL_TAIL_RE.search(text):
+        et_al = True
+        text = _ET_AL_TAIL_RE.sub("", text).strip().strip(",;").strip()
+        if not text:
+            return None
+    last_word = re.split(r"[\s,;]+", text)[-1]
+    if text.endswith(".") and not _is_initials(last_word):
+        if last_word.lower().rstrip(".") not in {"jr", "sr"}:
+            text = text[:-1].rstrip()  # sentence period after the last surname
+    text = re.sub(r"\s*[,;]?\s*(?:&|\band\b)\s+", ", ", text)
+    tokens = [t.strip() for t in re.split(r"[;,]", text) if t.strip()]
+    authors: list[Author] = []
+    pending = None
+    closed = False
+    for tok in tokens:
+        low = tok.lower()
+        if low in _ET_AL:
+            if pending is not None:
+                return None
+            et_al = closed = True
+            continue
+        if closed:  # nothing may follow "et al."
+            return None
+        if low in _SUFFIXES and authors and pending is None:
+            authors[-1].suffix = tok
+            continue
+        if pending is not None:
+            if _is_initials(tok):
+                authors.append(Author(family=pending, given=tok.replace(" ", "")))
+                pending = None
+                continue
+            return None
+        if _is_initials(tok):
+            return None
+        name = _initials_first(tok) or _wiley_name(tok)
+        if name:
+            authors.append(name)
+        elif _is_hangul(tok) and len(tok.split()) <= 2 and len(tok) <= 12:
+            authors.append(Author(literal=tok))
+        elif _is_surname(tok):
+            pending = tok
+        else:
+            return None
+    if pending is not None:
+        if authors or len(tokens) != 1:
+            return None
+        authors.append(Author(literal=pending))
+    if not authors:
+        return None
+    return authors, et_al
+
+
+def _corporate_author(block: str) -> tuple[list[Author], bool] | None:
+    """Accept a short corporate author ("ASCE", "ACI Committee 318") as a literal."""
+    text = block.strip().strip(",;").strip()
+    if text.endswith(".") and not text.endswith(").") and not re.search(r"\b[A-Z]\.$", text):
+        text = text[:-1]
+    text = text.rstrip(".") if text.endswith(").") else text
+    if not text or "," in text or any(q in text for q in _OPEN_QUOTES + _CLOSE_QUOTES):
+        return None
+    if len(text.split()) > 8 or not text[0].isupper():
+        return None
+    return [Author(literal=text)], False
+
+
+# ── Tail (journal details) parsing ───────────────────────────────────────────
+
+
+def _split_top_level(text: str, sep: str = ",") -> list[str]:
+    """Split on *sep* outside parentheses, brackets and quotes."""
+    parts, depth, quote, buf = [], 0, False, []
+    for ch in text:
+        if ch in _OPEN_QUOTES and not quote:
+            quote = True
+        elif ch in _CLOSE_QUOTES and quote:
+            quote = False
+        elif ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(depth - 1, 0)
+        if ch == sep and depth == 0 and not quote:
+            parts.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    parts.append("".join(buf).strip())
+    return [p for p in parts if p]
+
+
+def _journal_like(name: str) -> bool:
+    name = name.strip()
+    if not name or len(name) > 120 or name.endswith(("?", "!")):
+        return False
+    if _is_hangul(name):
+        return True
+    words = name.split()
+    if len(words) > 12:
+        return False
+    for word in words:
+        bare = word.strip("().,:;-")
+        if not bare or bare.lower() in _JOURNAL_STOPWORDS or not bare[0].isalpha():
+            continue
+        if not bare[0].isupper():
+            return False
+    return name[0].isupper() or name[0].isdigit()
+
+
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?"
+_MONTH_RE = re.compile(rf"^{_MONTH}(?:\s*[-/\u2013]\s*{_MONTH})?$")
+_PAGES = r"[A-Za-z]?\d+[A-Za-z]?(?:\s*[-\u2013\u2014]\s*[A-Za-z]?\d+[A-Za-z]?)?"
+
+
+def _parse_tail(tail: str, year: str | None) -> dict | None:
+    """Parse the journal part of a reference (everything after the title)."""
+    tail = tail.strip().strip(",;").strip()
+    if not tail:
+        return None
+    body = tail.rstrip(".")
+    # Wiley / Vancouver: "Earthquake Spectra 2008; 24(1):99-138", "Eng Struct 2018;160:85–94"
+    m = re.match(
+        r"^(?P<journal>.+?)\s+(?P<year>(?:18|19|20)\d{2})[a-z]?\s*;\s*(?P<vol>\w+)?\s*"
+        r"(?:\((?P<issue>[^)]+)\))?\s*(?::\s*(?P<pages>[\w\-\u2013]+))?$",
+        body,
+    )
+    if m and _journal_like(m.group("journal")):
+        out = {"container": m.group("journal").strip(), "_year": m.group("year")}
+        for key, group in (("volume", "vol"), ("issue", "issue"), ("pages", "pages")):
+            if m.group(group):
+                out[key] = m.group(group)
+        return out if ("volume" in out or "pages" in out) else None
+
+    # MDPI: "Buildings 2024, 14, 1604" / "Autom. Constr. 2014, 38(2), 109–127"
+    if year:
+        m = re.match(
+            rf"^(?P<journal>.+?)\s+{year[:4]}[a-z]?\s*,\s*(?P<vol>\d+[A-Za-z]?)"
+            rf"(?:\s*\((?P<issue>[^)]+)\))?(?:\s*,\s*(?P<pages>{_PAGES}))?$",
+            body,
+        )
+        if m and _journal_like(m.group("journal")):
+            out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
+            if m.group("issue"):
+                out["issue"] = m.group("issue")
+            if m.group("pages"):
+                out["pages"] = m.group("pages")
+            out["_year"] = year[:4]
+            out["_layout"] = "mdpi"
+            return out
+
+    # Elsevier Harvard: "Proc. Inst. Civ. Eng. 19, 449–472", "J. Wind ... 226, 105027"
+    m = re.match(
+        rf"^(?P<journal>.+?[^\d\s,(])\s+(?P<vol>\d+[A-Za-z]?)(?:\s*\((?P<issue>[^)]+)\))?"
+        rf"\s*,\s*(?P<pages>{_PAGES})$",
+        body,
+    )
+    if m and _journal_like(m.group("journal")):
+        out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
+        if m.group("issue"):
+            out["issue"] = m.group("issue")
+        out["pages"] = m.group("pages")
+        out["_layout"] = "harvard"
+        return out
+
+    # Springer: "Energy Build 158(2):1429-1441"
+    m = re.match(
+        r"^(?P<journal>.+?)\s+(?P<vol>\d+[A-Za-z]?)(?:\s*\((?P<issue>[^)]+)\))?\s*:\s*"
+        r"(?P<pages>[\w\-\u2013]+)$",
+        body,
+    )
+    if m and _journal_like(m.group("journal")):
+        out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
+        if m.group("issue"):
+            out["issue"] = m.group("issue")
+        out["pages"] = m.group("pages")
+        return out
+
+    tokens = _split_top_level(tail)
+    if not tokens:
+        return None
+    if len(tokens) == 1:  # journal name only, e.g. an online-first article
+        name = tokens[0]
+        abbreviated = re.search(r"[A-Za-z]{1,12}\.(?:\s|$|-)", name)
+        if _journal_like(name.rstrip(".")) and (
+            abbreviated or re.search(r"\b(?:Journal|Proceedings|Transactions|Review)\b", name)
+        ):
+            return {"container": name}
+        return None
+    journal = tokens[0]
+    found_year = None
+    if year and re.search(rf"\s{year[:4]}[a-z]?$", journal):  # MDPI: "Buildings 2024"
+        journal = re.sub(rf"\s{year[:4]}[a-z]?$", "", journal).strip()
+        found_year = year[:4]
+    if not _journal_like(journal):
+        return None
+    out: dict = {"container": journal}
+    for tok in tokens[1:]:
+        tok = tok.strip()
+        tok_nodot = tok.rstrip(".") if not _MONTH_RE.match(tok) else tok
+        if re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok_nodot):
+            out["volume"] = re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok_nodot).group(1)
+        elif re.fullmatch(r"(?:No|Issue|Iss)\.?\s*([\w\-/]+)", tok_nodot):
+            out["issue"] = re.fullmatch(r"(?:No|Issue|Iss)\.?\s*([\w\-/]+)", tok_nodot).group(1)
+        elif re.fullmatch(r"(?:Article|Art)\.?\s*(?:No\.?\s*)?([\w\-]+)", tok_nodot):
+            out["article_number"] = re.fullmatch(
+                r"(?:Article|Art)\.?\s*(?:No\.?\s*)?([\w\-]+)", tok_nodot
+            ).group(1)
+        elif re.fullmatch(r"pp?\.\s*([\w\-\u2013]+)", tok_nodot):
+            out["pages"] = re.fullmatch(r"pp?\.\s*([\w\-\u2013]+)", tok_nodot).group(1)
+        elif re.fullmatch(r"(\d+[A-Za-z]?)\s*\(([^)]+)\)", tok_nodot):
+            vm = re.fullmatch(r"(\d+[A-Za-z]?)\s*\(([^)]+)\)", tok_nodot)
+            out["volume"], out["issue"] = vm.group(1), vm.group(2)
+        elif re.fullmatch(r"\(([^)]+)\)", tok_nodot) and "volume" not in out:
+            out["issue"] = tok_nodot.strip("()")
+        elif re.fullmatch(r"[A-Za-z]?\d+[\-\u2013][A-Za-z]?\d+", tok_nodot):
+            out["pages"] = tok_nodot
+        elif re.fullmatch(r"\d+[A-Za-z]?", tok_nodot) and "volume" not in out:
+            out["volume"] = tok_nodot
+        elif re.fullmatch(r"e?\d+", tok_nodot) and "pages" not in out:
+            out["pages"] = tok_nodot
+        elif _MONTH_RE.match(tok):
+            out["month"] = tok
+        elif year and year[:4] in tok and len(tok) <= 24:  # a date such as "Jan.-Feb. 2006"
+            found_year = found_year or year[:4]
+            month = tok.replace(year[:4], "").strip(" ,")
+            if month and _MONTH_RE.match(month):
+                out["month"] = month
+        else:
+            return None
+    if not any(k in out for k in ("volume", "pages", "article_number")):
+        return None
+    if found_year:
+        out["_year"] = found_year
+    return out
+
+
+# ── Non-article details ("third ed., CRC Press, Boca Raton, 2018") ────────────
+
+_PUBLISHER_WORDS = re.compile(
+    r"\b(?:Press|Publish\w*|Springer|Wiley|Elsevier|Pearson|McGraw|CRC|Prentice|Routledge|"
+    r"Taylor|Francis|Butterworth|Telford|Blackwell|Sage|Academic|Inc|Ltd|LLC|GmbH|"
+    r"International|Institute|Institution|Association|Society|Council|Committee|"
+    r"Organi[sz]ation|University|Universit\w*|College|Agency|Department|Ministry|Federal|"
+    r"Center|Centre|Laboratory|Foundation|Corporation|Company|Co\.|Bureau|Commission|"
+    r"ASCE|ACI|ASTM|CEN|ISO|BSI|FEMA|NIST|AASHTO|KSCE|KCI|AIJ|RILEM|fib|IABSE|ICE|"
+    r"ASME|IEEE|MDPI|Thomas)\b"
+)
+_COUNTRIES = {
+    "uk",
+    "usa",
+    "us",
+    "u.s.a.",
+    "japan",
+    "korea",
+    "republic of korea",
+    "south korea",
+    "china",
+    "germany",
+    "switzerland",
+    "netherlands",
+    "the netherlands",
+    "canada",
+    "australia",
+    "italy",
+    "france",
+    "singapore",
+    "new zealand",
+    "taiwan",
+    "india",
+    "spain",
+    "portugal",
+    "greece",
+    "belgium",
+    "sweden",
+    "norway",
+    "denmark",
+    "austria",
+}
+_STANDARD_RE = re.compile(
+    r"^(?:ASTM|ACI|EN|ISO|BS|AS|AS/NZS|NZS|CSA|KS|KDS|KBC|JIS|GB|ASCE(?:/SEI)?|AASHTO|IEC|"
+    r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)\b[^,]*\d"
+)
+_CONFERENCE_RE = re.compile(
+    r"\b(?:Conference|Conf\.|Proceedings|Proc\.|Symposium|Symp\.|Congress|Workshop|"
+    r"Colloquium|Meeting|Convention)\b",
+    re.IGNORECASE,
+)
+_THESIS_RE = re.compile(
+    r"\b(?:Ph\.?\s?D\.?|Doctoral|Master'?s?|M\.?Sc\.?|MSc)\b.*\b(?:thesis|dissertation)\b"
+    r"|\b(?:thesis|dissertation)\b",
+    re.IGNORECASE,
+)
+_REPORT_RE = re.compile(r"\b(?:Report|Rep\.|Technical Note|Tech\. Rep\.)\b", re.IGNORECASE)
+_EDITION_RE = re.compile(
+    r"^(?P<ed>\w+|\d+(?:st|nd|rd|th))\s+(?:ed\.?|edn\.?|edition)$", re.IGNORECASE
+)
+_EDITORS_RE = re.compile(r"^(?P<names>.+?)\s*\((?:Eds?|eds?)\.?\)$")
+
+
+def _looks_like_place(text: str) -> bool:
+    parts = [p.strip().lower() for p in re.split(r",", text) if p.strip()]
+    return any(re.fullmatch(r"[a-z]{2}", p) for p in parts) or any(p in _COUNTRIES for p in parts)
+
+
+def _is_publisher(text: str) -> bool:
+    return bool(_PUBLISHER_WORDS.search(text))
+
+
+def _sentences(text: str) -> list[str]:
+    """Split ASCE-style detail sentences ("ACI 318-89. Farmington Hills, MI: ACI")."""
+    parts = re.split(r"(?<=[^\s.]{3})\.\s+(?=[A-Z0-9])", text)
+    out = []
+    for part in parts:
+        # "2nd ed. Reston, VA: ASCE" splits after "ed" (two letters): handle explicitly.
+        out += [p for p in re.split(r"(?<=\bed)\.\s+(?=[A-Z])", part) if p]
+    return out
+
+
+def _parse_details(text: str, year: str | None, layout: str) -> dict:
+    """Structure the publisher part of a book, chapter, report, standard or paper."""
+    out: dict = {}
+    text = text.strip().strip(",;").strip()
+    if text.endswith(".") and not re.search(r"\b(?:ed|pp|al|Inc|Ltd|Co)\.$", text):
+        text = text[:-1].rstrip()
+    if not text:
+        return out
+    pre_words: list[str] = []  # tokens before the publisher block / year
+    post: list[str] = []
+    colon = None  # (left_tokens, right_tokens)
+    seen_year = False
+    sentences = _sentences(text) if layout in ("author_date", "sentence") else [text]
+    numbers: list[str] = []
+    for s_idx, sentence in enumerate(sentences):
+        tokens = _split_top_level(sentence.strip().rstrip("."), ",")
+        sent_words: list[str] = []
+        sent_colon = None
+        for tok in tokens:
+            tok = tok.strip()
+            bare = tok.rstrip(".") if not re.search(r"\b(?:ed|pp)\.$", tok) else tok
+            low = bare.lower()
+            m_in = re.match(r"^in:?\s+(.+)$", bare, re.IGNORECASE)
+            if m_in and (bare.lower().startswith("in:") or _CONFERENCE_RE.search(bare)):
+                inner = m_in.group(1).strip()
+                m_ed = _EDITORS_RE.match(inner)
+                if m_ed:
+                    names = parse_authors(m_ed.group("names"))
+                    if names:
+                        out["editors"] = names[0]
+                        continue
+                out["container"] = inner
+                continue
+            m_ed = _EDITORS_RE.match(bare)
+            if m_ed and "container" not in out:
+                names = parse_authors(m_ed.group("names"))
+                if names:
+                    out["editors"] = names[0]
+                    continue
+            m_edition = _EDITION_RE.match(bare.rstrip("."))
+            if m_edition:
+                out["edition"] = m_edition.group("ed")
+                continue
+            if year and re.fullmatch(rf"{year[:4]}[a-z]?", bare):
+                seen_year = True
+                continue
+            m_pp = re.fullmatch(r"pp?\.\s*(.+)", bare)
+            if m_pp:
+                out["pages"] = m_pp.group(1)
+                continue
+            if re.fullmatch(r"\d+\s*pp\.?", tok):
+                out["extent"] = tok if tok.endswith(".") else tok + "."
+                continue
+            m_vol = re.fullmatch(r"(?:Vol|vol|V)\.\s*(\S+)", bare)
+            if m_vol:
+                out["volume"] = m_vol.group(1)
+                continue
+            if re.match(r"^(?:accessed|retrieved)\b", low):
+                out["accessed"] = re.sub(r"^(?:accessed|retrieved)\s*:?\s*", "", bare, flags=re.I)
+                continue
+            if low in ("in press", "forthcoming", "accepted"):
+                out["note"] = bare
+                continue
+            if _THESIS_RE.search(bare) and len(bare) < 60:
+                out["type"] = "thesis"
+                out["note"] = bare
+                continue
+            if _CONFERENCE_RE.search(bare) and "container" not in out and not seen_year:
+                out["container"] = bare
+                out["type"] = "conference"
+                continue
+            if seen_year:
+                post.append(tok)
+                continue
+            if ":" in bare and sent_colon is None and not re.search(r"https?:", bare):
+                left, _, right = bare.partition(":")
+                sent_colon = (sent_words + [left.strip()], [right.strip()])
+                sent_words = []
+                continue
+            if sent_colon is not None:
+                sent_colon[1].append(bare)
+            else:
+                sent_words.append(bare)
+        if sent_colon is not None:
+            colon = sent_colon
+            pre_words += sent_words
+        elif len(sentences) > 1 and s_idx < len(sentences) - 1:
+            numbers += sent_words  # ASCE: "Title. ACI 318-89. Place: Publisher."
+        else:
+            pre_words += sent_words
+
+    publisher = place = ""
+    if colon is not None:
+        left, right = ", ".join(colon[0]), ", ".join(colon[1])
+        place_first = (_looks_like_place(left) or _is_publisher(right)) and not (
+            _is_publisher(left) and not _is_publisher(right)
+        )
+        if not place_first and not _is_publisher(left) and not _is_publisher(right):
+            place_first = layout == "author_date"
+        publisher, place = (right, left) if place_first else (left, right)
+        numbers += pre_words
+    elif pre_words:
+        idx = next((i for i, w in enumerate(pre_words) if _is_publisher(w)), None)
+        if idx is None and out.get("type") == "conference":
+            place = ", ".join(pre_words)
+        else:
+            idx = idx or 0
+            numbers += pre_words[:idx]
+            publisher = pre_words[idx]
+            place = ", ".join(pre_words[idx + 1 :])
+    if publisher:
+        out["publisher"] = publisher
+    if place:
+        out["place"] = place
+    if numbers:
+        out["number"] = ", ".join(numbers)
+    if post:
+        out["extra"] = ", ".join(post)
+    return out
+
+
+# ── Whole-reference parsers ──────────────────────────────────────────────────
+
+
+def _split_title(rest: str, year: str | None) -> tuple[str, dict]:
+    """Split "Title. Journal, Vol, Pages" into a title and the parsed tail."""
+    rest = rest.strip()
+    if rest and rest[0] in _OPEN_QUOTES:
+        close = min((i for i in (rest.find(q, 1) for q in _CLOSE_QUOTES) if i > 0), default=-1)
+        if close > 0:
+            title = rest[1:close].strip().rstrip(",.").strip()
+            tail = rest[close + 1 :].strip().lstrip(".,;: ")
+            parsed = _parse_tail(tail, year)
+            return title, (parsed or ({"rest": tail} if tail.rstrip(".") else {}))
+    for m in re.finditer(r"[.?!](?=\s+\S)", rest):
+        right = rest[m.end() :].strip()
+        parsed = _parse_tail(right, year)
+        if parsed:
+            title = rest[: m.end()].strip()
+            return (title[:-1] if title.endswith(".") else title), parsed
+    m = re.search(r"(?<!\b[A-Z])[.?!]\s+", rest)
+    if m:
+        title = rest[: m.start() + 1].strip()
+        title = title[:-1] if title.endswith(".") else title
+        return title, {"rest": rest[m.end() :].strip()}
+    if ", " in rest:
+        title, _, tail = rest.partition(", ")
+        return title.strip(), {"rest": tail.strip()}
+    return rest.rstrip("."), {}
+
+
+def _parse_author_date(work: str, year: str | None) -> dict | None:
+    """Authors (Year). Title. ... -- APA, Harvard, ASCE, KSCE, ACI parenthetical."""
+    if year:
+        y = re.escape(year[:4])
+        pattern = rf"\(\s*{y}([a-z])?\s*\)|(?<![\w\-]){y}([a-z])?(?![\w\-])"
+    else:
+        pattern = r"\(\s*n\.\s?d\.\s*\)()()"
+    for m in re.finditer(pattern, work):
+        block = work[: m.start()].strip().rstrip(",")
+        after = work[m.end() :]
+        parenthesised = m.group(0).startswith("(")
+        if after.strip() and not re.match(r"\s*[.,:]", after) and not parenthesised:
+            continue
+        names = parse_authors(block) or _corporate_author(block)
+        if not names:
+            continue
+        title, tail = _split_title(after.lstrip(" .,:"), year)
+        if not title:
+            continue
+        out = {"authors": names[0], "et_al": names[1], "title": title, "_layout": "author_date"}
+        out.update(tail)
+        suffix = m.group(1) or m.group(2)
+        if suffix:
+            out["year_suffix"] = suffix
+        return out
+    return None
+
+
+def _parse_quoted(work: str, year: str | None) -> dict | None:
+    """Authors, "Title," Journal, V. x, No. y, Date, pp. z. -- ACI style."""
+    m = re.search(r"[\"\u201c](.+?)[\"\u201d]", work)
+    if not m:
+        return None
+    block = work[: m.start()].strip().rstrip(",")
+    names = parse_authors(block) or _corporate_author(block)
+    if not names:
+        return None
+    title = m.group(1).strip().rstrip(",.").strip()
+    tail = work[m.end() :].strip().lstrip(".,;: ")
+    out = {"authors": names[0], "et_al": names[1], "title": title, "_layout": "quoted"}
+    tail_fields = _parse_tail(tail, year)
+    out.update(tail_fields or ({"rest": tail} if tail.rstrip(".") else {}))
+    return out
+
+
+_ELSEVIER_JOURNAL_RE = re.compile(
+    r"^(?P<journal>.*?[^\d\s(])\s*(?:\s(?P<vol>\d+[A-Za-z]?))?\s*(?:\((?P<issue>[^()]+)\)\s*)?"
+    r"\(\s*(?P<year>(?:18|19|20)\d{2})(?P<suffix>[a-z])?\s*\)\s*(?P<pages>.*)$"
+)
+
+
+def _parse_elsevier(work: str, year: str | None) -> dict | None:
+    """A. Author, B. Author, Title, Journal Vol (Issue) (Year) Pages."""
+    tokens = _split_top_level(work)
+    authors: list[Author] = []
+    et_al = False
+    i = 0
+    out: dict = {"_layout": "elsevier"}
+    if tokens and _STANDARD_RE.match(tokens[0]) and len(tokens) >= 3:
+        out.update(number=tokens[0], type="standard", authors=[], et_al=False, title=tokens[1])
+        rest = ", ".join(tokens[2:])
+        out.update(_parse_details(rest, year, "elsevier"))
+        out["type"] = "standard"
+        return out
+    while i < len(tokens) and not et_al:
+        parsed = parse_authors(tokens[i])
+        if not parsed or _VANCOUVER_NAME_RE.fullmatch(_ET_AL_TAIL_RE.sub("", tokens[i])):
+            if tokens[i].lower() in _ET_AL and authors:
+                et_al = True
+                i += 1
+                continue
+            break
+        if any(a.literal and not _is_hangul(a.literal) for a in parsed[0]):
+            break
+        authors.extend(parsed[0])
+        et_al = et_al or parsed[1]
+        i += 1
+    if not authors or i >= len(tokens):
+        return None
+    out.update(authors=authors, et_al=et_al)
+    for j in range(i + 1, len(tokens)):
+        m = _ELSEVIER_JOURNAL_RE.match(tokens[j])
+        if m and _journal_like(m.group("journal")):
+            out["title"] = ", ".join(tokens[i:j])
+            out["container"] = m.group("journal").strip()
+            if m.group("vol"):
+                out["volume"] = m.group("vol")
+            if m.group("issue"):
+                out["issue"] = m.group("issue").strip()
+            if m.group("suffix"):
+                out["year_suffix"] = m.group("suffix")
+            pages = m.group("pages").strip().rstrip(".").strip()
+            if pages:
+                out["pages"] = pages
+            out["_year"] = m.group("year")
+            if j + 1 < len(tokens):
+                out["extra"] = ", ".join(tokens[j + 1 :]).rstrip(".")
+            return out
+    end = i + 1
+    for k in range(i + 1, len(tokens)):
+        if re.match(
+            r"(?:\w+ ed\.|\d+(?:st|nd|rd|th) ed\.|in:|vol\.)", tokens[k], re.IGNORECASE
+        ) or _CONFERENCE_RE.search(tokens[k]):
+            end = k
+            break
+    out["title"] = ", ".join(tokens[i:end]).rstrip(".")
+    if end < len(tokens):
+        out["rest"] = ", ".join(tokens[end:])
+    return out
+
+
+def _parse_sentence(work: str, year: str | None) -> dict | None:
+    """Boore DM, Atkinson GM. Title. Journal 2008; 24(1):99-138. (Wiley/Vancouver/MDPI)"""
+    best = None
+    for m in re.finditer(r"\.(?=\s+\S)", work):
+        block = work[: m.end()]
+        names = parse_authors(block.rstrip(".")) or parse_authors(block)
+        if names:
+            best = (m.end(), names)
+    if not best:
+        return None
+    end, names = best
+    title, tail = _split_title(work[end:].strip(), year)
+    if not title:
+        return None
+    out = {"authors": names[0], "et_al": names[1], "title": title, "_layout": "sentence"}
+    out.update(tail)
+    return out
+
+
+def expand_page_range(pages: str) -> str:
+    """Normalise a page range: plain hyphen, full last page ('105–12' -> '105-112')."""
+    text = re.sub(rf"\s*[{_DASHES}-]+\s*", "-", str(pages or "").strip())
+    m = re.fullmatch(r"(\d+)-(\d+)", text)
+    if m:
+        first, last = m.groups()
+        if len(last) < len(first) and int(first[: len(first) - len(last)] + last) > int(first):
+            text = f"{first}-{first[: len(first) - len(last)]}{last}"
+    return text
+
+
+def _clean_work(clean: str) -> tuple[str, dict]:
+    fields: dict = {}
+    doi = extract_doi(clean)
+    if doi:
+        fields["doi"] = doi
+    work = _DOI_SPAN_RE.sub(" ", clean)
+    url = _URL_RE.search(work)
+    if url:
+        fields["url"] = url.group().rstrip(".,;)")
+    work = _URL_RE.sub(" ", work)
+    m = re.search(r"\(\s*(?:accessed|retrieved)\s*:?\s*([^)]+)\)", work, re.IGNORECASE)
+    if m:
+        fields["accessed"] = m.group(1).strip()
+        work = work[: m.start()] + work[m.end() :]
+    work = re.sub(r"\b(?:DOI|doi|Available at|Retrieved from|URL)\s*:?\s*(?=[.,;]?\s*$)", "", work)
+    work = re.sub(r"\s+", " ", work).strip().strip(",;").strip()
+    work = re.sub(r"\s*\.\s*$", ".", work)
+    return work, fields
+
+
+def parse_reference(text) -> Reference:
+    """Parse one reference string (any supported layout) into a :class:`Reference`."""
+    if isinstance(text, Reference):
+        return text
+    raw = "" if text is None else str(text)
+    clean = strip_markup(strip_numbering(raw))
+    ref = Reference(raw=raw)
+    work, ids = _clean_work(clean)
+    ref.doi = ids.get("doi", "")
+    ref.url = ids.get("url", "") if not (ref.doi and "doi.org" in ids.get("url", "")) else ""
+    ref.accessed = ids.get("accessed", "")
+    year_int = extract_year(clean)
+    year = str(year_int) if year_int else None
+    if year:
+        ref.year = year
+
+    parsed = None
+    for parser in (_parse_author_date, _parse_quoted, _parse_elsevier, _parse_sentence):
+        parsed = parser(work, year)
+        if parsed and parsed.get("title"):
+            break
+        parsed = None
+    if not parsed:
+        return ref
+
+    found_year = parsed.pop("_year", None)
+    if found_year and not ref.year:
+        ref.year = found_year
+    layout = parsed.pop("_layout", "")
+    ref.layout = layout
+    rest = parsed.pop("rest", None)
+    if rest:
+        details = _parse_details(rest, year, layout)
+        for key, value in details.items():
+            parsed.setdefault(key, value)
+    for key, value in parsed.items():
+        if key == "authors":
+            ref.authors = value
+        elif key == "editors":
+            ref.editors = value
+        elif hasattr(ref, key):
+            setattr(ref, key, value)
+    if ref.pages:
+        ref.pages = expand_page_range(ref.pages)
+        if "-" not in ref.pages and not ref.extent:
+            if ref.type == "article" or ref.container and ref.volume:
+                ref.article_number, ref.pages = ref.pages, ""
+    ref.type = _infer_type(ref, parsed)
+    ref.parsed = True
+    return ref
+
+
+def _infer_type(ref: Reference, parsed: dict) -> str:
+    explicit = parsed.get("type")
+    if explicit in ("standard", "thesis"):
+        return explicit
+    if (
+        "container" in parsed
+        and any(k in parsed for k in ("volume", "issue", "article_number"))
+        and not any(k in parsed for k in ("publisher", "edition", "editors"))
+    ):
+        return "article"
+    if ref.container and ref.layout and "pages" in parsed and not ref.publisher:
+        if not _CONFERENCE_RE.search(ref.container) and explicit != "conference":
+            return "article"
+    if explicit == "conference" or (ref.container and _CONFERENCE_RE.search(ref.container)):
+        return "conference"
+    if ref.number and _STANDARD_RE.match(ref.number):
+        return "standard"
+    if ref.container:
+        return "chapter" if (ref.editors or ref.publisher) else "article"
+    if ref.number and _REPORT_RE.search(ref.number):
+        return "report"
+    if ref.publisher or ref.edition or ref.place:
+        return "book"
+    if ref.url and not ref.doi:
+        return "web"
+    return "misc"
+
+
+def parse_references(references) -> list[Reference]:
+    """Parse a list (or newline-separated string) of references."""
+    from utils.reference_utils import normalize_references
+
+    return [parse_reference(r) for r in normalize_references(references)]
+
+
+# ── Legacy field dicts ───────────────────────────────────────────────────────
+
+
+def reference_from_fields(fields: dict) -> Reference:
+    """Build a :class:`Reference` from a legacy ``_parse_ref``-style field dict."""
+    fields = dict(fields or {})
+    if not fields.get("_parsed", True) and fields.get("clean") is not None:
+        return parse_reference(fields.get("raw") or fields.get("clean"))
+    ref = Reference(raw=fields.get("raw", ""), parsed=bool(fields.get("_parsed", True)))
+    for a in fields.get("authors_list") or []:
+        ref.authors.append(
+            Author(**{k: v for k, v in a.items() if k in Author.__dataclass_fields__})
+        )
+    ref.et_al = bool(fields.get("et_al"))
+    ref.title = fields.get("title", "")
+    year = str(fields.get("year") or "")
+    m = re.fullmatch(r"(\d{4})([a-z]?)", year)
+    if m:
+        ref.year, ref.year_suffix = m.groups()
+    doi = fields.get("doi") or ""
+    ref.doi = extract_doi(doi) or ""
+    ref.url = fields.get("url", "")
+    if fields.get("journal"):
+        ref.type = "article"
+        ref.container = fields["journal"]
+        ref.volume = str(fields.get("volume") or "")
+        ref.issue = str(fields.get("issue") or "")
+        pages = expand_page_range(fields.get("pages") or "")
+        if pages and "-" not in pages:
+            ref.article_number = pages
+        else:
+            ref.pages = pages
+    elif fields.get("rest"):
+        details = _parse_details(fields["rest"], ref.year or None, "elsevier")
+        for key, value in details.items():
+            if key == "editors":
+                ref.editors = value
+            elif hasattr(ref, key):
+                setattr(ref, key, value)
+        ref.type = _infer_type(ref, details)
+    else:
+        ref.type = "misc"
+    ref.extra = fields.get("extra", "") or ref.extra
+    return ref
+
+
+# ── BibTeX ───────────────────────────────────────────────────────────────────
+
+_BIB_TYPES = {
+    "article": "article",
+    "book": "book",
+    "booklet": "book",
+    "inbook": "chapter",
+    "incollection": "chapter",
+    "inproceedings": "conference",
+    "conference": "conference",
+    "proceedings": "book",
+    "phdthesis": "thesis",
+    "mastersthesis": "thesis",
+    "thesis": "thesis",
+    "techreport": "report",
+    "report": "report",
+    "standard": "standard",
+    "online": "web",
+    "electronic": "web",
+    "www": "web",
+    "misc": "misc",
+    "unpublished": "misc",
+    "manual": "book",
+    "dataset": "web",
+    "software": "web",
+}
+
+_ORDINALS = {
+    1: "first",
+    2: "second",
+    3: "third",
+    4: "fourth",
+    5: "fifth",
+    6: "sixth",
+    7: "seventh",
+    8: "eighth",
+    9: "ninth",
+    10: "tenth",
+}
+
+
+def _title_case_caps(text: str) -> str:
+    """'ENGINEERING STRUCTURES' -> 'Engineering Structures' (only for ALL-CAPS text)."""
+    if not text or not any(c.isalpha() for c in text) or text != text.upper():
+        return text
+    small = {"of", "and", "in", "the", "for", "on", "at", "to", "a", "an", "&"}
+    words = text.lower().split()
+    out = []
+    for i, word in enumerate(words):
+        if i and word in small:
+            out.append(word)
+        elif re.fullmatch(r"[a-z]{2,4}", word) and word in {"aci", "asce", "ksce", "ieee", "mdpi"}:
+            out.append(word.upper())
+        else:
+            out.append("-".join(p[:1].upper() + p[1:] for p in word.split("-")))
+    return " ".join(out)
+
+
+def reference_from_bibtex(entry: dict) -> Reference:
+    """Convert a raw BibTeX entry (from :func:`utils.bibtex_import.parse_bib_entries`)."""
+    from utils.bibtex_import import _latex_to_text, _parse_names  # noqa: PLC0415
+
+    def get(*keys: str) -> str:
+        for key in keys:
+            value = entry.get(key)
+            if value:
+                return _latex_to_text(value)
+        return ""
+
+    btype = (entry.get("_type") or "misc").lower()
+    ref = Reference(type=_BIB_TYPES.get(btype, "misc"), key=entry.get("_key", ""), parsed=True)
+    ref.layout = "bibtex"
+    ref.authors, ref.et_al = _parse_names(entry.get("author", ""))
+    ref.editors, _ = _parse_names(entry.get("editor", ""))
+    ref.title = get("title").rstrip(".")
+    journal = get("journal", "journaltitle")
+    if journal:
+        ref.container = _title_case_caps(journal)
+    else:
+        ref.container = get("booktitle")
+    ref.journal_abbrev = get("shortjournal", "journal-abbrev", "journalabbrev", "iso4")
+    ref.volume = get("volume")
+    ref.issue = get("number", "issue") if ref.type == "article" else get("issue")
+    pages = get("pages")
+    if pages:
+        pages = expand_page_range(pages)
+        if "-" in pages or ref.type != "article":
+            ref.pages = pages
+        else:
+            ref.article_number = pages
+    art = get("eid", "art_number", "article-number", "articleno", "article_number")
+    if art and not ref.pages:
+        ref.article_number = art
+    year = get("year")
+    if not year:
+        m = re.match(r"\s*(\d{4})", entry.get("date", "") or "")
+        year = m.group(1) if m else ""
+    m = re.fullmatch(r"(\d{4})([a-z]?)", year)
+    if m:
+        ref.year, ref.year_suffix = m.groups()
+    else:
+        ref.year = year
+    ref.month = get("month")
+    edition = get("edition")
+    if edition:
+        m = re.fullmatch(r"(\d+)(?:st|nd|rd|th)?(?:\s*ed(?:ition|n)?\.?)?", edition, re.I)
+        if m and int(m.group(1)) in _ORDINALS:
+            edition = _ORDINALS[int(m.group(1))]
+        else:
+            edition = re.sub(r"\s*ed(?:ition|n)?\.?$", "", edition, flags=re.I)
+        ref.edition = edition
+    ref.publisher = get("publisher", "institution", "school", "organization")
+    ref.place = get("address", "location")
+    if ref.type == "thesis":
+        ref.note = "PhD thesis" if btype == "phdthesis" else get("type") or "Master's thesis"
+    if ref.type == "report" or ref.type == "standard" or btype in ("misc", "manual"):
+        ref.number = get("number")
+    doi = get("doi")
+    if doi:
+        ref.doi = extract_doi(doi) or doi.strip()
+    url = re.sub(r"\\url\{([^}]*)\}", r"\1", entry.get("url", "") or "")
+    howpub = entry.get("howpublished", "") or ""
+    m = re.search(r"\\url\{([^}]*)\}", howpub)
+    if not url and m:
+        url = m.group(1)
+        howpub = ""
+    ref.url = "" if ref.doi and "doi.org" in url else _latex_to_text(url) if url else ""
+    if howpub and not ref.publisher:
+        ref.publisher = _latex_to_text(howpub)
+    accessed = get("urldate")
+    note = get("note")
+    m = re.match(r"^\s*(?:accessed|retrieved)\s*:?\s*(.+)$", note, re.I)
+    if m:
+        accessed = accessed or m.group(1).strip().rstrip(".")
+        note = ""
+    ref.accessed = accessed
+    if note and ref.type != "thesis":
+        ref.note = note
+    if ref.type == "misc" and ref.url and not ref.publisher and not ref.doi:
+        ref.type = "web"
+    if not ref.title and not ref.authors and not ref.container:
+        ref.parsed = bool(note)
+        ref.note = note
+    return ref
+
+
+def _ascii(text: str) -> str:
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
+_KEY_STOPWORDS = {"a", "an", "the", "of", "on", "in", "for", "and", "to", "with", "by", "at"}
+
+
+def cite_key(ref: Reference) -> str:
+    """Stable cite key ``firstauthorYEARword`` (e.g. ``beskos1987boundary``)."""
+    if ref.key:
+        return ref.key
+    name = ref.first_author or ref.number or ref.container or "ref"
+    name_part = re.sub(r"[^a-z]", "", _ascii(name.split()[-1] if ref.authors else name).lower())
+    if ref.authors and not ref.authors[0].literal:
+        name_part = re.sub(r"[^a-z]", "", _ascii(ref.authors[0].family).lower())
+    word = ""
+    for w in re.findall(r"[A-Za-z]+", _ascii(ref.title)):
+        if w.lower() not in _KEY_STOPWORDS:
+            word = w.lower()
+            break
+    return (name_part[:20] or "ref") + (ref.year or "") + word
+
+
+def _bib_name(author: Author) -> str:
+    if author.literal:
+        return "{" + author.literal + "}"
+    given = author.given
+    family = author.family
+    if author.suffix:
+        return f"{family}, {author.suffix}, {given}".strip(", ")
+    return f"{family}, {given}" if given else family
+
+
+def to_bibtex(ref: Reference, key: str | None = None, escape=None) -> str:
+    """One BibTeX entry for *ref* (``escape`` escapes text values for LaTeX)."""
+    escape = escape or (lambda s: s)
+    key = key or cite_key(ref)
+    text = strip_numbering(strip_markup(ref.raw)) if ref.raw else ""
+    if not ref.parsed:
+        return f"@misc{{{key},\n  note = {{{escape(text)}}},\n}}\n"
+    btype = {
+        "article": "article",
+        "book": "book",
+        "chapter": "incollection",
+        "conference": "inproceedings",
+        "report": "techreport",
+        "thesis": "phdthesis",
+        "standard": "misc",
+        "web": "misc",
+        "misc": "misc",
+    }[ref.type if ref.type in REFERENCE_TYPES else "misc"]
+    if ref.type == "thesis" and ref.note and re.search(r"master", ref.note, re.I):
+        btype = "mastersthesis"
+    if ref.type == "chapter" and not ref.publisher and not ref.editors:
+        btype = "inproceedings"
+    fields: list[tuple[str, str]] = []
+    names = [_bib_name(a) for a in ref.authors]
+    if ref.et_al:
+        names.append("others")
+    if names:
+        fields.append(("author", " and ".join(names)))
+    if ref.editors:
+        fields.append(("editor", " and ".join(_bib_name(a) for a in ref.editors)))
+    if ref.title:
+        fields.append(("title", ref.title))
+    if btype == "article":
+        fields.append(("journal", ref.container))
+    elif btype in ("incollection", "inproceedings") and ref.container:
+        fields.append(("booktitle", ref.container))
+    if ref.edition:
+        fields.append(("edition", ref.edition))
+    for name, value in (
+        ("volume", ref.volume),
+        ("number", ref.issue if btype == "article" else ref.number),
+        ("pages", ref.pages or ref.article_number),
+        ("month", ref.month),
+        ("year", ref.year + ref.year_suffix if ref.year else ""),
+    ):
+        if value:
+            fields.append((name, value))
+    if ref.publisher:
+        label = {"techreport": "institution", "phdthesis": "school", "mastersthesis": "school"}
+        fields.append((label.get(btype, "publisher"), ref.publisher))
+    if ref.place:
+        fields.append(("address", ref.place))
+    if ref.type == "standard" and ref.number and btype == "misc":
+        fields.append(("howpublished", ref.number))
+    if ref.doi:
+        fields.append(("doi", ref.doi))
+    if ref.url:
+        fields.append(("url", ref.url))
+    notes = [n for n in (ref.note, ref.extra) if n and ref.type != "thesis"]
+    if ref.accessed:
+        notes.append(f"Accessed {ref.accessed}")
+    if notes:
+        fields.append(("note", "; ".join(notes)))
+    lines = [f"@{btype}{{{key},"]
+    for name, value in fields:
+        if name in ("doi", "url"):
+            value = re.sub(r"[\s{}%\\]", "", value)
+            lines.append(f"  {name} = {{{value}}},")
+        elif name == "pages":
+            lines.append(f"  {name} = {{{re.sub(r'-+', '--', value)}}},")
+        elif name in ("author", "editor"):
+            lines.append(f"  {name} = {{{escape(value)}}},")
+        elif name == "title":
+            lines.append(f"  {name} = {{{{{escape(value)}}}}},")
+        else:
+            lines.append(f"  {name} = {{{escape(value)}}},")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
