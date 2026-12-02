@@ -50,6 +50,19 @@ AI agent that automatically writes civil engineering research papers: user provi
 사용자가 주제와 저널을 말하면, 아래 단계를 **순차적으로** 실행합니다.
 각 단계 완료 후 결과를 사용자에게 보여주고 **승인/수정 의견**을 받은 뒤 다음 단계로 진행합니다.
 
+**진행 상태 기록 (필수)**
+- 시작할 때 `paperfactory new -t "<주제>" -j <저널>`로 run을 만들고 출력된 `RUN_ID`를 기억해 둔다 (생성 즉시 저장된다). 이후 모든 단계 명령에 `-r RUN_ID`를 명시한다 — "가장 최근 run"에 의존하지 않는다 (`paperfactory runs`로 목록 확인).
+- 사용자가 단계를 승인하면 `paperfactory step complete -r RUN_ID <출력 옵션> --note "<승인 내용>"`으로 기록한다. 긴 단계(특히 Step 1) 도중에는 `paperfactory step save -r RUN_ID <출력 옵션>`으로 중간 저장한다.
+- 각 단계는 아래 출력만 받는다 (다른 단계의 출력이나 잘못된 이름은 거부되며 허용 목록이 출력된다). 완료 시 품질 게이트 경고가 표시되고, `--strict`를 주면 게이트를 통과하지 못한 단계는 완료되지 않는다. 현재 단계의 게이트는 `paperfactory status -r RUN_ID`로 확인한다.
+
+| 단계 | CLI 출력 옵션 | Python `complete_step()` 키워드 | 품질 게이트 |
+|------|---------------|----------------------------------|-------------|
+| 1 `literature_review` | `--references refs.json` (JSON 목록, paper JSON, `.bib`, 또는 한 줄에 하나인 텍스트) | `references=[...]` | 15편 이상, 50% 이상이 최근 5년 |
+| 2 `research_design` | `--design design.json` | `research_design={"title", "hypothesis", "methodology", "novelty", "figures": [...], "tables": [...]}` | novelty, Figure 계획 6개 이상, Table 계획 3개 이상 |
+| 3 `code_execution` | `--figures outputs/figures` (폴더 또는 쉼표 구분 파일), `--code-outputs code.json` | `figure_paths=[...]`, `code_outputs={...}` | 실제 존재하는 Figure 파일 6개 이상 |
+| 4 `result_analysis` | `--analysis analysis.json` | `analysis_results={"comparisons": [...], "limitations": [...], ...}` | 기존 연구 비교 3건 이상, 한계점 3개 이상 |
+| 5 `paper_writing` | `--paper paper.json` | `paper_content={...}` | `check_paper()` critical 항목 통과 |
+
 ---
 
 ### Step 1: Literature Review (문헌 조사)
@@ -63,7 +76,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 6. 최소 **15편** 이상의 실제 논문을 수집한다.
 7. 수집한 목록을 `paperfactory verify-refs -p paper.json --strict`로 검증한다. `MISM`(제목/저자 불일치), `404`(존재하지 않는 DOI), `NODOI` 항목은 고치거나 제외한다 — 검증을 통과하지 못한 논문은 쓰지 않는다.
 8. 연구 gap 분석, state-of-the-art 정리, 사용 가능한 데이터셋을 파악한다.
-9. 결과를 사용자에게 보여주고 승인/수정을 받는다.
+9. 결과를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 `paperfactory step complete -r RUN_ID --references refs.json --note "<승인 내용>"` (수집 도중에는 `step save`로 중간 저장).
 
 **Quality Criteria**
 - 최소 15편 이상의 논문 수집
@@ -85,7 +98,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 2. 논문 제목, 연구 목적, 가설, 방법론(모델/알고리즘), 데이터 계획을 구체화한다.
 3. 저널의 scope에 맞는 연구 방향을 설정한다.
 4. 예상 Figure(최소 6개) / Table(최소 3개) 목록을 정리한다.
-5. 결과를 사용자에게 보여주고 승인/수정을 받는다.
+5. 결과를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 설계를 `design.json`(`title`, `hypothesis`, `methodology`, `novelty`, `figures`, `tables` 키)으로 저장하고 `paperfactory step complete -r RUN_ID --design design.json --note "<승인 내용>"`.
 
 **Quality Criteria**
 - 명확한 novelty statement 포함 (기존 연구 대비 차별점)
@@ -108,7 +121,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 4. 에러가 발생하면 직접 디버깅하고 수정하여 재실행한다.
 5. 결과 데이터는 `outputs/data/`에, 그림은 `outputs/figures/`에 저장한다.
 6. `figure_utils.save_figure()`로 Figure를 저장한다 (DPI=300, tight_layout 자동 적용).
-7. 실행 결과와 생성된 Figure를 사용자에게 보여주고 승인/수정을 받는다.
+7. 실행 결과와 생성된 Figure를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 `paperfactory step complete -r RUN_ID --figures <이 논문의 Figure 파일들> --code-outputs code.json --note "<승인 내용>"` (`outputs/figures/`에 다른 논문의 그림이 섞여 있으면 폴더 대신 파일 목록을 쉼표로 준다).
 
 **Allowed Packages**
 - 기본: `numpy`, `pandas`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
@@ -138,7 +151,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 3. 기존 연구 대비 성능/결과를 비교 분석한다 (최소 3건).
 4. 연구의 한계점을 식별한다 (최소 3개).
 5. Results & Discussion 섹션의 초안을 작성한다.
-6. 결과를 사용자에게 보여주고 승인/수정을 받는다.
+6. 결과를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 `analysis.json`(`comparisons`, `limitations` 목록과 통계 결과)을 저장하고 `paperfactory step complete -r RUN_ID --analysis analysis.json --note "<승인 내용>"`.
 
 **Quality Criteria**
 - 모든 주장에 수치적 근거 포함 (numbers backing claims)
@@ -147,7 +160,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 **Failure Handling**
 - 결과가 가설과 크게 다를 경우 원인 분석을 수행한다.
-- 필요시 Step 3로 돌아가 코드/파라미터를 수정한다.
+- 필요시 Step 3로 돌아가 코드/파라미터를 수정한다: `paperfactory step revert -r RUN_ID --to code_execution --note "<이유>"` (Step 3·4의 저장된 출력은 지워진다).
 
 ---
 
@@ -158,13 +171,15 @@ AI agent that automatically writes civil engineering research papers: user provi
 2. Step 1~4의 모든 결과를 종합하여 완성된 논문을 작성한다.
 3. 논문 구조는 저널 가이드라인의 `manuscript_structure.sections`를 따른다.
 4. 참고문헌 형식은 `references.style`과 `references.examples`를 따른다.
-5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
-6. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력).
-7. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
-8. 최종 파일 경로를 사용자에게 알려준다.
+5. 원고를 `paper.json`으로 저장하고 `paperfactory step save -r RUN_ID --paper paper.json`으로 run에 기록한다. 이후 검증·출력 명령은 `-p paper.json -j <journal>` 대신 `-r RUN_ID`를 써도 된다 (run의 원고·Figure·저널 사용).
+6. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
+7. 초록은 `paperfactory abstract -p paper.json -j <journal>`로 저널 단어 수 제한 기준의 점수·제안을 확인한다 (`-g -o paper.json`으로 제한에 맞춘 초록 생성).
+8. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력; `paperfactory export -r RUN_ID`는 run 폴더에 저장).
+9. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
+10. 최종 파일 경로를 사용자에게 알려주고, 승인되면 `paperfactory step complete -r RUN_ID --note "<승인 내용>"`으로 파이프라인을 완료한다.
 
 **Quality Criteria**
-- Abstract: 저널별 단어 수 제한 준수
+- Abstract: 저널별 단어 수 제한 준수 (`paperfactory abstract -j <journal>`)
 - 모든 필수 섹션 포함 (저널 가이드라인 기준)
 - 모든 참고문헌이 `paperfactory verify-refs --strict`를 통과한 실제 논문 (Crossref 대조)
 - 본문 인용과 참고문헌 목록이 일치 (`check-citations --strict` 통과)
@@ -185,6 +200,21 @@ AI agent that automatically writes civil engineering research papers: user provi
 - Word/LaTeX/PDF 생성 에러 시 에러 로그를 확인하고 paper_content 구조를 수정하여 재시도한다.
 - 참고문헌 검증 실패 시 해당 항목을 수정하거나 제외한다.
 - Reject 후 다른 저널 재투고 시, `reformat_paper()`로 포맷을 변환한다.
+
+---
+
+### After Submission: Revision (심사 결과 대응)
+
+**Major / Minor revision**
+1. 리뷰어 코멘트를 `comments.json`으로 정리한다: `[{"reviewer": "Reviewer 1", "comment": "...", "section": "Methods", "type": "major"}, ...]`.
+2. `paperfactory revision init -p paper.json -c comments.json --record revision_record.json`으로 추적 기록을 만든다.
+3. 코멘트마다 원고를 수정하고 `paperfactory revision address --record revision_record.json --id N --response "<답변>" --changes "<수정 내용과 위치>"`로 기록한다 (긴 글은 `--response-file`, `--changes-file`). 남은 코멘트는 `paperfactory revision status --record revision_record.json`.
+4. `paperfactory revision diff --old paper_v1.json --new paper_v2.json`으로 수정 범위(추가/삭제 단어, 변경 섹션)를 요약한다.
+5. 수정 원고는 Step 5 검증(`check --strict`, `check-citations --strict`, `verify-refs --strict`)을 다시 통과해야 한다.
+6. `paperfactory revision letter --record revision_record.json -o response_to_reviewers.txt --strict`로 point-by-point 답변서를 만든다 (미응답 코멘트가 있으면 exit 1). 답변서와 수정 원고를 사용자에게 보여주고 승인을 받는다.
+
+**Reject**
+- 다른 저널로 재투고할 때는 `paperfactory reformat -p paper.json --from <old> --to <new> -o new.json` (`reformat_paper()`)으로 변환한 뒤 Step 5 검증을 다시 실행한다.
 
 ---
 
@@ -485,11 +515,13 @@ from utils.abstract_generator import generate_abstract, improve_abstract
 # 본문에서 초록 자동 생성
 abstract = generate_abstract(paper_content, max_words=250)
 
-# 기존 초록 품질 분석 + 개선 제안
-feedback = improve_abstract(existing_abstract, paper_content)
+# 기존 초록 품질 분석 + 개선 제안 (max_words는 저널의 abstract_word_limit에 맞춘다)
+feedback = improve_abstract(existing_abstract, paper_content, max_words=150)
 print(feedback["score"])        # 0-100
 print(feedback["suggestions"])  # 개선 제안 목록
 ```
+
+CLI: `paperfactory abstract -p paper.json -j <journal>`은 저널의 초록 단어 수 제한을 자동 적용한다 (`-m`이 우선; `-j`가 없으면 250). `-g -o paper.json`은 생성한 초록을 paper JSON에 써 넣는다.
 
 ### BibTeX Import (`utils/bibtex_import.py`)
 
@@ -554,7 +586,7 @@ for j in list_journals():              # key, name, publisher, reference_style,
 issues = validate_guideline(g)         # [] if the JSON schema is valid
 ```
 
-사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 환경변수로 다른 폴더에서 읽을 수 있다.
+사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 폴더에 `<key>.json`으로 둔다. 이 폴더를 먼저 찾고 번들 저널 15종도 그대로 쓸 수 있다 (같은 키면 사용자 파일이 우선). 읽을 수 없는 파일은 `GuidelineError`로 파일명을 알려 주고 `list_journals()`/`paperfactory journals`에서는 경고와 함께 건너뛴다. 스키마가 맞지 않는 사용자 파일은 로드 시 `GuidelineWarning`이 난다.
 
 ### Equation Utils (`utils/equation_utils.py`)
 
@@ -571,22 +603,36 @@ path = save_equation_image(r"\sigma = E \varepsilon", "eq_1")  # → outputs/fig
 
 ### Pipeline Orchestrator (`pipeline/orchestrator.py`)
 
-파이프라인 상태를 `outputs/papers/<run_id>/pipeline_state.json`에 저장한다 (`PAPERFACTORY_RUNS_DIR`로 변경 가능). 각 단계 승인 후 `complete_step()`을 호출하고, Step 4에서 Step 3으로 돌아가야 할 때는 `revert_to()`를 사용한다.
+파이프라인 상태를 `outputs/papers/<run_id>/pipeline_state.json`에 저장한다 (`PAPERFACTORY_RUNS_DIR`로 변경 가능). 생성 즉시 저장되며, run_id는 그 폴더 이름이다 (폴더를 옮겨도 옮긴 곳에서 재개·저장된다). 각 단계 승인 후 `complete_step()`을 호출하고, Step 4에서 Step 3으로 돌아가야 할 때는 `revert_to()`를 사용한다. 셸에서는 위 Pipeline 절의 `paperfactory step ...` 명령을 쓴다.
 
 ```python
-from pipeline import PaperPipeline, PipelineStep, find_state, list_runs
+from pipeline import PaperPipeline, PipelineStep, StepGateError, STEP_OUTPUTS
 
-p = PaperPipeline("ML wind pressure prediction", "jweia")   # 저널 키 검증
-p.complete_step(references=refs, note="18 papers, 12 within 5 years")
+p = PaperPipeline("ML wind pressure prediction", "jweia")   # 저널 키 검증 + 즉시 저장
+run_id = p.state.run_id                                     # 기록해 두고 재개에 쓴다
+p.update_outputs(references=partial_refs)                   # 단계 완료 없이 중간 저장
+warnings = p.complete_step(references=refs, note="18 papers, 12 within 5 years")  # 품질 게이트 경고 목록
+p.complete_step(research_design=design, strict=True)        # 게이트 실패 시 StepGateError, 아무것도 바뀌지 않음
+p = PaperPipeline.resume(run_id=run_id)                     # 다음 세션: run_id로 재개 (가장 최근 run에 의존하지 않는다)
 p.revert_to(PipelineStep.CODE_EXECUTION, note="R² below target; retune")
-p = PaperPipeline.resume(find_state())                      # 가장 최근 run
 ```
+
+- `complete_step(**outputs)`는 넘긴 필드만 저장한다 (이전에 저장된 출력은 유지). 현재 단계에 속하지 않는 키워드는 허용 목록과 함께 `ValueError`, 타입이 틀리면 `TypeError`. 단계별 키워드는 `STEP_OUTPUTS`와 위 표 참고.
+- `PaperPipeline(topic, journal, persist=False)`는 저장하지 않는 임시 run을 만든다. `PaperPipeline.resume()`은 state 파일 경로, run 폴더, `run_id=`를 받으며, 없는 run이면 `FileNotFoundError`.
+- 손상된 state 파일은 `ValueError`로 거부되고 `list_runs()`는 경고와 함께 건너뛴다.
 
 ### CLI (`cli.py`, 설치 시 `paperfactory`)
 
-스크립트/CI에서 쓰기 좋게 오류 시 종료 코드 1을 반환하며, `--json`으로 기계 판독 출력, `--strict`로 품질 게이트를 종료 코드로 만든다.
+스크립트/CI에서 쓰기 좋게 오류 시 `Error: ...`와 종료 코드 1을 반환하며 (traceback은 `--debug`일 때만), `--json`으로 기계 판독 출력, `--strict`로 품질 게이트를 종료 코드로 만든다. 출력은 Windows 코드 페이지 파이프에서도 UTF-8이고, paper JSON은 UTF-8(BOM 포함), UTF-16, CP949를 읽는다. 원고를 받는 명령은 `-p paper.json` 대신 `-r RUN_ID`로 run에 저장된 원고·Figure·저널을 쓸 수 있다.
 
 ```bash
+paperfactory new -t "<topic>" -j jweia                  # run 생성 (RUN_ID 출력)
+paperfactory status -r RUN_ID                           # 진행 상태 + 현재 단계 품질 게이트
+paperfactory step complete -r RUN_ID --references refs.json --note "..."   # 단계 완료 기록
+paperfactory step save -r RUN_ID --paper paper.json     # 완료 없이 출력 저장
+paperfactory step revert -r RUN_ID --to code_execution --note "..."
+paperfactory step note -r RUN_ID "메모"
+paperfactory check -r RUN_ID --strict                   # run의 원고·Figure·저널로 검증
 paperfactory check -p paper.json -j jweia --strict      # Step 5 품질 검증 (FAIL이면 exit 1)
 paperfactory checklist -p paper.json -j jweia           # 투고 준비 체크리스트
 paperfactory validate-refs -p paper.json -j jweia       # 형식·DOI 표기·중복 검사 (오프라인)
@@ -594,7 +640,30 @@ paperfactory verify-refs -p paper.json --strict         # Crossref로 실존·�
 paperfactory check-citations -p paper.json -j jweia     # 본문 인용 ↔ 참고문헌, 그림/표 번호
 paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers
 paperfactory reformat -p paper.json --from jweia --to eng_structures -o new.json
+paperfactory abstract -p paper.json -j aci_sj           # 저널 초록 단어 수 제한 기준 점수/제안
+paperfactory revision init -p paper.json -c comments.json   # 리뷰 대응 (아래 Revision Tracker)
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `check`, `review`, `checklist`, `cover-letter`, `export`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
+
+### Revision Tracker (`utils/revision_tracker.py`)
+
+심사 결과가 major/minor revision일 때 리뷰어 코멘트별 답변을 추적하고 point-by-point 답변서를 만든다 (절차는 위 "After Submission: Revision").
+
+```python
+from utils.revision_tracker import create_revision, address_comment, generate_response_letter, track_changes
+
+rev = create_revision(paper_content, comments)            # comments: [{"reviewer", "comment", "section", "type": "major"|"minor"}]
+address_comment(rev, 1, "We added five references ...", "Section 1, paragraph 2 revised")
+letter = generate_response_letter(rev)                    # 미응답 코멘트는 [PENDING]으로 표시
+diff = track_changes(original_paper, revised_paper)       # added_words, removed_words, sections_changed, similarity
+```
+
+```bash
+paperfactory revision init -p paper.json -c comments.json --record revision_record.json
+paperfactory revision address --record revision_record.json --id 1 --response "..." --changes "..."
+paperfactory revision status --record revision_record.json
+paperfactory revision letter --record revision_record.json -o response_to_reviewers.txt --strict
+paperfactory revision diff --old paper_v1.json --new paper_v2.json
+```
