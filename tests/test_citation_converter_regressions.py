@@ -3,6 +3,7 @@
 import pytest
 
 from utils.citation_converter import _parse_ref, convert_style, first_author_family
+from utils.reference_model import parse_reference
 
 ROUND_TRIP_REFS = [
     "[1] F. Bre, J.M. Gimenez, V.D. Fachinotti, Prediction of wind pressure coefficients on "
@@ -67,7 +68,13 @@ class TestParsing:
             "Evans, G. M., and J. C. Furlong. 2003. Environmental biotechnology. Chichester, UK: Wiley."
         )
         assert [a["family"] for a in p["authors_list"]] == ["Evans", "Furlong"]
-        assert p["rest"] == "Chichester, UK: Wiley"
+        # The publisher block is now structured (it used to be kept verbatim), so it
+        # renders in the target style's order: Elsevier "Publisher, Place".
+        assert p["rest"] == "Wiley, Chichester, UK"
+        ref = parse_reference(
+            "Evans, G. M., and J. C. Furlong. 2003. Environmental biotechnology. Chichester, UK: Wiley."
+        )
+        assert (ref.type, ref.publisher, ref.place) == ("book", "Wiley", "Chichester, UK")
 
     def test_wiley_style(self):
         p = _parse_ref(

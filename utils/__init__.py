@@ -6,9 +6,9 @@ generate_word``) or from this package (``from utils import generate_word``).
 
 from utils.abstract_generator import generate_abstract, improve_abstract
 from utils.ai_reviewer import review_paper
-from utils.bibtex_import import import_bib, parse_bib_string
+from utils.bibtex_import import import_bib, import_bib_records, parse_bib_string
 from utils.citation_check import check_citations
-from utils.citation_converter import convert_style
+from utils.citation_converter import convert_style, format_references
 from utils.data_sources import get_source, list_sources, suggest_sources
 from utils.equation_utils import (
     equations_to_text,
@@ -27,11 +27,13 @@ from utils.guidelines import (
     resolve_journal_key,
     validate_guideline,
 )
+from utils.journal_abbrev import abbreviate as abbreviate_journal
 from utils.latex_generator import generate_latex
 from utils.paper_analytics import analyze_paper
 from utils.paper_io import PaperFileError, load_paper_json, parse_paper_json
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
+from utils.reference_model import Reference, parse_reference
 from utils.reference_utils import check_duplicates, detect_citation_style, validate_references
 from utils.reference_verifier import reference_from_doi, verify_reference, verify_references
 from utils.research_advisor import recommend_figure_type, recommend_statistical_tests
@@ -49,6 +51,8 @@ from utils.word_generator import generate_word
 __all__ = [
     "GuidelineError",
     "PaperFileError",
+    "Reference",
+    "abbreviate_journal",
     "UnknownJournalError",
     "address_comment",
     "analyze_paper",
@@ -63,6 +67,7 @@ __all__ = [
     "equations_to_text",
     "extract_equations",
     "format_mean_std",
+    "format_references",
     "format_number",
     "generate_abstract",
     "generate_cover_letter",
@@ -76,6 +81,7 @@ __all__ = [
     "get_source",
     "get_template",
     "import_bib",
+    "import_bib_records",
     "improve_abstract",
     "list_journals",
     "list_sources",
@@ -84,6 +90,7 @@ __all__ = [
     "load_paper_json",
     "number_equations",
     "parse_bib_string",
+    "parse_reference",
     "parse_paper_json",
     "recommend_figure_type",
     "recommend_statistical_tests",
