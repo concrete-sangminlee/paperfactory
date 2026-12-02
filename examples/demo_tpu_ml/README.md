@@ -18,9 +18,10 @@ python generate_paper.py      # ~3 min
 
 | Output | Path |
 |--------|------|
-| Word manuscript (JWEIA format, ~9,000-word body) | `paper/*.docx` |
-| 8 publication figures | `figures/*.png` |
-| Quality report (12 checks, 100/100) | `quality_report.json` |
+| Word and PDF manuscript (JWEIA format, ~9,000-word body) | `paper/*.docx`, `paper/*.pdf` |
+| Manuscript content as JSON (for `verify-refs`, `check-citations`, `export`) | `paper/paper_content.json` |
+| 8 publication figures (numbered in order of first citation) | `figures/*.png` |
+| Quality report (`check_paper`) | `quality_report.json` |
 
 ## Study design
 
@@ -40,6 +41,19 @@ python generate_paper.py      # ~3 min
 Every comparative statement in the manuscript (best model, significance, feature
 groups, wind-direction effect, residual behaviour) is computed from the results, so the
 text cannot contradict the numbers.
+
+## References
+
+The 21 references were formatted from their Crossref records in the Elsevier Harvard
+style that JWEIA uses (author-year citations in the text, alphabetical list) and are
+checked with
+
+```bash
+paperfactory verify-refs -p examples/demo_tpu_ml/paper/paper_content.json --strict
+paperfactory check-citations -p examples/demo_tpu_ml/paper/paper_content.json -j jweia --strict
+```
+
+Statements about prior work are limited to what the cited titles and abstracts support.
 
 ## Note
 
