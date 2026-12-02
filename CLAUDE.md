@@ -332,6 +332,8 @@ from utils.latex_generator import generate_latex
 tex_path, bib_path = generate_latex(paper_content, "journal_key", figures)
 ```
 
+`.bib`은 구조화된 참고문헌 모델에서 만든다 (`@article`/`@book`/`@incollection`/`@inproceedings`/`@techreport`/`@phdthesis`, cite key는 `firstauthorYEARword`). `paper_content["reference_records"]` (`import_bib_records()`/`paperfactory import-bib` 결과)가 있으면 원래 cite key와 항목 종류를 그대로 쓴다.
+
 ### Figure Utils (`utils/figure_utils.py`)
 
 ```python
@@ -354,9 +356,13 @@ save_figure(fig, "fig_2", close=False)        # keep the figure open for further
 ```python
 from utils.reference_utils import validate_references, check_duplicates
 
-issues = validate_references(references_list, guideline)  # format issues per ref
-duplicates = check_duplicates(references_list)             # duplicate detection
+issues = validate_references(references_list, guideline)   # 저널 스타일 기준 검사
+# → [{"index": 2, "issue": "Does not follow the ASCE Author-Date format", "severity": "error",
+#     "code": "format", "expected": "Kim, S., and J. Lee. 2020. \"Title.\" J. Struct. Eng., ..."}]
+duplicates = check_duplicates(references_list)              # 같은 논문의 다른 표기까지 탐지
 ```
+
+검사 항목(`code`): `missing_doi` (학술지 논문만; 책·표준·보고서·학위논문은 제외), `missing_year`, `too_short`, `unparsed`, 그리고 저널 스타일 검사 `format` (저자 표기·요소 순서·저널명 약어·구두점; `expected`에 올바른 형태), `author_limit` ("6명 후 et al." 규칙), `numbering` (번호 누락·중복·순서, author-date 목록의 번호), `list_order` (author-date는 알파벳순), `mixed_styles`. Elsevier 저널은 투고 시 일관된 어떤 스타일도 허용하므로 `format`이 `warning`, 그 외 저널은 `error`이다. `check_style=False`로 스타일 검사를 끌 수 있다.
 
 ### Quality Checker (`utils/quality_checker.py`)
 
@@ -456,24 +462,30 @@ letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith"
 new_content = reformat_paper(paper_content, "jweia", "eng_structures")
 ```
 
+`reformat_paper()`는 모든 참고문헌을 대상 저널 렌더러로 다시 쓰고 (원본은 `_original_references`), author-date 저널은 알파벳순 + `2020a/2020b`, 번호 저널은 본문 첫 인용 순으로 정렬하며, 본문 인용도 함께 고친다 (`[3]` ↔ `(Kim et al., 2020)`, 번호 재배열). 대응하지 못한 인용 수는 `_warnings`에 나온다. `reference_records`도 같은 순서로 재배열된다.
+
 ### Citation Converter (`utils/citation_converter.py`)
 
 참고문헌 스타일을 변환할 때 사용한다 (저널 변경 시 필수).
 
 ```python
-from utils.citation_converter import convert_style
+from utils.citation_converter import convert_style, format_references
 
-# numbered → author-date 변환
+# 저널 스타일 그대로 (렌더러·저널명 약어·목록 순서·2020a/b)
+asce_refs = format_references(references_list, "asce_jse")
+refs, order = format_references(references_list, "jweia", return_order=True)  # order[k] = 원래 위치
+marked = format_references(references_list, "ksce_jce", markup=True)  # *이탤릭*/**굵게** 표시
+
+# 일반 스타일 (입력 순서 유지, 이전 버전과 동일한 출력)
 ad_refs = convert_style(references_list, "author_date")
-
-# APA 스타일로 변환
-apa_refs = convert_style(references_list, "apa")
-
-# 다시 numbered로
-num_refs = convert_style(ad_refs, "numbered")
+apa_refs = convert_style(references_list, "apa")      # *Journal*, *Vol* 마크업 포함
+num_refs = convert_style(ad_refs, "numbered")         # 왕복 변환 무손실
+asce_refs = convert_style(references_list, "asce_jse")  # 저널 키도 허용 (= format_references)
 ```
 
-지원 스타일: `numbered` (Elsevier 번호 방식), `author_date` (Elsevier Harvard: JWEIA), `apa` (KSCE). `reformat_paper()`는 대상 저널의 스타일 계열에 맞춰 자동 변환한다 (KSCE는 `apa`).
+모든 참고문헌은 하나의 파서(`utils.reference_model.parse_reference()` → `Reference`: authors(family/given), title, container, volume, issue, pages/article_number, year, doi, type=article/book/chapter/conference/standard/report/thesis/web, publisher, place, edition, editors ...)로 읽고, 저널별 렌더러(`utils/reference_styles.py`)로 쓴다: `elsevier_with_titles` (Autom. Constr., Cem. Concr. Compos., CBM, JBE, JCSR, Thin-Walled), `elsevier_vancouver` (Eng. Struct., Struct. Saf., C&S), `elsevier_harvard` (JWEIA), `apa` (KSCE), `asce`, `aci`/`aci_parenthetical`, `wiley` (EESD), `mdpi`. 각 렌더러는 가이드라인의 `references.examples`를 글자 그대로 재현한다 (테스트로 고정). 파싱하지 못한 항목은 그대로 둔다 (번호만 교체).
+
+저널명 약어는 `utils.journal_abbrev`가 처리한다 (오프라인 ISO 4 표 + LTWA 단어 규칙): `abbreviate("Engineering Structures")` → `"Eng. Struct."`, `abbreviate(..., dots=False)` → `"Eng Struct"`, `expand("Eng. Struct.")` → 전체 이름. 이탤릭·굵게는 `*...*`/`**...**` 마크업으로 표시하며, Word/PDF 생성기가 실제 서식으로 바꾸고 (마크업이 없어도 저널 스타일이 이탤릭을 요구하면 저널명을 이탤릭 처리), 별표가 원고에 남지 않는다.
 
 ### Paper Templates (`utils/template_system.py`)
 
@@ -535,14 +547,20 @@ CLI: `paperfactory abstract -p paper.json -j <journal>`은 저널의 초록 단�
 외부 .bib 파일을 paper_content 참고문헌으로 변환할 때 사용한다.
 
 ```python
-from utils.bibtex_import import import_bib
+from utils.bibtex_import import import_bib, import_bib_records
+from utils.citation_converter import format_references
 
 # .bib 파일에서 참고문헌 로드
 references = import_bib("references.bib")
 # → ["[1] F. Bre, Prediction of wind...", "[2] Y. Weng, ML-based...", ...]
 
-paper_content["references"] = references
+# 구조화된 레코드 (cite key·항목 종류 보존) → 저널 스타일 + LaTeX .bib에 그대로 사용
+records = import_bib_records("references.bib")
+paper_content["references"], order = format_references(records, "jweia", return_order=True)
+paper_content["reference_records"] = [records[i].to_dict() for i in order]
 ```
+
+Google Scholar 이니셜(`Tse, KT`), Scopus/WoS 논문 번호(`art_number`, `Article-Number`), 대문자 저널명, 편집자(`in: C.D. Editor (Ed.), Book`), 판(`5` → `fifth ed.`), `urldate`/`Accessed` 메모, `howpublished = {\url{...}}`, `note = {In press}`를 처리한다. CLI: `paperfactory import-bib -b refs.bib -j jweia --into paper.json` (references와 reference_records를 함께 기록).
 
 ### Reference Verifier (`utils/reference_verifier.py`)
 
@@ -642,7 +660,8 @@ paperfactory step note -r RUN_ID "메모"
 paperfactory check -r RUN_ID --strict                   # run의 원고·Figure·저널로 검증
 paperfactory check -p paper.json -j jweia --strict      # Step 5 품질 검증 (FAIL이면 exit 1)
 paperfactory checklist -p paper.json -j jweia           # 투고 준비 체크리스트
-paperfactory validate-refs -p paper.json -j jweia       # 형식·DOI 표기·중복 검사 (오프라인)
+paperfactory validate-refs -p paper.json -j jweia       # 저널 스타일·DOI·번호·순서·중복 (오프라인; --strict는 error만)
+paperfactory convert-refs -p paper.json -s asce_jse -o new.json   # 저널 스타일로 참고문헌 변환
 paperfactory verify-refs -p paper.json --strict         # Crossref로 실존·서지 정보 검증
 paperfactory check-citations -p paper.json -j jweia     # 본문 인용 ↔ 참고문헌, 그림/표 번호
 paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers

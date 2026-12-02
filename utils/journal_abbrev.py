@@ -250,12 +250,9 @@ def abbreviate(name: str, dots: bool = True) -> str:
     if not name:
         return ""
     hit = _lookup(name)
-    if hit:
-        abbr = hit[1]
-    elif is_abbreviated(name):
-        abbr = name
-    else:
-        abbr = _rule_based(name)
+    # Words that are already abbreviated are kept, so a partly abbreviated title
+    # ("Earthquake Eng. Struct. Dyn.") is completed rather than left as is.
+    abbr = hit[1] if hit else _rule_based(name)
     return abbr if dots else _strip_dots(abbr)
 
 
@@ -279,7 +276,8 @@ def is_abbreviated(name: str) -> bool:
         return True
     # "Eng Struct": every word is a known period-free LTWA abbreviation.
     stripped = {_strip_dots(v).lower() for v in LTWA.values()} - set(LTWA)
-    return len(words) > 1 and all(w.lower() in stripped for w in words if w.isalpha())
+    alpha = [w for w in words if w.isalpha()]
+    return len(alpha) > 1 and all(w.lower() in stripped for w in alpha)
 
 
 def same_journal(a: str, b: str) -> bool:

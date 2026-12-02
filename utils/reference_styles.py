@@ -406,9 +406,7 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
     if et_al:  # "J. Tian et al." / "J. Tian, K.R. Gurley, et al."
         head = (f"{head}, et al." if len(names) > 1 else f"{head} et al.") if head else "et al."
     parts = []
-    if ref.type == "standard" and ref.number and not generic:
-        parts.append(ref.number)
-    elif ref.type == "standard" and ref.number and not ref.authors:
+    if ref.type == "standard" and ref.number:  # "ASTM C1609/C1609M-19a, Title, ..."
         parts.append(ref.number)
     elif head:
         parts.append(head)
@@ -431,6 +429,8 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
             out.add(f" {page}")
         if ref.extra:
             out.add(f", {ref.extra}")
+        if ref.note:  # "in press"
+            out.add(f", {ref.note.lower() if ref.note.lower() == 'in press' else ref.note}")
     else:
         details = details_text(ref, with_year=True)
         if ref.pages:
@@ -740,10 +740,8 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
     year = ref.year + ref.year_suffix
     if parenthetical and year:
         out.add(f", {year}")
-    if ref.title and ref.type in ("article", "chapter", "conference", "standard", "misc"):
+    if ref.title:  # ACI: "title in quotation marks" (all reference types)
         out.add(", " if out.text else "").add(f"“{ref.title},”")
-    elif ref.title:
-        out.add(", " if out.text else "").add(ref.title + ",")
     bits = []
     if ref.type == "article" and ref.container:
         bits.append(_journal(ref, spec.journal_form))

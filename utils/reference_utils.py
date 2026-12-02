@@ -285,7 +285,7 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                     code="author_limit",
                 )
             )
-        expected = render(ref, spec, label or position)
+        expected = render(ref, spec, position)
         got_body = _format_key(strip_numbering(text))
         exp_body = _format_key(strip_numbering(expected))
         if got_body != exp_body:
