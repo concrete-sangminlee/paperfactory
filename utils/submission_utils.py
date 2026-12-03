@@ -439,6 +439,8 @@ def generate_cover_letter(
     journal's guidelines, that highlights or a graphical abstract are included,
     and that generative-AI use is declared are made only when
     :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
+    Author declarations are included only when supplied as text in
+    `paper_content["cover_letter_declaration"]`.
     *novelty* adds a paragraph on the contribution; *corresponding_author*
     (name, affiliation, e-mail) is added below the signature.  A missing title,
     abstract or author list triggers a ``UserWarning``.
@@ -474,6 +476,7 @@ def generate_cover_letter(
     now = datetime.now()
     date_str = f"{now:%B} {now.day}, {now.year}"
     entitled = f' entitled "{title}"' if title else ""
+    declaration = paper_content.get("cover_letter_declaration")
 
     paragraphs = [
         f"Dear {editor},",
@@ -483,9 +486,8 @@ def generate_cover_letter(
         findings_paragraph,
         text_of(novelty).strip(),
         "We believe this work makes a significant contribution to the field and is "
-        f"well-suited for the readership of {journal_name}. The manuscript has not been "
-        "published previously and is not under consideration for publication elsewhere. "
-        "All authors have approved the manuscript and agree with its submission.",
+        f"well-suited for the readership of {journal_name}.",
+        declaration.strip() if isinstance(declaration, str) else "",
         _get_highlights_note(paper_content, guideline, checklist),
         "We look forward to your favorable consideration.",
         f"Sincerely,\n{authors or 'The Authors'}"

@@ -443,6 +443,8 @@ letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith"
 new_content = reformat_paper(paper_content, from_journal="jweia", to_journal="eng_structures")
 ```
 
+To include a statement about author approval, prior publication, or simultaneous submission, put the wording confirmed by the authors in the manuscript’s optional `cover_letter_declaration` text field. The generator includes that wording as a separate paragraph.
+
 </details>
 
 <details>

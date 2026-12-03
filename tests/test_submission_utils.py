@@ -96,6 +96,24 @@ class TestGenerateCoverLetter:
         letter = generate_cover_letter(_make_paper(), "jweia")
         assert "S.M. Lee" in letter
 
+    def test_author_declarations_require_explicit_text(self):
+        paper = _make_paper()
+        for value in (None, True, "  "):
+            if value is not None:
+                paper["cover_letter_declaration"] = value
+            letter = generate_cover_letter(paper, "jweia")
+            assert "all authors have approved" not in letter.lower()
+            assert "published previously" not in letter.lower()
+            assert "under consideration for publication elsewhere" not in letter.lower()
+
+    def test_only_includes_declaration_supplied_by_authors(self):
+        paper = _make_paper()
+        statement = "A preprint of this manuscript is publicly available."
+        paper["cover_letter_declaration"] = f"  {statement}  "
+        letter = generate_cover_letter(paper, "jweia")
+        assert letter.split("\n\n").count(statement) == 1
+        assert "all authors have approved" not in letter.lower()
+
     def test_custom_editor(self):
         letter = generate_cover_letter(_make_paper(), "jweia", editor_name="Prof. Smith")
         assert "Prof. Smith" in letter
