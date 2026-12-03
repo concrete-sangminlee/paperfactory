@@ -498,7 +498,11 @@ def cmd_check_evidence(args) -> int:
     """Check manuscript passages, artifact values and source locators."""
     paper, pipeline = _paper_and_pipeline(args)
     report = _claim_report(args, paper, pipeline)
-    if args.json:
+    if args.html:
+        from utils.evidence_html import render_evidence_html
+
+        print(render_evidence_html(paper.get("title"), report), end="")
+    elif args.json:
         _print_json(report)
     else:
         if not report["claims"]:
@@ -1371,8 +1375,11 @@ def build_parser() -> argparse.ArgumentParser:
         p.set_defaults(func=func)
         return p
 
-    p = add(
-        "check-evidence", cmd_check_evidence, "Review claim evidence", paper=True, json_flag=True
+    p = add("check-evidence", cmd_check_evidence, "Review claim evidence", paper=True)
+    evidence_format = p.add_mutually_exclusive_group()
+    evidence_format.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    evidence_format.add_argument(
+        "--html", action="store_true", help="Standalone HTML report on stdout"
     )
     p.add_argument(
         "--strict", action="store_true", help="Exit 1 for missing claims or broken links"

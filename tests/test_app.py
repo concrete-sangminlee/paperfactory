@@ -132,6 +132,7 @@ def test_nile_evidence_example(at):
     assert any("DESCRLONG" in t.value for t in at.text)
     assert any("apparent changepoint" in t.value for t in at.text)
     assert len(at.get("link_button")) == 2
+    assert any(b.label == "Download HTML report" for b in at.get("download_button"))
     assert any(b.label == "Download evidence report" for b in at.get("download_button"))
 
 

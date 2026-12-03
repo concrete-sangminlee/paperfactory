@@ -25,6 +25,7 @@ from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # no
 from utils.ai_reviewer import review_paper  # noqa: E402
 from utils.claim_evidence import review_claims, review_uploaded_claims  # noqa: E402
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
+from utils.evidence_html import STATUS_LABELS, render_evidence_html  # noqa: E402
 from utils.guidelines import list_journals, load_guideline  # noqa: E402
 from utils.paper_io import (  # noqa: E402
     PaperFileError,
@@ -130,12 +131,12 @@ def show_claim_evidence(paper):
     if st.checkbox("Use the Nile flow example", key="evidence_example"):
         directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"
         try:
-            example, _ = load_paper_json(directory / "paper_content.json")
+            paper, _ = load_paper_json(directory / "paper_content.json")
         except (OSError, PaperFileError) as error:
             st.error(f"Could not open the Nile flow example: {error}")
             return
-        st.text(example["title"])
-        report = review_claims(example, directory)
+        st.text(paper["title"])
+        report = review_claims(paper, directory)
     elif paper is None:
         st.caption("Provide a manuscript above or select the example to inspect its claims.")
         return
@@ -160,22 +161,35 @@ def show_claim_evidence(paper):
                     uploads[name] = upload.getvalue()
         report = review_uploaded_claims(paper, uploads)
 
+    _show_claim_results(report)
+    html_download, json_download = st.columns(2)
+    html_download.download_button(
+        "Download HTML report",
+        render_evidence_html(paper.get("title"), report).encode("utf-8"),
+        file_name="evidence.html",
+        mime="text/html",
+    )
+    json_download.download_button(
+        "Download evidence report",
+        json.dumps(report, indent=2, ensure_ascii=False),
+        file_name="evidence.json",
+        mime="application/json",
+    )
+
+
+def _show_claim_results(report):
     if not report["claims"]:
         if report.get("issues"):
             st.error("\n".join(report["issues"]))
         else:
             st.info("This manuscript has no registered claims.")
         return
-    labels = {
-        "matched": "Matched",
-        "source_review": "Review source",
-        "needs_attention": "Needs attention",
-    }
-    for col, (status, label) in zip(st.columns(3), labels.items(), strict=True):
+    for col, (status, label) in zip(st.columns(3), STATUS_LABELS.items(), strict=True):
         col.metric(label, sum(claim["status"] == status for claim in report["claims"]))
     for claim in report["claims"]:
         with st.expander(
-            f"Claim {claim['index']} · {labels[claim['status']]}", expanded=bool(claim["issues"])
+            f"Claim {claim['index']} · {STATUS_LABELS[claim['status']]}",
+            expanded=bool(claim["issues"]),
         ):
             st.text(claim["text"] or "Missing claim text")
             passage = claim["passage"]
@@ -190,18 +204,12 @@ def show_claim_evidence(paper):
                     if link.get("quote"):
                         st.text(link["quote"])
                 elif "artifact" in link:
-                    st.caption(f"Result {i} · {labels[link['status']]}")
+                    st.caption(f"Result {i} · {STATUS_LABELS[link['status']]}")
                     st.code(f"{link['artifact']}#{link.get('pointer', '')}", language=None)
                     if "value" in link:
                         st.text("Recorded value · " + json.dumps(link["value"], ensure_ascii=False))
             for issue in claim["issues"]:
                 st.text(issue)
-    st.download_button(
-        "Download evidence report",
-        json.dumps(report, indent=2, ensure_ascii=False),
-        file_name="evidence.json",
-        mime="application/json",
-    )
 
 
 # ── Sidebar: shared paper and figures ────────────────────────────────────────

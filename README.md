@@ -627,6 +627,11 @@ or missing manuscript passage then stops export and appears in the report.
 An external link can include a short verbatim `quote` alongside its `locator` for the
 reviewer. [Worked example](examples/measured_nile/README.md#trace-the-manuscript-claims)
 
+To share the checked passages and their evidence as a single file, run
+`paperfactory check-evidence -p paper.json --html > evidence.html`. The report opens
+offline, can be filtered by claim status, and prints all claims. Add `--strict` to
+produce the same report and return exit code 1 when claims are missing or links are broken.
+
 For a live connectivity check, run
 `PAPERFACTORY_ONLINE_TESTS=1 python -m pytest -q tests/test_reference_verifier.py::test_live_crossref`.
 It asks Crossref about a real DOI and a nonexistent one with caching disabled.
@@ -656,7 +661,8 @@ Under **Quality Check → Claim evidence**, select **Use the Nile flow example**
 the four worked claims, or supply your own manuscript and upload the JSON file requested for
 each artifact path. Expand a claim to see its passage location, recorded values and any
 differences. External sources include a link and a page or section for manual review.
-**Download evidence report** saves the results as JSON.
+**Download HTML report** saves a standalone copy for readers. **Download evidence report**
+saves the results as JSON.
 
 Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 paperfactory`
 (non-root user, health check on `/_stcore/health`). The UI has no login: publish the port on

@@ -78,13 +78,11 @@ def _evidence_link(link, load_artifact):
             raise ValueError("missing page, table or source section")
         if "quote" in link and (not isinstance(link["quote"], str) or not link["quote"].strip()):
             raise ValueError("expected a nonempty source quotation")
-        return "source_review"
+        return "source_review", None
 
     actual = _pointer(load_artifact(link["artifact"]), link["pointer"])
     expected = link["value"]
-    if not _same_json_value(actual, expected):
-        raise ValueError(f"recorded value differs from the artifact (found {short_repr(actual)})")
-    return "matched"
+    return ("matched" if _same_json_value(actual, expected) else "needs_attention"), actual
 
 
 def review_claims(paper: dict, directory: Path) -> dict:
@@ -158,8 +156,17 @@ def _review_claims(paper, load_artifact):
             issues.append("Missing supporting evidence")
         else:
             for link in evidence:
+                checked = dict(link) if isinstance(link, dict) else {}
+                checked.pop("observed_value", None)
+                issue_prefix = f"Evidence {len(links) + 1}: "
                 try:
-                    status = _evidence_link(link, load_artifact)
+                    status, observed = _evidence_link(link, load_artifact)
+                    if status == "needs_attention":
+                        checked["observed_value"] = observed
+                        issues.append(
+                            f"{issue_prefix}recorded value differs from the artifact "
+                            f"(found {short_repr(observed)})"
+                        )
                 except (
                     KeyError,
                     IndexError,
@@ -168,9 +175,9 @@ def _review_claims(paper, load_artifact):
                     OSError,
                     RuntimeError,
                 ) as error:
-                    issues.append(f"Evidence {len(links) + 1}: {error}")
+                    issues.append(f"{issue_prefix}{error}")
                     status = "needs_attention"
-                links.append({**(link if isinstance(link, dict) else {}), "status": status})
+                links.append({**checked, "status": status})
         status = "matched"
         if issues:
             status = "needs_attention"

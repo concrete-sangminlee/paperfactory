@@ -8,6 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from lxml import html
 
 import cli
 from utils.claim_evidence import review_claims
@@ -153,6 +154,56 @@ def test_nested_artifact_values_preserve_json_types(tmp_path):
     assert review_claims(paper, tmp_path)["complete_links"]
     link["value"]["folds"][-1] = True
     assert review_claims(paper, tmp_path)["review"] == [1]
+
+
+def test_strict_html_report_preserves_values_and_source_context(tmp_path, capsys):
+    phrase = "유량 < 기준값 & 측정값"
+    paper = {
+        "title": "<em>Flow & volume</em>",
+        "abstract": phrase,
+        "claims": [
+            {
+                "text": phrase,
+                "passage": "/abstract",
+                "evidence": [
+                    {"artifact": "scores.json", "pointer": "/score", "value": 0},
+                    {
+                        "url": "https://example.org/nile?a=1&b=2",
+                        "locator": "Table 2",
+                        "quote": phrase,
+                    },
+                    {"url": "local-file", "locator": "Unavailable"},
+                ],
+            }
+        ],
+    }
+    actual = {"series": list(range(20)), "note": "<em>flow</em>"}
+    (tmp_path / "scores.json").write_text(json.dumps({"score": actual}))
+    path = tmp_path / "paper.json"
+    path.write_text(json.dumps(paper))
+    assert cli.main(["check-evidence", "-p", str(path), "--strict", "--html"]) == 1
+    document = html.fromstring(capsys.readouterr().out)
+    assert document.xpath("string(//h1)") == paper["title"]
+    assert document.xpath("string(//article/h2)") == phrase
+    assert document.xpath("string(//article/@class)") == "needs_attention"
+    assert [json.loads(s) for s in document.xpath("//pre/text()")] == [0, actual]
+    assert document.xpath("//a/@href") == [paper["claims"][0]["evidence"][1]["url"]]
+    assert document.xpath("string(//blockquote)") == phrase
+    assert "Table 2" in document.text_content()
+    assert "expected a public source URL" in document.text_content()
+    assert not document.xpath("//em")
+
+
+@pytest.mark.parametrize(
+    "claims, message", [([], "No registered claims."), (False, "claims must be a list")]
+)
+def test_html_report_for_empty_or_invalid_claims(tmp_path, capsys, claims, message):
+    path = tmp_path / "paper.json"
+    path.write_text(json.dumps({"claims": claims}))
+    assert cli.main(["check-evidence", "-p", str(path), "--html", "--strict"]) == 1
+    document = html.fromstring(capsys.readouterr().out)
+    assert message in document.text_content()
+    assert not document.xpath("//fieldset | //article")
 
 
 def test_finalize_links_evidence_from_separate_report_folder(tmp_path, capsys):
