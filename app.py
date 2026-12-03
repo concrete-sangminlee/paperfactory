@@ -23,9 +23,15 @@ except ImportError:
 
 from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # noqa: E402
 from utils.ai_reviewer import review_paper  # noqa: E402
+from utils.claim_evidence import review_claims, review_uploaded_claims  # noqa: E402
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
 from utils.guidelines import list_journals, load_guideline  # noqa: E402
-from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json  # noqa: E402
+from utils.paper_io import (  # noqa: E402
+    PaperFileError,
+    load_paper_json,
+    parse_json_bytes,
+    parse_paper_json,
+)
 from utils.quality_checker import check_paper  # noqa: E402
 from utils.rule_sources import source_note  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
@@ -117,6 +123,85 @@ def figure_inputs() -> list:
     if missing:
         st.warning(f"Figure file(s) not found: {', '.join(missing)}")
     return figures
+
+
+def show_claim_evidence(paper):
+    st.subheader("Claim evidence")
+    if st.checkbox("Use the Nile flow example", key="evidence_example"):
+        directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"
+        try:
+            example, _ = load_paper_json(directory / "paper_content.json")
+        except (OSError, PaperFileError) as error:
+            st.error(f"Could not open the Nile flow example: {error}")
+            return
+        st.text(example["title"])
+        report = review_claims(example, directory)
+    elif paper is None:
+        st.caption("Provide a manuscript above or select the example to inspect its claims.")
+        return
+    else:
+        uploads = {}
+        claims = paper.get("claims")
+        if isinstance(claims, list):
+            names = dict.fromkeys(
+                link["artifact"]
+                for claim in claims
+                if isinstance(claim, dict) and isinstance(claim.get("evidence"), list)
+                for link in claim["evidence"]
+                if isinstance(link, dict)
+                and "url" not in link
+                and isinstance(link.get("artifact"), str)
+            )
+            for name in names:
+                upload = st.file_uploader(
+                    f"Result file for {name}", type=["json"], key=f"claim_artifact_{name}"
+                )
+                if upload is not None:
+                    uploads[name] = upload.getvalue()
+        report = review_uploaded_claims(paper, uploads)
+
+    if not report["claims"]:
+        if report.get("issues"):
+            st.error("\n".join(report["issues"]))
+        else:
+            st.info("This manuscript has no registered claims.")
+        return
+    labels = {
+        "matched": "Matched",
+        "source_review": "Review source",
+        "needs_attention": "Needs attention",
+    }
+    for col, (status, label) in zip(st.columns(3), labels.items(), strict=True):
+        col.metric(label, sum(claim["status"] == status for claim in report["claims"]))
+    for claim in report["claims"]:
+        with st.expander(
+            f"Claim {claim['index']} · {labels[claim['status']]}", expanded=bool(claim["issues"])
+        ):
+            st.text(claim["text"] or "Missing claim text")
+            passage = claim["passage"]
+            st.code(
+                passage if isinstance(passage, str) and passage else "Missing manuscript passage",
+                language=None,
+            )
+            for i, link in enumerate(claim["evidence"], 1):
+                if link["status"] == "source_review":
+                    st.link_button(f"Open source {claim['index']}.{i}", link["url"])
+                    st.text(link["locator"])
+                    if link.get("quote"):
+                        st.text(link["quote"])
+                elif "artifact" in link:
+                    st.caption(f"Result {i} · {labels[link['status']]}")
+                    st.code(f"{link['artifact']}#{link.get('pointer', '')}", language=None)
+                    if "value" in link:
+                        st.text("Recorded value · " + json.dumps(link["value"], ensure_ascii=False))
+            for issue in claim["issues"]:
+                st.text(issue)
+    st.download_button(
+        "Download evidence report",
+        json.dumps(report, indent=2, ensure_ascii=False),
+        file_name="evidence.json",
+        mime="application/json",
+    )
 
 
 # ── Sidebar: shared paper and figures ────────────────────────────────────────
@@ -226,6 +311,8 @@ with tabs[1]:
                 st.markdown(f"{icon} **[{check['severity'].upper()}]** {check['message']}")
                 if source := source_note(check.get("rule_source"), markdown=True):
                     st.caption(source)
+
+    show_claim_evidence(paper)
 
 # ── Tab 3: AI Review ────────────────────────────────────────────────────────
 with tabs[2]:

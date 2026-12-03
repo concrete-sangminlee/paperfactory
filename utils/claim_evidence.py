@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import json
 import re
+from functools import cache
 from pathlib import Path
+from reprlib import repr as short_repr
 from urllib.parse import urlsplit
 
-from utils.paper_io import write_json_file
+from utils.paper_io import parse_json_bytes, read_json_file, write_json_file
 
 
 def _pointer(document, pointer):
@@ -64,7 +65,7 @@ def _same_json_value(actual, expected):
     return actual == expected
 
 
-def _evidence_link(link, root, artifacts):
+def _evidence_link(link, load_artifact):
     if not isinstance(link, dict):
         raise ValueError("expected an evidence object")
     if "url" in link:
@@ -79,21 +80,47 @@ def _evidence_link(link, root, artifacts):
             raise ValueError("expected a nonempty source quotation")
         return "source_review"
 
-    relative = Path(link["artifact"])
-    path = (root / relative).resolve()
-    if relative.is_absolute() or not path.is_relative_to(root) or path.suffix.lower() != ".json":
-        raise ValueError("expected a JSON artifact inside the manuscript folder")
-    if path not in artifacts:
-        artifacts[path] = json.loads(path.read_text(encoding="utf-8"))
-    actual = _pointer(artifacts[path], link["pointer"])
+    actual = _pointer(load_artifact(link["artifact"]), link["pointer"])
     expected = link["value"]
     if not _same_json_value(actual, expected):
-        raise ValueError("recorded value differs from the artifact")
+        raise ValueError(f"recorded value differs from the artifact (found {short_repr(actual)})")
     return "matched"
 
 
 def review_claims(paper: dict, directory: Path) -> dict:
-    """Check registered claims only. A source locator still needs a human reader."""
+    """Check registered claims against files inside the manuscript directory."""
+    root = Path(directory).resolve()
+
+    def load_artifact(name):
+        relative = Path(name)
+        path = (root / relative).resolve()
+        if (
+            relative.is_absolute()
+            or not path.is_relative_to(root)
+            or path.suffix.lower() != ".json"
+        ):
+            raise ValueError("expected a JSON artifact inside the manuscript folder")
+        return read_json_file(path)[0]
+
+    return _review_claims(paper, load_artifact)
+
+
+def review_uploaded_claims(paper: dict, uploads: dict[str, bytes]) -> dict:
+    """Resolve each manuscript artifact from its assigned upload."""
+
+    def load_artifact(name):
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts or path.suffix.lower() != ".json":
+            raise ValueError("expected a relative JSON artifact path")
+        if name not in uploads:
+            raise ValueError(f"Upload {name} to check this value")
+        return parse_json_bytes(uploads[name], name)[0]
+
+    return _review_claims(paper, load_artifact)
+
+
+def _review_claims(paper, load_artifact):
+    """A source locator still needs a human reader."""
     claims = paper.get("claims", [])
     if not isinstance(claims, list):
         return {
@@ -102,8 +129,7 @@ def review_claims(paper: dict, directory: Path) -> dict:
             "issues": ["paper.claims must be a list"],
             "complete_links": False,
         }
-    root = Path(directory).resolve()
-    artifacts = {}
+    load_artifact = cache(load_artifact)
     results = []
     for index, claim in enumerate(claims, 1):
         claim = claim if isinstance(claim, dict) else {}
@@ -133,7 +159,7 @@ def review_claims(paper: dict, directory: Path) -> dict:
         else:
             for link in evidence:
                 try:
-                    status = _evidence_link(link, root, artifacts)
+                    status = _evidence_link(link, load_artifact)
                 except (
                     KeyError,
                     IndexError,

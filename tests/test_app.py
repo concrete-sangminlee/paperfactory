@@ -120,6 +120,64 @@ def _click(app, key):
     assert not app.exception, app.exception
 
 
+def test_nile_evidence_example(at):
+    _by_key(at.checkbox, "evidence_example").check().run()
+    assert not at.exception
+    assert {m.label: m.value for m in at.metric} == {
+        "Matched": "3",
+        "Review source": "1",
+        "Needs attention": "0",
+    }
+    assert any(c.value == "results.json#/closer_years" for c in at.code)
+    assert any("DESCRLONG" in t.value for t in at.text)
+    assert any("apparent changepoint" in t.value for t in at.text)
+    assert len(at.get("link_button")) == 2
+    assert any(b.label == "Download evidence report" for b in at.get("download_button"))
+
+
+def test_evidence_uses_current_upload_for_each_relative_path(at):
+    paths = ["first/scores.json", "second/scores.json"]
+    links = [{"artifact": path, "pointer": "/score", "value": i} for i, path in enumerate(paths)]
+    paper = {
+        "abstract": "Observed.",
+        "claims": [{"text": "Observed.", "passage": "/abstract", "evidence": links}],
+    }
+    _by_key(at.sidebar.text_area, "shared_text").input(json.dumps(paper)).run()
+    assert any("Upload first/scores.json" in t.value for t in at.text)
+    for i, path in enumerate(paths):
+        _by_key(at.file_uploader, f"claim_artifact_{path}").set_value(
+            ("scores.json", json.dumps({"score": i}).encode("utf-16"), "application/json")
+        )
+    at.run()
+    assert not at.exception
+    assert any(m.label == "Matched" and m.value == "1" for m in at.metric)
+
+    upload_key = "claim_artifact_second/scores.json"
+    _by_key(at.file_uploader, upload_key).set_value(
+        ("scores.json", b'{"score":2}', "application/json")
+    ).run()
+    assert any(m.label == "Needs attention" and m.value == "1" for m in at.metric)
+    assert any("found 2" in t.value for t in at.text)
+    _by_key(at.file_uploader, upload_key).set_value(
+        ("scores.json", b"invalid", "application/json")
+    ).run()
+    assert any("Invalid JSON in second/scores.json" in t.value for t in at.text)
+    _by_key(at.file_uploader, upload_key).set_value(None).run()
+    assert any("Upload second/scores.json" in t.value for t in at.text)
+    assert not at.exception
+
+
+def test_evidence_handles_empty_and_malformed_claims(at):
+    field = _by_key(at.text_area, "qc_text")
+    field.input('{"claims": []}').run()
+    assert any("no registered claims" in m.value for m in at.info)
+    _by_key(at.text_area, "qc_text").input('{"claims": true}').run()
+    assert any("claims must be a list" in m.value for m in at.error)
+    _by_key(at.text_area, "qc_text").input('{"claims": [{"passage": 5}]}').run()
+    assert not at.exception
+    assert any(m.label == "Needs attention" and m.value == "1" for m in at.metric)
+
+
 def test_new_tabs_and_controls(at):
     labels = [t.label for t in at.tabs]
     for label in ("References", "Analytics", "Revision", "Export"):
