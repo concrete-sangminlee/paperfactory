@@ -36,9 +36,9 @@ def _paper_base():
 
 
 class TestSubmissionChecklist:
-    def test_valid_paper_ready(self, figs):
+    def test_valid_paper_passes_offline_checks(self, figs):
         result = submission_checklist(_make_paper(), "eng_structures", figures=figs[:7])
-        assert result["ready"] is True
+        assert result["checks_passed"] is True
 
     def test_jweia_ready_without_graphical_abstract(self, figs):
         # JWEIA encourages (does not require) a graphical abstract, and its references
@@ -46,7 +46,7 @@ class TestSubmissionChecklist:
         paper = add_citations({**_paper_base(), "references": author_date_references()})
         result = submission_checklist(paper, "jweia", figures=figs[:7])
         assert not any("Graphical abstract" in i["description"] for i in result["items"])
-        assert result["ready"] is True
+        assert result["checks_passed"] is True
         # A numbered list in an author-date journal is flagged, as advisory: Elsevier
         # accepts any consistent style at first submission ("Your Paper Your Way").
         numbered = submission_checklist(_make_paper(), "jweia", figures=figs[:7])

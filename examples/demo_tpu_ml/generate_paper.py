@@ -42,6 +42,7 @@ import matplotlib.pyplot as plt
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
 
+from utils.claim_evidence import write_result_claims
 from utils.figure_utils import get_colors, get_figsize, save_figure, setup_style
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
@@ -2358,6 +2359,30 @@ print(f"  Figure renumbering: {fig_map}; table renumbering: {tab_map}")
 print("\n[Step 5] Generating Word document...")
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
+paper_content["claims"] = write_result_claims(
+    paper_content,
+    papers_dir,
+    {
+        "observed_percent": OBS_PCT,
+        "predicted_percent": PRED_PCT,
+        "best_model": best_ab,
+        "best_rmse": overall[best]["RMSE"],
+        "gaussian_rmse": baseline_metrics[GAUSS]["RMSE"],
+        "gaussian_rmse_reduction_percent": gain_vs[GAUSS],
+        "signal_r2": ablation["signal"]["R2"],
+        "spatial_r2": ablation["spatial"]["R2"],
+    },
+    {
+        "/highlights/0": ["/observed_percent", "/predicted_percent"],
+        "/highlights/2": [
+            "/best_model",
+            "/best_rmse",
+            "/gaussian_rmse",
+            "/gaussian_rmse_reduction_percent",
+        ],
+        "/highlights/3": ["/signal_r2", "/spatial_r2"],
+    },
+)
 with open(os.path.join(papers_dir, "paper_content.json"), "w", encoding="utf-8") as f:
     json.dump(paper_content, f, indent=2, ensure_ascii=False)
 word_path = generate_word(paper_content, "jweia", figures=figure_paths, output_dir=papers_dir)

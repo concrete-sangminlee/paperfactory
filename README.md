@@ -136,8 +136,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 ```
 
-> Use an **editable** install (`-e`): the CLI and utilities read the bundled
-> `guidelines/` folder from the clone. Custom journal files can live elsewhere via
+> An editable install picks up changes to this checkout. The wheel also includes all 15
+> journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
 > 15 bundled ones (a file with a bundled key overrides it).
 
@@ -434,7 +434,7 @@ from utils.submission_utils import submission_checklist, generate_cover_letter, 
 
 # Pre-submission checklist
 result = submission_checklist(paper_content, "jweia", figures=figure_paths)
-print("Ready:", result["ready"])
+print("Checklist passed:", result["checks_passed"])
 
 # Generate cover letter
 letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith")
@@ -570,10 +570,11 @@ paperfactory check      -r RUN_ID --strict              # check the run's manusc
 paperfactory export     -r RUN_ID --format docx         # writes into the run folder
 paperfactory check      -p paper.json -j jweia --strict # quality gate (exit 1 on FAIL)
 paperfactory review     -p paper.json -j jweia          # simulated peer review
-paperfactory checklist  -p paper.json -j jweia          # submission readiness
+paperfactory checklist  -r RUN_ID --online --strict      # verify readiness for submission
 paperfactory validate-refs -p paper.json -j jweia       # format / DOI presence / duplicates (offline)
 paperfactory verify-refs -p paper.json --strict         # every reference exists on Crossref and matches
 paperfactory check-citations -p paper.json -j jweia     # in-text citations vs list, Fig./Table refs
+paperfactory check-evidence -p paper.json --strict       # trace registered manuscript claims
 paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia   # format a reference from its DOI
 paperfactory export     -p paper.json -j jweia --format docx latex pdf -o out/
 paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.json
@@ -596,6 +597,42 @@ paperfactory revision diff    --old paper_v1.json --new paper_v2.json
 
 Journal keys are case-insensitive and accept aliases (`jcsr`, `cbm`, `ccc`, `aic`, …);
 typos get a "Did you mean …?" hint.
+
+A successful offline `finalize` can export a draft and exit 0. In checklist and
+finalization reports, `checks_passed` describes the checks performed. `ready`
+also requires figure files and verified references. Use `finalize --online` or
+`checklist --online --strict` for submission. `reference_verification` records
+`not_run`, `verified`, `failed`, or `unavailable`. Completing Step 5 through
+`finalize --complete-step` requires `--online`.
+
+Quality checks, checklist items and final-report blockers for the bundled journals
+carry a `rule_source`. Open the linked source to see whether a threshold comes from
+PaperFactory, a journal guide or a publisher policy. Journal records include the
+audit date and any unresolved question. [Guideline audit](guidelines/SOURCES.md)
+
+To trace a claim, add an entry to the optional `claims` list in the manuscript.
+The entry's `text` must occur in the passage named by its JSON Pointer, for example
+`/sections/1/content`. Each `evidence` entry gives either a local JSON `artifact`
+with a `pointer` and expected `value`, or an external `url` and a page, table or
+section in `locator`. Local paths resolve from the manuscript folder or the saved
+run directory. The checker marks matched values as `matched`, external sources as
+`source_review`, and missing or inconsistent evidence as `needs_attention`.
+`--strict` requires at least one registered claim and complete links. A human
+reviews the interpretation of external sources. `finalize` includes this review
+when the manuscript supplies claims. To include the same check before creating
+submission files, use `finalize --strict-evidence`. A missing result, altered value
+or missing manuscript passage then stops export and appears in the report.
+An external link can include a short verbatim `quote` alongside its `locator` for the
+reviewer. [Worked example](examples/measured_nile/README.md#trace-the-three-claims)
+
+For a live connectivity check, run
+`PAPERFACTORY_ONLINE_TESTS=1 python -m pytest -q tests/test_reference_verifier.py::test_live_crossref`.
+It asks Crossref about a real DOI and a nonexistent one with caching disabled.
+The **Tests** workflow exposes the optional `live_crossref` input when launched
+manually on GitHub Actions. It checks connectivity and looks up each entry in both
+engineering demo manuscripts. The `reference-audit` artifact includes each
+manuscript's `references.json`, including lookup errors. When a bibliography
+passes, its folder also contains the final online submission report.
 
 ## Web UI
 
@@ -621,7 +658,7 @@ Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 pap
 
 ## Demos
 
-Two complete working examples are included:
+The two manuscript demos cover wind and seismic engineering. A third example reproduces a table and figure from measured river flows.
 
 ### 1. Wind Engineering (JWEIA)
 
@@ -644,9 +681,19 @@ In both demos the data are synthetic and labelled as such; every number and comp
 ```bash
 paperfactory verify-refs -p examples/demo_seismic_dl/paper/paper_content.json --strict
 paperfactory check-citations -p examples/demo_seismic_dl/paper/paper_content.json -j eng_structures --strict
+paperfactory check-evidence -p examples/demo_seismic_dl/paper/paper_content.json --strict
+paperfactory check-evidence -p examples/demo_tpu_ml/paper/paper_content.json --strict
 ```
 
+Each generator writes `paper/analysis_results.json` alongside the manuscript. It
+records the unrounded metrics used in three selected highlights, so the evidence
+can be inspected after training and rechecked before export.
+
 The demos illustrate the pipeline; their results are not validated against measured data.
+
+### 3. Measured Nile flow at Aswan
+
+Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The repository includes the 100-year public-domain series, a reproducible table and figure, and three claims linked to their sources. [Data, methods and reproduction instructions](examples/measured_nile/README.md)
 
 ---
 

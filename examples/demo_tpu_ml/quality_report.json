@@ -8,6 +8,10 @@
       "value": [],
       "severity": "critical",
       "message": "Placeholders: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -18,6 +22,13 @@
       "message": "Abstract: 243 words (limit: 250)",
       "limit": 250,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     },
     {
@@ -28,6 +39,10 @@
       "message": "Body: 9246 words (min: 6000)",
       "limit": 6000,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -41,6 +56,10 @@
       ],
       "severity": "critical",
       "message": "Sections: 4 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "missing": [],
       "penalty": 0
     },
@@ -65,6 +84,13 @@
       },
       "severity": "warning",
       "message": "Journal structure: 3/3 core body sections",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "missing": [],
       "optional_missing": [],
       "inferred": {},
@@ -93,6 +119,10 @@
       "message": "References: 21 unique (min: 15)",
       "limit": 15,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -101,6 +131,10 @@
       "value": 0,
       "severity": "critical",
       "message": "Duplicate references: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -111,6 +145,10 @@
       "message": "Recent refs (last 5yr): 16/21 (76%)",
       "limit": "50%",
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -120,6 +158,13 @@
       "severity": "warning",
       "message": "Reference list style: author-date (journal: Elsevier Harvard (author-date))",
       "limit": "author_date",
+      "rule_source": {
+        "kind": "Journal style guidance",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-wind-engineering-and-industrial-aerodynamics.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     },
     {
@@ -129,6 +174,13 @@
       "severity": "warning",
       "message": "Reference entries (Elsevier Harvard (author-date)): OK",
       "limit": 21,
+      "rule_source": {
+        "kind": "Journal style guidance",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-wind-engineering-and-industrial-aerodynamics.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "style": "Elsevier Harvard (author-date)",
       "note": "",
       "penalty": 0
@@ -141,6 +193,10 @@
       "message": "References with DOI: 21/21",
       "limit": 21,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -151,6 +207,10 @@
       "message": "Figures: 8 (min: 6)",
       "limit": 6,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "source": "files",
       "penalty": 0
     },
@@ -160,6 +220,10 @@
       "value": 8,
       "severity": "critical",
       "message": "Figure files: 8 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L208"
+      },
       "missing": [],
       "penalty": 0
     },
@@ -170,6 +234,10 @@
       "severity": "critical",
       "message": "Figure captions: 8 for 8 figure file(s)",
       "limit": 8,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -180,6 +248,10 @@
       "message": "Tables: 4 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -189,6 +261,13 @@
       "severity": "critical",
       "message": "Keywords: 7",
       "limit": "1-7",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     },
     {
@@ -198,6 +277,13 @@
       "severity": "critical",
       "message": "Highlights: 5 (required by journal: 3-5)",
       "limit": "3-5",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Official guide excerpt recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "char_limit": 85,
       "over_char_limit": [],
       "penalty": 0
@@ -208,6 +294,10 @@
       "value": 136,
       "severity": "critical",
       "message": "Title: 136 chars",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -216,6 +306,10 @@
       "value": true,
       "severity": "critical",
       "message": "Authors: S.M. Lee",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -224,6 +318,14 @@
       "value": true,
       "severity": "critical",
       "message": "Data availability: present",
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60",
+        "open_question": "Whether the statement is required or expected at submission."
+      },
       "penalty": 0
     },
     {
@@ -232,6 +334,13 @@
       "value": true,
       "severity": "critical",
       "message": "Competing interests declaration: present",
+      "rule_source": {
+        "kind": "Publisher requirement",
+        "url": "https://www.elsevier.com/declaration-of-competing-interests",
+        "checked_on": "2026-12-02",
+        "basis": "Publisher policy recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     },
     {
@@ -240,6 +349,13 @@
       "value": true,
       "severity": "critical",
       "message": "Generative-AI declaration: present",
+      "rule_source": {
+        "kind": "Publisher requirement",
+        "url": "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals",
+        "checked_on": "2026-12-02",
+        "basis": "Publisher policy recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     },
     {
@@ -250,6 +366,10 @@
       "message": "Comparisons with cited prior studies: 4 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -260,6 +380,10 @@
       "message": "Limitations stated: 5 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -268,6 +392,10 @@
       "value": [],
       "severity": "critical",
       "message": "Citations: consistent with the reference list, figures and tables",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -276,6 +404,13 @@
       "value": [],
       "severity": "warning",
       "message": "Citation format: OK",
+      "rule_source": {
+        "kind": "Journal style guidance",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-wind-engineering-and-industrial-aerodynamics.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
+      },
       "penalty": 0
     }
   ],

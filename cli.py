@@ -28,6 +28,7 @@ import json
 import os
 import sys
 import traceback
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -53,6 +54,7 @@ from utils.paper_io import (  # noqa: E402
     read_json_file,
     write_json_file,
 )
+from utils.rule_sources import rule_source, source_note  # noqa: E402
 
 __version__ = "1.1.0"
 
@@ -140,7 +142,7 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _figure_list(value, warn_missing: bool = True) -> list | None:
+def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:
     """Figure paths from ``--figures``: space- and/or comma-separated paths, shell
     globs (``"outputs/figures/*.png"``) and folders (expanded to the image files
     inside them)."""
@@ -152,8 +154,14 @@ def _figure_list(value, warn_missing: bool = True) -> list | None:
     for item in (p.strip() for v in value for p in str(v).split(",")):
         if not item:
             continue
+        if paper_dir is not None and not os.path.isabs(item) and not os.path.exists(item):
+            sibling = paper_dir / item
+            if sibling.exists():
+                item = str(sibling)
         if any(ch in item for ch in "*?[") and not os.path.exists(item):
             matches = sorted(glob.glob(item))
+            if not matches and paper_dir is not None:
+                matches = sorted(glob.glob(str(paper_dir / item)))
             if not matches:
                 figures.append(item)  # reported as missing below
             figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
@@ -196,13 +204,7 @@ def _resume(run_id: str | None) -> PaperPipeline:
         raise CLIError(f"Corrupt pipeline state: {detail}") from None
 
 
-def _paper_context(args, journal_required: bool = True):
-    """Resolve ``(paper, journal, figures, pipeline)`` from ``-p`` or ``-r``.
-
-    With ``--run-id`` the run's stored ``paper_content`` is used, its journal is
-    the default for ``--journal`` and its ``figure_paths`` the default for
-    ``--figures``.
-    """
+def _paper_and_pipeline(args):
     pipeline = None
     if getattr(args, "run_id", None):
         pipeline = _resume(args.run_id)
@@ -215,6 +217,23 @@ def _paper_context(args, journal_required: bool = True):
             )
     else:
         paper = _load_paper(args.paper)
+    return paper, pipeline
+
+
+def _paper_directory(args, pipeline) -> Path:
+    return (
+        Path(pipeline.state.output_dir).resolve() if pipeline else Path(args.paper).resolve().parent
+    )
+
+
+def _paper_context(args, journal_required: bool = True):
+    """Resolve ``(paper, journal, figures, pipeline)`` from ``-p`` or ``-r``.
+
+    With ``--run-id`` the run's stored ``paper_content`` is used, its journal is
+    the default for ``--journal`` and its ``figure_paths`` the default for
+    ``--figures``.
+    """
+    paper, pipeline = _paper_and_pipeline(args)
     journal = None
     if getattr(args, "journal", None):
         journal = _journal(args.journal)
@@ -226,7 +245,9 @@ def _paper_context(args, journal_required: bool = True):
     if figures is None and pipeline is not None and pipeline.state.figure_paths:
         figures = [str(p) for p in pipeline.state.figure_paths]
     if figures is None and isinstance(paper, dict) and paper.get("figures"):
-        figures = _figure_list([str(p) for p in paper["figures"] if p])
+        figures = _figure_list(
+            [str(p) for p in paper["figures"] if p], paper_dir=_paper_directory(args, pipeline)
+        )
     return paper, journal, figures, pipeline
 
 
@@ -467,20 +488,53 @@ def cmd_review(args) -> int:
     return EXIT_ERROR if args.strict and major else EXIT_OK
 
 
+def _claim_report(args, paper, pipeline):
+    from utils.claim_evidence import review_claims
+
+    return review_claims(paper, _paper_directory(args, pipeline))
+
+
+def cmd_check_evidence(args) -> int:
+    """Check manuscript passages, artifact values and source locators."""
+    paper, pipeline = _paper_and_pipeline(args)
+    report = _claim_report(args, paper, pipeline)
+    if args.json:
+        _print_json(report)
+    else:
+        if not report["claims"]:
+            print("; ".join(report.get("issues", [])) or "No registered claims.")
+        for claim in report["claims"]:
+            print(f"  [{claim['status']}] {claim['text']} ({claim['passage']})")
+            for link in claim["evidence"]:
+                print("    " + _evidence_location(link))
+            for issue in claim["issues"]:
+                print(f"    {issue}")
+    return EXIT_ERROR if args.strict and not report["complete_links"] else EXIT_OK
+
+
+def _evidence_location(link):
+    if "url" in link:
+        location = f"{link['url']} — {link.get('locator', '')}"
+        return location + (f" · “{link['quote']}”" if link.get("quote") else "")
+    return f"{link.get('artifact', '')}#{link.get('pointer', '')} = {link.get('value')}"
+
+
 def cmd_checklist(args) -> int:
     """Run the journal-specific submission checklist."""
     from utils.submission_utils import submission_checklist
 
     paper, journal, figures, _ = _paper_context(args)
-    result = submission_checklist(paper, journal, figures=figures)
+    result = submission_checklist(paper, journal, figures=figures, verify_references=args.online)
     if args.json:
         _print_json(result)
     else:
         for item in result["items"]:
             mark = "PASS" if item["passed"] else "FAIL"
             note = f" — {item['note']}" if item.get("note") else ""
-            print(f"  [{mark}] {item['description']}{note}")
-        print(f"\nReady to submit: {'YES' if result['ready'] else 'NO'}")
+            source = source_note(item.get("rule_source"))
+            print(f"  [{mark}] {item['description']}{note}" + (f" — {source}" if source else ""))
+        print(f"\nReference verification: {result['reference_verification'].replace('_', ' ')}")
+        print(f"Ready to submit: {'YES' if result['ready'] else 'NO'}")
     return EXIT_ERROR if args.strict and not result["ready"] else EXIT_OK
 
 
@@ -592,20 +646,51 @@ def cmd_finalize(args) -> int:
     review = review_paper(paper, journal, figures=figures, quality=quality)
 
     failed = critical_failures(quality)
-    blocking = [f"check_paper [{c['name']}]: {c['message']}" for c in failed]
+    blocking = []
+
+    def block(message, source):
+        blocking.append({"message": message, "rule_source": source})
+
+    for check in failed:
+        block(f"check_paper [{check['name']}]: {check['message']}", check.get("rule_source"))
     failed_names = {c["name"] for c in failed}
     for item in checklist["items"]:
         if item.get("required", True) and not item["passed"]:
             if item.get("check") not in failed_names:
                 note = f" ({item['note']})" if item.get("note") else ""
-                blocking.append(f"checklist: {item['description']}{note}")
+                block(f"checklist: {item['description']}{note}", item.get("rule_source"))
     if resolve_figures(paper, figures)["source"] != "files":
-        blocking.append(
+        block(
             "figures: no figure files given (-f, the run's figure_paths or "
-            "paper_content['figures']); the manuscript would be exported without images"
+            "paper_content['figures']); the manuscript would be exported without images",
+            rule_source({}, "figure_files", True),
         )
     if args.strict_review and review["major_issues"]:
-        blocking.append(f"review: {review['decision']} ({review['major_issues']} major issue(s))")
+        block(
+            f"review: {review['decision']} ({review['major_issues']} major issue(s))",
+            rule_source({}, "strict_review", True),
+        )
+
+    if args.complete_step and not args.online:
+        block(
+            "--complete-step requires --online to verify references",
+            rule_source({}, "complete_step", True),
+        )
+
+    evidence = None
+    if "claims" in paper or args.strict_evidence:
+        evidence = _claim_report(args, paper, pipeline)
+        if args.strict_evidence and not evidence["complete_links"]:
+            rejected = [str(c["index"]) for c in evidence["claims"] if c["issues"]]
+            reason = (
+                "check claim(s) " + ", ".join(rejected)
+                if rejected
+                else ", ".join(evidence.get("issues", [])) or "no claims registered"
+            )
+            block(
+                f"--strict-evidence: {reason}",
+                {"kind": "Claim evidence in this report", "url": "#claim-evidence"},
+            )
 
     outputs = {}
     if not blocking and not args.no_export:
@@ -616,19 +701,30 @@ def cmd_finalize(args) -> int:
         outputs["cover_letter"] = os.path.join(output_dir, "cover_letter.txt")
         _write_text(outputs["cover_letter"], letter)
 
-    ready = not blocking
+    checks_passed = not blocking
+    ready = checks_passed and checklist["ready"]
     report = {
+        "checks_passed": checks_passed,
+        "reference_verification": checklist["reference_verification"],
         "ready": ready,
         "journal": quality.get("journal"),
         "journal_key": journal,
         "online_reference_check": bool(args.online),
-        "blocking": blocking,
+        "blocking": [item["message"] for item in blocking],
+        "blocking_details": blocking,
         "quality": quality,
         "citations": citations,
         "checklist": checklist,
         "review": review,
         "outputs": outputs,
     }
+    if evidence is not None:
+        report["claim_evidence"] = evidence
+        base = _paper_directory(args, pipeline)
+        try:
+            report["claim_evidence"]["artifact_directory"] = os.path.relpath(base, output_dir)
+        except ValueError:  # Separate drives on Windows.
+            report["claim_evidence"]["artifact_directory"] = str(base)
     report_json = os.path.join(output_dir, "submission_report.json")
     report_md = os.path.join(output_dir, "submission_report.md")
     _write_json(report_json, report)
@@ -650,24 +746,32 @@ def cmd_finalize(args) -> int:
         _print_json(report)
     else:
         print(quality["summary"])
-        print(f"\nChecklist: {'ready' if checklist['ready'] else 'NOT ready'}")
+        print(f"\nChecklist: {'PASS' if checklist['checks_passed'] else 'FAIL'}")
+        print(f"Reference verification: {report['reference_verification'].replace('_', ' ')}")
         print(f"Review: {review['decision']}")
         if blocking:
             print("\nBLOCKING (fix before submission):")
-            for line in blocking:
-                print(f"  - {line}")
+            for item in blocking:
+                print(f"  - {_blocking_text(item)}")
         for kind, path in outputs.items():
             print(f"  {kind:<12} {path}")
         if completed:
             print(f"Pipeline step completed: {completed}")
         print(f"\nReport: {report_md}")
         print(f"Ready to submit: {'YES' if ready else 'NO'}")
-    return EXIT_OK if ready else EXIT_ERROR
+    return EXIT_OK if checks_passed else EXIT_ERROR
+
+
+def _blocking_text(item, *, markdown=False):
+    source = source_note(item.get("rule_source"), markdown=markdown)
+    return item["message"] + (f" — {source}" if source else "")
 
 
 def _finalize_markdown(report: dict) -> str:
+    from urllib.parse import quote
+
     quality, checklist, review = report["quality"], report["checklist"], report["review"]
-    crossref = "yes" if report["online_reference_check"] else "not run (use --online)"
+    crossref = report["reference_verification"].replace("_", " ")
     lines = [
         f"# Submission report: {report.get('journal')}",
         "",
@@ -678,27 +782,59 @@ def _finalize_markdown(report: dict) -> str:
         "",
     ]
     if report["blocking"]:
-        lines += ["## Blocking issues", ""] + [f"- {b}" for b in report["blocking"]] + [""]
+        lines += ["## Blocking issues", ""]
+        lines.extend(
+            "- " + _blocking_text(item, markdown=True) for item in report["blocking_details"]
+        )
+        lines.append("")
     lines += [
         "## Quality checks",
         "",
-        "| Check | Severity | Result | Message |",
-        "|---|---|---|---|",
+        "| Check | Severity | Result | Message | Source |",
+        "|---|---|---|---|---|",
     ]
     for c in quality["checks"]:
         message = str(c["message"]).replace("|", "/")
         result = "pass" if c["passed"] else "FAIL"
-        lines.append(f"| {c['name']} | {c['severity']} | {result} | {message} |")
+        source = source_note(c.get("rule_source"), markdown=True)
+        lines.append(f"| {c['name']} | {c['severity']} | {result} | {message} | {source} |")
     lines += ["", "## Submission checklist", ""]
     for item in checklist["items"]:
         mark = "x" if item["passed"] else " "
         kind = "" if item.get("required", True) else " (advisory)"
         note = f": {item['note']}" if item.get("note") else ""
-        lines.append(f"- [{mark}] {item['description']}{kind}{note}")
+        source = source_note(item.get("rule_source"), markdown=True)
+        lines.append(
+            f"- [{mark}] {item['description']}{kind}{note}" + (f" — {source}" if source else "")
+        )
     lines += ["", "## Simulated review", "", f"Decision: {review['decision']}", ""]
     lines += [f"- [{c['severity']}] ({c['section']}) {c['comment']}" for c in review["comments"]]
+    if "claim_evidence" in report:
+        evidence = report["claim_evidence"]
+        lines += [
+            "",
+            "## Claim evidence",
+            "",
+            "Artifact paths are relative to the manuscript folder.",
+            "",
+        ]
+        lines.extend(evidence.get("issues", []))
+        if not evidence["claims"] and not evidence.get("issues"):
+            lines.append("No claims registered.")
+        for claim in evidence["claims"]:
+            lines.append(f"- **{claim['status']}** · {claim['text']} (`{claim['passage']}`)")
+            for link in claim["evidence"]:
+                location = _evidence_location(link)
+                if link["status"] == "matched":
+                    target = Path(evidence["artifact_directory"], link["artifact"]).as_posix()
+                    location += f" · [Open result]({quote(target, safe='/:')})"
+                lines.append("  - " + location)
+            lines.extend(f"  - {issue}" for issue in claim["issues"])
     if report["outputs"]:
-        lines += ["", "## Files", ""] + [f"- {k}: {v}" for k, v in report["outputs"].items()]
+        lines += ["", "## Files", ""]
+        for kind, path in report["outputs"].items():
+            name = Path(path).name
+            lines.append(f"- {kind} · [{name}]({quote(name)})")
     return "\n".join(lines) + "\n"
 
 
@@ -1235,6 +1371,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.set_defaults(func=func)
         return p
 
+    p = add(
+        "check-evidence", cmd_check_evidence, "Review claim evidence", paper=True, json_flag=True
+    )
+    p.add_argument(
+        "--strict", action="store_true", help="Exit 1 for missing claims or broken links"
+    )
+
     # Pipeline
     p = add("new", cmd_new, "Start a new paper pipeline (saved immediately)", json_flag=True)
     p.add_argument("--topic", "-t", required=True, help="Research topic")
@@ -1320,7 +1463,10 @@ def build_parser() -> argparse.ArgumentParser:
         json_flag=True,
     )
     _add_figures_option(p)
-    p.add_argument("--strict", action="store_true", help="Exit 1 if not ready to submit")
+    p.add_argument("--online", action="store_true", help="Verify references for submission")
+    p.add_argument(
+        "--strict", action="store_true", help="Require all submission checks and --online"
+    )
 
     p = add(
         "cover-letter",
@@ -1391,6 +1537,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict-review",
         action="store_true",
         help="Also block on major comments of the simulated review",
+    )
+    p.add_argument(
+        "--strict-evidence",
+        action="store_true",
+        help="Require registered claims with complete evidence links before export",
     )
     p.add_argument(
         "--complete-step",

@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,6 +27,7 @@ from utils.data_sources import list_sources, suggest_sources  # noqa: E402
 from utils.guidelines import list_journals, load_guideline  # noqa: E402
 from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json  # noqa: E402
 from utils.quality_checker import check_paper  # noqa: E402
+from utils.rule_sources import source_note  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
 
 st.set_page_config(page_title="PaperFactory", page_icon="📝", layout="wide")
@@ -101,12 +103,11 @@ def figure_inputs() -> list:
     figures = []
     for item in uploads or []:
         name = os.path.basename(item.name) or "figure.png"
-        path = os.path.join(_figure_dir(), name)
+        path = Path(_figure_dir(), name)
         data = item.getvalue()
-        if not os.path.exists(path) or os.path.getsize(path) != len(data):
-            with open(path, "wb") as f:
-                f.write(data)
-        figures.append(path)
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
+        figures.append(str(path))
     missing = []
     for line in (paths_text or "").replace(",", "\n").splitlines():
         path = line.strip()
@@ -223,6 +224,8 @@ with tabs[1]:
             for check in result["checks"]:
                 icon = "✅" if check["passed"] else "❌"
                 st.markdown(f"{icon} **[{check['severity'].upper()}]** {check['message']}")
+                if source := source_note(check.get("rule_source"), markdown=True):
+                    st.caption(source)
 
 # ── Tab 3: AI Review ────────────────────────────────────────────────────────
 with tabs[2]:
@@ -390,16 +393,25 @@ with tabs[6]:
     with sub_tab1:
         paper = paper_input("sub", height=200)
         sub_journal = journal_select("Journal", key="sub_journal")
+        verify_refs = st.checkbox("Verify references online with Crossref", key="sub_verify_refs")
         if st.button("Check Readiness", key="sub_run"):
             if paper is None:
                 st.warning("Provide paper_content JSON first.")
             else:
-                result = submission_checklist(paper, sub_journal, figures=FIGURES or None)
+                result = submission_checklist(
+                    paper, sub_journal, figures=FIGURES or None, verify_references=verify_refs
+                )
+                st.caption(
+                    f"Checklist: {'PASS' if result['checks_passed'] else 'FAIL'} · "
+                    f"Reference verification: {result['reference_verification'].replace('_', ' ')}"
+                )
                 st.metric("Ready to Submit", "YES ✅" if result["ready"] else "NO ❌")
                 for item in result["items"]:
                     icon = "✅" if item["passed"] else "❌"
                     note = f" — {item['note']}" if item.get("note") else ""
                     st.markdown(f"{icon} {item['description']}{note}")
+                    if source := source_note(item.get("rule_source"), markdown=True):
+                        st.caption(source)
 
     with sub_tab2:
         paper = paper_input("cl", height=200)

@@ -1,0 +1,147 @@
+"""Regression tests for rule provenance, claim review and the measured-data example."""
+
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import cli
+from utils.claim_evidence import review_claims
+from utils.guidelines import available_journal_keys
+from utils.quality_checker import check_paper
+from utils.submission_utils import submission_checklist
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "measured_nile"
+
+
+@pytest.mark.parametrize("demo", ["demo_tpu_ml", "demo_seismic_dl"])
+def test_manuscript_highlights_against_computed_results(demo):
+    directory = EXAMPLE.parent / demo / "paper"
+    paper = json.loads((directory / "paper_content.json").read_text(encoding="utf-8"))
+    results = json.loads((directory / "analysis_results.json").read_text(encoding="utf-8"))
+    report = review_claims(paper, directory)
+    assert report["complete_links"] and not report["review"]
+    assert [c["status"] for c in report["claims"]] == ["matched"] * 3
+    highlights = paper["highlights"]
+    if demo == "demo_tpu_ml":
+        gain = 100 * (1 - results["best_rmse"] / results["gaussian_rmse"])
+        assert results["gaussian_rmse_reduction_percent"] == pytest.approx(gain)
+        assert f"{results['best_model']} cuts RMSE by {gain:.0f}%" in highlights[2]
+        assert f"{results['signal_r2']:.3f}" in highlights[3]
+        assert f"{results['spatial_r2']:.3f}" in highlights[3]
+    else:
+        importance = results["permutation_importance"]
+        top = max(importance, key=importance.get)
+        assert top == results["most_informative_input"] and top in highlights[4]
+        assert f"{results['best_model']} reaches {results['best_accuracy']:.1%}" in highlights[2]
+        assert f"{results['baseline_accuracy']:.1%}" in highlights[2]
+
+
+@pytest.mark.parametrize("journal", available_journal_keys())
+def test_each_blocker_has_provenance(journal):
+    quality = check_paper({}, journal)
+    checks = {c["name"]: c for c in quality["checks"]}
+    assert checks["body_word_count"]["rule_source"]["kind"] == "PaperFactory rule"
+    assert checks["figure_count"]["source"] == "captions"
+    assert checks["figure_count"]["rule_source"]["kind"] == "PaperFactory rule"
+    assert all(c["rule_source"]["url"].startswith("https://") for c in checks.values())
+    if journal == "jweia":
+        assert checks["data_availability"]["rule_source"]["open_question"]
+        assert checks["highlights"]["rule_source"]["checked_on"] == "2026-12-02"
+    for item in submission_checklist({}, journal, quality=quality)["items"]:
+        assert item["rule_source"]["url"], item["description"]
+
+
+def test_examples_and_missing_links(tmp_path, monkeypatch, capsys):
+    subprocess.run(
+        [sys.executable, str(EXAMPLE / "reproduce.py"), "--out", str(tmp_path)], check=True
+    )
+    with (tmp_path / "table_1.csv").open() as f:
+        scores = list(csv.DictReader(f))
+    assert [r["baseline"] for r in scores] == ["training_mean", "persistence"]
+    assert [float(r["MAE_km3"]) for r in scores] == pytest.approx(
+        [10.801250, 13.0], abs=1e-6, rel=0
+    )
+    assert [float(r["RMSE_km3"]) for r in scores] == pytest.approx(
+        [13.331321, 15.308560], abs=1e-6, rel=0
+    )
+    assert (tmp_path / "figure_1.png").read_bytes().startswith(b"\x89PNG")
+    path = tmp_path / "paper_content.json"
+    monkeypatch.chdir(EXAMPLE)
+    assert cli.main(["check-evidence", "-p", str(path), "--json", "--strict"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert [c["status"] for c in report["claims"]] == ["matched", "matched", "source_review"]
+    assert report["review"] == [3]
+    assert [link["status"] for link in report["claims"][2]["evidence"]] == [
+        "matched",
+        "matched",
+        "source_review",
+        "source_review",
+    ]
+    paper = json.loads(path.read_text())
+    paper["claims"][0]["evidence"][0]["value"] = -1
+    paper["claims"][1]["evidence"] = []
+    paper["claims"][2]["text"] = "Changed manuscript wording."
+    path.write_text(json.dumps(paper))
+    assert cli.main(["check-evidence", "-p", str(path), "--json", "--strict"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["review"] == [1, 2, 3]
+    assert [c["status"] for c in report["claims"]] == ["needs_attention"] * 3
+    assert "Missing supporting evidence" in report["claims"][1]["issues"]
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        {"artifact": "../another.json", "pointer": "/x", "value": 1},
+        {"artifact": "absent.json", "pointer": "/x", "value": 1},
+        {"url": "https://example.org/article", "locator": ""},
+        {"url": 10, "locator": "Table 1"},
+        {"url": "https://example.org/article", "locator": "Table 1", "quote": " "},
+    ],
+)
+def test_invalid_support_is_reviewable(link, tmp_path):
+    claim = {"text": "Measurement.", "passage": "/abstract", "evidence": [link]}
+    result = review_claims({"abstract": "Measurement.", "claims": [claim]}, tmp_path)
+    assert result["review"] == [1] and not result["complete_links"]
+
+
+def test_nested_artifact_values_preserve_json_types(tmp_path):
+    (tmp_path / "metrics.json").write_text('{"scores": {"folds": [0.8, 1]}}')
+    link = {"artifact": "metrics.json", "pointer": "/scores", "value": {"folds": [0.8, 1.0]}}
+    claim = {"text": "Model scores.", "passage": "/abstract", "evidence": [link]}
+    paper = {"abstract": "Model scores.", "claims": [claim]}
+    assert review_claims(paper, tmp_path)["complete_links"]
+    link["value"]["folds"][-1] = True
+    assert review_claims(paper, tmp_path)["review"] == [1]
+
+
+def test_finalize_links_evidence_from_separate_report_folder(tmp_path, capsys):
+    result_dir = EXAMPLE / "results"
+    code = cli.main(
+        [
+            "finalize",
+            "-p",
+            str(result_dir / "paper_content.json"),
+            "-j",
+            "eng_structures",
+            "-o",
+            str(tmp_path),
+            "--no-export",
+        ]
+    )
+    assert code == 1  # The short reproducibility note is not a submission manuscript.
+    report = json.loads((tmp_path / "submission_report.json").read_text())
+    evidence = report["claim_evidence"]
+    figure_check = next(c for c in report["quality"]["checks"] if c["name"] == "figure_files")
+    assert figure_check["passed"] and figure_check["value"] == 1
+    assert report["blocking"] == [item["message"] for item in report["blocking_details"]]
+    assert all(item["rule_source"]["url"] for item in report["blocking_details"])
+    assert evidence["review"] == [3]
+    assert (tmp_path / evidence["artifact_directory"]).resolve() == result_dir
+    md = (tmp_path / "submission_report.md").read_text()
+    assert "Open result" in md and "DESCRLONG" in md and "[PaperFactory rule]" in md
+    assert "There is an apparent changepoint near 1898." in md

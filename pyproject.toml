@@ -57,12 +57,13 @@ Repository = "https://github.com/concrete-sangminlee/paperfactory"
 Changelog = "https://github.com/concrete-sangminlee/paperfactory/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-# cli.py lives at the repository root next to guidelines/ (use an editable install:
-# `pip install -e .`, so the bundled guidelines/ folder stays importable).
 py-modules = ["cli"]
 
 [tool.setuptools.packages.find]
-include = ["utils*", "pipeline*"]
+include = ["utils*", "pipeline*", "guidelines"]
+
+[tool.setuptools.package-data]
+guidelines = ["*.json"]
 
 [tool.ruff]
 target-version = "py310"

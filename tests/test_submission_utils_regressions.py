@@ -63,7 +63,7 @@ class TestChecklistRobustness:
     )
     def test_none_field_does_not_crash(self, field):
         result = submission_checklist(_paper(**{field: None}), "jweia")
-        assert result["ready"] is False
+        assert not result["checks_passed"] and not result["ready"]
 
     def test_blank_lines_in_reference_string_not_counted(self):
         refs = "\n\n".join(
@@ -140,18 +140,18 @@ class TestChecklistJournalAware:
             result = submission_checklist(_paper(highlights=[]), key, figures=figs[:7])
             item = _item(result, "Highlights provided")
             assert item["passed"] is False and item["required"] is False
-            assert result["ready"] is True, key
+            assert result["checks_passed"] is True, key
         # ...but they stay required where the guide says so.
         result = submission_checklist(_paper(highlights=[]), "eng_structures", figures=figs[:7])
         assert _item(result, "Highlights provided")["required"] is True
-        assert result["ready"] is False
+        assert not result["checks_passed"] and not result["ready"]
 
     def test_duplicate_references_block_submission(self, figs):
         refs = _paper()["references"]
         refs[5] = refs[4].replace("[5]", "[6]")
         result = submission_checklist(_paper(references=refs), "jweia", figures=figs[:7])
         assert _item(result, "No duplicate references")["passed"] is False
-        assert result["ready"] is False
+        assert not result["checks_passed"] and not result["ready"]
 
     def test_advisory_section_items_do_not_block_ready(self, figs):
         paper = _paper(
@@ -163,7 +163,7 @@ class TestChecklistJournalAware:
         result = submission_checklist(paper, "struct_safety", figures=figs[:7])
         advisory = [i for i in result["items"] if not i["required"]]
         assert any("Methodology" in i["description"] and not i["passed"] for i in advisory)
-        assert result["ready"] is True
+        assert result["checks_passed"] is True
 
     def test_highlight_limit_from_guideline_note(self):
         paper = _paper(highlights=["x" * 86, "ok", "ok"])

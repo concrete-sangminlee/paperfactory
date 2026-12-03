@@ -88,5 +88,15 @@
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/STRUSAFE)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/structural-safety/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/structural-safety.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "keywords",
+      "highlights"
+    ],
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L109"
   }
 }

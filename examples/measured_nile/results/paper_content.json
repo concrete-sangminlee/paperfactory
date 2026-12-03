@@ -1,0 +1,95 @@
+{
+  "title": "One-year-ahead baseline forecasts of annual Nile flow at Aswan",
+  "sections": [
+    {
+      "heading": "Methods",
+      "content": "Annual volumes were converted to cubic kilometres. The mean fitted to 1871\u20131950 was fixed for the 1951\u20131970 evaluation. Persistence used the previous year's measured volume for each one-year-ahead forecast."
+    },
+    {
+      "heading": "Results",
+      "content": "The training mean had a mean absolute error of 10.80 km\u00b3. The persistence forecast had a mean absolute error of 13.00 km\u00b3."
+    },
+    {
+      "heading": "Discussion",
+      "content": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km\u00b3 in 1871\u20131897 and 85.34 km\u00b3 in 1898\u20131970. The held-out comparison covers one station and one period. It cannot establish the cause of that change."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Table 1. Forecast errors over 1951\u20131970.",
+      "headers": [
+        "Baseline",
+        "MAE (km\u00b3)",
+        "RMSE (km\u00b3)"
+      ],
+      "rows": [
+        [
+          "training_mean",
+          "10.801250",
+          "13.331321"
+        ],
+        [
+          "persistence",
+          "13.000000",
+          "15.308560"
+        ]
+      ]
+    }
+  ],
+  "figures": [
+    "figure_1.png"
+  ],
+  "figure_captions": [
+    "Fig. 1. Annual Nile flow at Aswan."
+  ],
+  "claims": [
+    {
+      "text": "The training mean had a mean absolute error of 10.80 km\u00b3.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/training_mean/mae",
+          "value": 10.801250000000003
+        }
+      ]
+    },
+    {
+      "text": "The persistence forecast had a mean absolute error of 13.00 km\u00b3.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/persistence/mae",
+          "value": 13.0
+        }
+      ]
+    },
+    {
+      "text": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km\u00b3 in 1871\u20131897 and 85.34 km\u00b3 in 1898\u20131970.",
+      "passage": "/sections/2/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/period_means/1871-1897",
+          "value": 109.76666666666667
+        },
+        {
+          "artifact": "results.json",
+          "pointer": "/period_means/1898-1970",
+          "value": 85.33972602739726
+        },
+        {
+          "url": "https://github.com/statsmodels/statsmodels/blob/v0.14.5/statsmodels/datasets/nile/data.py",
+          "locator": "DESCRLONG, sentence 2",
+          "quote": "There is an apparent changepoint near 1898."
+        },
+        {
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Nile.html",
+          "locator": "Description, citing Cobb (1978), Table 1, p. 249",
+          "quote": "with apparent changepoint near 1898"
+        }
+      ]
+    }
+  ]
+}

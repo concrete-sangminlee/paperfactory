@@ -97,5 +97,17 @@
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Discussion"],
     "review_type": "Single-anonymized peer review",
     "referee_suggestions": "Authors must name independent referees with institutional emails, not from own institution"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/engineering-structures.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [],
+    "open_questions": {
+      "reference_format": "The guide excerpt did not show the reference style. Publisher samples were inconclusive.",
+      "reference_style": "The guide excerpt did not show the reference style. Publisher samples were inconclusive.",
+      "citation_format": "The guide excerpt did not show the reference style. Publisher samples were inconclusive."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
   }
 }

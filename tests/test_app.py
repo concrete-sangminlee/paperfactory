@@ -1,7 +1,9 @@
 """Smoke tests for the Streamlit web UI (app.py) using Streamlit's AppTest harness."""
 
+import io
 import json
 import os
+import zipfile
 
 import pytest
 
@@ -43,6 +45,7 @@ def test_quality_check_runs(at):
     at.run()
     assert not at.exception, at.exception
     assert any(m.label == "Quality Score" for m in at.metric)
+    assert any("[PaperFactory rule](" in c.value for c in at.caption)
 
 
 def test_quality_check_invalid_json(at):
@@ -73,7 +76,9 @@ def test_submission_checklist_runs(at):
     _by_key(at.button, "sub_run").click()
     at.run()
     assert not at.exception, at.exception
-    assert any(m.label == "Ready to Submit" for m in at.metric)
+    assert any(m.label == "Ready to Submit" and "NO" in m.value for m in at.metric)
+    assert any("Reference verification: not run" in c.value for c in at.caption)
+    assert any("audit record" in c.value for c in at.caption)
 
 
 def test_cover_letter_runs(at):
@@ -183,6 +188,37 @@ def test_uploaded_figures_reach_checks_and_export(at, monkeypatch):
     _click(at, "export_run")
     assert [os.path.basename(p) for p in seen["figures"]] == ["fig_0.png", "fig_1.png"]
     assert any("Generated" in s.value for s in at.success)
+
+
+def test_replaced_figure_is_embedded_in_word(at, monkeypatch):
+    from PIL import Image
+
+    from utils import word_generator
+
+    def png(color):
+        image = io.BytesIO()
+        Image.new("RGB", (8, 8), color).save(image, format="PNG", compress_level=0)
+        return image.getvalue()
+
+    original, replacement = png("red"), png("blue")
+    assert len(original) == len(replacement) and original != replacement
+    uploader = _by_key(at.file_uploader, "fig_upload")
+    uploader.set_value([("plot.png", original, "image/png")])
+    at.run()
+    _by_key(at.file_uploader, "fig_upload").set_value([("plot.png", replacement, "image/png")])
+    _by_key(at.text_area, "export_text").input(SAMPLE_JSON)
+    generate = word_generator.generate_word
+    embedded = []
+
+    def inspect_export(*args, **kwargs):
+        path = generate(*args, **kwargs)
+        with zipfile.ZipFile(path) as doc:
+            embedded.extend(doc.read(n) for n in doc.namelist() if n.startswith("word/media/"))
+        return path
+
+    monkeypatch.setattr(word_generator, "generate_word", inspect_export)
+    _click(at, "export_run")
+    assert replacement in embedded and original not in embedded
 
 
 def test_latex_export(at):
