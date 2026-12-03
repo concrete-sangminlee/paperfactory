@@ -625,7 +625,7 @@ when the manuscript supplies claims. To include the same check before creating
 submission files, use `finalize --strict-evidence`. A missing result, altered value
 or missing manuscript passage then stops export and appears in the report.
 An external link can include a short verbatim `quote` alongside its `locator` for the
-reviewer. [Worked example](examples/measured_nile/README.md#trace-the-three-claims)
+reviewer. [Worked example](examples/measured_nile/README.md#trace-the-manuscript-claims)
 
 For a live connectivity check, run
 `PAPERFACTORY_ONLINE_TESTS=1 python -m pytest -q tests/test_reference_verifier.py::test_live_crossref`.
@@ -695,7 +695,7 @@ The demos illustrate the pipeline; their results are not validated against measu
 
 ### 3. Measured Nile flow at Aswan
 
-Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The repository includes the 100-year public-domain series, a reproducible table and figure, and three claims linked to their sources. [Data, methods and reproduction instructions](examples/measured_nile/README.md)
+Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The repository includes the 100-year public-domain series, both forecasts and their errors for each year, a figure, and four claims linked to their sources. [Data, methods and reproduction instructions](examples/measured_nile/README.md)
 
 ---
 

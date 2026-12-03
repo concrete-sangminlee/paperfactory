@@ -4,6 +4,7 @@ import csv
 import json
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -73,7 +74,12 @@ def test_examples_and_missing_links(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(EXAMPLE)
     assert cli.main(["check-evidence", "-p", str(path), "--json", "--strict"]) == 0
     report = json.loads(capsys.readouterr().out)
-    assert [c["status"] for c in report["claims"]] == ["matched", "matched", "source_review"]
+    assert [c["status"] for c in report["claims"]] == [
+        "matched",
+        "matched",
+        "source_review",
+        "matched",
+    ]
     assert report["review"] == [3]
     assert [link["status"] for link in report["claims"][2]["evidence"]] == [
         "matched",
@@ -89,8 +95,38 @@ def test_examples_and_missing_links(tmp_path, monkeypatch, capsys):
     assert cli.main(["check-evidence", "-p", str(path), "--json", "--strict"]) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["review"] == [1, 2, 3]
-    assert [c["status"] for c in report["claims"]] == ["needs_attention"] * 3
+    assert [c["status"] for c in report["claims"]] == ["needs_attention"] * 3 + ["matched"]
     assert "Missing supporting evidence" in report["claims"][1]["issues"]
+    assert (tmp_path / "annual_forecasts.csv").read_bytes() == (
+        EXAMPLE / "results" / "annual_forecasts.csv"
+    ).read_bytes()
+
+
+def test_nile_annual_forecasts_against_source_observations():
+    with (EXAMPLE / "nile.csv").open(newline="", encoding="utf-8") as stream:
+        observed = {int(r["year"]): Decimal(r["volume"]) / 10 for r in csv.DictReader(stream)}
+    fixed = sum(observed[y] for y in range(1871, 1951)) / 80
+    with (EXAMPLE / "results" / "annual_forecasts.csv").open(
+        newline="", encoding="utf-8"
+    ) as stream:
+        rows = list(csv.DictReader(stream))
+    assert [int(r["year"]) for r in rows] == list(range(1951, 1971))
+    counts = {"training_mean": 0, "persistence": 0, "tie": 0}
+    for row in rows:
+        year = int(row["year"])
+        actual, previous = observed[year], observed[year - 1]
+        assert Decimal(row["observed_km3"]) == actual
+        assert Decimal(row["training_mean_km3"]) == fixed
+        assert Decimal(row["persistence_km3"]) == previous
+        fixed_error, previous_error = abs(actual - fixed), abs(actual - previous)
+        assert Decimal(row["training_mean_abs_error_km3"]) == fixed_error
+        assert Decimal(row["persistence_abs_error_km3"]) == previous_error
+        closer = row["closer_forecast"]
+        errors = {"training_mean": fixed_error, "persistence": previous_error}
+        assert closer == ("tie" if fixed_error == previous_error else min(errors, key=errors.get))
+        counts[closer] += 1
+    results = json.loads((EXAMPLE / "results" / "results.json").read_text(encoding="utf-8"))
+    assert results["closer_years"] == counts == {"training_mean": 12, "persistence": 8, "tie": 0}
 
 
 @pytest.mark.parametrize(

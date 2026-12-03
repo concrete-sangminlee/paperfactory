@@ -7,7 +7,7 @@
     },
     {
       "heading": "Results",
-      "content": "The training mean had a mean absolute error of 10.80 km\u00b3. The persistence forecast had a mean absolute error of 13.00 km\u00b3."
+      "content": "The training mean had a mean absolute error of 10.80 km\u00b3. The persistence forecast had a mean absolute error of 13.00 km\u00b3. Of the 20 evaluation years, the training mean was closer in 12, persistence was closer in 8, and 0 ended in a tie."
     },
     {
       "heading": "Discussion",
@@ -42,6 +42,7 @@
   "figure_captions": [
     "Fig. 1. Annual Nile flow at Aswan."
   ],
+  "data_availability": "The public-domain Nile series is distributed with statsmodels v0.14.5. This example includes the source observations in nile.csv and both forecasts and their absolute errors by year in results/annual_forecasts.csv.",
   "claims": [
     {
       "text": "The training mean had a mean absolute error of 10.80 km\u00b3.",
@@ -88,6 +89,21 @@
           "url": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Nile.html",
           "locator": "Description, citing Cobb (1978), Table 1, p. 249",
           "quote": "with apparent changepoint near 1898"
+        }
+      ]
+    },
+    {
+      "text": "Of the 20 evaluation years, the training mean was closer in 12, persistence was closer in 8, and 0 ended in a tie.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/closer_years",
+          "value": {
+            "training_mean": 12,
+            "persistence": 8,
+            "tie": 0
+          }
         }
       ]
     }

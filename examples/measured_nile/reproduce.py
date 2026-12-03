@@ -47,14 +47,53 @@ def reproduce(out):
         "training_mean": [train_mean] * len(test),
         "persistence": flow[first_test - 1 : -1],
     }
-    scores = {}
-    for model, predictions in forecasts.items():
-        errors = [p - y for p, y in zip(predictions, test, strict=True)]
-        scores[model] = {
-            "mae": statistics.mean(abs(e) for e in errors),
+    absolute_errors = {
+        model: [abs(p - y) for p, y in zip(predictions, test, strict=True)]
+        for model, predictions in forecasts.items()
+    }
+    scores = {
+        model: {
+            "mae": statistics.mean(errors),
             "rmse": math.sqrt(statistics.mean(e**2 for e in errors)),
         }
+        for model, errors in absolute_errors.items()
+    }
     out.mkdir(parents=True, exist_ok=True)
+    closer_years = {"training_mean": 0, "persistence": 0, "tie": 0}
+    with (out / "annual_forecasts.csv").open("w", newline="", encoding="utf-8") as stream:
+        table = csv.writer(stream, lineterminator="\n")
+        table.writerow(
+            [
+                "year",
+                "observed_km3",
+                "training_mean_km3",
+                "persistence_km3",
+                "training_mean_abs_error_km3",
+                "persistence_abs_error_km3",
+                "closer_forecast",
+            ]
+        )
+        for i, year in enumerate(years[first_test:]):
+            fixed_error = absolute_errors["training_mean"][i]
+            persistence_error = absolute_errors["persistence"][i]
+            if fixed_error < persistence_error:
+                closer = "training_mean"
+            elif persistence_error < fixed_error:
+                closer = "persistence"
+            else:
+                closer = "tie"
+            closer_years[closer] += 1
+            table.writerow(
+                [
+                    year,
+                    f"{test[i]:.1f}",
+                    f"{train_mean:.4f}",
+                    f"{forecasts['persistence'][i]:.1f}",
+                    f"{fixed_error:.4f}",
+                    f"{persistence_error:.4f}",
+                    closer,
+                ]
+            )
     write_json(
         out / "results.json",
         {
@@ -64,6 +103,7 @@ def reproduce(out):
             "observations": test,
             "forecasts": forecasts,
             "scores": scores,
+            "closer_years": closer_years,
             "period_means": period_means,
             "environment": {
                 "python": platform.python_version(),
@@ -131,6 +171,20 @@ def reproduce(out):
             ],
         }
     )
+    annual_comparison = (
+        f"Of the {len(test)} evaluation years, the training mean was closer in "
+        f"{closer_years['training_mean']}, persistence was closer in {closer_years['persistence']}, "
+        f"and {closer_years['tie']} ended in a tie."
+    )
+    claims.append(
+        {
+            "text": annual_comparison,
+            "passage": "/sections/1/content",
+            "evidence": [
+                {"artifact": "results.json", "pointer": "/closer_years", "value": closer_years}
+            ],
+        }
+    )
     write_json(
         out / "paper_content.json",
         {
@@ -142,7 +196,10 @@ def reproduce(out):
                     "The mean fitted to 1871–1950 was fixed for the 1951–1970 evaluation. Persistence "
                     "used the previous year's measured volume for each one-year-ahead forecast.",
                 },
-                {"heading": "Results", "content": " ".join(c["text"] for c in claims[:2])},
+                {
+                    "heading": "Results",
+                    "content": " ".join([claims[0]["text"], claims[1]["text"], annual_comparison]),
+                },
                 {
                     "heading": "Discussion",
                     "content": claims[2]["text"] + " The held-out comparison "
@@ -158,6 +215,9 @@ def reproduce(out):
             ],
             "figures": ["figure_1.png"],
             "figure_captions": ["Fig. 1. Annual Nile flow at Aswan."],
+            "data_availability": "The public-domain Nile series is distributed with statsmodels "
+            "v0.14.5. This example includes the source observations in nile.csv and both forecasts "
+            "and their absolute errors by year in results/annual_forecasts.csv.",
             "claims": claims,
         },
     )
