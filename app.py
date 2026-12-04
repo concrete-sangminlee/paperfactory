@@ -3,6 +3,7 @@
 Run with: streamlit run app.py
 """
 
+import hashlib
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
+from copy import deepcopy
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,9 +25,21 @@ except ImportError:
 
 from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # noqa: E402
 from utils.ai_reviewer import review_paper  # noqa: E402
-from utils.claim_evidence import review_claims, review_uploaded_claims  # noqa: E402
+from utils.claim_evidence import (  # noqa: E402
+    SOURCE_DECISIONS,
+    SOURCE_STATUSES,
+    claim_passage,
+    record_source_review,
+    review_claims,
+    review_uploaded_claims,
+    source_review_note,
+)
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
-from utils.evidence_html import STATUS_LABELS, render_evidence_html  # noqa: E402
+from utils.evidence_html import (  # noqa: E402
+    STATUS_LABELS,
+    claim_status_labels,
+    render_evidence_html,
+)
 from utils.guidelines import list_journals, load_guideline  # noqa: E402
 from utils.paper_io import (  # noqa: E402
     PaperFileError,
@@ -128,7 +142,8 @@ def figure_inputs() -> list:
 
 def show_claim_evidence(paper):
     st.subheader("Claim evidence")
-    if st.checkbox("Use the Nile flow example", key="evidence_example"):
+    example = st.checkbox("Use the Nile flow example", key="evidence_example")
+    if example:
         directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"
         try:
             paper, _ = load_paper_json(directory / "paper_content.json")
@@ -136,10 +151,16 @@ def show_claim_evidence(paper):
             st.error(f"Could not open the Nile flow example: {error}")
             return
         st.text(paper["title"])
-        report = review_claims(paper, directory)
     elif paper is None:
         st.caption("Provide a manuscript above or select the example to inspect its claims.")
         return
+    document_key = hashlib.sha256(json.dumps(paper, sort_keys=True).encode()).hexdigest()
+    if st.session_state.get("_review_document_key") != document_key:
+        st.session_state["_review_document_key"] = document_key
+        st.session_state["_review_draft"] = deepcopy(paper)
+    paper = st.session_state["_review_draft"]
+    if example:
+        report = review_claims(paper, directory)
     else:
         uploads = {}
         claims = paper.get("claims")
@@ -162,6 +183,7 @@ def show_claim_evidence(paper):
         report = review_uploaded_claims(paper, uploads)
 
     _show_claim_results(report)
+    _source_review_editor(paper, report, document_key)
     html_download, json_download = st.columns(2)
     html_download.download_button(
         "Download HTML report",
@@ -177,6 +199,68 @@ def show_claim_evidence(paper):
     )
 
 
+def _source_review_editor(paper, report, document_key):
+    sources = {
+        (claim["index"], i): link
+        for claim in report["claims"]
+        for i, link in enumerate(claim["evidence"], 1)
+        if link["status"] in SOURCE_STATUSES
+    }
+    if not sources:
+        return
+    if any("source_review" in link for link in sources.values()):
+        st.download_button(
+            "Download reviewed manuscript",
+            json.dumps(paper, ensure_ascii=False, indent=2),
+            file_name="reviewed_paper.json",
+            mime="application/json",
+            help="Keep this copy with the manuscript's result files to resume the review.",
+        )
+    if not st.checkbox("Record a source review", key="edit_source_review"):
+        return
+    claim_no, evidence_no = st.selectbox(
+        "Source to review",
+        list(sources),
+        format_func=lambda pair: (
+            f"Claim {pair[0]} · Evidence {pair[1]} · {sources[pair]['locator']}"
+        ),
+        key=f"review_target_{document_key}",
+    )
+    link = sources[claim_no, evidence_no]
+    claim = paper["claims"][claim_no - 1]
+    try:
+        passage = claim_passage(paper, claim)
+    except (KeyError, IndexError, ValueError) as e:
+        st.warning(f"Update the manuscript passage before recording an assessment: {e}")
+        return
+    st.text(claim["text"])
+    if passage != claim["text"]:
+        st.caption("Full manuscript passage")
+        st.text(passage)
+    st.link_button("Read selected source", link["url"])
+    st.text(link["locator"])
+    if link.get("quote"):
+        st.text(link["quote"])
+    prefix = f"source_review_{document_key}_{claim_no}_{evidence_no}"
+    with st.form(prefix):
+        reviewer = st.text_input("Reviewer name", key=f"{prefix}_name")
+        decision = st.selectbox(
+            "Assessment",
+            list(SOURCE_DECISIONS),
+            index=None,
+            format_func=SOURCE_DECISIONS.get,
+            key=f"{prefix}_decision",
+        )
+        note = st.text_area("Reason for this assessment", key=f"{prefix}_note")
+        if st.form_submit_button("Save assessment"):
+            try:
+                record_source_review(paper, claim_no, evidence_no, decision, reviewer, note)
+            except (KeyError, IndexError, ValueError) as e:
+                st.error(str(e))
+            else:
+                st.rerun()
+
+
 def _show_claim_results(report):
     if not report["claims"]:
         if report.get("issues"):
@@ -184,7 +268,8 @@ def _show_claim_results(report):
         else:
             st.info("This manuscript has no registered claims.")
         return
-    for col, (status, label) in zip(st.columns(3), STATUS_LABELS.items(), strict=True):
+    labels = claim_status_labels(report)
+    for col, (status, label) in zip(st.columns(len(labels)), labels.items(), strict=True):
         col.metric(label, sum(claim["status"] == status for claim in report["claims"]))
     for claim in report["claims"]:
         with st.expander(
@@ -198,11 +283,13 @@ def _show_claim_results(report):
                 language=None,
             )
             for i, link in enumerate(claim["evidence"], 1):
-                if link["status"] == "source_review":
+                if link["status"] in SOURCE_STATUSES:
                     st.link_button(f"Open source {claim['index']}.{i}", link["url"])
                     st.text(link["locator"])
                     if link.get("quote"):
                         st.text(link["quote"])
+                    if assessment := source_review_note(link):
+                        st.text(assessment)
                 elif "artifact" in link:
                     st.caption(f"Result {i} · {STATUS_LABELS[link['status']]}")
                     st.code(f"{link['artifact']}#{link.get('pointer', '')}", language=None)

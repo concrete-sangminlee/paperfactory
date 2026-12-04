@@ -11,12 +11,102 @@ import pytest
 from lxml import html
 
 import cli
-from utils.claim_evidence import review_claims
+from utils.claim_evidence import record_source_review, review_claims
 from utils.guidelines import available_journal_keys
 from utils.quality_checker import check_paper
 from utils.submission_utils import submission_checklist
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "measured_nile"
+
+
+def test_source_review_round_trip_and_partial_disagreement(tmp_path, capsys):
+    directory = EXAMPLE / "results"
+    path = tmp_path / "paper.json"
+    path.write_bytes((directory / "paper_content.json").read_bytes())
+    (tmp_path / "results.json").write_bytes((directory / "results.json").read_bytes())
+    original = path.read_bytes()
+    args = [
+        "record-source-review",
+        "-p",
+        str(path),
+        "--claim",
+        "3",
+        "--reviewer",
+        "Test reader",
+        "--note",
+        "Comparison of the quoted passage with the claim.",
+    ]
+    assert cli.main([*args, "--evidence", "3", "--decision", "supports"]) == 0
+    first = json.loads(capsys.readouterr().out)
+    assert path.read_bytes() == original
+    partial = review_claims(first, tmp_path)
+    assert partial["review"] == [3]
+    assert [link["status"] for link in partial["claims"][2]["evidence"]][-2:] == [
+        "source_supported",
+        "source_review",
+    ]
+    record_source_review(first, 3, 4, "needs_revision", "Second reader", "Recheck <Table 1>.")
+    path.write_text(json.dumps(first))
+    assert cli.main(["check-evidence", "-p", str(path), "--html", "--strict"]) == 1
+    doc = html.fromstring(capsys.readouterr().out)
+    assert doc.xpath("//article[3]/@class") == ["needs_attention"]
+    assert len(doc.xpath("//article[3]//a")) == 2
+    assert "Second reader" in doc.text_content() and "Recheck <Table 1>." in doc.text_content()
+    assert cli.main([*args, "--evidence", "4", "--decision", "supports"]) == 0
+    both = json.loads(capsys.readouterr().out)
+    result = review_claims(both, tmp_path)
+    assert result["complete_links"] and result["review"] == []
+    assert result["claims"][2]["status"] == "source_supported"
+    both["claims"][2]["evidence"][0]["value"] = 0
+    result = review_claims(both, tmp_path)
+    assert result["claims"][2]["status"] == "needs_attention" and not result["complete_links"]
+
+
+@pytest.mark.parametrize(
+    "changed", ["title", "text", "passage", "passage_text", "url", "locator", "quote"]
+)
+def test_changed_source_or_passage_requires_fresh_review(changed):
+    directory = EXAMPLE / "results"
+    paper = json.loads((directory / "paper_content.json").read_text())
+    record_source_review(paper, 3, 3, "supports", "Test reader", "Matches the description.")
+    claim = paper["claims"][2]
+    link = claim["evidence"][2]
+    if changed == "passage_text":
+        paper["sections"][2]["content"] += " A new qualification."
+    elif changed == "passage":
+        paper["abstract"] = paper["sections"][2]["content"]
+        claim["passage"] = "/abstract"
+    elif changed == "text":
+        claim["text"] = claim["text"].split(". ")[0] + "."
+    elif changed == "title":
+        paper["title"] += " (revised)"
+    else:
+        link[changed] += "2"
+    result = review_claims(paper, directory)
+    checked = result["claims"][2]["evidence"][2]
+    assert result["review"] == [3] and checked["status"] == "source_review"
+    assert ("claim" if changed == "text" else changed) in checked["review_changes"]
+    assert (
+        checked["review_state"] == "outdated"
+        and checked["source_review"]["reviewer"] == "Test reader"
+    )
+
+
+def test_malformed_or_unrecorded_review_cannot_confirm_source():
+    directory = EXAMPLE / "results"
+    paper = json.loads((directory / "paper_content.json").read_text())
+    link = paper["claims"][2]["evidence"][2]
+    link.update({"status": "source_supported", "review_state": "current"})
+    checked = review_claims(paper, directory)["claims"][2]["evidence"][2]
+    assert "review_state" not in checked and checked["status"] == "source_review"
+    link["source_review"] = {"decision": "supports"}
+    result = review_claims(paper, directory)
+    assert not result["complete_links"] and result["claims"][2]["status"] == "needs_attention"
+    assert result["claims"][2]["evidence"][2]["review_state"] == "invalid"
+    with pytest.raises(ValueError, match="missing source review field: note"):
+        record_source_review(paper, 3, 3, "supports", "Reader", "  ")
+    with pytest.raises(ValueError, match="external source"):
+        record_source_review(paper, 3, 1, "supports", "Reader", "test")
 
 
 @pytest.mark.parametrize("demo", ["demo_tpu_ml", "demo_seismic_dl"])

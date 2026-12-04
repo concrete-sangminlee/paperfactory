@@ -4,11 +4,23 @@ import json
 from collections import Counter
 from html import escape
 
+from utils.claim_evidence import SOURCE_STATUSES, source_review_note
+
 STATUS_LABELS = {
     "matched": "Matched",
     "source_review": "Review source",
     "needs_attention": "Needs attention",
+    "source_supported": "Supported by reviewer",
+    "source_disputed": "Revision requested",
 }
+
+
+def claim_status_labels(report):
+    statuses = ["matched", "source_review", "needs_attention"]
+    if any(c["status"] == "source_supported" for c in report["claims"]):
+        statuses.append("source_supported")
+    return {status: STATUS_LABELS[status] for status in statuses}
+
 
 _STYLE = """
 :root { color-scheme: light; --ink: #172e37; --muted: #495e66; --line: #ccd5d6; }
@@ -46,6 +58,7 @@ a { color: #075a68; text-underline-offset: .16em; }
 @media screen {
   main:has(#matched:checked) article:not(.matched),
   main:has(#source_review:checked) article:not(.source_review),
+  main:has(#source_supported:checked) article:not(.source_supported),
   main:has(#needs_attention:checked) article:not(.needs_attention) { display: none; }
 }
 @media print {
@@ -66,11 +79,13 @@ def _evidence_item(link):
     if "url" in link:
         url = _text(link["url"])
         source = url
-        if link["status"] == "source_review" and url.lower().startswith(("https://", "http://")):
+        if link["status"] in SOURCE_STATUSES and url.lower().startswith(("https://", "http://")):
             source = f'<a href="{url}" rel="noreferrer">{url}</a>'
         parts = [source, f"<p>{_text(link.get('locator'))}</p>"]
         if link.get("quote"):
             parts.append(f"<blockquote>{_text(link['quote'])}</blockquote>")
+        if note := source_review_note(link):
+            parts.append(f"<p>{_text(note)}</p>")
     elif "artifact" in link:
         location = f"{_text(link['artifact'])}#{_text(link.get('pointer'))}"
         parts = [f"<code>{location}</code>"]
@@ -84,11 +99,11 @@ def _evidence_item(link):
     return f'<li><div class="label">{state}</div>{"".join(parts)}</li>'
 
 
-def _claim_section(claim):
+def _claim_section(claim, labels):
     status = claim["status"]
     parts = [
         f'<article class="{status}"><header><span>Claim {claim["index"]}</span>',
-        f'<span class="state">{STATUS_LABELS[status]}</span></header>',
+        f'<span class="state">{labels[status]}</span></header>',
         f"<h2>{_text(claim['text']) or 'Missing claim text'}</h2>",
         '<p class="location">Manuscript passage · '
         f"<code>{_text(claim['passage']) or 'Missing'}</code></p>",
@@ -112,8 +127,9 @@ def render_evidence_html(title, report: dict) -> str:
     ]
     if claims:
         counts = Counter(c["status"] for c in claims)
+        labels = claim_status_labels(report)
         parts.append("<fieldset><legend>Filter claims by status</legend>")
-        for key, label in {"all": "All claims", **STATUS_LABELS}.items():
+        for key, label in {"all": "All claims", **labels}.items():
             count = len(claims) if key == "all" else counts[key]
             selected = " checked" if key == "all" else ""
             parts.append(
@@ -121,7 +137,7 @@ def render_evidence_html(title, report: dict) -> str:
                 f"{' disabled' if count == 0 else ''}> {label} ({count})</label>"
             )
         parts.append("</fieldset>")
-        parts.extend(_claim_section(claim) for claim in claims)
+        parts.extend(_claim_section(claim, labels) for claim in claims)
     elif not report.get("issues"):
         parts.append("<p>No registered claims.</p>")
     parts.extend(f'<p class="issues">{_text(issue)}</p>' for issue in report.get("issues", []))

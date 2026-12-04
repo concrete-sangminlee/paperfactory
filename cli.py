@@ -508,9 +508,11 @@ def cmd_check_evidence(args) -> int:
         if not report["claims"]:
             print("; ".join(report.get("issues", [])) or "No registered claims.")
         for claim in report["claims"]:
-            print(f"  [{claim['status']}] {claim['text']} ({claim['passage']})")
-            for link in claim["evidence"]:
-                print("    " + _evidence_location(link))
+            print(
+                f"  Claim {claim['index']} [{claim['status']}] {claim['text']} ({claim['passage']})"
+            )
+            for number, link in enumerate(claim["evidence"], 1):
+                print(f"    Evidence {number} · {_evidence_location(link)}")
             for issue in claim["issues"]:
                 print(f"    {issue}")
     return EXIT_ERROR if args.strict and not report["complete_links"] else EXIT_OK
@@ -518,9 +520,30 @@ def cmd_check_evidence(args) -> int:
 
 def _evidence_location(link):
     if "url" in link:
+        from utils.claim_evidence import source_review_note
+
         location = f"{link['url']} — {link.get('locator', '')}"
-        return location + (f" · “{link['quote']}”" if link.get("quote") else "")
+        if link.get("quote"):
+            location += f" · “{link['quote']}”"
+        if assessment := source_review_note(link):
+            location += f" · {assessment}"
+        return location
     return f"{link.get('artifact', '')}#{link.get('pointer', '')} = {link.get('value')}"
+
+
+def cmd_record_source_review(args) -> int:
+    """Emit a manuscript with the reader's assessment attached to the selected source."""
+    from utils.claim_evidence import record_source_review
+
+    paper, _ = _paper_and_pipeline(args)
+    try:
+        record_source_review(
+            paper, args.claim, args.evidence, args.decision, args.reviewer, args.note
+        )
+    except (KeyError, IndexError, ValueError) as e:
+        raise CLIError(str(e)) from None
+    _print_json(paper)
+    return EXIT_OK
 
 
 def cmd_checklist(args) -> int:
@@ -1382,7 +1405,29 @@ def build_parser() -> argparse.ArgumentParser:
         "--html", action="store_true", help="Standalone HTML report on stdout"
     )
     p.add_argument(
-        "--strict", action="store_true", help="Exit 1 for missing claims or broken links"
+        "--strict",
+        action="store_true",
+        help="Exit 1 for missing claims, broken evidence or a reviewer-requested revision",
+    )
+    p = add(
+        "record-source-review",
+        cmd_record_source_review,
+        "Write a reviewed manuscript to stdout",
+        paper=True,
+    )
+    p.add_argument("--claim", type=int, required=True, help="Claim number (starting at 1)")
+    p.add_argument(
+        "--evidence",
+        type=int,
+        required=True,
+        help="Evidence number within the claim (starting at 1)",
+    )
+    p.add_argument("--decision", choices=["supports", "needs_revision"], required=True)
+    p.add_argument("--reviewer", required=True)
+    p.add_argument(
+        "--note",
+        required=True,
+        help="Explain how the cited passage supports or conflicts with the claim",
     )
 
     # Pipeline

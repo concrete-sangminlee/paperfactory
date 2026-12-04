@@ -632,6 +632,26 @@ To share the checked passages and their evidence as a single file, run
 offline, can be filtered by claim status, and prints all claims. Add `--strict` to
 produce the same report and return exit code 1 when claims are missing or links are broken.
 
+After reading an external source, use **Record a source review** in the web UI and download
+the reviewed manuscript. Each assessment records the reviewer's name, UTC date, decision
+and reason on that evidence entry. The CLI can also write a reviewed copy. For example,
+with the reviewer name and their reason in shell variables:
+
+```bash
+paperfactory record-source-review -p paper.json --claim 3 --evidence 3 \
+  --decision supports --reviewer "$reviewer" --note "$reason" > reviewed_paper.json
+paperfactory check-evidence -p reviewed_paper.json --html > evidence.html
+```
+
+Keep the copy beside the original result files. Claim and evidence numbers start at 1 and
+follow manuscript order, including local result entries. A claim becomes `source_supported`
+when every external source has a current supporting review and the remaining checks pass.
+A current `needs_revision` assessment flags the claim and makes strict checking fail.
+Changes to the manuscript title, claim, referenced passage or the source's URL, locator or
+quotation return that source to pending review. The previous assessment and the fields
+that changed remain visible until a reader saves a new decision on that source.
+Reviews compare against the stored citation details. Revisiting a live source is up to the reader.
+
 For a live connectivity check, run
 `PAPERFACTORY_ONLINE_TESTS=1 python -m pytest -q tests/test_reference_verifier.py::test_live_crossref`.
 It asks Crossref about a real DOI and a nonexistent one with caching disabled.

@@ -136,6 +136,28 @@ def test_nile_evidence_example(at):
     assert any(b.label == "Download evidence report" for b in at.get("download_button"))
 
 
+def test_source_review_can_be_saved_and_reopened_in_web(at):
+    _by_key(at.checkbox, "evidence_example").check().run()
+    _by_key(at.checkbox, "edit_source_review").check().run()
+    next(x for x in at.text_input if x.label == "Reviewer name").input("Test reader")
+    next(x for x in at.selectbox if x.label == "Assessment").set_value("supports")
+    next(x for x in at.text_area if x.label == "Reason for this assessment").input(
+        "Read the source passage."
+    )
+    next(x for x in at.button if x.label == "Save assessment").click().run()
+    assert not at.exception
+    assert any("Test reader" in t.value and "Read the source passage." in t.value for t in at.text)
+    assert any(b.label == "Download reviewed manuscript" for b in at.get("download_button"))
+    saved = json.loads(json.dumps(at.session_state["_review_draft"]))
+    record = saved["claims"][2]["evidence"][2]["source_review"]
+    assert record["decision"] == "supports" and record["reviewed_on"]
+    saved["claims"][2]["evidence"][2]["quote"] += " Revised."
+    _by_key(at.checkbox, "evidence_example").uncheck().run()
+    _by_key(at.text_area, "qc_text").input(json.dumps(saved)).run()
+    assert not at.exception
+    assert any("Previous assessment (recheck the source)" in t.value for t in at.text)
+
+
 def test_evidence_uses_current_upload_for_each_relative_path(at):
     paths = ["first/scores.json", "second/scores.json"]
     links = [{"artifact": path, "pointer": "/score", "value": i} for i, path in enumerate(paths)]
