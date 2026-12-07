@@ -43,4 +43,14 @@ The paper JSON records the manuscript passage and the evidence links for each cl
 
 The 1898 split comes from the dataset documentation and is used only for the descriptive comparison. The same historical series underlies both period means, and the comparison cannot identify the cause of the change. Forecast errors describe one station and one evaluation period.
 
-The external sources were read on 2026-12-03. The statsmodels long description says “There is an apparent changepoint near 1898.” The R dataset description says “with apparent changepoint near 1898” and cites Table 1 on page 249 of Cobb (1978). These excerpts support the wording “reports an apparent change.” The manuscript records both excerpts for reviewers. Its two period means were independently recalculated from the CSV. The cited page number comes from the R documentation. [statsmodels description](https://github.com/statsmodels/statsmodels/blob/v0.14.5/statsmodels/datasets/nile/data.py) · [R manual source](https://github.com/wch/r-source/blob/trunk/src/library/datasets/man/Nile.Rd)
+## Completed source review
+
+On 2026-12-07, OpenAI Codex recorded an AI source assessment for each external citation in claim 3. The statsmodels description calls the changepoint near 1898 “apparent.” The R dataset description uses the same qualification and cites Cobb (1978), Table 1 on page 249, in its Description. The cited R manual web address returned HTTP 403 during this review. Its pinned R Core document source and a rendered mirror both contain the quoted words and table location. [statsmodels v0.14.5, lines 17–30](https://github.com/statsmodels/statsmodels/blob/v0.14.5/statsmodels/datasets/nile/data.py#L17-L30) · [R Core description, lines 11–16](https://github.com/wch/r-source/blob/8134fdd8cbf27c879f212d3afb3f56ce2be52a09/src/library/datasets/man/Nile.Rd#L11-L16) · [Rendered R manual mirror](https://vincentarelbundock.github.io/Rdatasets/doc/datasets/Nile.html)
+
+The observed volumes sum to 2,963.7 km³ across the first 27 years and 6,229.8 km³ across the next 73. Dividing each sum by its year count gives the two means in the Discussion. This comparison describes the difference between the periods and leaves its cause open. [Observations](nile.csv) · [Reviewed manuscript with both assessments](results/reviewed_paper.json)
+
+Run the following from the repository root to generate the dated manuscript’s evidence report. To repeat the exercise from scratch, use the `paper_content.json` produced by `reproduce.py`.
+
+```bash
+paperfactory check-evidence -p examples/measured_nile/results/reviewed_paper.json --strict --html > nile-evidence.html
+```

@@ -19,6 +19,25 @@ from utils.submission_utils import submission_checklist
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "measured_nile"
 
 
+def test_saved_nile_review_covers_the_current_reproducible_manuscript():
+    results = EXAMPLE / "results"
+    paper = json.loads((results / "reviewed_paper.json").read_text(encoding="utf-8"))
+    report = review_claims(paper, results)
+    assert report["complete_links"] and report["review"] == []
+    assert [claim["status"] for claim in report["claims"]] == [
+        "matched",
+        "matched",
+        "source_supported",
+        "matched",
+    ]
+    sources = [link for link in paper["claims"][2]["evidence"] if "url" in link]
+    assert len(sources) == 2
+    for source in sources:
+        record = source.pop("source_review")
+        assert record["reviewer"] == "OpenAI Codex (AI source review)"
+    assert paper == json.loads((results / "paper_content.json").read_text(encoding="utf-8"))
+
+
 def test_source_review_round_trip_and_partial_disagreement(tmp_path, capsys):
     directory = EXAMPLE / "results"
     path = tmp_path / "paper.json"

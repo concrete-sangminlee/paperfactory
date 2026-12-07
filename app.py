@@ -145,8 +145,10 @@ def show_claim_evidence(paper):
     example = st.checkbox("Use the Nile flow example", key="evidence_example")
     if example:
         directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"
+        reviewed = st.checkbox("Include saved AI source reviews", value=True, key="nile_reviews")
+        filename = "reviewed_paper.json" if reviewed else "paper_content.json"
         try:
-            paper, _ = load_paper_json(directory / "paper_content.json")
+            paper, _ = load_paper_json(directory / filename)
         except (OSError, PaperFileError) as error:
             st.error(f"Could not open the Nile flow example: {error}")
             return

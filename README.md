@@ -678,8 +678,9 @@ figures are uploaded (or given as server paths) in the sidebar and used by the c
 export. `.streamlit/config.toml` limits uploads to 25 MB per file and disables usage statistics.
 
 Under **Quality Check → Claim evidence**, select **Use the Nile flow example** to inspect
-the four worked claims, or supply your own manuscript and upload the JSON file requested for
-each artifact path. Expand a claim to see its passage location, recorded values and any
+the four worked claims and the two saved AI assessments. Clear **Include saved AI source reviews**
+to start a fresh review. For your own manuscript, upload the JSON file requested for each
+artifact path. Expand a claim to see its passage location, recorded values and any
 differences. External sources include a link and a page or section for manual review.
 **Download HTML report** saves a standalone copy for readers. **Download evidence report**
 saves the results as JSON.

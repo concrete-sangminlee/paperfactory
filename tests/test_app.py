@@ -125,19 +125,26 @@ def test_nile_evidence_example(at):
     assert not at.exception
     assert {m.label: m.value for m in at.metric} == {
         "Matched": "3",
-        "Review source": "1",
+        "Review source": "0",
         "Needs attention": "0",
+        "Supported by reviewer": "1",
     }
+    assert sum("OpenAI Codex (AI source review)" in t.value for t in at.text) == 2
     assert any(c.value == "results.json#/closer_years" for c in at.code)
     assert any("DESCRLONG" in t.value for t in at.text)
     assert any("apparent changepoint" in t.value for t in at.text)
     assert len(at.get("link_button")) == 2
     assert any(b.label == "Download HTML report" for b in at.get("download_button"))
     assert any(b.label == "Download evidence report" for b in at.get("download_button"))
+    _by_key(at.checkbox, "nile_reviews").uncheck().run()
+    assert not at.exception
+    assert any(m.label == "Review source" and m.value == "1" for m in at.metric)
+    assert not any("OpenAI Codex (AI source review)" in t.value for t in at.text)
 
 
 def test_source_review_can_be_saved_and_reopened_in_web(at):
     _by_key(at.checkbox, "evidence_example").check().run()
+    _by_key(at.checkbox, "nile_reviews").uncheck().run()
     _by_key(at.checkbox, "edit_source_review").check().run()
     next(x for x in at.text_input if x.label == "Reviewer name").input("Test reader")
     next(x for x in at.selectbox if x.label == "Assessment").set_value("supports")
