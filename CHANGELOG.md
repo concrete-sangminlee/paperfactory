@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+- Recheck a downloaded evidence ZIP directly with `paperfactory verify-bundle FILE.zip` or upload it under **Quality Check**. Both recompute claims offline and show which saved reports agree.
+- New ZIPs identify the manuscript in a versioned manifest. The reader also accepts the original v1.2.0 archives, including manuscripts renamed to avoid result-file collisions.
+- The release workflow uses the same CLI command to verify its downloadable archives.
+
 ## [1.2.0] - 2026-12-07
 
 ### Manuscript evidence and reproducibility

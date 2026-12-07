@@ -52,6 +52,7 @@ def test_evidence_bundle_rechecks_from_extracted_files(
     with ZipFile(target) as archive:
         assert set(archive.namelist()) == {
             "README.md",
+            "manifest.json",
             "evidence.json",
             "evidence.html",
             "inputs/paper_content_2.json",
@@ -68,11 +69,86 @@ def test_evidence_bundle_rechecks_from_extracted_files(
             if line.startswith("paperfactory ")
         )
         archive.extractall(tmp_path / "reader")
+        legacy = tmp_path / "legacy.zip"
+        with ZipFile(legacy, "w") as old:
+            for name in archive.namelist():
+                if name != "manifest.json":
+                    old.writestr(name, archive.read(name))
+    for bundle in (target, legacy):
+        args = ["verify-bundle", str(bundle), "--json"]
+        assert cli.main(args) == 0
+        checked = json.loads(capsys.readouterr().out)
+        assert checked["manuscript"] == "inputs/paper_content_2.json"
+        assert checked["reports_match"] == {"evidence.html": True, "evidence.json": True}
+        assert checked["report"] == json.loads(report)
+        assert cli.main([*args, "--strict"]) == exit_code
+        capsys.readouterr()
     monkeypatch.chdir(tmp_path / "reader")
     assert cli.main(shlex.split(command)[1:]) == exit_code
     assert capsys.readouterr().out == report
     assert cli.main(["check-evidence", "-p", "inputs/paper_content_2.json", "--html"]) == 0
     assert capsys.readouterr().out.encode() == expected_html
+
+
+@pytest.mark.parametrize(
+    ("changed", "json_matches", "html_matches"),
+    [
+        ("evidence.json", False, True),
+        ("evidence.html", True, False),
+        ("inputs/results.json", False, False),
+    ],
+)
+def test_verify_bundle_reports_differences(changed, json_matches, html_matches, tmp_path, capsys):
+    source = EXAMPLE / "results" / "reviewed_paper.json"
+    original, altered = tmp_path / "original.zip", tmp_path / "altered.zip"
+    assert cli.main(["check-evidence", "-p", str(source), "--bundle", str(original)]) == 0
+    capsys.readouterr()
+    with ZipFile(original) as src, ZipFile(altered, "w") as dst:
+        for name in src.namelist():
+            data = src.read(name)
+            if name == changed:
+                if name == "evidence.json":
+                    saved = json.loads(data)
+                    saved["claims"][0]["index"] = True
+                    data = json.dumps(saved)
+                elif name == "evidence.html":
+                    data = b"Older report"
+                else:
+                    results = json.loads(data)
+                    results["scores"]["training_mean"]["mae"] = 42
+                    data = json.dumps(results)
+            dst.writestr(name, data)
+    assert cli.main(["verify-bundle", str(altered), "--json"]) == 1
+    checked = json.loads(capsys.readouterr().out)
+    assert checked["reports_match"] == {
+        "evidence.json": json_matches,
+        "evidence.html": html_matches,
+    }
+    assert checked["report"]["complete_links"] == (changed != "inputs/results.json")
+
+
+def test_verify_bundle_rejects_incomplete_and_unreadable_inputs(tmp_path, capsys):
+    path = tmp_path / "partial.zip"
+    path.write_bytes(b"unfinished download")
+    assert cli.main(["verify-bundle", str(path)]) == 1
+    assert "Could not read evidence ZIP" in capsys.readouterr().err
+    with ZipFile(path, "w") as z:
+        z.writestr("manifest.json", '{"version":1,"manuscript":"inputs/paper_content.json"}')
+    assert cli.main(["verify-bundle", str(path)]) == 1
+    assert "inputs/paper_content.json" in capsys.readouterr().err
+
+
+def test_verify_bundle_size_limit_is_configurable(tmp_path, capsys):
+    source = EXAMPLE / "results" / "reviewed_paper.json"
+    target = tmp_path / "review.zip"
+    assert cli.main(["check-evidence", "-p", str(source), "--bundle", str(target)]) == 0
+    capsys.readouterr()
+    with ZipFile(target, "a") as archive:
+        archive.writestr("notes.txt", b" " * (1024 * 1024))
+    assert cli.main(["verify-bundle", str(target), "--max-mib", "1"]) == 1
+    assert "exceeds 1 MiB" in capsys.readouterr().err
+    assert cli.main(["verify-bundle", str(target), "--max-mib", "2", "--strict"]) == 0
+    assert "evidence.html: matches" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

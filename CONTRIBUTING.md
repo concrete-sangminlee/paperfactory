@@ -52,8 +52,8 @@ CI fails on any lint error or unformatted file.
 | Build | Build the sdist, wheel and Docker image, then run the installed CLI outside the checkout |
 
 When a GitHub release is published for a version tag, the release workflow builds the
-Nile, wind and seismic evidence ZIPs from that tag. It extracts each archive and compares
-the rechecked JSON report with the original before attaching the files. To retry for an
+Nile, wind and seismic evidence ZIPs from that tag. It runs `verify-bundle --strict` on
+each archive and compares the recomputed report with the original before attaching the files. To retry for an
 existing release, run `gh workflow run release-evidence.yml --ref TAG`. A retry checks any
 existing asset against the newly built bytes before uploading missing files.
 

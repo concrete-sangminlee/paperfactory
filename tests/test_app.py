@@ -143,6 +143,39 @@ def test_nile_evidence_example(at):
     assert not any("OpenAI Codex (AI source review)" in t.value for t in at.text)
 
 
+def test_recheck_uploaded_zip_uses_recomputed_claims(at, tmp_path):
+    from pathlib import Path
+
+    from utils.evidence_bundle import save_evidence_zip
+
+    results = Path(ROOT) / "examples/measured_nile/results"
+    paper = json.loads((results / "reviewed_paper.json").read_bytes())
+    bundle = tmp_path / "review.zip"
+    save_evidence_zip(bundle, paper, results)
+    key = "verify_evidence_zip"
+    _by_key(at.file_uploader, key).set_value(
+        ("review.zip", bundle.read_bytes(), "application/zip")
+    ).run()
+    assert not at.exception
+    assert any("reports match" in msg.value for msg in at.success)
+    assert any(m.label == "Matched" and m.value == "3" for m in at.metric)
+
+    altered = io.BytesIO()
+    with zipfile.ZipFile(bundle) as src, zipfile.ZipFile(altered, "w") as dst:
+        for name in src.namelist():
+            dst.writestr(name, b"{}" if name == "evidence.json" else src.read(name))
+    _by_key(at.file_uploader, key).set_value(
+        ("review.zip", altered.getvalue(), "application/zip")
+    ).run()
+    assert any("evidence.json" in msg.value for msg in at.warning)
+    assert any(m.label == "Matched" and m.value == "3" for m in at.metric)
+    _by_key(at.file_uploader, key).set_value(("review.zip", b"invalid", "application/zip")).run()
+    assert any("Could not read evidence ZIP" in msg.value for msg in at.error)
+    _by_key(at.file_uploader, key).set_value(None).run()
+    assert _by_key(at.checkbox, "evidence_example")
+    assert not at.exception
+
+
 def test_source_review_can_be_saved_and_reopened_in_web(at):
     _by_key(at.checkbox, "evidence_example").check().run()
     _by_key(at.checkbox, "nile_reviews").uncheck().run()
