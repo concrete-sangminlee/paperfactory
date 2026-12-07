@@ -163,11 +163,25 @@ def test_recheck_uploaded_zip_uses_recomputed_claims(at, tmp_path):
     altered = io.BytesIO()
     with zipfile.ZipFile(bundle) as src, zipfile.ZipFile(altered, "w") as dst:
         for name in src.namelist():
-            dst.writestr(name, b"{}" if name == "evidence.json" else src.read(name))
+            data = src.read(name)
+            if name == "evidence.json":
+                saved = json.loads(data)
+                saved["claims"][0]["evidence"][0]["value"] = 99
+                data = json.dumps(saved)
+            dst.writestr(name, data)
     _by_key(at.file_uploader, key).set_value(
         ("review.zip", altered.getvalue(), "application/zip")
     ).run()
     assert any("evidence.json" in msg.value for msg in at.warning)
+    assert any("JSON differences (1 of 1)" in item.value for item in at.caption)
+    rows = next(item.value for item in at.dataframe if "Recomputed" in item.value.columns)
+    assert rows.to_dict("records") == [
+        {
+            "Location": "Claim 1 · Evidence 1 · /claims/0/evidence/0/value",
+            "Saved": "99",
+            "Recomputed": json.dumps(paper["claims"][0]["evidence"][0]["value"]),
+        }
+    ]
     assert any(m.label == "Matched" and m.value == "3" for m in at.metric)
     _by_key(at.file_uploader, key).set_value(("review.zip", b"invalid", "application/zip")).run()
     assert any("Could not read evidence ZIP" in msg.value for msg in at.error)

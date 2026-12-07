@@ -37,6 +37,7 @@ from utils.claim_evidence import (  # noqa: E402
 )
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
 from utils.evidence_bundle import build_evidence_zip, verify_evidence_zip  # noqa: E402
+from utils.evidence_diff import difference_row  # noqa: E402
 from utils.evidence_html import (  # noqa: E402
     STATUS_LABELS,
     claim_status_labels,
@@ -158,6 +159,12 @@ def show_claim_evidence(paper):
             )
         else:
             st.success("The saved JSON and HTML reports match the recomputed results.")
+        diff = result["json_diff"]
+        if "error" in diff:
+            st.text(diff["error"])
+        elif diff["total"]:
+            st.caption(f"JSON differences ({len(diff['changes'])} of {diff['total']})")
+            st.dataframe([difference_row(change) for change in diff["changes"]], hide_index=True)
         _show_claim_results(result["report"])
         return
     example = st.checkbox("Use the Nile flow example", key="evidence_example")
@@ -317,8 +324,12 @@ def _show_claim_results(report):
                 elif "artifact" in link:
                     st.caption(f"Result {i} · {STATUS_LABELS[link['status']]}")
                     st.code(f"{link['artifact']}#{link.get('pointer', '')}", language=None)
-                    if "value" in link:
-                        st.text("Recorded value · " + json.dumps(link["value"], ensure_ascii=False))
+                    for field, label in (
+                        ("value", "Recorded value"),
+                        ("observed_value", "Value in result file"),
+                    ):
+                        if field in link:
+                            st.text(f"{label} · " + json.dumps(link[field], ensure_ascii=False))
             for issue in claim["issues"]:
                 st.text(issue)
 

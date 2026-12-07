@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
+- Locate field differences in a rechecked evidence ZIP. The CLI and web app show the claim and evidence numbers, the JSON Pointer, and the saved and recomputed values.
+- Read exact differences from `verify-bundle --json` or limit the number of rows with `--max-differences N`. An unreadable saved JSON report includes its parse error alongside the fresh claim results.
+
 ## [1.3.0] - 2026-12-07
 
 - Recheck a downloaded evidence ZIP directly with `paperfactory verify-bundle FILE.zip` or upload it under **Quality Check**. Both recompute claims offline and show which saved reports agree.
