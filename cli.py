@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -554,6 +554,40 @@ def cmd_verify_bundle(args) -> int:
     ):
         return EXIT_ERROR
     return EXIT_OK
+
+
+def cmd_compare_bundles(args) -> int:
+    """Compare two recomputed claim reports and check the saved reports on each side."""
+    from utils.evidence_bundle import compare_verified_bundles, verify_evidence_zip
+    from utils.evidence_diff import difference_row
+
+    verified = []
+    for side, path in (("Before", args.before), ("After", args.after)):
+        try:
+            verified.append(
+                verify_evidence_zip(Path(path), max_mib=args.max_mib, max_differences=0)
+            )
+        except (OSError, ValueError) as error:
+            raise CLIError(f"{side} ZIP ({path}): {error}") from None
+    try:
+        result = compare_verified_bundles(*verified, max_differences=args.max_differences)
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    diff = result["report_diff"]
+    if args.json:
+        _print_json(result)
+    else:
+        for side in ("before", "after"):
+            summary = result[side]
+            print(f"{side.capitalize()} ZIP: {summary['claim_count']} registered claims")
+            for name, matches in summary["reports_match"].items():
+                print(f"  {name}: {'matches' if matches else 'differs from the recomputed report'}")
+        print(f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After")
+        for change in diff["changes"]:
+            row = difference_row(change, sides=("before", "after"))
+            print(f"  {row['Location']}  {row['Before']} → {row['After']}")
+    intact = all(all(item["reports_match"].values()) for item in verified)
+    return EXIT_ERROR if not intact or (args.fail_on_change and diff["total"]) else EXIT_OK
 
 
 def _print_claim_report(report):
@@ -1450,31 +1484,43 @@ def build_parser() -> argparse.ArgumentParser:
         p.set_defaults(func=func)
         return p
 
-    p = add(
+    verify = add(
         "verify-bundle",
         cmd_verify_bundle,
         "Recheck a PaperFactory evidence ZIP offline",
         json_flag=True,
     )
-    p.add_argument("archive", metavar="FILE.zip", help="Evidence ZIP to recheck")
-    p.add_argument(
-        "--max-differences",
-        type=int,
-        default=DEFAULT_MAX_DIFFERENCES,
-        metavar="N",
-        help="Maximum number of JSON field differences to return (default: %(default)s)",
-    )
-    p.add_argument(
-        "--max-mib",
-        type=int,
-        default=DEFAULT_BUNDLE_LIMIT_MIB,
-        help="Maximum total uncompressed size in MiB (default: %(default)s)",
-    )
-    p.add_argument(
+    verify.add_argument("archive", metavar="FILE.zip", help="Evidence ZIP to recheck")
+    verify.add_argument(
         "--strict",
         action="store_true",
         help="Also require the recomputed claims to pass check-evidence --strict",
     )
+    compare = add(
+        "compare-bundles",
+        cmd_compare_bundles,
+        "Compare recomputed claim reports from two evidence ZIPs in registration order",
+        json_flag=True,
+    )
+    compare.add_argument("before", metavar="BEFORE.zip", help="Earlier evidence ZIP")
+    compare.add_argument("after", metavar="AFTER.zip", help="Revised evidence ZIP")
+    compare.add_argument(
+        "--fail-on-change", action="store_true", help="Exit 1 for revision differences"
+    )
+    for command in (verify, compare):
+        command.add_argument(
+            "--max-differences",
+            type=int,
+            default=DEFAULT_MAX_DIFFERENCES,
+            metavar="N",
+            help="Maximum number of JSON field differences to return (default: %(default)s)",
+        )
+        command.add_argument(
+            "--max-mib",
+            type=int,
+            default=DEFAULT_BUNDLE_LIMIT_MIB,
+            help="Maximum uncompressed size per ZIP in MiB (default: %(default)s)",
+        )
 
     p = add("check-evidence", cmd_check_evidence, "Review claim evidence", paper=True)
     evidence_format = p.add_mutually_exclusive_group()

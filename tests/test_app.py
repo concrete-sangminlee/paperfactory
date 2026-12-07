@@ -190,6 +190,40 @@ def test_recheck_uploaded_zip_uses_recomputed_claims(at, tmp_path):
     assert not at.exception
 
 
+def test_compare_uploaded_revisions_replaces_and_clears_earlier_zip(at, tmp_path):
+    from pathlib import Path
+
+    from utils.evidence_bundle import save_evidence_zip
+
+    results = Path(ROOT) / "examples/measured_nile/results"
+    for filename, key in (
+        ("reviewed_paper.json", "verify_evidence_zip"),
+        ("paper_content.json", "earlier_evidence_zip"),
+    ):
+        archive = tmp_path / (filename + ".zip")
+        save_evidence_zip(archive, json.loads((results / filename).read_bytes()), results)
+        _by_key(at.file_uploader, key).set_value(
+            (archive.name, archive.read_bytes(), "application/zip")
+        ).run()
+    rows = next(item.value for item in at.dataframe if "After" in item.value.columns)
+    assert len(rows) == 8
+    assert {
+        "Location": "Claim 3 · Evidence 3 · /claims/2/evidence/2/status",
+        "Before": '"source_review"',
+        "After": '"source_supported"',
+    } in rows.to_dict("records")
+    same = (tmp_path / "reviewed_paper.json.zip").read_bytes()
+    _by_key(at.file_uploader, key).set_value(("same.zip", same, "application/zip")).run()
+    assert any("identical recomputed" in item.value for item in at.info)
+    assert not any("After" in item.value.columns for item in at.dataframe)
+    _by_key(at.file_uploader, key).set_value(("bad.zip", b"invalid", "application/zip")).run()
+    assert any("Earlier ZIP" in item.value for item in at.error)
+    assert not any("identical recomputed" in item.value for item in at.info)
+    _by_key(at.file_uploader, key).set_value(None).run()
+    assert not at.error and not at.exception
+    assert any(m.label == "Matched" and m.value == "3" for m in at.metric)
+
+
 def test_source_review_can_be_saved_and_reopened_in_web(at):
     _by_key(at.checkbox, "evidence_example").check().run()
     _by_key(at.checkbox, "nile_reviews").uncheck().run()

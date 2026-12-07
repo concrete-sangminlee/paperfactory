@@ -14,11 +14,13 @@ How well does last year's measured Nile flow predict the next year's? Across the
 
 | Example | Data and question | Read the result | Recheck offline |
 | --- | --- | --- | --- |
-| Nile flow at Aswan | 100 measured annual flows. Compare two forecasting baselines. | [Methods and results](examples/measured_nile/README.md) | [Nile evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.4.0/nile.zip) |
-| Wind pressure on low-rise roofs | Synthetic wind-tunnel-style records. Predict peak suction from the first 12.5% of a record. | [JWEIA manuscript (PDF)](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_jweia.pdf) | [Wind evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.4.0/wind.zip) |
-| Seismic damage in concrete frames | 4,000 simulated frames. Classify damage using ground motion and building properties. | [Engineering Structures manuscript (PDF)](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_eng_structures.pdf) | [Seismic evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.4.0/seismic.zip) |
+| Nile flow at Aswan | 100 measured annual flows. Compare two forecasting baselines. | [Methods and results](examples/measured_nile/README.md) | [Nile evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.5.0/nile.zip) |
+| Wind pressure on low-rise roofs | Synthetic wind-tunnel-style records. Predict peak suction from the first 12.5% of a record. | [JWEIA manuscript (PDF)](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_jweia.pdf) | [Wind evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.5.0/wind.zip) |
+| Seismic damage in concrete frames | 4,000 simulated frames. Classify damage using ground motion and building properties. | [Engineering Structures manuscript (PDF)](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_eng_structures.pdf) | [Seismic evidence ZIP](https://github.com/concrete-sangminlee/paperfactory/releases/download/v1.5.0/seismic.zip) |
 
 Extract a ZIP and open `evidence.html` to read the saved report. With PaperFactory installed, run `paperfactory verify-bundle nile.zip --strict` to recompute it directly from the archive. In the web app, choose **Quality Check → Recheck an evidence ZIP** to see which claim and evidence field changed, with the saved and recomputed values side by side. The Nile manuscript identifies both saved external-source assessments as AI reviews.
+
+To review a manuscript revision, run `paperfactory compare-bundles before.zip after.zip` or upload the revised ZIP followed by the earlier ZIP in **Quality Check**. Both show what changed in the recomputed claim evidence. [Comparison guide](docs/guide.md#compare-two-evidence-revisions)
 
 ## Quick start
 

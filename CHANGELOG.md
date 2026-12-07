@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
+- Compare two manuscript revisions offline with `paperfactory compare-bundles before.zip after.zip` or upload both evidence ZIPs in **Quality Check**. Each archive is verified independently before comparing the recomputed claim reports in registration order.
+- Read full before-and-after values with `--json`, limit the displayed changes with `--max-differences`, or use `--fail-on-change` in an automated check.
+
 ## [1.4.0] - 2026-12-07
 
 - Locate field differences in a rechecked evidence ZIP. The CLI and web app show the claim and evidence numbers, the JSON Pointer, and the saved and recomputed values.
