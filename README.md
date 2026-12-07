@@ -632,6 +632,13 @@ To share the checked passages and their evidence as a single file, run
 offline, can be filtered by claim status, and prints all claims. Add `--strict` to
 produce the same report and return exit code 1 when claims are missing or links are broken.
 
+To let a reader repeat the check, run `paperfactory check-evidence -p paper.json --bundle review.zip`.
+The ZIP includes the current manuscript, its saved source assessments, the referenced result
+JSON files, both reports and a README with the exact recheck command. Extract the whole archive
+before running the command with PaperFactory installed. A saved pipeline run also works with
+`-r RUN_ID`. Supply each referenced result file to create the ZIP. A value mismatch stays
+visible in the archived report and still returns exit code 1 with `--strict`.
+
 After reading an external source, use **Record a source review** in the web UI and download
 the reviewed manuscript. Each assessment records the reviewer's name, UTC date, decision
 and reason on that evidence entry. The CLI can also write a reviewed copy. For example,
@@ -683,7 +690,8 @@ to start a fresh review. For your own manuscript, upload the JSON file requested
 artifact path. Expand a claim to see its passage location, recorded values and any
 differences. External sources include a link and a page or section for manual review.
 **Download HTML report** saves a standalone copy for readers. **Download evidence report**
-saves the results as JSON.
+saves the results as JSON. **Download evidence ZIP** includes the manuscript and result files
+for an offline recheck.
 
 Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 paperfactory`
 (non-root user, health check on `/_stcore/health`). The UI has no login: publish the port on

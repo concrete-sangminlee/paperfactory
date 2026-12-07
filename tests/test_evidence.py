@@ -2,10 +2,12 @@
 
 import csv
 import json
+import shlex
 import subprocess
 import sys
 from decimal import Decimal
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 from lxml import html
@@ -17,6 +19,81 @@ from utils.quality_checker import check_paper
 from utils.submission_utils import submission_checklist
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "measured_nile"
+
+
+@pytest.mark.parametrize(("data", "exit_code"), [('{"x":1}', 0), ('{"x":2}', 1), ("invalid", 1)])
+def test_evidence_bundle_rechecks_from_extracted_files(
+    data, exit_code, tmp_path, capsys, monkeypatch
+):
+    # This result's basename collides with the default archived manuscript name.
+    directory = tmp_path / "original"
+    nested = directory / "fold"
+    nested.mkdir(parents=True)
+    result = "paper_content.json"
+    inputs = {result: b'{"x":1}', "fold/" + result: data.encode("utf-16")}
+    for name, raw in inputs.items():
+        (directory / name).write_bytes(raw)
+    links = [{"artifact": name, "pointer": "/x", "value": 1} for name in inputs]
+    paper = {
+        "abstract": "Score.",
+        "claims": [{"text": "Score.", "passage": "/abstract", "evidence": links}],
+    }
+    source = directory / "draft.json"
+    source.write_text(json.dumps(paper))
+    (directory / "private.json").write_text("{}")
+    target = tmp_path / "exports" / "review.zip"
+    args = ["check-evidence", "-p", str(source), "--bundle", str(target), "--strict", "--json"]
+    assert cli.main(args) == exit_code
+    report = capsys.readouterr().out
+    original_zip = target.read_bytes()
+    assert cli.main(args) == exit_code and target.read_bytes() == original_zip
+    capsys.readouterr()
+
+    with ZipFile(target) as archive:
+        assert set(archive.namelist()) == {
+            "README.md",
+            "evidence.json",
+            "evidence.html",
+            "inputs/paper_content_2.json",
+            *("inputs/" + name for name in inputs),
+        }
+        for name, raw in inputs.items():
+            assert archive.read("inputs/" + name) == raw
+        assert archive.read("evidence.json") == report.encode()
+        expected_html = archive.read("evidence.html")
+        assert json.loads(archive.read("inputs/paper_content_2.json")) == paper
+        command = next(
+            line
+            for line in archive.read("README.md").decode().splitlines()
+            if line.startswith("paperfactory ")
+        )
+        archive.extractall(tmp_path / "reader")
+    monkeypatch.chdir(tmp_path / "reader")
+    assert cli.main(shlex.split(command)[1:]) == exit_code
+    assert capsys.readouterr().out == report
+    assert cli.main(["check-evidence", "-p", "inputs/paper_content_2.json", "--html"]) == 0
+    assert capsys.readouterr().out.encode() == expected_html
+
+
+@pytest.mark.parametrize(
+    "name", ["missing.json", "../outside.json", "linked.json", "CON/result.json", "A.json"]
+)
+def test_failure_to_bundle_preserves_previous_output(name, tmp_path, capsys):
+    directory = tmp_path / "paper"
+    directory.mkdir()
+    (tmp_path / "outside.json").write_text("{}")
+    (directory / "linked.json").symlink_to(tmp_path / "outside.json")
+    (directory / "CON").mkdir()
+    (directory / "CON" / "result.json").write_text("{}")
+    (directory / "A.json").write_text("{}")
+    (directory / "a.json").write_text("{}")
+    links = [{"artifact": path, "pointer": "/x", "value": 1} for path in (name, "a.json")]
+    source = directory / "paper.json"
+    source.write_text(json.dumps({"claims": [{"evidence": links}]}))
+    target = directory / "previous.zip"
+    target.write_bytes(b"previous export")
+    assert cli.main(["check-evidence", "-p", str(source), "--bundle", str(target)]) == 1
+    assert "Error:" in capsys.readouterr().err and target.read_bytes() == b"previous export"
 
 
 def test_saved_nile_review_covers_the_current_reproducible_manuscript():
@@ -36,6 +113,33 @@ def test_saved_nile_review_covers_the_current_reproducible_manuscript():
         record = source.pop("source_review")
         assert record["reviewer"] == "OpenAI Codex (AI source review)"
     assert paper == json.loads((results / "paper_content.json").read_text(encoding="utf-8"))
+
+
+def test_saved_run_bundle_keeps_its_source_assessments(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(tmp_path / "runs"))
+    assert cli.main(["new", "-t", "Nile", "-j", "jweia", "--json"]) == 0
+    run = json.loads(capsys.readouterr().out)
+    results = EXAMPLE / "results"
+    source = results / "reviewed_paper.json"
+    for _ in range(4):  # advance the saved run to paper_writing
+        assert cli.main(["step", "complete", "-r", run["run_id"]]) == 0
+    assert cli.main(["step", "save", "-r", run["run_id"], "--paper", str(source)]) == 0
+    (Path(run["output_dir"]) / "results.json").write_bytes((results / "results.json").read_bytes())
+    target = tmp_path / "review.zip"
+    capsys.readouterr()
+    assert (
+        cli.main(
+            ["check-evidence", "-r", run["run_id"], "--bundle", str(target), "--json", "--strict"]
+        )
+        == 0
+    )
+    report = json.loads(capsys.readouterr().out)
+    with ZipFile(target) as archive:
+        assert json.loads(archive.read("inputs/paper_content.json")) == json.loads(
+            source.read_bytes()
+        )
+        assert json.loads(archive.read("evidence.json")) == report
+    assert report["claims"][2]["status"] == "source_supported" and report["review"] == []
 
 
 def test_source_review_round_trip_and_partial_disagreement(tmp_path, capsys):

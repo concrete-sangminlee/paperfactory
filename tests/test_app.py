@@ -136,6 +136,7 @@ def test_nile_evidence_example(at):
     assert len(at.get("link_button")) == 2
     assert any(b.label == "Download HTML report" for b in at.get("download_button"))
     assert any(b.label == "Download evidence report" for b in at.get("download_button"))
+    assert any(b.label == "Download evidence ZIP" for b in at.get("download_button"))
     _by_key(at.checkbox, "nile_reviews").uncheck().run()
     assert not at.exception
     assert any(m.label == "Review source" and m.value == "1" for m in at.metric)
@@ -166,6 +167,9 @@ def test_source_review_can_be_saved_and_reopened_in_web(at):
 
 
 def test_evidence_uses_current_upload_for_each_relative_path(at):
+    def zip_button():
+        return next(b for b in at.get("download_button") if b.label == "Download evidence ZIP")
+
     paths = ["first/scores.json", "second/scores.json"]
     links = [{"artifact": path, "pointer": "/score", "value": i} for i, path in enumerate(paths)]
     paper = {
@@ -174,6 +178,7 @@ def test_evidence_uses_current_upload_for_each_relative_path(at):
     }
     _by_key(at.sidebar.text_area, "shared_text").input(json.dumps(paper)).run()
     assert any("Upload first/scores.json" in t.value for t in at.text)
+    assert zip_button().disabled
     for i, path in enumerate(paths):
         _by_key(at.file_uploader, f"claim_artifact_{path}").set_value(
             ("scores.json", json.dumps({"score": i}).encode("utf-16"), "application/json")
@@ -181,6 +186,7 @@ def test_evidence_uses_current_upload_for_each_relative_path(at):
     at.run()
     assert not at.exception
     assert any(m.label == "Matched" and m.value == "1" for m in at.metric)
+    assert not zip_button().disabled
 
     upload_key = "claim_artifact_second/scores.json"
     _by_key(at.file_uploader, upload_key).set_value(
@@ -188,12 +194,14 @@ def test_evidence_uses_current_upload_for_each_relative_path(at):
     ).run()
     assert any(m.label == "Needs attention" and m.value == "1" for m in at.metric)
     assert any("found 2" in t.value for t in at.text)
+    assert not zip_button().disabled
     _by_key(at.file_uploader, upload_key).set_value(
         ("scores.json", b"invalid", "application/json")
     ).run()
     assert any("Invalid JSON in second/scores.json" in t.value for t in at.text)
     _by_key(at.file_uploader, upload_key).set_value(None).run()
     assert any("Upload second/scores.json" in t.value for t in at.text)
+    assert zip_button().disabled
     assert not at.exception
 
 

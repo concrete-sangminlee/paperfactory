@@ -9,7 +9,7 @@ from pathlib import Path
 from reprlib import repr as short_repr
 from urllib.parse import urlsplit
 
-from utils.paper_io import parse_json_bytes, read_json_file, write_json_file
+from utils.paper_io import parse_json_bytes, write_json_file
 
 SOURCE_DECISIONS = {"supports": "Supports the claim", "needs_revision": "Needs revision"}
 SOURCE_STATUSES = {"source_review", "source_supported", "source_disputed"}
@@ -193,22 +193,39 @@ def _evidence_link(link, load_artifact):
     return ("matched" if _same_json_value(actual, expected) else "needs_attention"), actual
 
 
+def claim_artifact_names(paper: dict) -> list[str]:
+    """List each named result file once, in claim order."""
+    claims = paper.get("claims")
+    if not isinstance(claims, list):
+        return []
+    return list(
+        dict.fromkeys(
+            link["artifact"]
+            for claim in claims
+            if isinstance(claim, dict) and isinstance(claim.get("evidence"), list)
+            for link in claim["evidence"]
+            if isinstance(link, dict)
+            and "url" not in link
+            and isinstance(link.get("artifact"), str)
+        )
+    )
+
+
+def read_claim_artifact(directory: Path, name: str) -> bytes:
+    """Read a local result using the manuscript directory as its boundary."""
+    root = Path(directory).resolve()
+    relative = Path(name)
+    path = (root / relative).resolve()
+    if relative.is_absolute() or not path.is_relative_to(root) or path.suffix.lower() != ".json":
+        raise ValueError("expected a JSON artifact inside the manuscript folder")
+    return path.read_bytes()
+
+
 def review_claims(paper: dict, directory: Path) -> dict:
     """Check registered claims against files inside the manuscript directory."""
-    root = Path(directory).resolve()
-
-    def load_artifact(name):
-        relative = Path(name)
-        path = (root / relative).resolve()
-        if (
-            relative.is_absolute()
-            or not path.is_relative_to(root)
-            or path.suffix.lower() != ".json"
-        ):
-            raise ValueError("expected a JSON artifact inside the manuscript folder")
-        return read_json_file(path)[0]
-
-    return _review_claims(paper, load_artifact)
+    return _review_claims(
+        paper, lambda name: parse_json_bytes(read_claim_artifact(directory, name), name)[0]
+    )
 
 
 def review_uploaded_claims(paper: dict, uploads: dict[str, bytes]) -> dict:

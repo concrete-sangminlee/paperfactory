@@ -497,7 +497,20 @@ def _claim_report(args, paper, pipeline):
 def cmd_check_evidence(args) -> int:
     """Check manuscript passages, artifact values and source locators."""
     paper, pipeline = _paper_and_pipeline(args)
-    report = _claim_report(args, paper, pipeline)
+    if args.bundle:
+        from utils.evidence_bundle import save_evidence_zip
+
+        target = Path(args.bundle)
+        if target.suffix.lower() != ".zip" or (
+            args.paper and target.resolve() == Path(args.paper).resolve()
+        ):
+            raise CLIError("Choose an output .zip file separate from the manuscript.")
+        try:
+            report = save_evidence_zip(target, paper, _paper_directory(args, pipeline))
+        except (ValueError, RuntimeError) as error:
+            raise CLIError(str(error)) from None
+    else:
+        report = _claim_report(args, paper, pipeline)
     if args.html:
         from utils.evidence_html import render_evidence_html
 
@@ -1404,6 +1417,7 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_format.add_argument(
         "--html", action="store_true", help="Standalone HTML report on stdout"
     )
+    p.add_argument("--bundle", metavar="FILE.zip", help="Save a recheckable evidence ZIP")
     p.add_argument(
         "--strict",
         action="store_true",

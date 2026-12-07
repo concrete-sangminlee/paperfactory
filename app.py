@@ -28,13 +28,15 @@ from utils.ai_reviewer import review_paper  # noqa: E402
 from utils.claim_evidence import (  # noqa: E402
     SOURCE_DECISIONS,
     SOURCE_STATUSES,
+    claim_artifact_names,
     claim_passage,
+    read_claim_artifact,
     record_source_review,
-    review_claims,
     review_uploaded_claims,
     source_review_note,
 )
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
+from utils.evidence_bundle import build_evidence_zip  # noqa: E402
 from utils.evidence_html import (  # noqa: E402
     STATUS_LABELS,
     claim_status_labels,
@@ -161,32 +163,24 @@ def show_claim_evidence(paper):
         st.session_state["_review_document_key"] = document_key
         st.session_state["_review_draft"] = deepcopy(paper)
     paper = st.session_state["_review_draft"]
-    if example:
-        report = review_claims(paper, directory)
-    else:
-        uploads = {}
-        claims = paper.get("claims")
-        if isinstance(claims, list):
-            names = dict.fromkeys(
-                link["artifact"]
-                for claim in claims
-                if isinstance(claim, dict) and isinstance(claim.get("evidence"), list)
-                for link in claim["evidence"]
-                if isinstance(link, dict)
-                and "url" not in link
-                and isinstance(link.get("artifact"), str)
+    artifacts = {}
+    for name in claim_artifact_names(paper):
+        if example:
+            try:
+                artifacts[name] = read_claim_artifact(directory, name)
+            except (OSError, ValueError, RuntimeError) as error:
+                st.warning(f"Could not read example result {name}: {error}")
+        else:
+            upload = st.file_uploader(
+                f"Result file for {name}", type=["json"], key=f"claim_artifact_{name}"
             )
-            for name in names:
-                upload = st.file_uploader(
-                    f"Result file for {name}", type=["json"], key=f"claim_artifact_{name}"
-                )
-                if upload is not None:
-                    uploads[name] = upload.getvalue()
-        report = review_uploaded_claims(paper, uploads)
+            if upload is not None:
+                artifacts[name] = upload.getvalue()
+    report = review_uploaded_claims(paper, artifacts)
 
     _show_claim_results(report)
     _source_review_editor(paper, report, document_key)
-    html_download, json_download = st.columns(2)
+    html_download, json_download, zip_download = st.columns(3)
     html_download.download_button(
         "Download HTML report",
         render_evidence_html(paper.get("title"), report).encode("utf-8"),
@@ -198,6 +192,18 @@ def show_claim_evidence(paper):
         json.dumps(report, indent=2, ensure_ascii=False),
         file_name="evidence.json",
         mime="application/json",
+    )
+    try:
+        bundle = build_evidence_zip(paper, artifacts, report)
+    except ValueError as error:
+        bundle = None
+        zip_download.caption(str(error))
+    zip_download.download_button(
+        "Download evidence ZIP",
+        bundle or b"",
+        file_name="evidence.zip",
+        mime="application/zip",
+        disabled=bundle is None,
     )
 
 
