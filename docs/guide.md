@@ -1,0 +1,829 @@
+# PaperFactory user guide
+
+[Project overview](../README.md) · [한국어 시작 안내](../README.ko.md)
+
+Run the commands in this guide from the repository root unless a command changes directories.
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["**You**\nTopic + Journal"] --> B
+
+    subgraph PaperFactory["PaperFactory Pipeline"]
+        direction LR
+        B["Step 1\nLiterature\nReview"] --> C["Step 2\nResearch\nDesign"]
+        C --> D["Step 3\nCode\nExecution"]
+        D --> E["Step 4\nResult\nAnalysis"]
+        E --> F["Step 5\nPaper\nWriting"]
+    end
+
+    F --> G["**.docx / .tex**\nJournal-formatted\nManuscript"]
+
+    style A fill:#4A90D9,color:#fff,stroke:none
+    style G fill:#2ECC71,color:#fff,stroke:none
+    style B fill:#E8F4FD,stroke:#4A90D9
+    style C fill:#E8F4FD,stroke:#4A90D9
+    style D fill:#E8F4FD,stroke:#4A90D9
+    style E fill:#E8F4FD,stroke:#4A90D9
+    style F fill:#E8F4FD,stroke:#4A90D9
+```
+
+Each step runs inside Claude Code using native tools:
+
+| Step | What Happens | Tools Used |
+|:----:|:-------------|:-----------|
+| **1** | Searches Google Scholar, ScienceDirect for real papers. Collects 15+ references with DOIs. Identifies research gaps. | `WebSearch` `WebFetch` |
+| **2** | Designs hypothesis, methodology, experiment plan. Plans 6+ figures and 3+ tables. Checks journal scope fit. | `Read` (guidelines JSON) |
+| **3** | Writes Python code, executes it, auto-debugs errors (up to 5 retries). Generates publication-quality figures. | `Bash` `Write` |
+| **4** | Statistical interpretation, comparison with prior work, honest limitations. Drafts Results & Discussion. | `Read` (outputs) |
+| **5** | Assembles full manuscript per journal guidelines. Validates references. Exports Word (default) or LaTeX. | `utils/` |
+
+> **Human-in-the-loop**: After each step, you review the output and can request changes before proceeding.
+
+---
+
+## Supported Journals
+
+<table>
+<tr>
+<td>
+
+| Journal | Key | Field |
+|:--------|:----|:------|
+| ASCE J. Structural Engineering | `asce_jse` | Structural |
+| ACI Structural Journal | `aci_sj` | Concrete |
+| J. Wind Eng. & Ind. Aerodynamics | `jweia` | Wind |
+| J. Building Engineering | `jbe` | Building |
+| Engineering Structures | `eng_structures` | Structural |
+
+</td>
+<td>
+
+| Journal | Key | Field |
+|:--------|:----|:------|
+| Earthquake Eng. & Struct. Dynamics | `eesd` | Seismic |
+| Thin-Walled Structures | `thin_walled` | Structural |
+| Cement & Concrete Composites | `cem_con_comp` | Concrete |
+| Computers & Structures | `comput_struct` | Computational |
+| Automation in Construction | `autom_constr` | AI + Construction |
+
+</td>
+</tr>
+<tr>
+<td>
+
+| Journal | Key | Field |
+|:--------|:----|:------|
+| Structural Safety | `struct_safety` | Reliability |
+| Construction & Building Materials | `const_build_mat` | Materials |
+| J. Constructional Steel Research | `steel_comp_struct` | Steel |
+
+</td>
+<td>
+
+| Journal | Key | Field |
+|:--------|:----|:------|
+| KSCE J. Civil Engineering | `ksce_jce` | General (English; Elsevier since 2025) |
+| Buildings (MDPI) | `buildings_mdpi` | Open Access |
+
+</td>
+</tr>
+</table>
+
+Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). All 15 journals publish in English; Korean-language journals (e.g. 대한토목학회논문집) are not supported.
+
+---
+
+## Quick Start
+
+### 1. Install
+
+```bash
+# Install Claude Code CLI
+npm install -g @anthropic-ai/claude-code
+
+# Clone and set up PaperFactory
+git clone https://github.com/concrete-sangminlee/paperfactory.git paperfactory
+cd paperfactory
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
+```
+
+> An editable install picks up changes to this checkout. The wheel also includes all 15
+> journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
+> `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
+> 15 bundled ones (a file with a bundled key overrides it).
+
+### 2. Run
+
+```bash
+claude
+```
+
+### 3. Tell it what you want
+
+```
+> "Deep learning-based seismic damage detection in RC frame structures" 주제로
+  Engineering Structures 저널에 낼 논문 써줘
+```
+
+Claude will execute the 5-step pipeline, showing results and asking for your approval at each step. The final `.docx` file appears in `outputs/papers/`.
+
+---
+
+## Example Topics
+
+<table>
+<tr>
+<td width="50%">
+
+**Wind Engineering**
+> CFD-validated ML model for across-wind response prediction of super-tall buildings above 300m
+
+**Seismic Engineering**
+> Deep learning-based rapid seismic damage assessment of RC frame structures using acceleration sensor data
+
+</td>
+<td width="50%">
+
+**Concrete**
+> Ensemble ML prediction of compressive strength of recycled aggregate concrete with fly ash and slag
+
+**AI + Structural**
+> Physics-informed neural network for real-time structural health monitoring of cable-stayed bridges
+
+</td>
+</tr>
+</table>
+
+---
+
+## Architecture
+
+```mermaid
+graph TB
+    subgraph "CLAUDE.md"
+        direction TB
+        A["Agent Instructions\n5-step pipeline definition\nQuality criteria per step\nFailure handling"]
+    end
+
+    subgraph "guidelines/"
+        direction TB
+        B["15 Journal JSONs\nloaded via utils/guidelines.py\n(aliases, caching, schema check)"]
+    end
+
+    subgraph "utils/"
+        direction TB
+        C["word_generator.py\nJournal-formatted .docx"]
+        D["latex_generator.py\nJournal-formatted .tex + .bib"]
+        E["figure_utils.py\nStandardized matplotlib style"]
+        F["reference_utils.py\nDOI/format validation"]
+    end
+
+    subgraph "outputs/"
+        direction TB
+        G["figures/ — PNG plots"]
+        H["data/ — CSV results"]
+        I["papers/ — .docx / .tex / .pdf\n+ pipeline run state"]
+    end
+
+    A --> |reads| B
+    A --> |calls| C
+    A --> |calls| D
+    A --> |calls| E
+    A --> |calls| F
+    C --> I
+    D --> I
+    E --> G
+
+    style A fill:#FFF3E0,stroke:#F57C00
+    style B fill:#E3F2FD,stroke:#1976D2
+    style C fill:#E8F5E9,stroke:#388E3C
+    style D fill:#E8F5E9,stroke:#388E3C
+    style E fill:#E8F5E9,stroke:#388E3C
+    style F fill:#E8F5E9,stroke:#388E3C
+    style G fill:#F3E5F5,stroke:#7B1FA2
+    style H fill:#F3E5F5,stroke:#7B1FA2
+    style I fill:#F3E5F5,stroke:#7B1FA2
+```
+
+---
+
+## PaperBanana Integration
+
+PaperFactory uses **two different tools** for figure generation depending on the type:
+
+| Figure Type | Tool | Examples |
+|:------------|:-----|:--------|
+| **Diagrams** | PaperBanana (Nano Banana Pro) | Methodology overview, framework architecture, pipeline illustration |
+| **Data plots & tables** | matplotlib + `figure_utils.py` | Scatter, box plot, contour, bar chart, time series, polar plot |
+
+> **Why the split?** AI image generation (PaperBanana) excels at conceptual diagrams but cannot render accurate numerical data — axis scales, data points, and legends will be wrong. Data-driven figures must be generated from code for reproducibility and accuracy.
+
+```mermaid
+flowchart LR
+    subgraph "Diagrams"
+        A1["Methodology text"] --> B1["PaperBanana\nNano Banana Pro"]
+        B1 --> C1["diagram.png"]
+    end
+
+    subgraph "Data Plots"
+        A2["Research data"] --> B2["matplotlib +\nfigure_utils.py"]
+        B2 --> C2["plot.png"]
+    end
+
+    C1 --> D["outputs/figures/\n→ Paper"]
+    C2 --> D
+
+    style B1 fill:#FFF3E0,stroke:#F57C00
+    style B2 fill:#E8F4FD,stroke:#4A90D9
+    style D fill:#E8F5E9,stroke:#388E3C
+```
+
+### Supported Image Models (Nano Banana Family)
+
+| Model | ID | Quality | Speed | Recommended |
+|:------|:---|:--------|:------|:------------|
+| Nano Banana | `gemini-2.5-flash-image` | Basic | Fast | |
+| Nano Banana 2 | `gemini-3.1-flash-image-preview` | Good | Fast | |
+| **Nano Banana Pro** | `gemini-3-pro-image-preview` | **Best** | Medium | **Yes** |
+
+### Setup
+
+> **Important**: A Google Cloud project with **billing enabled** (not free trial) is required. Free trial accounts are treated as free tier with `limit: 0` on image generation. [Upgrade to a full account](https://console.cloud.google.com/billing) — remaining free credits are preserved.
+
+1. Get an API key at [Google AI Studio](https://aistudio.google.com/apikey) — create it in a **billing-enabled project**
+2. Create `.mcp.json` in the project root (gitignored):
+
+```json
+{
+  "mcpServers": {
+    "paperbanana": {
+      "command": ".venv/bin/paperbanana-mcp",
+      "args": [],
+      "env": { "GOOGLE_API_KEY": "your-api-key" }
+    }
+  }
+}
+```
+
+3. Install dependencies:
+
+```bash
+pip install "paperbanana[mcp] @ git+https://github.com/llmsresearch/paperbanana.git"
+```
+
+### CLI Usage (without MCP)
+
+```bash
+paperbanana generate \
+  --input method.txt \
+  --caption "Overview of the proposed framework" \
+  --vlm-model gemini-2.5-flash \
+  --image-model gemini-3-pro-image-preview \
+  --optimize --auto --aspect-ratio 16:9
+```
+
+Once configured, Claude will automatically use PaperBanana when methodology diagrams are needed.
+
+---
+
+## Utilities
+
+PaperFactory includes Python utilities that Claude calls during the pipeline. They can also be used independently in your own research scripts.
+
+<details>
+<summary><b>figure_utils.py</b> — Publication-quality figure styling</summary>
+
+```python
+from utils.figure_utils import setup_style, save_figure, get_colors, get_figsize
+
+setup_style()                        # Times New Roman, DPI 300, inward ticks
+colors = get_colors()                # 8 distinct colors (B&W print safe)
+w, h = get_figsize("single")        # 3.5 x 2.8 in (single column)
+
+fig, ax = plt.subplots(figsize=get_figsize("double"))
+ax.plot(x, y, color=colors[0])
+save_figure(fig, "fig_1_model_comparison")   # → outputs/figures/
+```
+
+| Size Preset | Dimensions | Use Case |
+|:------------|:-----------|:---------|
+| `single` | 3.5 x 2.8 in | Single column figure |
+| `double` | 7.0 x 4.5 in | Full width figure |
+| `square` | 3.5 x 3.5 in | Correlation plots |
+
+</details>
+
+<details>
+<summary><b>word_generator.py</b> — Journal-formatted Word documents</summary>
+
+```python
+from utils.word_generator import generate_word
+
+paper_content = {
+    "title": "Paper Title",
+    "authors": "A. Author, B. Author",
+    "abstract": "Abstract text...",
+    "keywords": "keyword1; keyword2",
+    "sections": [
+        {"heading": "INTRODUCTION", "content": "...", "subsections": [
+            {"heading": "Background", "content": "..."},
+        ]},
+    ],
+    "tables": [{"caption": "Table 1.", "headers": ["A", "B"], "rows": [["1", "2"]]}],
+    "references": ["[1] Author, Title, Journal..."],
+    "data_availability": "Data available on request.",
+}
+
+output_path = generate_word(paper_content, "asce_jse", figures=["outputs/figures/fig1.png"])
+```
+
+</details>
+
+<details>
+<summary><b>latex_generator.py</b> — LaTeX + BibTeX output</summary>
+
+```python
+from utils.latex_generator import generate_latex
+
+tex_path, bib_path = generate_latex(paper_content, "eng_structures", figures=["fig1.png"])
+# → outputs/papers/Paper_Title_eng_structures.tex
+# → outputs/papers/Paper_Title_eng_structures.bib   (one .bib per journal export)
+```
+
+Automatically selects document class: `elsarticle` (Elsevier), `ascelike` (ASCE), `article` (others).
+
+</details>
+
+<details>
+<summary><b>reference_utils.py</b> — Reference validation</summary>
+
+```python
+from utils.reference_utils import validate_references, check_duplicates
+
+issues = validate_references(refs, guideline)    # Missing DOI, year, etc.
+dupes = check_duplicates(refs)                   # Duplicate detection
+```
+
+</details>
+
+<details>
+<summary><b>quality_checker.py</b> — Automated paper quality validation</summary>
+
+```python
+from utils.quality_checker import check_paper
+
+result = check_paper(paper_content, "jweia", figures=figure_paths)
+print(result["summary"])
+# Quality Score: 100/100
+# Status: PASS
+# Checks: 11/11 passed
+```
+
+Validates against journal requirements and CLAUDE.md quality criteria:
+
+| Check | Severity | Threshold |
+|:------|:---------|:----------|
+| Abstract word count | Critical | Journal-specific limit |
+| Body word count | Critical | 6,000 words min |
+| Required sections | Critical | Introduction + Conclusions |
+| Reference count | Critical | 15 min |
+| Figure count | Critical | 6 min |
+| Recent references | Warning | 50% within 5 years |
+| Table count | Warning | 3 min |
+| Keywords | Warning | At least 1 |
+| Highlights | Warning | If required by journal |
+| Data availability | Info | Present/missing |
+
+</details>
+
+
+<details>
+<summary><b>submission_utils.py</b> — Submission workflow (checklist, cover letter, reformat)</summary>
+
+```python
+from utils.submission_utils import submission_checklist, generate_cover_letter, reformat_paper
+
+# Pre-submission checklist
+result = submission_checklist(paper_content, "jweia", figures=figure_paths)
+print("Checklist passed:", result["checks_passed"])
+
+# Generate cover letter
+letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith")
+
+# Reformat for different journal after rejection
+new_content = reformat_paper(paper_content, from_journal="jweia", to_journal="eng_structures")
+```
+
+To include a statement about author approval, prior publication, or simultaneous submission, put the wording confirmed by the authors in the manuscript’s optional `cover_letter_declaration` text field. The generator includes that wording as a separate paragraph.
+
+</details>
+
+<details>
+<summary><b>ai_reviewer.py</b> — Pre-submission peer review simulation</summary>
+
+```python
+from utils.ai_reviewer import review_paper
+
+result = review_paper(paper_content, "jweia")
+print(result["decision"])   # "Accept with minor revisions"
+print(result["summary"])    # Detailed review with major/minor issues
+```
+
+Checks: structural completeness, introduction quality (gap analysis), methodology detail, results comparison, novelty statement, reference recency, figure/table adequacy.
+
+</details>
+
+<details>
+<summary><b>research_advisor.py</b> — Statistical test + figure type advisor</summary>
+
+```python
+from utils.research_advisor import recommend_statistical_tests, recommend_figure_type
+
+# Statistical test recommendations
+recs = recommend_statistical_tests(data, groups=labels)
+# → [{"test": "One-way ANOVA", "rationale": "Normal data, 3+ groups", ...}]
+
+# Figure type recommendations
+figs = recommend_figure_type(data, data_type="continuous", comparison="groups")
+# → [{"type": "Box plot", "best_for": "Comparing distributions", "code": "ax.boxplot(...)"}]
+```
+
+</details>
+
+<details>
+<summary><b>data_sources.py</b> — Public research database connectors</summary>
+
+```python
+from utils.data_sources import suggest_sources, list_sources, get_source
+
+# Suggest relevant databases for your topic
+sources = suggest_sources("wind pressure prediction on low-rise buildings")
+# → [{"name": "TPU Aerodynamic Database", "url": "...", "relevance_score": 5}, ...]
+
+# List all databases for a field
+wind_dbs = list_sources("wind_engineering")
+```
+
+Includes: TPU, PEER NGA-West2, CESMD, NIST, DesignSafe, K-NET/KiK-net, COSMOS.
+
+</details>
+
+---
+
+## Pipeline Orchestrator
+
+```python
+from pipeline import PaperPipeline
+
+# Start a new pipeline: the run is saved right away; keep its run_id
+pipeline = PaperPipeline("ML wind pressure prediction", "jweia")
+run_id = pipeline.state.run_id
+print(pipeline.show_status())
+
+# Complete steps with their outputs (returns quality-gate warnings)
+warnings = pipeline.complete_step(references=[...], note="18 papers approved")
+pipeline.complete_step(research_design={...})
+
+# Later / in another session: resume this run by id (or by folder / state file)
+pipeline = PaperPipeline.resume(run_id=run_id)
+```
+
+| Step | `complete_step()` / `update_outputs()` keywords | Quality gate (warnings; `strict=True` raises `StepGateError`) |
+|:-----|:-----|:-----|
+| `literature_review` | `references=[...]` | ≥ 15 references, ≥ 50 % from the last 5 years |
+| `research_design` | `research_design={"novelty", "figures", "tables", ...}` | novelty statement, ≥ 6 planned figures, ≥ 3 tables |
+| `code_execution` | `code_outputs={...}`, `figure_paths=[...]` | ≥ 6 figure files that exist |
+| `result_analysis` | `analysis_results={"comparisons", "limitations", ...}` | ≥ 3 comparisons, ≥ 3 limitations |
+| `paper_writing` | `paper_content={...}` | critical `check_paper()` checks |
+
+Only the fields passed are written (earlier outputs are kept), and a keyword that does not
+belong to the current step raises `ValueError` listing the allowed ones. `update_outputs()`
+saves outputs mid-step without completing it; `add_note()` annotates a step.
+
+Step back when results need rework (e.g. Step 4 → Step 3), list runs, or locate the latest one:
+
+```python
+from pipeline import PipelineStep, find_state, list_runs
+
+pipeline.revert_to(PipelineStep.CODE_EXECUTION, note="R² below target; retune model")
+print(list_runs())          # newest first: run_id, topic, journal, step, progress
+latest = find_state()       # path to the most recent pipeline_state.json
+```
+
+Runs are stored under `outputs/papers/<run_id>/` (override with `PAPERFACTORY_RUNS_DIR`).
+State files are written atomically and journal keys are validated on creation. A run's id is
+its folder name: a runs folder that is moved, synced or mounted elsewhere is resumed and saved
+in place. Unreadable state files are skipped by `list_runs()` with a warning.
+
+## Command-Line Interface
+
+`pip install -e .` installs the `paperfactory` command (or run `python cli.py ...`).
+Every command exits non-zero on errors (`Error: ...`, no traceback; `--debug` shows one);
+`--strict` turns quality gates into exit codes for CI, and `--json` gives machine-readable
+output. Output is UTF-8 even when piped on Windows code pages, and paper JSON may be UTF-8
+(with or without BOM), UTF-16 or CP949.
+
+```bash
+paperfactory journals                                   # 15 supported journals
+paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
+paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
+paperfactory runs                                       # all saved runs
+
+# Record pipeline progress (only the current step's outputs are accepted)
+paperfactory step complete -r RUN_ID --references refs.json --note "approved: 18 papers"
+paperfactory step complete -r RUN_ID --design design.json
+paperfactory step complete -r RUN_ID --figures outputs/figures --code-outputs code.json
+paperfactory step complete -r RUN_ID --analysis analysis.json --strict
+paperfactory step save     -r RUN_ID --paper paper.json   # store without completing
+paperfactory step revert   -r RUN_ID --to code_execution --note "R² below target"
+paperfactory step note     -r RUN_ID "searching Scopus"
+
+# Paper commands take -p paper.json, or -r RUN_ID for the run's paper, figures and journal
+paperfactory check      -r RUN_ID --strict              # check the run's manuscript
+paperfactory export     -r RUN_ID --format docx         # writes into the run folder
+paperfactory check      -p paper.json -j jweia --strict # quality gate (exit 1 on FAIL)
+paperfactory review     -p paper.json -j jweia          # simulated peer review
+paperfactory checklist  -r RUN_ID --online --strict      # verify readiness for submission
+paperfactory validate-refs -p paper.json -j jweia       # format / DOI presence / duplicates (offline)
+paperfactory verify-refs -p paper.json --strict         # every reference exists on Crossref and matches
+paperfactory check-citations -p paper.json -j jweia     # in-text citations vs list, Fig./Table refs
+paperfactory check-evidence -p paper.json --strict       # trace registered manuscript claims
+paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia   # format a reference from its DOI
+paperfactory export     -p paper.json -j jweia --format docx latex pdf -o out/
+paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.json
+paperfactory cover-letter -p paper.json -j jweia -e "Prof. Kim" -o letter.txt
+
+paperfactory analytics  -p paper.json -v                # readability & balance
+paperfactory abstract   -p paper.json -j aci_sj [-g -o paper.json]  # journal word limit (-m overrides)
+paperfactory import-bib -b refs.bib -o refs.json [--into paper.json]
+paperfactory convert-refs -p paper.json -s apa [-o converted.json]
+paperfactory templates [-g ml_comparison -t "topic" -j jweia -o skeleton.json]
+paperfactory sources    -t "seismic damage of RC frames"   # or --field earthquake_engineering
+
+# After a revision decision: response to reviewers
+paperfactory revision init    -p paper.json -c comments.json      # → revision_record.json
+paperfactory revision status                                      # pending comments
+paperfactory revision address --id 1 --response "..." --changes "..."   (or --response-file)
+paperfactory revision letter  -o response.txt --strict            # exit 1 while comments are pending
+paperfactory revision diff    --old paper_v1.json --new paper_v2.json
+```
+
+Journal keys are case-insensitive and accept aliases (`jcsr`, `cbm`, `ccc`, `aic`, …);
+typos get a "Did you mean …?" hint.
+
+A successful offline `finalize` can export a draft and exit 0. In checklist and
+finalization reports, `checks_passed` describes the checks performed. `ready`
+also requires figure files and verified references. Use `finalize --online` or
+`checklist --online --strict` for submission. `reference_verification` records
+`not_run`, `verified`, `failed`, or `unavailable`. Completing Step 5 through
+`finalize --complete-step` requires `--online`.
+
+Quality checks, checklist items and final-report blockers for the bundled journals
+carry a `rule_source`. Open the linked source to see whether a threshold comes from
+PaperFactory, a journal guide or a publisher policy. Journal records include the
+audit date and any unresolved question. [Guideline audit](../guidelines/SOURCES.md)
+
+To trace a claim, add an entry to the optional `claims` list in the manuscript.
+The entry's `text` must occur in the passage named by its JSON Pointer, for example
+`/sections/1/content`. Each `evidence` entry gives either a local JSON `artifact`
+with a `pointer` and expected `value`, or an external `url` and a page, table or
+section in `locator`. Local paths resolve from the manuscript folder or the saved
+run directory. The checker marks matched values as `matched`, external sources as
+`source_review`, and missing or inconsistent evidence as `needs_attention`.
+`--strict` requires at least one registered claim and complete links. A human
+reviews the interpretation of external sources. `finalize` includes this review
+when the manuscript supplies claims. To include the same check before creating
+submission files, use `finalize --strict-evidence`. A missing result, altered value
+or missing manuscript passage then stops export and appears in the report.
+An external link can include a short verbatim `quote` alongside its `locator` for the
+reviewer. [Worked example](../examples/measured_nile/README.md#trace-the-manuscript-claims)
+
+To share the checked passages and their evidence as a single file, run
+`paperfactory check-evidence -p paper.json --html > evidence.html`. The report opens
+offline, can be filtered by claim status, and prints all claims. Add `--strict` to
+produce the same report and return exit code 1 when claims are missing or links are broken.
+
+To let a reader repeat the check, run `paperfactory check-evidence -p paper.json --bundle review.zip`.
+The ZIP includes the current manuscript, its saved source assessments, the referenced result
+JSON files, both reports and a README with the exact recheck command. Extract the whole archive
+before running the command with PaperFactory installed. A saved pipeline run also works with
+`-r RUN_ID`. Supply each referenced result file to create the ZIP. A value mismatch stays
+visible in the archived report and still returns exit code 1 with `--strict`.
+
+After reading an external source, use **Record a source review** in the web UI and download
+the reviewed manuscript. Each assessment records the reviewer's name, UTC date, decision
+and reason on that evidence entry. The CLI can also write a reviewed copy. For example,
+with the reviewer name and their reason in shell variables:
+
+```bash
+paperfactory record-source-review -p paper.json --claim 3 --evidence 3 \
+  --decision supports --reviewer "$reviewer" --note "$reason" > reviewed_paper.json
+paperfactory check-evidence -p reviewed_paper.json --html > evidence.html
+```
+
+Keep the copy beside the original result files. Claim and evidence numbers start at 1 and
+follow manuscript order, including local result entries. A claim becomes `source_supported`
+when every external source has a current supporting review and the remaining checks pass.
+A current `needs_revision` assessment flags the claim and makes strict checking fail.
+Changes to the manuscript title, claim, referenced passage or the source's URL, locator or
+quotation return that source to pending review. The previous assessment and the fields
+that changed remain visible until a reader saves a new decision on that source.
+Reviews compare against the stored citation details. Revisiting a live source is up to the reader.
+
+For a live connectivity check, run
+`PAPERFACTORY_ONLINE_TESTS=1 python -m pytest -q tests/test_reference_verifier.py::test_live_crossref`.
+It asks Crossref about a real DOI and a nonexistent one with caching disabled.
+The **Tests** workflow exposes the optional `live_crossref` input when launched
+manually on GitHub Actions. It checks connectivity and looks up each entry in both
+engineering demo manuscripts. The `reference-audit` artifact includes each
+manuscript's `references.json`, including lookup errors. When a bibliography
+passes, its folder also contains the final online submission report.
+
+## Web UI
+
+```bash
+pip install -e ".[ui]"
+streamlit run app.py
+```
+
+10 tabs: Pipeline (saved runs + data-source suggestions), Quality Check, AI Review,
+References (format/duplicates, in-text citation check, Crossref verification behind an
+explicit *online* button), Analytics (readability, section balance, abstract vs the journal
+limit), Data Sources, Submission (checklist + downloadable cover letter), Export (Word, PDF,
+or LaTeX as a .zip with .tex/.bib/figures), Revision (response-to-reviewers letter) and
+Journals. Paper JSON can be pasted or uploaded per tab, or once in the sidebar for every tab;
+figures are uploaded (or given as server paths) in the sidebar and used by the checks and the
+export. `.streamlit/config.toml` limits uploads to 25 MB per file and disables usage statistics.
+
+Under **Quality Check → Claim evidence**, select **Use the Nile flow example** to inspect
+the four worked claims and the two saved AI assessments. Clear **Include saved AI source reviews**
+to start a fresh review. For your own manuscript, upload the JSON file requested for each
+artifact path. Expand a claim to see its passage location, recorded values and any
+differences. External sources include a link and a page or section for manual review.
+**Download HTML report** saves a standalone copy for readers. **Download evidence report**
+saves the results as JSON. **Download evidence ZIP** includes the manuscript and result files
+for an offline recheck.
+
+Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 paperfactory`
+(non-root user, health check on `/_stcore/health`). The UI has no login: publish the port on
+`127.0.0.1` as shown, not on all interfaces.
+
+---
+
+## Demos
+
+The two manuscript demos cover wind and seismic engineering. A third example reproduces a table and figure from measured river flows.
+
+### 1. Wind Engineering (JWEIA)
+
+```bash
+cd examples/demo_tpu_ml && python generate_paper.py
+```
+
+ML prediction of full-record peak wind pressure from short TPU-style records (leakage-free design with leakage controls) — synthetic data, 8 figures, 4 tables, 21 Crossref-verified references in Elsevier Harvard style, Word + PDF output.
+
+### 2. Seismic Engineering (Engineering Structures)
+
+```bash
+cd examples/demo_seismic_dl && python generate_paper.py
+```
+
+Simulation-based benchmark for classifying the seismic damage state of RC frames from ground-motion intensity measures and building attributes. The data are synthetic but physics-based: 4,000 nonlinear shear-building models (3-12 stories, bilinear story springs) under stochastic ground motions (modulated, Kanai-Tajimi filtered white noise), with peak inter-story drift from explicit Newmark time integration and damage states from assumed drift thresholds. The drift is never an input (no target leakage). RF / GB / DNN vs a one-feature baseline, stratified 5-fold CV, confidence intervals and McNemar tests — 7 figures, 6 tables, 32 Crossref-verified references in Elsevier Vancouver style, Word + PDF output, runs in about a minute.
+
+In both demos the data are synthetic and labelled as such; every number and comparative statement about the demo's own results is computed by the script, every reference was checked with `paperfactory verify-refs`, and claims about prior work are limited to what the cited papers' titles and abstracts state. Each script also writes `paper/paper_content.json`, so the checks can be re-run:
+
+```bash
+paperfactory verify-refs -p examples/demo_seismic_dl/paper/paper_content.json --strict
+paperfactory check-citations -p examples/demo_seismic_dl/paper/paper_content.json -j eng_structures --strict
+paperfactory check-evidence -p examples/demo_seismic_dl/paper/paper_content.json --strict
+paperfactory check-evidence -p examples/demo_tpu_ml/paper/paper_content.json --strict
+```
+
+Each generator writes `paper/analysis_results.json` alongside the manuscript. It
+records the unrounded metrics used in three selected highlights, so the evidence
+can be inspected after training and rechecked before export.
+
+The demos illustrate the pipeline; their results are not validated against measured data.
+
+### 3. Measured Nile flow at Aswan
+
+Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The repository includes the 100-year public-domain series, both forecasts and their errors for each year, a figure, and four claims linked to their sources. [Data, methods and reproduction instructions](../examples/measured_nile/README.md)
+
+---
+
+## Usage Tips
+
+**Be specific with your topic** — the more precise, the better the output:
+
+| Instead of... | Try... |
+|:--------------|:-------|
+| "ML for structures" | "Gradient boosting prediction of lateral drift in RC shear walls under cyclic loading" |
+| "Wind on buildings" | "CFD-validated ML surrogate for across-wind response of super-tall buildings above 300m" |
+
+**Request changes at any step** — Claude waits for your approval:
+- "Add more references on LSTM-based structural monitoring."
+- "Change methodology to Random Forest instead of neural networks."
+- "Figures look good. Proceed."
+
+**Output locations:**
+| Type | Path |
+|:-----|:-----|
+| Figures | `outputs/figures/*.png` |
+| Data | `outputs/data/*.csv` |
+| Papers | `outputs/papers/*.docx` or `*.tex` |
+
+---
+
+## Project Structure
+
+```
+paperfactory/
+├── CLAUDE.md               # Agent instructions (pipeline + quality criteria)
+├── README.md
+├── LICENSE                 # MIT License
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── app.py                  # Streamlit web UI (streamlit run app.py)
+├── cli.py                  # `paperfactory` command-line interface (23 commands + step/revision actions)
+├── pyproject.toml          # Packaging, ruff, pytest, coverage config
+├── requirements.txt        # Runtime dependencies (requirements-dev.txt for dev tools)
+├── Dockerfile              # Streamlit UI container
+├── .mcp.json               # PaperBanana MCP config (create during setup, gitignored)
+├── .env                    # API keys (create during setup, gitignored)
+├── guidelines/             # 15 journal guideline JSON files
+├── pipeline/
+│   └── orchestrator.py     # 5-step pipeline state management
+├── utils/
+│   ├── guidelines.py       # Journal guideline registry (aliases, cache, validation)
+│   ├── word_generator.py   # Word document builder
+│   ├── latex_generator.py  # LaTeX + BibTeX builder (smart BibTeX parser)
+│   ├── pdf_generator.py    # Direct PDF output (no LaTeX needed)
+│   ├── figure_utils.py     # Matplotlib style standardization
+│   ├── table_utils.py      # Academic table styling + CSV export
+│   ├── reference_utils.py  # Reference format validation
+│   ├── quality_checker.py  # Automated paper quality validation
+│   ├── submission_utils.py # Submission checklist, cover letter, journal reformatting
+│   ├── ai_reviewer.py      # Pre-submission peer review simulation
+│   ├── research_advisor.py # Statistical test + figure type recommender
+│   ├── revision_tracker.py # Reviewer comment tracking + response letter
+│   ├── data_sources.py     # Public research database connectors
+│   ├── citation_converter.py # Numbered/author-date/APA style conversion
+│   ├── template_system.py  # 4 paper templates (ML, experimental, numerical, review)
+│   ├── paper_analytics.py  # Readability scores, vocabulary, section balance
+│   ├── abstract_generator.py # Auto-generate/improve abstracts
+│   ├── bibtex_import.py    # Import .bib files into paper_content
+│   ├── reference_verifier.py # Crossref verification of references
+│   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
+│   ├── paper_io.py         # Tolerant paper JSON reading (BOM, UTF-16, CP949)
+│   └── equation_utils.py   # Equation extraction, numbering, rendering
+├── tests/                  # pytest suite: one file per module + CLI, web UI, guidelines,
+│   │                       # integration tests (see CI badge)
+│   └── conftest.py         # sys.path, Agg backend, isolated pipeline runs dir
+└── outputs/
+    ├── figures/            # Generated plots (DPI 300)
+    ├── data/               # Result CSVs and JSONs
+    └── papers/             # Final .docx and .tex files
+```
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+|:--------|:---------|
+| `claude: command not found` | `npm install -g @anthropic-ai/claude-code` and add Node.js bin to PATH |
+| Authentication errors | Run `claude login` and follow the browser prompt |
+| `ModuleNotFoundError` | `pip install -e ".[ui]"` inside a virtual environment |
+| `Guideline not found for journal ...` | Run `paperfactory journals` for valid keys; the error suggests the closest match |
+| `No guideline files found` | Install from a clone with `pip install -e .`, or set `PAPERFACTORY_GUIDELINES_DIR` |
+| `Unknown output(s) for step ...` | `complete_step()` / `step complete` only accept the current step's outputs; the message lists them |
+| `Corrupt pipeline state: ...` | The run's `pipeline_state.json` was edited by hand; fix the named field (`runs` skips such runs) |
+| WebSearch not working | Allow web access when prompted. Check tool permissions and the web access available to your account. |
+
+---
+
+## Requirements
+
+- **[Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code)** — `npm install -g @anthropic-ai/claude-code`
+- **Claude access** for the guided authoring workflow. The standalone checks and local web UI run with Python.
+- **Python 3.10+** — with `python-docx`, `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `scipy`, `seaborn`
+- **Google API key** (optional) — only needed for PaperBanana diagram generation. Requires a [billing-enabled Google Cloud project](#setup). Not needed for the core paper-writing pipeline.
+
+---
+
+## Disclaimer
+
+Papers generated by PaperFactory are AI-assisted drafts. They require thorough human review, verification, and refinement before submission. Always validate research results, citations, numerical claims, and conclusions independently.
+
+---
+
+<div align="center">
+
+**MIT License** — see [LICENSE](../LICENSE)
+
+Built with [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+
+</div>

@@ -76,6 +76,7 @@ from utils.reference_utils import (
     has_doi,
     normalize_references,
 )
+from utils.rule_sources import rule_source, source_note
 
 # Minimum thresholds from CLAUDE.md pipeline requirements
 MIN_BODY_WORDS = 6000
@@ -193,6 +194,8 @@ def check_paper(
             check["limit"] = limit
         if shortfall is not None:
             check["shortfall"] = round(min(max(float(shortfall), 0.0), 1.0), 3)
+        if source := rule_source(guideline, name, severity == SEVERITY_CRITICAL):
+            check["rule_source"] = source
         check.update(extra)
         checks.append(check)
         return check
@@ -777,7 +780,7 @@ def check_paper(
         bad = [r for r in report["results"] if r["status"] != "verified"]
         add(
             "references_verified",
-            report["ok"],
+            bool(report["results"]) and report["ok"],
             SEVERITY_CRITICAL,
             "References verified on Crossref: "
             + f"{len(report['results']) - len(bad)}/{len(report['results'])}"
@@ -804,7 +807,10 @@ def check_paper(
         lines.append("Issues:")
         order = {SEVERITY_CRITICAL: 0, SEVERITY_WARNING: 1, SEVERITY_INFO: 2}
         for c in sorted(failed, key=lambda c: order.get(c["severity"], 3)):
-            lines.append(f"  [{c['severity'].upper()}] {c['message']}")
+            note = source_note(c.get("rule_source"))
+            lines.append(
+                f"  [{c['severity'].upper()}] {c['message']}" + (f" — {note}" if note else "")
+            )
 
     return {
         "passed": all_critical_pass,

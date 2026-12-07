@@ -8,6 +8,10 @@
       "value": [],
       "severity": "critical",
       "message": "Placeholders: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -18,6 +22,13 @@
       "message": "Abstract: 222 words (limit: 250)",
       "limit": 250,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "penalty": 0
     },
     {
@@ -28,6 +39,10 @@
       "message": "Body: 6579 words (min: 6000)",
       "limit": 6000,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -42,6 +57,10 @@
       ],
       "severity": "critical",
       "message": "Sections: 5 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "missing": [],
       "penalty": 0
     },
@@ -67,6 +86,13 @@
       },
       "severity": "warning",
       "message": "Journal structure: 3/3 core body sections",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "missing": [],
       "optional_missing": [],
       "inferred": {},
@@ -95,6 +121,10 @@
       "message": "References: 32 unique (min: 15)",
       "limit": 15,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -103,6 +133,10 @@
       "value": 0,
       "severity": "critical",
       "message": "Duplicate references: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -113,6 +147,10 @@
       "message": "Recent refs (last 5yr): 18/32 (56%)",
       "limit": "50%",
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -122,6 +160,14 @@
       "severity": "warning",
       "message": "Reference list style: numbered (journal: Elsevier Vancouver (numbered))",
       "limit": "numbered",
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/engineering-structures.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88",
+        "open_question": "The guide excerpt did not show the reference style. Publisher samples were inconclusive."
+      },
       "penalty": 0
     },
     {
@@ -131,6 +177,14 @@
       "severity": "warning",
       "message": "Reference entries (Elsevier Vancouver (numbered)): OK",
       "limit": 32,
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/engineering-structures.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88",
+        "open_question": "The guide excerpt did not show the reference style. Publisher samples were inconclusive."
+      },
       "style": "Elsevier Vancouver (numbered)",
       "note": "",
       "penalty": 0
@@ -143,6 +197,10 @@
       "message": "References with DOI: 32/32",
       "limit": 32,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -153,6 +211,10 @@
       "message": "Figures: 7 (min: 6)",
       "limit": 6,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "source": "files",
       "penalty": 0
     },
@@ -162,6 +224,10 @@
       "value": 7,
       "severity": "critical",
       "message": "Figure files: 7 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L208"
+      },
       "missing": [],
       "penalty": 0
     },
@@ -172,6 +238,10 @@
       "severity": "critical",
       "message": "Figure captions: 7 for 7 figure file(s)",
       "limit": 7,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -182,6 +252,10 @@
       "message": "Tables: 6 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -191,6 +265,13 @@
       "severity": "critical",
       "message": "Keywords: 7",
       "limit": "1-7",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "penalty": 0
     },
     {
@@ -200,6 +281,13 @@
       "severity": "critical",
       "message": "Highlights: 5 (required by journal: 3-5)",
       "limit": "3-5",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "char_limit": 85,
       "over_char_limit": [],
       "penalty": 0
@@ -210,6 +298,10 @@
       "value": 159,
       "severity": "critical",
       "message": "Title: 159 chars",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -218,6 +310,10 @@
       "value": true,
       "severity": "critical",
       "message": "Authors: PaperFactory Demo",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -226,6 +322,13 @@
       "value": true,
       "severity": "critical",
       "message": "Data availability: present",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://www.sciencedirect.com/journal/engineering-structures/publish/guide-for-authors",
+        "checked_on": "2026-12-02",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "penalty": 0
     },
     {
@@ -234,6 +337,13 @@
       "value": true,
       "severity": "critical",
       "message": "Competing interests declaration: present",
+      "rule_source": {
+        "kind": "Publisher requirement",
+        "url": "https://www.elsevier.com/declaration-of-competing-interests",
+        "checked_on": "2026-12-02",
+        "basis": "Publisher policy recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "penalty": 0
     },
     {
@@ -242,6 +352,13 @@
       "value": true,
       "severity": "critical",
       "message": "Generative-AI declaration: present",
+      "rule_source": {
+        "kind": "Publisher requirement",
+        "url": "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals",
+        "checked_on": "2026-12-02",
+        "basis": "Publisher policy recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88"
+      },
       "penalty": 0
     },
     {
@@ -252,6 +369,10 @@
       "message": "Comparisons with cited prior studies: 6 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -262,6 +383,10 @@
       "message": "Limitations stated: 7 (min: 3)",
       "limit": 3,
       "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -270,6 +395,10 @@
       "value": [],
       "severity": "critical",
       "message": "Citations: consistent with the reference list, figures and tables",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
       "penalty": 0
     },
     {
@@ -278,6 +407,14 @@
       "value": [],
       "severity": "warning",
       "message": "Citation format: OK",
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://github.com/citation-style-language/styles/blob/master/dependent/engineering-structures.csl",
+        "checked_on": "2026-12-02",
+        "basis": "CSL mapping; the publisher accepts consistent styling at initial submission",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L88",
+        "open_question": "The guide excerpt did not show the reference style. Publisher samples were inconclusive."
+      },
       "penalty": 0
     }
   ],

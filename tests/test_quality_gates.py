@@ -115,7 +115,7 @@ def test_good_fixture_passes(journal, figs):
     paper = good(journal)
     result = check_paper(paper, journal, figures=figs[:7])
     assert result["passed"] is True, result["summary"]
-    assert submission_checklist(paper, journal, figures=figs[:7])["ready"] is True
+    assert submission_checklist(paper, journal, figures=figs[:7])["checks_passed"] is True
 
 
 # ── tst-02: severities are pinned ────────────────────────────────────────────
@@ -294,7 +294,7 @@ class TestEachCriticalCheckBlocks:
             assert result["passed"] is False
             assert result["score"] <= FAIL_SCORE_CAP
             checklist = submission_checklist(paper, journal, figures=figs[:7], quality=result)
-            assert checklist["ready"] is False, name
+            assert not checklist["checks_passed"] and not checklist["ready"], name
             review = review_paper(paper, journal, figures=figs[:7], quality=result)
             assert not review["decision"].startswith(("Accept", "Minor")), name
             path = _write(tmp_path, paper, f"p{i}.json")
@@ -365,7 +365,7 @@ class TestPlaceholders:
         assert _check(caption_only, "figure_count")["value"] == 0
         assert _check(caption_only, "table_count")["value"] == 0
         checklist = submission_checklist(sk, "eng_structures", figures=figs[:6])
-        assert checklist["ready"] is False
+        assert not checklist["checks_passed"] and not checklist["ready"]
         assert _item(checklist, "No template placeholders")["passed"] is False
 
     def test_markers(self):
@@ -426,7 +426,7 @@ class TestJournalMandatoryItems:
         quality = check_paper(paper, "eng_structures", figures=figs[:7])
         assert quality["critical_failures"] == ["body_word_count"]
         checklist = submission_checklist(paper, "eng_structures", figures=figs[:7])
-        assert checklist["ready"] is False
+        assert not checklist["checks_passed"] and not checklist["ready"]
         assert checklist["quality"]["critical_failures"] == ["body_word_count"]
         assert _item(checklist, "Body length")["passed"] is False
 
@@ -445,7 +445,7 @@ class TestJournalMandatoryItems:
             checklist = submission_checklist(paper, journal, figures=figs[:7])
             assert _item(checklist, "Conflict of interest")["passed"] is False
             assert _item(checklist, "Conflict of interest")["required"] is True
-            assert checklist["ready"] is False
+            assert not checklist["checks_passed"] and not checklist["ready"]
         ok = good(
             conflict_of_interest="", acknowledgments="The authors declare no competing interests."
         )
@@ -479,7 +479,7 @@ class TestAIPolicy:
         assert "ai_declaration" in result["critical_failures"]
         checklist = submission_checklist(good(ai_declaration=""), "autom_constr", figures=figs[:7])
         assert _item(checklist, "Generative-AI use declared")["required"] is True
-        assert checklist["ready"] is False
+        assert not checklist["checks_passed"] and not checklist["ready"]
 
     def test_acknowledgment_disclosure_accepted(self, figs):
         # MDPI: GenAI use is acknowledged in the Acknowledgments.
@@ -726,7 +726,7 @@ class TestCoverLetter:
     def test_compliance_claim_only_when_ready(self, figs):
         ready = good(abstract=self.ABSTRACT)
         letter = generate_cover_letter(ready, "eng_structures", figures=figs[:7])
-        assert "complies with the journal's guidelines" in letter
+        assert "complies with the journal's guidelines" not in letter
         assert "underestimated" not in letter and "requires validation" not in letter
         assert "Highlights are included as required." in letter
         assert "generative AI" in letter
@@ -796,21 +796,105 @@ class TestScore:
 # ── pipe-14: finalize ────────────────────────────────────────────────────────
 
 
+def mock_reference_check(monkeypatch, status):
+    def verify(refs, *, online):
+        assert online is True
+        return {
+            "results": [{"index": i, "status": status} for i in range(1, len(refs) + 1)],
+            "counts": {status: len(refs)},
+            "ok": status == "verified",
+        }
+
+    monkeypatch.setattr("utils.reference_verifier.verify_references", verify)
+
+
 class TestFinalize:
-    def test_ready_paper_exports_and_reports(self, figs, tmp_path, capsys):
+    def test_evidence_gate_before_export(self, tmp_path, figs, capsys):
+        paper = good()
+        out = tmp_path / "submission"
+        path = _write(tmp_path, paper)
+        args = [
+            "finalize",
+            "-p",
+            path,
+            "-j",
+            "eng_structures",
+            "-f",
+            *figs[:7],
+            "-o",
+            out,
+            "--json",
+        ]
+        report_path = out / "submission_report.json"
+        strict = [*args, "--strict-evidence"]
+        assert _run(capsys, *strict)[0] == 1
+        assert json.loads(report_path.read_text())["outputs"] == {}
+        assert not list(out.glob("*.docx"))
+        assert _run(capsys, *args, "--no-export")[0] == 0
+        assert "claim_evidence" not in json.loads(report_path.read_text())
+
+        (tmp_path / "results.json").write_text('{"r2": 0.95}')
+        paper["claims"] = [
+            {
+                "text": "R2 = 0.95",
+                "passage": "/abstract",
+                "evidence": [{"artifact": "results.json", "pointer": "/r2", "value": 0.95}],
+            }
+        ]
+        _write(tmp_path, paper)
+        assert _run(capsys, *strict)[0] == 0
+        result = json.loads(report_path.read_text())
+        assert result["claim_evidence"]["complete_links"] and result["outputs"]["docx"]
+        (tmp_path / "results.json").write_text('{"r2": 0.75}')
+        assert _run(capsys, *strict)[0] == 1
+        result = json.loads(report_path.read_text())
+        assert result["outputs"] == {} and result["claim_evidence"]["review"] == [1]
+        assert any("--strict-evidence: check claim(s) 1" in item for item in result["blocking"])
+
+    def test_offline_paper_exports_and_reports(self, figs, tmp_path, capsys):
         path = _write(tmp_path, good())
         out = tmp_path / "out"
         code, stdout, _ = _run(
             capsys, "finalize", "-p", path, "-j", "eng_structures", "-f", *figs[:7], "-o", out
         )
         assert code == 0, stdout
-        assert "Ready to submit: YES" in stdout
+        assert "Ready to submit: NO" in stdout
         names = os.listdir(out)
         assert any(n.endswith(".docx") for n in names)
         assert {"cover_letter.txt", "submission_report.json", "submission_report.md"} <= set(names)
         report = json.loads((out / "submission_report.json").read_text(encoding="utf-8"))
-        assert report["ready"] is True and report["checklist"]["ready"] is True
+        assert report["checks_passed"] and report["checklist"]["checks_passed"]
+        assert not report["ready"] and not report["checklist"]["ready"]
+        assert report["reference_verification"] == "not_run"
+        assert "Ready to submit: NO" in (out / "submission_report.md").read_text()
         assert report["review"]["decision"].startswith("Accept")
+
+    @pytest.mark.parametrize(
+        ("status", "expected"),
+        [("verified", "verified"), ("mismatch", "failed"), ("error", "unavailable")],
+    )
+    def test_online_verdict(self, status, expected, figs, tmp_path, capsys, monkeypatch):
+        mock_reference_check(monkeypatch, status)
+        path = _write(tmp_path, good())
+        out = tmp_path / "out"
+        args = ["-p", path, "-j", "eng_structures", "-f", *figs[:7], "--online", "--json"]
+        ready = status == "verified"
+        for command in (["checklist", "--strict"], ["finalize", "-o", out]):
+            code, stdout, _ = _run(capsys, *command, *args)
+            report = json.loads(stdout)
+            assert code == (0 if ready else 1)
+            assert report["ready"] is ready
+            assert report["reference_verification"] == expected
+        assert (out / "cover_letter.txt").exists() is ready
+        assert f"Crossref verification: {expected}" in (out / "submission_report.md").read_text()
+
+    def test_no_references_cannot_verify(self, figs):
+        report = submission_checklist(
+            good(references=[]), "eng_structures", figures=figs[:7], verify_references=True
+        )
+        assert report["reference_verification"] == "failed"
+        assert not _item(report, "References verified on Crossref")["passed"]
+        assert not report["ready"]
 
     def test_failing_paper_blocks_without_exports(self, figs, tmp_path, capsys):
         path = _write(tmp_path, good(ai_declaration=""))
@@ -841,7 +925,7 @@ class TestFinalize:
         )
         assert code == 1 and "no figure files" in stdout
 
-    def test_paper_figures_field_and_run_completion(self, figs, tmp_path, capsys):
+    def test_paper_figures_field_and_run_completion(self, figs, tmp_path, capsys, monkeypatch):
         from pipeline import PaperPipeline
 
         pipeline = PaperPipeline("Wind pressure ML", "eng_structures")
@@ -852,6 +936,12 @@ class TestFinalize:
         pipeline.update_outputs(paper_content=good())
         run_id = pipeline.state.run_id
         code, stdout, _ = _run(capsys, "finalize", "-r", run_id, "--no-export", "--complete-step")
+        assert code == 1 and "--complete-step requires --online" in stdout
+        assert not PaperPipeline.resume(pipeline.state.state_path).is_complete
+        mock_reference_check(monkeypatch, "verified")
+        code, stdout, _ = _run(
+            capsys, "finalize", "-r", run_id, "--online", "--no-export", "--complete-step"
+        )
         assert code == 0, stdout
         resumed = PaperPipeline.resume(pipeline.state.state_path)
         assert resumed.is_complete

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paperfactory"
-version = "1.1.0"
-description = "AI agent for civil engineering research paper generation"
+version = "1.2.0"
+description = "Civil engineering manuscript preparation, journal checks and reproducible claim evidence"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -54,15 +54,18 @@ paperfactory = "cli:main"
 [project.urls]
 Homepage = "https://github.com/concrete-sangminlee/paperfactory"
 Repository = "https://github.com/concrete-sangminlee/paperfactory"
+Documentation = "https://github.com/concrete-sangminlee/paperfactory/blob/main/docs/guide.md"
+Issues = "https://github.com/concrete-sangminlee/paperfactory/issues"
 Changelog = "https://github.com/concrete-sangminlee/paperfactory/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-# cli.py lives at the repository root next to guidelines/ (use an editable install:
-# `pip install -e .`, so the bundled guidelines/ folder stays importable).
 py-modules = ["cli"]
 
 [tool.setuptools.packages.find]
-include = ["utils*", "pipeline*"]
+include = ["utils*", "pipeline*", "guidelines"]
+
+[tool.setuptools.package-data]
+guidelines = ["*.json"]
 
 [tool.ruff]
 target-version = "py310"

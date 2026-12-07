@@ -43,12 +43,18 @@ from utils.reference_utils import (
     detect_citation_style,
     normalize_references,
 )
+from utils.rule_sources import rule_source
 
 _CREDIT_FIELDS = ("credit_statement", "credit_author_statement", "author_contributions")
 
 
 def submission_checklist(
-    paper_content: dict, journal_key: str, figures: list = None, quality: dict | None = None
+    paper_content: dict,
+    journal_key: str,
+    figures: list = None,
+    quality: dict | None = None,
+    *,
+    verify_references: bool = False,
 ) -> dict:
     """Generate a journal-specific submission checklist.
 
@@ -67,14 +73,18 @@ def submission_checklist(
 
     *quality* may pass a precomputed ``check_paper(paper_content, journal_key,
     figures=figures)`` result (e.g. with Crossref verification) to avoid
-    recomputing it.
+    recomputing it. Otherwise verify_references opts into online lookups.
+    checks_passed covers the checks performed. ready also requires actual
+    figure files and successful reference verification.
     """
     paper_content = paper_content or {}
     guideline = _load_guideline(journal_key)
     ms = guideline.get("manuscript_structure", {}) or {}
     req = journal_requirements(guideline)
     if quality is None:
-        quality = check_paper(paper_content, journal_key, figures=figures)
+        quality = check_paper(
+            paper_content, journal_key, figures=figures, verify_references=verify_references
+        )
     qc = {c["name"]: c for c in quality.get("checks", [])}
     items = []
 
@@ -84,6 +94,7 @@ def submission_checklist(
         if check is None:
             if default is not None:
                 items.append(_check(description, default, note or "", required=False))
+                items[-1]["check"] = name
             return
         item = _check(
             description,
@@ -122,6 +133,7 @@ def submission_checklist(
                 required=False,
             )
         )
+        items[-1]["check"] = "abstract_word_recommended_minimum"
     keywords = parse_keywords(paper_content.get("keywords"))
     items.append(
         _check(
@@ -131,6 +143,7 @@ def submission_checklist(
             required=req["keywords_required"],
         )
     )
+    items[-1]["check"] = "keywords"
     kw_min, kw_max = parse_range(ms.get("keywords_count"))
     if keywords and (kw_min or kw_max):
         mirror(
@@ -161,6 +174,7 @@ def submission_checklist(
                 required=hl_required,
             )
         )
+        items[-1]["check"] = "highlights"
         if hl:
             over = [f"#{i + 1} ({len(h)})" for i, h in enumerate(hl) if len(h) > rules["max_chars"]]
             items.append(
@@ -172,6 +186,7 @@ def submission_checklist(
                     required=hl_required,
                 )
             )
+            items[-1]["check"] = "highlights"
 
     # Graphical abstract: an existing image file (required or, when given, checked)
     if "graphical_abstract" in qc:
@@ -209,6 +224,7 @@ def submission_checklist(
                 required=False,
             )
         )
+        items[-1]["check"] = "journal_sections"
     mirror("Research Significance within the journal limit", "research_significance")
     mirror("Body length (6,000+ words)", "body_word_count")
     mirror("Length within the journal's word limit", "body_word_limit")
@@ -258,6 +274,7 @@ def submission_checklist(
         mirror("Figure captions provided", "figure_captions")
     else:
         items.append(_check("Figure captions provided", fig["captions"] >= fig["count"]))
+        items[-1]["check"] = "figure_captions"
 
     # Tables
     mirror("Tables included (3+)", "table_count")
@@ -281,6 +298,7 @@ def submission_checklist(
                 required=False,
             )
         )
+        items[-1]["check"] = "competing_interests"
     mirror("Generative-AI use declared", "ai_declaration")
     mirror("AI use within the journal's policy", "ai_use_policy")
     mirror("No AI-generated artwork (journal policy)", "ai_artwork")
@@ -294,6 +312,7 @@ def submission_checklist(
                 required=False,
             )
         )
+        items[-1]["check"] = "credit_statement"
     if req["author_agreement"]:
         items.append(
             _check(
@@ -303,6 +322,7 @@ def submission_checklist(
                 required=False,
             )
         )
+        items[-1]["check"] = "author_agreement"
     if req["data_driven_policy"]:
         items.append(
             _check(
@@ -313,6 +333,7 @@ def submission_checklist(
             )
         )
 
+        items[-1]["check"] = "data_driven_policy"
     # In-text citations vs reference list (dangling / uncited references)
     mirror(
         "In-text citations match the reference list and figure/table numbering",
@@ -331,12 +352,29 @@ def submission_checklist(
             item["check"] = check["name"]
             items.append(item)
 
-    ready = bool(quality.get("passed", True)) and all(
+    for item in items:
+        if key := item.get("check"):
+            if source := rule_source(guideline, key, item["required"]):
+                item["rule_source"] = source
+
+    checks_passed = bool(quality.get("passed", True)) and all(
         item["passed"] for item in items if item.get("required", True)
     )
+    verification = qc.get("references_verified")
+    if verification is None:
+        reference_status = "not_run"
+    elif verification["passed"]:
+        reference_status = "verified"
+    else:
+        counts = verification.get("value") or {}
+        has_invalid = any(counts.get(key) for key in ("mismatch", "not_found", "no_doi"))
+        reference_status = "unavailable" if counts.get("error") and not has_invalid else "failed"
+
     return {
         "items": items,
-        "ready": ready,
+        "checks_passed": checks_passed,
+        "reference_verification": reference_status,
+        "ready": checks_passed and fig["source"] == "files" and reference_status == "verified",
         "journal": guideline.get("journal_name", journal_key),
         "journal_key": resolve_journal_key(journal_key),
         "quality": {
@@ -401,6 +439,8 @@ def generate_cover_letter(
     journal's guidelines, that highlights or a graphical abstract are included,
     and that generative-AI use is declared are made only when
     :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
+    Author declarations are included only when supplied as text in
+    `paper_content["cover_letter_declaration"]`.
     *novelty* adds a paragraph on the contribution; *corresponding_author*
     (name, affiliation, e-mail) is added below the signature.  A missing title,
     abstract or author list triggers a ``UserWarning``.
@@ -436,6 +476,7 @@ def generate_cover_letter(
     now = datetime.now()
     date_str = f"{now:%B} {now.day}, {now.year}"
     entitled = f' entitled "{title}"' if title else ""
+    declaration = paper_content.get("cover_letter_declaration")
 
     paragraphs = [
         f"Dear {editor},",
@@ -445,9 +486,8 @@ def generate_cover_letter(
         findings_paragraph,
         text_of(novelty).strip(),
         "We believe this work makes a significant contribution to the field and is "
-        f"well-suited for the readership of {journal_name}. The manuscript has not been "
-        "published previously and is not under consideration for publication elsewhere. "
-        "All authors have approved the manuscript and agree with its submission.",
+        f"well-suited for the readership of {journal_name}.",
+        declaration.strip() if isinstance(declaration, str) else "",
         _get_highlights_note(paper_content, guideline, checklist),
         "We look forward to your favorable consideration.",
         f"Sincerely,\n{authors or 'The Authors'}"

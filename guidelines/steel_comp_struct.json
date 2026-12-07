@@ -88,5 +88,17 @@
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "State-of-the-Art Review"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/JCSR)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/journal-of-constructional-steel-research/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-constructional-steel-research.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The limit was confirmed only by a third-party template."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L162"
   }
 }

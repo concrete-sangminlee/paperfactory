@@ -1,0 +1,141 @@
+{
+  "title": "One-year-ahead baseline forecasts of annual Nile flow at Aswan",
+  "sections": [
+    {
+      "heading": "Methods",
+      "content": "Annual volumes were converted to cubic kilometres. The mean fitted to 1871–1950 was fixed for the 1951–1970 evaluation. Persistence used the previous year's measured volume for each one-year-ahead forecast."
+    },
+    {
+      "heading": "Results",
+      "content": "The training mean had a mean absolute error of 10.80 km³. The persistence forecast had a mean absolute error of 13.00 km³. Of the 20 evaluation years, the training mean was closer in 12, persistence was closer in 8, and 0 ended in a tie."
+    },
+    {
+      "heading": "Discussion",
+      "content": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970. The held-out comparison covers one station and one period. It cannot establish the cause of that change."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Table 1. Forecast errors over 1951–1970.",
+      "headers": [
+        "Baseline",
+        "MAE (km³)",
+        "RMSE (km³)"
+      ],
+      "rows": [
+        [
+          "training_mean",
+          "10.801250",
+          "13.331321"
+        ],
+        [
+          "persistence",
+          "13.000000",
+          "15.308560"
+        ]
+      ]
+    }
+  ],
+  "figures": [
+    "figure_1.png"
+  ],
+  "figure_captions": [
+    "Fig. 1. Annual Nile flow at Aswan."
+  ],
+  "data_availability": "The public-domain Nile series is distributed with statsmodels v0.14.5. This example includes the source observations in nile.csv and both forecasts and their absolute errors by year in results/annual_forecasts.csv.",
+  "claims": [
+    {
+      "text": "The training mean had a mean absolute error of 10.80 km³.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/training_mean/mae",
+          "value": 10.801250000000003
+        }
+      ]
+    },
+    {
+      "text": "The persistence forecast had a mean absolute error of 13.00 km³.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/persistence/mae",
+          "value": 13.0
+        }
+      ]
+    },
+    {
+      "text": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970.",
+      "passage": "/sections/2/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/period_means/1871-1897",
+          "value": 109.76666666666667
+        },
+        {
+          "artifact": "results.json",
+          "pointer": "/period_means/1898-1970",
+          "value": 85.33972602739726
+        },
+        {
+          "url": "https://github.com/statsmodels/statsmodels/blob/v0.14.5/statsmodels/datasets/nile/data.py",
+          "locator": "DESCRLONG, sentence 2",
+          "quote": "There is an apparent changepoint near 1898.",
+          "source_review": {
+            "basis": {
+              "title": "One-year-ahead baseline forecasts of annual Nile flow at Aswan",
+              "claim": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970.",
+              "passage": "/sections/2/content",
+              "passage_text": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970. The held-out comparison covers one station and one period. It cannot establish the cause of that change.",
+              "url": "https://github.com/statsmodels/statsmodels/blob/v0.14.5/statsmodels/datasets/nile/data.py",
+              "locator": "DESCRLONG, sentence 2",
+              "quote": "There is an apparent changepoint near 1898."
+            },
+            "decision": "supports",
+            "reviewer": "OpenAI Codex (AI source review)",
+            "note": "The tagged statsmodels description (data.py, lines 17–20) explicitly calls the changepoint near 1898 apparent. The data notes give the unit as 10⁸ m³. I recomputed the two means from nile.csv using the manuscript’s split at 1898. The means are 109.77 km³ over 27 years and 85.34 km³ over 73 years. The source supports the descriptive wording.",
+            "reviewed_on": "2026-12-07"
+          }
+        },
+        {
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Nile.html",
+          "locator": "Description, citing Cobb (1978), Table 1, p. 249",
+          "quote": "with apparent changepoint near 1898",
+          "source_review": {
+            "basis": {
+              "title": "One-year-ahead baseline forecasts of annual Nile flow at Aswan",
+              "claim": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970.",
+              "passage": "/sections/2/content",
+              "passage_text": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km³ in 1871–1897 and 85.34 km³ in 1898–1970. The held-out comparison covers one station and one period. It cannot establish the cause of that change.",
+              "url": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/Nile.html",
+              "locator": "Description, citing Cobb (1978), Table 1, p. 249",
+              "quote": "with apparent changepoint near 1898"
+            },
+            "decision": "supports",
+            "reviewer": "OpenAI Codex (AI source review)",
+            "note": "The R Core Nile.Rd Description (lines 11–16) uses the quoted wording and credits Cobb (1978), Table 1 on page 249. I checked the document source and a rendered Rdatasets mirror after the cited ETH HTML address returned HTTP 403. The attribution is from the R documentation. The period means are the manuscript’s calculations, and the passage limits itself to this series. The inspected version is at https://github.com/wch/r-source/blob/8134fdd8cbf27c879f212d3afb3f56ce2be52a09/src/library/datasets/man/Nile.Rd#L11-L16",
+            "reviewed_on": "2026-12-07"
+          }
+        }
+      ]
+    },
+    {
+      "text": "Of the 20 evaluation years, the training mean was closer in 12, persistence was closer in 8, and 0 ended in a tie.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/closer_years",
+          "value": {
+            "training_mean": 12,
+            "persistence": 8,
+            "tie": 0
+          }
+        }
+      ]
+    }
+  ]
+}

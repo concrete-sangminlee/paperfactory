@@ -1,7 +1,9 @@
 """Smoke tests for the Streamlit web UI (app.py) using Streamlit's AppTest harness."""
 
+import io
 import json
 import os
+import zipfile
 
 import pytest
 
@@ -43,6 +45,7 @@ def test_quality_check_runs(at):
     at.run()
     assert not at.exception, at.exception
     assert any(m.label == "Quality Score" for m in at.metric)
+    assert any("[PaperFactory rule](" in c.value for c in at.caption)
 
 
 def test_quality_check_invalid_json(at):
@@ -73,7 +76,9 @@ def test_submission_checklist_runs(at):
     _by_key(at.button, "sub_run").click()
     at.run()
     assert not at.exception, at.exception
-    assert any(m.label == "Ready to Submit" for m in at.metric)
+    assert any(m.label == "Ready to Submit" and "NO" in m.value for m in at.metric)
+    assert any("Reference verification: not run" in c.value for c in at.caption)
+    assert any("audit record" in c.value for c in at.caption)
 
 
 def test_cover_letter_runs(at):
@@ -113,6 +118,102 @@ def _click(app, key):
     _by_key(app.button, key).click()
     app.run()
     assert not app.exception, app.exception
+
+
+def test_nile_evidence_example(at):
+    _by_key(at.checkbox, "evidence_example").check().run()
+    assert not at.exception
+    assert {m.label: m.value for m in at.metric} == {
+        "Matched": "3",
+        "Review source": "0",
+        "Needs attention": "0",
+        "Supported by reviewer": "1",
+    }
+    assert sum("OpenAI Codex (AI source review)" in t.value for t in at.text) == 2
+    assert any(c.value == "results.json#/closer_years" for c in at.code)
+    assert any("DESCRLONG" in t.value for t in at.text)
+    assert any("apparent changepoint" in t.value for t in at.text)
+    assert len(at.get("link_button")) == 2
+    assert any(b.label == "Download HTML report" for b in at.get("download_button"))
+    assert any(b.label == "Download evidence report" for b in at.get("download_button"))
+    assert any(b.label == "Download evidence ZIP" for b in at.get("download_button"))
+    _by_key(at.checkbox, "nile_reviews").uncheck().run()
+    assert not at.exception
+    assert any(m.label == "Review source" and m.value == "1" for m in at.metric)
+    assert not any("OpenAI Codex (AI source review)" in t.value for t in at.text)
+
+
+def test_source_review_can_be_saved_and_reopened_in_web(at):
+    _by_key(at.checkbox, "evidence_example").check().run()
+    _by_key(at.checkbox, "nile_reviews").uncheck().run()
+    _by_key(at.checkbox, "edit_source_review").check().run()
+    next(x for x in at.text_input if x.label == "Reviewer name").input("Test reader")
+    next(x for x in at.selectbox if x.label == "Assessment").set_value("supports")
+    next(x for x in at.text_area if x.label == "Reason for this assessment").input(
+        "Read the source passage."
+    )
+    next(x for x in at.button if x.label == "Save assessment").click().run()
+    assert not at.exception
+    assert any("Test reader" in t.value and "Read the source passage." in t.value for t in at.text)
+    assert any(b.label == "Download reviewed manuscript" for b in at.get("download_button"))
+    saved = json.loads(json.dumps(at.session_state["_review_draft"]))
+    record = saved["claims"][2]["evidence"][2]["source_review"]
+    assert record["decision"] == "supports" and record["reviewed_on"]
+    saved["claims"][2]["evidence"][2]["quote"] += " Revised."
+    _by_key(at.checkbox, "evidence_example").uncheck().run()
+    _by_key(at.text_area, "qc_text").input(json.dumps(saved)).run()
+    assert not at.exception
+    assert any("Previous assessment (recheck the source)" in t.value for t in at.text)
+
+
+def test_evidence_uses_current_upload_for_each_relative_path(at):
+    def zip_button():
+        return next(b for b in at.get("download_button") if b.label == "Download evidence ZIP")
+
+    paths = ["first/scores.json", "second/scores.json"]
+    links = [{"artifact": path, "pointer": "/score", "value": i} for i, path in enumerate(paths)]
+    paper = {
+        "abstract": "Observed.",
+        "claims": [{"text": "Observed.", "passage": "/abstract", "evidence": links}],
+    }
+    _by_key(at.sidebar.text_area, "shared_text").input(json.dumps(paper)).run()
+    assert any("Upload first/scores.json" in t.value for t in at.text)
+    assert zip_button().disabled
+    for i, path in enumerate(paths):
+        _by_key(at.file_uploader, f"claim_artifact_{path}").set_value(
+            ("scores.json", json.dumps({"score": i}).encode("utf-16"), "application/json")
+        )
+    at.run()
+    assert not at.exception
+    assert any(m.label == "Matched" and m.value == "1" for m in at.metric)
+    assert not zip_button().disabled
+
+    upload_key = "claim_artifact_second/scores.json"
+    _by_key(at.file_uploader, upload_key).set_value(
+        ("scores.json", b'{"score":2}', "application/json")
+    ).run()
+    assert any(m.label == "Needs attention" and m.value == "1" for m in at.metric)
+    assert any("found 2" in t.value for t in at.text)
+    assert not zip_button().disabled
+    _by_key(at.file_uploader, upload_key).set_value(
+        ("scores.json", b"invalid", "application/json")
+    ).run()
+    assert any("Invalid JSON in second/scores.json" in t.value for t in at.text)
+    _by_key(at.file_uploader, upload_key).set_value(None).run()
+    assert any("Upload second/scores.json" in t.value for t in at.text)
+    assert zip_button().disabled
+    assert not at.exception
+
+
+def test_evidence_handles_empty_and_malformed_claims(at):
+    field = _by_key(at.text_area, "qc_text")
+    field.input('{"claims": []}').run()
+    assert any("no registered claims" in m.value for m in at.info)
+    _by_key(at.text_area, "qc_text").input('{"claims": true}').run()
+    assert any("claims must be a list" in m.value for m in at.error)
+    _by_key(at.text_area, "qc_text").input('{"claims": [{"passage": 5}]}').run()
+    assert not at.exception
+    assert any(m.label == "Needs attention" and m.value == "1" for m in at.metric)
 
 
 def test_new_tabs_and_controls(at):
@@ -183,6 +284,37 @@ def test_uploaded_figures_reach_checks_and_export(at, monkeypatch):
     _click(at, "export_run")
     assert [os.path.basename(p) for p in seen["figures"]] == ["fig_0.png", "fig_1.png"]
     assert any("Generated" in s.value for s in at.success)
+
+
+def test_replaced_figure_is_embedded_in_word(at, monkeypatch):
+    from PIL import Image
+
+    from utils import word_generator
+
+    def png(color):
+        image = io.BytesIO()
+        Image.new("RGB", (8, 8), color).save(image, format="PNG", compress_level=0)
+        return image.getvalue()
+
+    original, replacement = png("red"), png("blue")
+    assert len(original) == len(replacement) and original != replacement
+    uploader = _by_key(at.file_uploader, "fig_upload")
+    uploader.set_value([("plot.png", original, "image/png")])
+    at.run()
+    _by_key(at.file_uploader, "fig_upload").set_value([("plot.png", replacement, "image/png")])
+    _by_key(at.text_area, "export_text").input(SAMPLE_JSON)
+    generate = word_generator.generate_word
+    embedded = []
+
+    def inspect_export(*args, **kwargs):
+        path = generate(*args, **kwargs)
+        with zipfile.ZipFile(path) as doc:
+            embedded.extend(doc.read(n) for n in doc.namelist() if n.startswith("word/media/"))
+        return path
+
+    monkeypatch.setattr(word_generator, "generate_word", inspect_export)
+    _click(at, "export_run")
+    assert replacement in embedded and original not in embedded
 
 
 def test_latex_export(at):

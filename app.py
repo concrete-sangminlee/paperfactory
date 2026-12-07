@@ -3,6 +3,7 @@
 Run with: streamlit run app.py
 """
 
+import hashlib
 import io
 import json
 import os
@@ -10,6 +11,8 @@ import shutil
 import sys
 import tempfile
 import zipfile
+from copy import deepcopy
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -22,10 +25,32 @@ except ImportError:
 
 from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # noqa: E402
 from utils.ai_reviewer import review_paper  # noqa: E402
+from utils.claim_evidence import (  # noqa: E402
+    SOURCE_DECISIONS,
+    SOURCE_STATUSES,
+    claim_artifact_names,
+    claim_passage,
+    read_claim_artifact,
+    record_source_review,
+    review_uploaded_claims,
+    source_review_note,
+)
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
+from utils.evidence_bundle import build_evidence_zip  # noqa: E402
+from utils.evidence_html import (  # noqa: E402
+    STATUS_LABELS,
+    claim_status_labels,
+    render_evidence_html,
+)
 from utils.guidelines import list_journals, load_guideline  # noqa: E402
-from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json  # noqa: E402
+from utils.paper_io import (  # noqa: E402
+    PaperFileError,
+    load_paper_json,
+    parse_json_bytes,
+    parse_paper_json,
+)
 from utils.quality_checker import check_paper  # noqa: E402
+from utils.rule_sources import source_note  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
 
 st.set_page_config(page_title="PaperFactory", page_icon="📝", layout="wide")
@@ -101,12 +126,11 @@ def figure_inputs() -> list:
     figures = []
     for item in uploads or []:
         name = os.path.basename(item.name) or "figure.png"
-        path = os.path.join(_figure_dir(), name)
+        path = Path(_figure_dir(), name)
         data = item.getvalue()
-        if not os.path.exists(path) or os.path.getsize(path) != len(data):
-            with open(path, "wb") as f:
-                f.write(data)
-        figures.append(path)
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
+        figures.append(str(path))
     missing = []
     for line in (paths_text or "").replace(",", "\n").splitlines():
         path = line.strip()
@@ -116,6 +140,171 @@ def figure_inputs() -> list:
     if missing:
         st.warning(f"Figure file(s) not found: {', '.join(missing)}")
     return figures
+
+
+def show_claim_evidence(paper):
+    st.subheader("Claim evidence")
+    example = st.checkbox("Use the Nile flow example", key="evidence_example")
+    if example:
+        directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"
+        reviewed = st.checkbox("Include saved AI source reviews", value=True, key="nile_reviews")
+        filename = "reviewed_paper.json" if reviewed else "paper_content.json"
+        try:
+            paper, _ = load_paper_json(directory / filename)
+        except (OSError, PaperFileError) as error:
+            st.error(f"Could not open the Nile flow example: {error}")
+            return
+        st.text(paper["title"])
+    elif paper is None:
+        st.caption("Provide a manuscript above or select the example to inspect its claims.")
+        return
+    document_key = hashlib.sha256(json.dumps(paper, sort_keys=True).encode()).hexdigest()
+    if st.session_state.get("_review_document_key") != document_key:
+        st.session_state["_review_document_key"] = document_key
+        st.session_state["_review_draft"] = deepcopy(paper)
+    paper = st.session_state["_review_draft"]
+    artifacts = {}
+    for name in claim_artifact_names(paper):
+        if example:
+            try:
+                artifacts[name] = read_claim_artifact(directory, name)
+            except (OSError, ValueError, RuntimeError) as error:
+                st.warning(f"Could not read example result {name}: {error}")
+        else:
+            upload = st.file_uploader(
+                f"Result file for {name}", type=["json"], key=f"claim_artifact_{name}"
+            )
+            if upload is not None:
+                artifacts[name] = upload.getvalue()
+    report = review_uploaded_claims(paper, artifacts)
+
+    _show_claim_results(report)
+    _source_review_editor(paper, report, document_key)
+    html_download, json_download, zip_download = st.columns(3)
+    html_download.download_button(
+        "Download HTML report",
+        render_evidence_html(paper.get("title"), report).encode("utf-8"),
+        file_name="evidence.html",
+        mime="text/html",
+    )
+    json_download.download_button(
+        "Download evidence report",
+        json.dumps(report, indent=2, ensure_ascii=False),
+        file_name="evidence.json",
+        mime="application/json",
+    )
+    try:
+        bundle = build_evidence_zip(paper, artifacts, report)
+    except ValueError as error:
+        bundle = None
+        zip_download.caption(str(error))
+    zip_download.download_button(
+        "Download evidence ZIP",
+        bundle or b"",
+        file_name="evidence.zip",
+        mime="application/zip",
+        disabled=bundle is None,
+    )
+
+
+def _source_review_editor(paper, report, document_key):
+    sources = {
+        (claim["index"], i): link
+        for claim in report["claims"]
+        for i, link in enumerate(claim["evidence"], 1)
+        if link["status"] in SOURCE_STATUSES
+    }
+    if not sources:
+        return
+    if any("source_review" in link for link in sources.values()):
+        st.download_button(
+            "Download reviewed manuscript",
+            json.dumps(paper, ensure_ascii=False, indent=2),
+            file_name="reviewed_paper.json",
+            mime="application/json",
+            help="Keep this copy with the manuscript's result files to resume the review.",
+        )
+    if not st.checkbox("Record a source review", key="edit_source_review"):
+        return
+    claim_no, evidence_no = st.selectbox(
+        "Source to review",
+        list(sources),
+        format_func=lambda pair: (
+            f"Claim {pair[0]} · Evidence {pair[1]} · {sources[pair]['locator']}"
+        ),
+        key=f"review_target_{document_key}",
+    )
+    link = sources[claim_no, evidence_no]
+    claim = paper["claims"][claim_no - 1]
+    try:
+        passage = claim_passage(paper, claim)
+    except (KeyError, IndexError, ValueError) as e:
+        st.warning(f"Update the manuscript passage before recording an assessment: {e}")
+        return
+    st.text(claim["text"])
+    if passage != claim["text"]:
+        st.caption("Full manuscript passage")
+        st.text(passage)
+    st.link_button("Read selected source", link["url"])
+    st.text(link["locator"])
+    if link.get("quote"):
+        st.text(link["quote"])
+    prefix = f"source_review_{document_key}_{claim_no}_{evidence_no}"
+    with st.form(prefix):
+        reviewer = st.text_input("Reviewer name", key=f"{prefix}_name")
+        decision = st.selectbox(
+            "Assessment",
+            list(SOURCE_DECISIONS),
+            index=None,
+            format_func=SOURCE_DECISIONS.get,
+            key=f"{prefix}_decision",
+        )
+        note = st.text_area("Reason for this assessment", key=f"{prefix}_note")
+        if st.form_submit_button("Save assessment"):
+            try:
+                record_source_review(paper, claim_no, evidence_no, decision, reviewer, note)
+            except (KeyError, IndexError, ValueError) as e:
+                st.error(str(e))
+            else:
+                st.rerun()
+
+
+def _show_claim_results(report):
+    if not report["claims"]:
+        if report.get("issues"):
+            st.error("\n".join(report["issues"]))
+        else:
+            st.info("This manuscript has no registered claims.")
+        return
+    labels = claim_status_labels(report)
+    for col, (status, label) in zip(st.columns(len(labels)), labels.items(), strict=True):
+        col.metric(label, sum(claim["status"] == status for claim in report["claims"]))
+    for claim in report["claims"]:
+        with st.expander(
+            f"Claim {claim['index']} · {STATUS_LABELS[claim['status']]}",
+            expanded=bool(claim["issues"]),
+        ):
+            st.text(claim["text"] or "Missing claim text")
+            passage = claim["passage"]
+            st.code(
+                passage if isinstance(passage, str) and passage else "Missing manuscript passage",
+                language=None,
+            )
+            for i, link in enumerate(claim["evidence"], 1):
+                if link["status"] in SOURCE_STATUSES:
+                    st.link_button(f"Open source {claim['index']}.{i}", link["url"])
+                    st.text(link["locator"])
+                    if link.get("quote"):
+                        st.text(link["quote"])
+                    if assessment := source_review_note(link):
+                        st.text(assessment)
+                elif "artifact" in link:
+                    st.caption(f"Result {i} · {STATUS_LABELS[link['status']]}")
+                    st.code(f"{link['artifact']}#{link.get('pointer', '')}", language=None)
+                    if "value" in link:
+                        st.text("Recorded value · " + json.dumps(link["value"], ensure_ascii=False))
+            for issue in claim["issues"]:
+                st.text(issue)
 
 
 # ── Sidebar: shared paper and figures ────────────────────────────────────────
@@ -223,6 +412,10 @@ with tabs[1]:
             for check in result["checks"]:
                 icon = "✅" if check["passed"] else "❌"
                 st.markdown(f"{icon} **[{check['severity'].upper()}]** {check['message']}")
+                if source := source_note(check.get("rule_source"), markdown=True):
+                    st.caption(source)
+
+    show_claim_evidence(paper)
 
 # ── Tab 3: AI Review ────────────────────────────────────────────────────────
 with tabs[2]:
@@ -390,16 +583,25 @@ with tabs[6]:
     with sub_tab1:
         paper = paper_input("sub", height=200)
         sub_journal = journal_select("Journal", key="sub_journal")
+        verify_refs = st.checkbox("Verify references online with Crossref", key="sub_verify_refs")
         if st.button("Check Readiness", key="sub_run"):
             if paper is None:
                 st.warning("Provide paper_content JSON first.")
             else:
-                result = submission_checklist(paper, sub_journal, figures=FIGURES or None)
+                result = submission_checklist(
+                    paper, sub_journal, figures=FIGURES or None, verify_references=verify_refs
+                )
+                st.caption(
+                    f"Checklist: {'PASS' if result['checks_passed'] else 'FAIL'} · "
+                    f"Reference verification: {result['reference_verification'].replace('_', ' ')}"
+                )
                 st.metric("Ready to Submit", "YES ✅" if result["ready"] else "NO ❌")
                 for item in result["items"]:
                     icon = "✅" if item["passed"] else "❌"
                     note = f" — {item['note']}" if item.get("note") else ""
                     st.markdown(f"{icon} {item['description']}{note}")
+                    if source := source_note(item.get("rule_source"), markdown=True):
+                        st.caption(source)
 
     with sub_tab2:
         paper = paper_input("cl", height=200)

@@ -36,9 +36,9 @@ def _paper_base():
 
 
 class TestSubmissionChecklist:
-    def test_valid_paper_ready(self, figs):
+    def test_valid_paper_passes_offline_checks(self, figs):
         result = submission_checklist(_make_paper(), "eng_structures", figures=figs[:7])
-        assert result["ready"] is True
+        assert result["checks_passed"] is True
 
     def test_jweia_ready_without_graphical_abstract(self, figs):
         # JWEIA encourages (does not require) a graphical abstract, and its references
@@ -46,7 +46,7 @@ class TestSubmissionChecklist:
         paper = add_citations({**_paper_base(), "references": author_date_references()})
         result = submission_checklist(paper, "jweia", figures=figs[:7])
         assert not any("Graphical abstract" in i["description"] for i in result["items"])
-        assert result["ready"] is True
+        assert result["checks_passed"] is True
         # A numbered list in an author-date journal is flagged, as advisory: Elsevier
         # accepts any consistent style at first submission ("Your Paper Your Way").
         numbered = submission_checklist(_make_paper(), "jweia", figures=figs[:7])
@@ -95,6 +95,24 @@ class TestGenerateCoverLetter:
     def test_contains_authors(self):
         letter = generate_cover_letter(_make_paper(), "jweia")
         assert "S.M. Lee" in letter
+
+    def test_author_declarations_require_explicit_text(self):
+        paper = _make_paper()
+        for value in (None, True, "  "):
+            if value is not None:
+                paper["cover_letter_declaration"] = value
+            letter = generate_cover_letter(paper, "jweia")
+            assert "all authors have approved" not in letter.lower()
+            assert "published previously" not in letter.lower()
+            assert "under consideration for publication elsewhere" not in letter.lower()
+
+    def test_only_includes_declaration_supplied_by_authors(self):
+        paper = _make_paper()
+        statement = "A preprint of this manuscript is publicly available."
+        paper["cover_letter_declaration"] = f"  {statement}  "
+        letter = generate_cover_letter(paper, "jweia")
+        assert letter.split("\n\n").count(statement) == 1
+        assert "all authors have approved" not in letter.lower()
 
     def test_custom_editor(self):
         letter = generate_cover_letter(_make_paper(), "jweia", editor_name="Prof. Smith")

@@ -1,0 +1,10 @@
+{
+  "observed_percent": 12.5,
+  "predicted_percent": 87.5,
+  "best_model": "RF",
+  "best_rmse": 0.1945683820352455,
+  "gaussian_rmse": 0.2487880154521542,
+  "gaussian_rmse_reduction_percent": 21.793506941388806,
+  "signal_r2": 0.9381338769760427,
+  "spatial_r2": 0.8597187938711119
+}

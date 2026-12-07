@@ -1,6 +1,6 @@
 # Contributing to PaperFactory
 
-Thank you for your interest in contributing!
+For a reproducible bug, include the CLI command or web steps and the relevant part of the report. For a journal correction, link the publisher's instructions and name the section that changed. [Issue forms](https://github.com/concrete-sangminlee/paperfactory/issues/new/choose)
 
 ## Getting Started
 
@@ -48,7 +48,8 @@ CI fails on any lint error or unformatted file.
 |-----|----------------|
 | Lint | `ruff check`, `ruff format --check`, JSON validity of guidelines/examples |
 | Test | pytest + coverage on Ubuntu/macOS × Python 3.10–3.13, Windows × 3.12; CLI smoke test |
-| Build | sdist/wheel build and Docker image build |
+| LaTeX | Compile exports for the bundled journals with TeX Live |
+| Build | Build the sdist, wheel and Docker image, then run the installed CLI outside the checkout |
 
 ## Adding a Journal
 
@@ -56,7 +57,7 @@ CI fails on any lint error or unformatted file.
 2. Fill every top-level section: `journal_name`, `abbreviation`, `publisher`, `scope`,
    `formatting`, `manuscript_structure` (incl. `sections`, `abstract_word_limit`),
    `references` (incl. `style`, `examples`), `figures_tables`, `submission_notes`.
-3. Add the journal to the table in `CLAUDE.md` and `README.md`.
+3. Add the journal to the tables in `CLAUDE.md` and `docs/guide.md`. Update the supported count in the English and Korean READMEs.
 4. Run `pytest tests/test_guidelines.py` — it validates the schema of every guideline
    and checks the journal is documented.
 

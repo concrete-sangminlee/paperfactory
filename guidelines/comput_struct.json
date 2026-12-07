@@ -92,5 +92,14 @@
     "manuscript_types": ["Research Paper", "Review Paper"],
     "review_type": "Single-anonymized peer review",
     "submission_system": "Editorial Manager"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/computers-and-structures/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/computers-and-structures.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "highlights"
+    ],
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L126"
   }
 }

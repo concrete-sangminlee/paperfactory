@@ -205,9 +205,10 @@ paperfactory finalize -r RUN_ID --online [--format docx pdf latex] [-o DIR]
 paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --online
 ```
 
-`finalize`는 순서대로 ① `check_paper()` (+ `--online`이면 Crossref 검증), ② `check-citations`, ③ `submission_checklist()`, ④ `review_paper()`를 실행하고, **차단 항목이 하나도 없을 때만** ⑤ Word(기본)/PDF/LaTeX 출력과 ⑥ `cover_letter.txt`를 만든다. 항상 `submission_report.json`/`.md`(모든 검사 결과, 체크리스트, 리뷰, 파일 경로)를 쓰고, 차단 항목이 있으면 exit 1이다. 차단 항목: critical 검사 실패, 체크리스트 필수 항목 실패, Figure 파일 없음(캡션만 있음). `--strict-review`는 리뷰의 major 코멘트도 차단한다. 투고 전에는 `--online`을 반드시 포함한다.
+`finalize`는 순서대로 ① `check_paper()` (+ `--online`이면 Crossref 검증), ② `check-citations`, ③ `submission_checklist()`, ④ `review_paper()`를 실행하고, **차단 항목이 하나도 없을 때만** ⑤ Word(기본)/PDF/LaTeX 출력과 ⑥ `cover_letter.txt`를 만든다. 항상 `submission_report.json`/`.md`(모든 검사 결과, 체크리스트, 리뷰, 파일 경로)를 쓰고, 차단 항목이 있으면 exit 1이다. 차단 항목: critical 검사 실패, 체크리스트 필수 항목 실패, Figure 파일 없음(캡션만 있음). `--strict-review`는 리뷰의 major 코멘트도 차단한다. 오프라인 실행은 통과 시 초안을 출력하고 exit 0을 반환한다. 투고 준비 완료 표시와 `finalize --complete-step`에는 `--online` 검증 통과가 필요하다.
 
 - 실패하면 보고서의 "Blocking issues"를 고치고 다시 실행한다. 개별 명령(`check`, `checklist`, `review`, `check-citations`, `verify-refs`, `cover-letter`, `export`)은 원인 조사용이다.
+- 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
 - 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 핵심 결과 Figure와 짧은 텍스트 패널을 matplotlib(`figure_utils`)로 조합해 만든다. 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
 - 커버레터(`generate_cover_letter()`)는 초록에서 결과 문장만 골라 쓰고(한계 문장 제외), 체크리스트가 확인한 경우에만 "가이드라인 준수", highlights, graphical abstract, AI 사용 선언을 언급한다. 제출 전에 `novelty=`(기여 요약)와 `corresponding_author=`를 채워 다시 생성하는 것이 좋다.
 
@@ -480,7 +481,7 @@ from utils.submission_utils import submission_checklist, generate_cover_letter, 
 
 # 투고 준비 체크리스트
 result = submission_checklist(paper_content, "jweia", figures=figure_paths)
-print("Ready:", result["ready"])  # True/False — check_paper critical 실패가 있으면 항상 False
+print("Checklist passed:", result["checks_passed"])  # 투고용 ready 판정에는 verify_references=True 필요
 # 항목의 required == 대응하는 check_paper 검사가 critical; 나머지는 권고(advisory)
 
 # 커버레터 자동 생성 (결과 문장만 인용; 준수/highlights/GA/AI 선언은 체크리스트가 확인할 때만 언급)
@@ -702,7 +703,7 @@ paperfactory revision init -p paper.json -c comments.json   # 리뷰 대응 (아
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
 
 ### Revision Tracker (`utils/revision_tracker.py`)
 

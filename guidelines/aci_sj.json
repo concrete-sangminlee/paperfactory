@@ -98,5 +98,14 @@
     "discussion_deadline": "Within 4 months after publication, max 1800 word-equivalents (illustrations and tables count as 300 words each)",
     "ai_disclosure": "AI tools for language improvement only. Required acknowledgment text.",
     "submission_system": "ScholarOne Manuscripts (https://mc.manuscriptcentral.com/aci)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.concrete.org/Portals/0/Files/PDF/Author-Guidelines.pdf",
+    "checked_on": "2026-12-02",
+    "open_questions": {
+      "ai_declaration": "Disclosure is absent from the inspected guide.",
+      "citation_format": "The guide does not specify superscript numbers."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L365"
   }
 }

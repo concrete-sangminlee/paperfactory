@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use PaperFactory in your research, please cite the software and the version you used."
+type: software
+title: PaperFactory
+authors:
+  - family-names: Lee
+    given-names: SangMin
+version: 1.2.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/concrete-sangminlee/paperfactory"
+url: "https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.2.0"

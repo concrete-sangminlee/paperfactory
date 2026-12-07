@@ -1,0 +1,30 @@
+# PaperFactory 한국어 안내
+
+PaperFactory는 토목·구조공학 연구자가 원고를 저널 형식에 맞추고, 논문 속 수치를 분석 결과와 대조하고, 출처 검토 기록을 공유하는 Python 도구입니다. CLI와 로컬 웹 앱을 제공하며, Claude Code에서는 문헌 조사부터 집필까지 다섯 단계로 작업을 진행할 수 있습니다. [English](README.md) · [전체 사용 설명서](docs/guide.md)
+
+## 설치 없이 예제 읽기
+
+| 예제 | 확인할 수 있는 내용 |
+| --- | --- |
+| [나일강 연간 유량](examples/measured_nile/README.md) | 아스완의 실측 유량 100년으로 두 예측법을 비교합니다. 검증 기간 20년의 평균절대오차는 학습 기간 평균을 썼을 때 10.80 km³, 직전 해 유량을 썼을 때 13.00 km³였습니다. |
+| [풍공학 원고 PDF](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_jweia.pdf) | 합성 풍압 시계열 앞부분으로 남은 구간의 최대 흡입압을 예측하는 JWEIA 형식의 원고입니다. |
+| [지진공학 원고 PDF](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_eng_structures.pdf) | 철근콘크리트 골조 시뮬레이션 4,000건에서 손상 등급을 분류하는 Engineering Structures 형식의 원고입니다. |
+
+릴리스에서 예제 ZIP을 받아 압축을 풀고 `evidence.html`을 열면 주장별 근거를 볼 수 있습니다. 나일강 원고에는 AI가 대조한 외부 출처 두 곳과 그 판단 이유가 기록돼 있습니다. [검토 ZIP 다운로드](https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.2.0)
+
+## 내 컴퓨터에서 검증하기
+
+Python 3.10 이상에서 다음 명령을 실행합니다. Windows PowerShell에서는 가상환경 활성화 명령으로 `.\.venv\Scripts\Activate.ps1`을 사용합니다.
+
+```bash
+git clone https://github.com/concrete-sangminlee/paperfactory.git
+cd paperfactory
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[ui]"
+paperfactory check-evidence -p examples/measured_nile/results/reviewed_paper.json --strict --bundle nile-review.zip
+```
+
+웹 화면은 `streamlit run app.py`로 엽니다. **Quality Check → Use the Nile flow example**을 선택하면 같은 네 가지 주장이 표시됩니다. 내 원고를 사용할 때는 화면에 표시된 경로별로 근거 JSON을 올리면 **Download evidence ZIP**이 활성화됩니다.
+
+지원 저널 15곳의 키는 `paperfactory journals`로 확인할 수 있습니다. 저널별 발행사 지침, 확인 날짜, 추가 확인이 필요한 항목도 공개합니다. [저널 지침 감사 기록](guidelines/SOURCES.md) · [프로젝트 검증 기록](docs/project-review.ko.md)
