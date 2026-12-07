@@ -36,7 +36,7 @@ from utils.claim_evidence import (  # noqa: E402
     source_review_note,
 )
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
-from utils.evidence_bundle import build_evidence_zip  # noqa: E402
+from utils.evidence_bundle import build_evidence_zip, verify_evidence_zip  # noqa: E402
 from utils.evidence_html import (  # noqa: E402
     STATUS_LABELS,
     claim_status_labels,
@@ -144,6 +144,22 @@ def figure_inputs() -> list:
 
 def show_claim_evidence(paper):
     st.subheader("Claim evidence")
+    archive = st.file_uploader("Recheck an evidence ZIP", type=["zip"], key="verify_evidence_zip")
+    if archive is not None:
+        try:
+            result = verify_evidence_zip(archive)
+        except (ValueError, OSError) as error:
+            st.error(str(error))
+            return
+        differences = [name for name, matches in result["reports_match"].items() if not matches]
+        if differences:
+            st.warning(
+                "Saved reports differ from the recomputed results: " + ", ".join(differences)
+            )
+        else:
+            st.success("The saved JSON and HTML reports match the recomputed results.")
+        _show_claim_results(result["report"])
+        return
     example = st.checkbox("Use the Nile flow example", key="evidence_example")
     if example:
         directory = Path(__file__).resolve().parent / "examples" / "measured_nile" / "results"

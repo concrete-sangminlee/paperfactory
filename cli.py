@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -518,17 +518,40 @@ def cmd_check_evidence(args) -> int:
     elif args.json:
         _print_json(report)
     else:
-        if not report["claims"]:
-            print("; ".join(report.get("issues", [])) or "No registered claims.")
-        for claim in report["claims"]:
-            print(
-                f"  Claim {claim['index']} [{claim['status']}] {claim['text']} ({claim['passage']})"
-            )
-            for number, link in enumerate(claim["evidence"], 1):
-                print(f"    Evidence {number} · {_evidence_location(link)}")
-            for issue in claim["issues"]:
-                print(f"    {issue}")
+        _print_claim_report(report)
     return EXIT_ERROR if args.strict and not report["complete_links"] else EXIT_OK
+
+
+def cmd_verify_bundle(args) -> int:
+    """Recompute archived claims and compare the saved JSON and HTML reports."""
+    from utils.evidence_bundle import verify_evidence_zip
+
+    try:
+        result = verify_evidence_zip(Path(args.archive), max_mib=args.max_mib)
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    if args.json:
+        _print_json(result)
+    else:
+        for name, matches in result["reports_match"].items():
+            print(f"{name}: {'matches' if matches else 'differs from the recomputed report'}")
+        _print_claim_report(result["report"])
+    if not all(result["reports_match"].values()) or (
+        args.strict and not result["report"]["complete_links"]
+    ):
+        return EXIT_ERROR
+    return EXIT_OK
+
+
+def _print_claim_report(report):
+    if not report["claims"]:
+        print("; ".join(report.get("issues", [])) or "No registered claims.")
+    for claim in report["claims"]:
+        print(f"  Claim {claim['index']} [{claim['status']}] {claim['text']} ({claim['passage']})")
+        for number, link in enumerate(claim["evidence"], 1):
+            print(f"    Evidence {number} · {_evidence_location(link)}")
+        for issue in claim["issues"]:
+            print(f"    {issue}")
 
 
 def _evidence_location(link):
@@ -1382,6 +1405,8 @@ def _add_figures_option(p) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from utils.evidence_bundle import DEFAULT_BUNDLE_LIMIT_MIB
+
     parser = argparse.ArgumentParser(
         prog="paperfactory",
         description="PaperFactory — AI Research Paper Agent for Civil Engineering",
@@ -1410,6 +1435,25 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--json", action="store_true", help="Machine-readable JSON output")
         p.set_defaults(func=func)
         return p
+
+    p = add(
+        "verify-bundle",
+        cmd_verify_bundle,
+        "Recheck a PaperFactory evidence ZIP offline",
+        json_flag=True,
+    )
+    p.add_argument("archive", metavar="FILE.zip", help="Evidence ZIP to recheck")
+    p.add_argument(
+        "--max-mib",
+        type=int,
+        default=DEFAULT_BUNDLE_LIMIT_MIB,
+        help="Maximum total uncompressed size in MiB (default: %(default)s)",
+    )
+    p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Also require the recomputed claims to pass check-evidence --strict",
+    )
 
     p = add("check-evidence", cmd_check_evidence, "Review claim evidence", paper=True)
     evidence_format = p.add_mutually_exclusive_group()

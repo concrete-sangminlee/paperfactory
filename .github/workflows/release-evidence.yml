@@ -34,12 +34,9 @@ jobs:
             esac
             paperfactory check-evidence -p "$paper" --strict --json \
               --bundle "bundles/$example.zip" > "$RUNNER_TEMP/$example.json"
-            folder="$RUNNER_TEMP/check-$example"
-            unzip -q "bundles/$example.zip" -d "$folder"
-            paperfactory check-evidence -p "$folder/inputs/paper_content.json" --strict --json \
-              > "$folder/rechecked.json"
-            cmp "$folder/evidence.json" "$RUNNER_TEMP/$example.json"
-            cmp "$folder/evidence.json" "$folder/rechecked.json"
+            paperfactory verify-bundle "bundles/$example.zip" --strict --json \
+              | jq '.report' > "$RUNNER_TEMP/$example-rechecked.json"
+            jq '.' "$RUNNER_TEMP/$example.json" | cmp - "$RUNNER_TEMP/$example-rechecked.json"
           done
       - uses: actions/upload-artifact@v5
         with:

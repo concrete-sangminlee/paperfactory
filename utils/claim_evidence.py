@@ -151,18 +151,19 @@ def write_result_claims(paper: dict, directory, results: dict, passages: dict) -
     return claims
 
 
-def _same_json_value(actual, expected):
+def same_json_value(actual, expected):
+    """Compare JSON values recursively, keeping booleans distinct from numbers."""
     if isinstance(expected, dict):
         return (
             isinstance(actual, dict)
             and actual.keys() == expected.keys()
-            and all(_same_json_value(actual[k], v) for k, v in expected.items())
+            and all(same_json_value(actual[k], v) for k, v in expected.items())
         )
     if isinstance(expected, list):
         return (
             isinstance(actual, list)
             and len(actual) == len(expected)
-            and all(_same_json_value(a, b) for a, b in zip(actual, expected, strict=True))
+            and all(same_json_value(a, b) for a, b in zip(actual, expected, strict=True))
         )
     if isinstance(actual, bool) or isinstance(expected, bool):
         return actual is expected
@@ -190,7 +191,7 @@ def _evidence_link(link, load_artifact):
 
     actual = _pointer(load_artifact(link["artifact"]), link["pointer"])
     expected = link["value"]
-    return ("matched" if _same_json_value(actual, expected) else "needs_attention"), actual
+    return ("matched" if same_json_value(actual, expected) else "needs_attention"), actual
 
 
 def claim_artifact_names(paper: dict) -> list[str]:

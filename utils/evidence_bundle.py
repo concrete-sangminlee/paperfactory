@@ -2,14 +2,26 @@
 
 import json
 import re
+import zlib
+from functools import cache
 from io import BytesIO
+from lzma import LZMAError
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
+from typing import BinaryIO
 from unicodedata import normalize
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 
-from utils.claim_evidence import claim_artifact_names, read_claim_artifact, review_uploaded_claims
+from utils.claim_evidence import (
+    claim_artifact_names,
+    read_claim_artifact,
+    review_uploaded_claims,
+    same_json_value,
+)
 from utils.evidence_html import render_evidence_html
+from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json
+
+DEFAULT_BUNDLE_LIMIT_MIB = 128
 
 
 def _artifact_member(name: str) -> PurePosixPath:
@@ -58,6 +70,8 @@ def build_evidence_zip(paper: dict, artifacts: dict[str, bytes], report: dict) -
         "Open evidence.html to read the report offline. evidence.json contains the same findings.\n"
         "The inputs folder contains the manuscript with its saved source assessments and the "
         "local JSON files referenced by its claims. External citations link to their sources.\n\n"
+        "To recheck the ZIP directly, run `paperfactory verify-bundle FILE.zip --strict` "
+        "with the name of your downloaded file.\n\n"
         "Extract the entire ZIP. From the extracted folder, with PaperFactory installed, run\n\n"
         f"```sh\n{command}\n```\n\n"
         "Compare the JSON with evidence.json. A failed strict check returns exit code 1.\n"
@@ -73,6 +87,9 @@ def build_evidence_zip(paper: dict, artifacts: dict[str, bytes], report: dict) -
             archive.writestr(info, content, compress_type=ZIP_DEFLATED)
 
         add("README.md", readme)
+        add(
+            "manifest.json", json.dumps({"version": 1, "manuscript": f"inputs/{manuscript}"}) + "\n"
+        )
         add("evidence.json", json.dumps(report, indent=2, ensure_ascii=False) + "\n")
         add("evidence.html", render_evidence_html(paper.get("title"), report))
         add(f"inputs/{manuscript}", json.dumps(paper, indent=2, ensure_ascii=False) + "\n")
@@ -92,3 +109,63 @@ def save_evidence_zip(target: Path, paper: dict, directory: Path) -> dict:
         staged.write_bytes(bundle)
         staged.replace(target)
     return report
+
+
+def _manuscript_member(archive: ZipFile) -> str:
+    if "manifest.json" in archive.namelist():
+        manifest, _ = parse_paper_json(archive.read("manifest.json"), "manifest.json")
+        if type(manifest.get("version")) is not int or manifest["version"] != 1:
+            raise ValueError("Unsupported evidence ZIP manifest version.")
+        name = manifest.get("manuscript")
+    else:
+        # v1.2.0 stored the selected manuscript filename in its generated instructions.
+        commands = re.findall(
+            r"^paperfactory check-evidence -p (\S+) --strict --json$",
+            archive.read("README.md").decode("utf-8").replace("\r\n", "\n"),
+            re.MULTILINE,
+        )
+        name = commands[0] if len(commands) == 1 else None
+    if not isinstance(name, str) or not re.fullmatch(
+        r"inputs/paper_content(?:_[0-9]+)?\.json", name
+    ):
+        raise ValueError("Could not identify the manuscript in the evidence ZIP.")
+    return name
+
+
+def verify_evidence_zip(
+    source: Path | BinaryIO, *, max_mib: int = DEFAULT_BUNDLE_LIMIT_MIB
+) -> dict:
+    """Recheck the enclosed inputs in memory and compare the two archived reports."""
+    try:
+        with ZipFile(source) as archive:
+            members = archive.infolist()
+            if len(members) != len(set(archive.namelist())):
+                raise ValueError("The evidence ZIP contains duplicate member names.")
+            if max_mib < 1:
+                raise ValueError("The uncompressed size limit must be at least 1 MiB.")
+            if sum(m.file_size for m in members) > max_mib * 1024 * 1024:
+                raise ValueError(f"Evidence ZIP exceeds {max_mib} MiB of uncompressed data.")
+            manuscript = _manuscript_member(archive)
+            paper, _ = parse_paper_json(archive.read(manuscript), manuscript)
+            read_member = cache(archive.read)
+            artifacts = {
+                name: read_member(f"inputs/{_artifact_member(name)}")
+                for name in claim_artifact_names(paper)
+            }
+            report = review_uploaded_claims(paper, artifacts)
+            stored_json = archive.read("evidence.json")
+            try:
+                saved, _ = parse_json_bytes(stored_json, "evidence.json")
+                json_matches = same_json_value(saved, report)
+            except PaperFileError:
+                json_matches = False
+            html = render_evidence_html(paper.get("title"), report).encode("utf-8")
+            comparisons = {
+                "evidence.json": json_matches,
+                "evidence.html": archive.read("evidence.html") == html,
+            }
+    except KeyError as error:
+        raise ValueError(f"Missing evidence ZIP member: {error}") from None
+    except (BadZipFile, RuntimeError, EOFError, zlib.error, LZMAError) as error:
+        raise ValueError(f"Could not read evidence ZIP: {error}") from None
+    return {"manuscript": manuscript, "reports_match": comparisons, "report": report}
