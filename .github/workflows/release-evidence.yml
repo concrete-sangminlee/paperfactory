@@ -1,0 +1,78 @@
+name: Release evidence downloads
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Reproduce example evidence
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install .
+      - name: Build and recheck the three archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir bundles
+          for example in nile wind seismic; do
+            case "$example" in
+              nile) paper=examples/measured_nile/results/reviewed_paper.json ;;
+              wind) paper=examples/demo_tpu_ml/paper/paper_content.json ;;
+              seismic) paper=examples/demo_seismic_dl/paper/paper_content.json ;;
+            esac
+            paperfactory check-evidence -p "$paper" --strict --json \
+              --bundle "bundles/$example.zip" > "$RUNNER_TEMP/$example.json"
+            folder="$RUNNER_TEMP/check-$example"
+            unzip -q "bundles/$example.zip" -d "$folder"
+            paperfactory check-evidence -p "$folder/inputs/paper_content.json" --strict --json \
+              > "$folder/rechecked.json"
+            cmp "$folder/evidence.json" "$RUNNER_TEMP/$example.json"
+            cmp "$folder/evidence.json" "$folder/rechecked.json"
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: evidence-downloads
+          path: bundles/*.zip
+          if-no-files-found: error
+
+  publish:
+    name: Attach evidence to the tagged release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: evidence-downloads
+          path: bundles
+      - name: Publish the verified archives
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/assets"
+          for file in bundles/*.zip; do
+            name=${file##*/}
+            if grep -Fxq "$name" "$RUNNER_TEMP/assets"; then
+              gh release download "$RELEASE_TAG" --pattern "$name" --dir "$RUNNER_TEMP/existing"
+              cmp "$file" "$RUNNER_TEMP/existing/$name"
+            else
+              gh release upload "$RELEASE_TAG" "$file"
+            fi
+          done
