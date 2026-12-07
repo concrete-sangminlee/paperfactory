@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+### Manuscript evidence and reproducibility
+
+- Trace registered claims to manuscript passages, JSON result values and external source locations. The CLI and web UI show differences and retain the reviewer, decision and reasoning for source assessments. Changing the passage or citation reopens the assessment.
+- Export a standalone HTML report or an evidence ZIP containing the current manuscript, result files and the command to recheck it offline.
+- Reproduce two forecasts from 100 measured annual Nile flows. The example includes all 20 held-out observations, both forecasts and their errors. The two synthetic engineering manuscripts also include the result files behind their selected highlights.
+- Inspect the source and audit date for quality rules across 15 journal profiles. Online reference checks distinguish Crossref availability from a bibliographic mismatch. Cover letters include declarations supplied by the author.
+
 ### Changed (quality gates)
 - **One severity model** for `check_paper`, `submission_checklist` and `review_paper` (documented in `utils/quality_checker.py` and CLAUDE.md Step 5). A failed *critical* check makes `passed` False, the checklist never `ready` (each failure appears as a required item; `ready` also requires `check_paper` to pass) and the reviewer never returns "Accept"/"Minor revision" (critical failures are major comments, warnings minor). Checklist items now carry `check` (the mirrored check name) and are `required` exactly when that check is critical; the result adds `quality` (passed, score, critical failures). `check_paper` adds `critical_failures`; every check reports its score `penalty`.
 - **Score**: `100 − Σ weight × (0.5 + 0.5 × shortfall)` over failed checks with fixed weights (critical 20, warning 5, info 1) and partial credit by distance from the limit, banded so FAIL ≤ 59 < 60 ≤ PASS. Previously a FAIL with a body at 2.6 % of the minimum scored 88-90 and the cost of a warning depended on how many checks a journal had.

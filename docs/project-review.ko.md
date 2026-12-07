@@ -18,7 +18,7 @@
 | 2 | 같은 이름과 바이트 수를 가진 새 그림을 올리면 이전 그림이 Word에 들어갈 수 있었다. | 빨간 그림을 같은 크기의 파란 그림으로 교체하고, 생성된 DOCX 안에서 두 번째 이미지의 바이트를 확인한다. |
 | 3 | 기존 wheel에는 저널 JSON이 0개였다. 개발용 설치에서는 저장소의 파일을 읽어 문제가 드러나지 않았다. | 소스 배포본으로 만든 wheel을 별도 가상환경에 설치하고 저장소 밖에서 15개 저널을 조회한다. CI 빌드에도 이 검사를 추가한다. |
 
-기존 자동화에서 오프라인 초안의 검사 통과 여부를 읽을 때는 `checks_passed`를 사용한다. 투고 준비 여부에는 `ready`를 사용한다. 오프라인 `finalize`는 초안 출력에 성공하면 종료 코드 0을 반환한다. 투고용 자동화는 `finalize --online` 또는 `checklist --online --strict`를 사용한다. [CLI 사용법](../README.md#command-line-interface)
+기존 자동화에서 오프라인 초안의 검사 통과 여부를 읽을 때는 `checks_passed`를 사용한다. 투고 준비 여부에는 `ready`를 사용한다. 오프라인 `finalize`는 초안 출력에 성공하면 종료 코드 0을 반환한다. 투고용 자동화는 `finalize --online` 또는 `checklist --online --strict`를 사용한다. [CLI 사용법](guide.md#command-line-interface)
 
 ## 실행 결과
 

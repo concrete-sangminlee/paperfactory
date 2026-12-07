@@ -1,0 +1,22 @@
+name: Bug report
+description: Report an unexpected manuscript check, export or application result.
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the CLI command or web UI steps and a small example you can share.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+      description: Include the error message or the relevant part of the report.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: PaperFactory version, Python version and operating system
+      placeholder: "Use paperfactory --version and python --version."

@@ -82,9 +82,16 @@ def test_failure_to_bundle_preserves_previous_output(name, tmp_path, capsys):
     directory = tmp_path / "paper"
     directory.mkdir()
     (tmp_path / "outside.json").write_text("{}")
-    (directory / "linked.json").symlink_to(tmp_path / "outside.json")
-    (directory / "CON").mkdir()
-    (directory / "CON" / "result.json").write_text("{}")
+    if name == "linked.json":
+        try:
+            (directory / name).symlink_to(tmp_path / "outside.json")
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                pytest.skip("Creating symlinks requires Windows Developer Mode or a privilege")
+            raise
+    if name == "CON/result.json" and sys.platform != "win32":
+        (directory / "CON").mkdir()
+        (directory / name).write_text("{}")
     (directory / "A.json").write_text("{}")
     (directory / "a.json").write_text("{}")
     links = [{"artifact": path, "pointer": "/x", "value": 1} for path in (name, "a.json")]
