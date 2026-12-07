@@ -51,6 +51,12 @@ CI fails on any lint error or unformatted file.
 | LaTeX | Compile exports for the bundled journals with TeX Live |
 | Build | Build the sdist, wheel and Docker image, then run the installed CLI outside the checkout |
 
+When a GitHub release is published for a version tag, the release workflow builds the
+Nile, wind and seismic evidence ZIPs from that tag. It extracts each archive and compares
+the rechecked JSON report with the original before attaching the files. To retry for an
+existing release, run `gh workflow run release-evidence.yml --ref TAG`. A retry checks any
+existing asset against the newly built bytes before uploading missing files.
+
 ## Adding a Journal
 
 1. Copy an existing file in `guidelines/` (e.g. `jweia.json`) to `guidelines/<key>.json`.
