@@ -140,6 +140,7 @@ def reproduce(out):
         value = scores[model]["mae"]
         claims.append(
             {
+                "claim_id": f"nile-mae-{model}",
                 "text": f"The {label} had a mean absolute error of {value:.2f} km³.",
                 "passage": "/sections/1/content",
                 "evidence": [
@@ -149,6 +150,7 @@ def reproduce(out):
         )
     claims.append(
         {
+            "claim_id": "nile-period-means",
             "text": "The dataset documentation reports an apparent change near 1898. "
             f"Mean annual volume in this series was {period_means['1871-1897']:.2f} km³ "
             f"in 1871–1897 and {period_means['1898-1970']:.2f} km³ in 1898–1970.",
@@ -178,6 +180,7 @@ def reproduce(out):
     )
     claims.append(
         {
+            "claim_id": "nile-closer-years",
             "text": annual_comparison,
             "passage": "/sections/1/content",
             "evidence": [

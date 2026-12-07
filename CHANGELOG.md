@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-07
+
+- Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
+- Compare edited wording and source assessments alongside the earlier and revised claim numbers. The Nile example includes four persistent IDs. Existing evidence ZIPs continue to verify offline.
+
 ## [1.6.0] - 2026-12-07
 
 - Track claim additions, removals, moves and edits across evidence ZIPs. The CLI and web app match registered claim text and show both claim numbers with the fields edited in that claim.

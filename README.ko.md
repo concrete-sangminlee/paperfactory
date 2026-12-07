@@ -10,9 +10,9 @@ PaperFactory는 토목·구조공학 연구자가 원고를 저널 형식에 맞
 | [풍공학 원고 PDF](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_jweia.pdf) | 합성 풍압 시계열 앞부분으로 남은 구간의 최대 흡입압을 예측하는 JWEIA 형식의 원고입니다. |
 | [지진공학 원고 PDF](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_eng_structures.pdf) | 철근콘크리트 골조 시뮬레이션 4,000건에서 손상 등급을 분류하는 Engineering Structures 형식의 원고입니다. |
 
-릴리스에서 예제 ZIP을 받아 압축을 풀고 `evidence.html`을 열면 주장별 근거를 볼 수 있습니다. 설치 후에는 `paperfactory verify-bundle nile.zip --strict` 한 줄로 ZIP 안의 원고와 결과를 다시 검사하고, 저장된 JSON·HTML 보고서가 일치하는지 확인할 수 있습니다. 웹에서는 **Quality Check → Recheck an evidence ZIP**에 파일을 올리면 달라진 주장·근거 번호와 저장값·재계산값을 나란히 볼 수 있습니다. [검토 ZIP 다운로드](https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.6.0)
+릴리스에서 예제 ZIP을 받아 압축을 풀고 `evidence.html`을 열면 주장별 근거를 볼 수 있습니다. 설치 후에는 `paperfactory verify-bundle nile.zip --strict` 한 줄로 ZIP 안의 원고와 결과를 다시 검사하고, 저장된 JSON·HTML 보고서가 일치하는지 확인할 수 있습니다. 웹에서는 **Quality Check → Recheck an evidence ZIP**에 파일을 올리면 달라진 주장·근거 번호와 저장값·재계산값을 나란히 볼 수 있습니다. [검토 ZIP 다운로드](https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.7.0)
 
-원고를 고친 뒤 `paperfactory compare-bundles before.zip after.zip --claims-only`을 실행하면 추가·삭제·이동·수정된 주장과 달라진 근거를 볼 수 있습니다. 웹에서는 **Quality Check**에 수정본 ZIP을 올린 뒤 **Compare with an earlier evidence ZIP**에 이전 ZIP을 올리세요. 주장 순서가 달라져도 같은 문구를 연결해 이전 번호와 현재 번호를 함께 표시합니다. 문구를 다시 쓴 주장은 삭제와 추가로 표시됩니다. [비교 방법](docs/guide.md#compare-two-evidence-revisions)
+수정 전에 `paperfactory assign-claim-ids -p paper.json > tracked_paper.json`으로 주장에 ID를 붙이세요. 이 사본에서 수정 전후의 근거 ZIP을 만들면 문구와 순서를 함께 바꿔도 같은 주장의 변경 내역을 볼 수 있습니다. `paperfactory compare-bundles before.zip after.zip --claims-only`로 비교하거나, 웹의 **Quality Check**에 수정본 ZIP과 이전 ZIP을 차례로 올리세요. [비교 방법](docs/guide.md#compare-two-evidence-revisions)
 
 ## 내 컴퓨터에서 검증하기
 

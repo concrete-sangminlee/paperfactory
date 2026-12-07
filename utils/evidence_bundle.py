@@ -17,6 +17,7 @@ from utils.claim_evidence import (
     read_claim_artifact,
     review_uploaded_claims,
 )
+from utils.claim_ids import read_claim_ids
 from utils.claim_revisions import compare_claims
 from utils.evidence_diff import DEFAULT_MAX_DIFFERENCES, compare_reports, compare_saved_report
 from utils.evidence_html import render_evidence_html
@@ -169,12 +170,22 @@ def verify_evidence_zip(
         raise ValueError(f"Missing evidence ZIP member: {error}") from None
     except (BadZipFile, RuntimeError, EOFError, zlib.error, LZMAError) as error:
         raise ValueError(f"Could not read evidence ZIP: {error}") from None
-    return {
+    result = {
         "manuscript": manuscript,
         "reports_match": comparisons,
         "json_diff": diff,
         "report": report,
     }
+    # IDs belong to the manuscript. Archived JSON/HTML findings from older writers
+    # must still verify exactly, even if the manuscript already included claim_id.
+    raw_claims = paper.get("claims")
+    if isinstance(raw_claims, list):
+        ids, warnings = read_claim_ids(raw_claims)
+        if any(ids):
+            result["claim_ids"] = ids
+        if warnings:
+            result["claim_id_warnings"] = warnings
+    return result
 
 
 def compare_verified_bundles(
@@ -194,8 +205,14 @@ def compare_verified_bundles(
             "complete_links": report["complete_links"],
             "reports_match": result["reports_match"],
         }
+        if "claim_id_warnings" in result:
+            comparison[side]["claim_id_warnings"] = result["claim_id_warnings"]
     comparison["claim_diff"] = compare_claims(
-        before["report"]["claims"], after["report"]["claims"], max_differences
+        before["report"]["claims"],
+        after["report"]["claims"],
+        max_differences,
+        before_ids=before.get("claim_ids"),
+        after_ids=after.get("claim_ids"),
     )
     comparison["report_diff"] = compare_reports(
         before["report"], after["report"], max_differences if include_report_fields else 0

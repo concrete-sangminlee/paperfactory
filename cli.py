@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.6.0"
+__version__ = "1.7.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -538,6 +538,8 @@ def cmd_verify_bundle(args) -> int:
     else:
         for name, matches in result["reports_match"].items():
             print(f"{name}: {'matches' if matches else 'differs from the recomputed report'}")
+        for warning in result.get("claim_id_warnings", []):
+            print(f"Claim ID warning: {warning}")
         diff = result["json_diff"]
         if "error" in diff:
             print(diff["error"])
@@ -586,6 +588,8 @@ def cmd_compare_bundles(args) -> int:
             print(f"{side.capitalize()} ZIP: {summary['claim_count']} registered claims")
             for name, matches in summary["reports_match"].items():
                 print(f"  {name}: {'matches' if matches else 'differs from the recomputed report'}")
+            for warning in summary.get("claim_id_warnings", []):
+                print(f"  Claim ID warning: {warning}")
         _print_claim_changes(result["claim_diff"])
         if args.claims_only:
             print(f"Report fields changed by position: {diff['total']}")
@@ -598,7 +602,8 @@ def cmd_compare_bundles(args) -> int:
                 row = difference_row(change, sides=("before", "after"))
                 print(f"  {row['Location']}  {row['Before']} → {row['After']}")
     intact = all(all(item["reports_match"].values()) for item in verified)
-    return EXIT_ERROR if not intact or (args.fail_on_change and diff["total"]) else EXIT_OK
+    changed = diff["total"] or result["claim_diff"]["total"]
+    return EXIT_ERROR if not intact or (args.fail_on_change and changed) else EXIT_OK
 
 
 def _print_claim_changes(claims):
@@ -610,9 +615,10 @@ def _print_claim_changes(claims):
     )
     for change in claims["changes"]:
         row = claim_change_row(change)
+        identity = f" · ID {change['claim_id']}" if "claim_id" in change else ""
         print(
             f"  {row['Change']} · Claim {row['Earlier claim']} → {row['Revised claim']}"
-            f" · {' '.join(row['Claim text'].split())}"
+            f"{identity} · {' '.join(row['Claim text'].split())}"
         )
         for field in claim_field_rows(change):
             evidence = f"Evidence {field['Evidence']} · " if field["Evidence"] else ""
@@ -647,6 +653,19 @@ def _evidence_location(link):
             location += f" · {assessment}"
         return location
     return f"{link.get('artifact', '')}#{link.get('pointer', '')} = {link.get('value')}"
+
+
+def cmd_assign_claim_ids(args) -> int:
+    """Emit a manuscript with persistent IDs for its registered claims."""
+    from utils.claim_ids import assign_claim_ids
+
+    paper, _ = _paper_and_pipeline(args)
+    try:
+        tracked = assign_claim_ids(paper)
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    _print_json(tracked)
+    return EXIT_OK
 
 
 def cmd_record_source_review(args) -> int:
@@ -1573,6 +1592,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help="Exit 1 for missing claims, broken evidence or a reviewer-requested revision",
+    )
+    add(
+        "assign-claim-ids",
+        cmd_assign_claim_ids,
+        "Write a manuscript with persistent claim IDs to stdout",
+        paper=True,
     )
     p = add(
         "record-source-review",

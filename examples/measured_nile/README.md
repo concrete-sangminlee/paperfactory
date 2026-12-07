@@ -34,6 +34,8 @@ Compare the two rows of the regenerated CSV with the four values above using an 
 
 The paper JSON records the manuscript passage and the evidence links for each claim. In `results.json`, array position zero corresponds to 1951 in the test series. [Manuscript and registered claims](results/paper_content.json)
 
+Both manuscript versions use the same four claim IDs. For example, keep `nile-period-means` with the third claim when revising its wording or position. Comparing the evidence ZIPs then shows the earlier and revised text together with the status of its two external source assessments. [Revision comparison](../../docs/guide.md#compare-two-evidence-revisions)
+
 | Manuscript claim | Where to check it |
 | --- | --- |
 | Training-mean MAE of 10.80 km³ | Open `results.json` at `/scores/training_mean/mae`. Recalculate from `observations` and `forecasts.training_mean` by averaging the 20 absolute differences. |
