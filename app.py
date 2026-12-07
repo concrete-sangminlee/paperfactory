@@ -36,7 +36,11 @@ from utils.claim_evidence import (  # noqa: E402
     source_review_note,
 )
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
-from utils.evidence_bundle import build_evidence_zip, verify_evidence_zip  # noqa: E402
+from utils.evidence_bundle import (  # noqa: E402
+    build_evidence_zip,
+    compare_verified_bundles,
+    verify_evidence_zip,
+)
 from utils.evidence_diff import difference_row  # noqa: E402
 from utils.evidence_html import (  # noqa: E402
     STATUS_LABELS,
@@ -143,6 +147,42 @@ def figure_inputs() -> list:
     return figures
 
 
+def _show_archive_status(label, result):
+    stale = [name for name, matches in result["reports_match"].items() if not matches]
+    if stale:
+        st.warning(
+            f"{label} ZIP: saved reports differ from the recomputed results: {', '.join(stale)}"
+        )
+    else:
+        st.success(f"{label} ZIP: the saved JSON and HTML reports match the recomputed results.")
+
+
+def _show_revision_comparison(after):
+    earlier = st.file_uploader(
+        "Compare with an earlier evidence ZIP",
+        type=["zip"],
+        key="earlier_evidence_zip",
+        help="Upload the revised ZIP above. Claims and evidence are compared by position.",
+    )
+    if earlier is None:
+        return
+    try:
+        before = verify_evidence_zip(earlier, max_differences=0)
+    except (OSError, ValueError) as error:
+        st.error(f"Earlier ZIP: {error}")
+        return
+    _show_archive_status("Earlier", before)
+    diff = compare_verified_bundles(before, after)["report_diff"]
+    if not diff["total"]:
+        st.info("The two revisions have identical recomputed claim reports.")
+        return
+    st.caption(f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After")
+    st.dataframe(
+        [difference_row(change, sides=("before", "after")) for change in diff["changes"]],
+        hide_index=True,
+    )
+
+
 def show_claim_evidence(paper):
     st.subheader("Claim evidence")
     archive = st.file_uploader("Recheck an evidence ZIP", type=["zip"], key="verify_evidence_zip")
@@ -150,21 +190,16 @@ def show_claim_evidence(paper):
         try:
             result = verify_evidence_zip(archive)
         except (ValueError, OSError) as error:
-            st.error(str(error))
+            st.error(f"Current ZIP: {error}")
             return
-        differences = [name for name, matches in result["reports_match"].items() if not matches]
-        if differences:
-            st.warning(
-                "Saved reports differ from the recomputed results: " + ", ".join(differences)
-            )
-        else:
-            st.success("The saved JSON and HTML reports match the recomputed results.")
+        _show_archive_status("Current", result)
         diff = result["json_diff"]
         if "error" in diff:
             st.text(diff["error"])
         elif diff["total"]:
             st.caption(f"JSON differences ({len(diff['changes'])} of {diff['total']})")
             st.dataframe([difference_row(change) for change in diff["changes"]], hide_index=True)
+        _show_revision_comparison(result)
         _show_claim_results(result["report"])
         return
     example = st.checkbox("Use the Nile flow example", key="evidence_example")

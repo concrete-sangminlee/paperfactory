@@ -638,6 +638,29 @@ the comparisons and the recomputed claims. Both readers accept up to 128 MiB of 
 content by default. For a larger archive, the CLI accepts `--max-mib N`. The web app also
 applies its configured upload size limit.
 
+### Compare two evidence revisions
+
+Save an evidence ZIP for each version of the manuscript, then pass the earlier one first.
+
+```bash
+paperfactory compare-bundles before.zip after.zip
+paperfactory compare-bundles before.zip after.zip --json --max-differences 10
+```
+
+Both archives are rechecked offline. The comparison covers the recomputed claim reports,
+including recorded numbers, observed mismatches and source assessments. Claims and evidence
+entries are paired by position, so inserting or reordering entries can change later rows.
+In **Quality Check**, upload the revised ZIP under **Recheck an evidence ZIP**, then upload the
+original under **Compare with an earlier evidence ZIP**.
+
+In JSON output, `before.reports_match` and `after.reports_match` give each archive's JSON
+and HTML checks. `report_diff.total` counts all revision differences. Each retained change
+has a `path` and the `before` and `after` values that exist. A new or removed subtree counts
+once. By default, two readable archives with matching saved reports return exit code 0 even
+when the revisions differ. Add `--fail-on-change` to return 1 for any revision difference,
+including when `--max-differences 0` requests just the count. An unreadable input or a stale
+saved report in either archive returns 1. The `--max-mib` limit applies to each ZIP.
+
 After reading an external source, use **Record a source review** in the web UI and download
 the reviewed manuscript. Each assessment records the reviewer's name, UTC date, decision
 and reason on that evidence entry. The CLI can also write a reviewed copy. For example,

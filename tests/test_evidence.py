@@ -85,6 +85,10 @@ def test_evidence_bundle_rechecks_from_extracted_files(
         assert checked["report"] == json.loads(report)
         assert cli.main([*args, "--strict"]) == exit_code
         capsys.readouterr()
+    assert (
+        cli.main(["compare-bundles", str(legacy), str(target), "--fail-on-change", "--json"]) == 0
+    )
+    assert json.loads(capsys.readouterr().out)["report_diff"] == {"total": 0, "changes": []}
     monkeypatch.chdir(tmp_path / "reader")
     assert cli.main(shlex.split(command)[1:]) == exit_code
     assert capsys.readouterr().out == report
@@ -144,6 +148,69 @@ def test_verify_bundle_reports_differences(changed, json_matches, html_matches, 
             "Claim 1 · Evidence 1 · /claims/0/evidence/0/observed_value  (absent) → 42"
             in capsys.readouterr().out
         )
+
+
+def test_compare_revisions_uses_recomputed_claims(tmp_path, capsys):
+    before, after = tmp_path / "before.zip", tmp_path / "after.zip"
+    for archive, manuscript in ((before, "paper_content.json"), (after, "reviewed_paper.json")):
+        source = EXAMPLE / "results" / manuscript
+        assert cli.main(["check-evidence", "-p", str(source), "--bundle", str(archive)]) == 0
+    capsys.readouterr()
+    args = ["compare-bundles", str(before), str(after)]
+    assert cli.main([*args, "--json"]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert (
+        result["before"]
+        == result["after"]
+        == {
+            "manuscript": "inputs/paper_content.json",
+            "claim_count": 4,
+            "complete_links": True,
+            "reports_match": {"evidence.json": True, "evidence.html": True},
+        }
+    )
+    diff = result["report_diff"]
+    assert diff["total"] == len(diff["changes"]) == 8
+    assert {"path": "/review/0", "before": 3} in diff["changes"]
+    assert cli.main(args) == 0
+    assert (
+        'Claim 3 · Evidence 4 · /claims/2/evidence/3/status  "source_review" → "source_supported"'
+        in capsys.readouterr().out
+    )
+    assert cli.main([*args, "--fail-on-change", "--max-differences", "0", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["report_diff"] == {"total": 8, "changes": []}
+    assert cli.main([*args, "--max-differences", "-1"]) == 1
+    assert "zero or greater" in capsys.readouterr().err
+    assert cli.main(["compare-bundles", str(after), str(before), "--json"]) == 0
+    reverse = json.loads(capsys.readouterr().out)["report_diff"]
+    assert reverse["total"] == diff["total"]
+    assert {"path": "/review/0", "after": 3} in reverse["changes"]
+
+
+@pytest.mark.parametrize("side", ["before", "after"])
+def test_compare_revisions_identifies_stale_or_invalid_side(side, tmp_path, capsys):
+    original, changed = tmp_path / "original.zip", tmp_path / "changed.zip"
+    source = EXAMPLE / "results" / "paper_content.json"
+    assert cli.main(["check-evidence", "-p", str(source), "--bundle", str(original)]) == 0
+    capsys.readouterr()
+    with ZipFile(original) as src, ZipFile(changed, "w") as dst:
+        for name in src.namelist():
+            dst.writestr(name, b"unreadable report" if name == "evidence.json" else src.read(name))
+    paths = (changed, original) if side == "before" else (original, changed)
+    args = ["compare-bundles", *map(str, paths)]
+    assert cli.main([*args, "--json"]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["report_diff"] == {"total": 0, "changes": []}
+    assert result[side]["reports_match"] == {"evidence.json": False, "evidence.html": True}
+    with ZipFile(changed, "a") as dst:
+        dst.writestr("extra.txt", b" " * 1024**2)
+    assert cli.main([*args, "--max-mib", "1"]) == 1
+    message = capsys.readouterr().err
+    assert f"{side.capitalize()} ZIP" in message and "exceeds 1 MiB" in message
+    changed.write_bytes(b"invalid ZIP")
+    assert cli.main(args) == 1
+    message = capsys.readouterr().err
+    assert f"{side.capitalize()} ZIP" in message and str(changed) in message
 
 
 def test_json_diff_preserves_types_paths_and_missing_sides():
