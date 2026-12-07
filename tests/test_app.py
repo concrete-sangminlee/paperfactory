@@ -233,6 +233,25 @@ def test_compare_uploaded_revisions_replaces_and_clears_earlier_zip(at, tmp_path
     assert any(m.label == "Matched" and m.value == "3" for m in at.metric)
 
 
+def test_web_assigns_claim_ids_once_and_preserves_them_on_rerun(at):
+    paper = {
+        "abstract": "A. B.",
+        "claims": [
+            {"text": "A.", "passage": "/abstract", "claim_id": "first"},
+            {"text": "B.", "passage": "/abstract"},
+        ],
+    }
+    _by_key(at.text_area, "qc_text").input(json.dumps(paper)).run()
+    next(b for b in at.button if b.label == "Assign missing claim IDs").click().run()
+    ids = [c["claim_id"] for c in at.session_state["_review_draft"]["claims"]]
+    assert ids[0] == "first" and ids[1] and ids[1] != ids[0]
+    at.run()
+    assert [c["claim_id"] for c in at.session_state["_review_draft"]["claims"]] == ids
+    assert any(b.label == "Download manuscript with claim IDs" for b in at.get("download_button"))
+    assert not any(b.label == "Assign missing claim IDs" for b in at.button)
+    assert not at.exception
+
+
 def test_source_review_can_be_saved_and_reopened_in_web(at):
     _by_key(at.checkbox, "evidence_example").check().run()
     _by_key(at.checkbox, "nile_reviews").uncheck().run()

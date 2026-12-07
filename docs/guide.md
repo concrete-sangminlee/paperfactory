@@ -653,9 +653,34 @@ fields, including recorded numbers, observed mismatches and source assessments. 
 if Nile claim 3 moves to position 1 and receives its two source reviews, one row reads
 **Moved and edited · Claim 3 → 1**. Its seven edited fields refer to that same claim.
 
-Matching uses exact registered claim text. When text repeats, the manuscript passage pointer
-distinguishes entries. Repetitions at the same passage are paired in registration order.
-Rewording appears as a removal and an addition. Insertions and removals leave the remaining
+To track rewrites, assign IDs once before editing. Save the tracked manuscript beside the
+original result files, then make both ZIPs from that manuscript and its revised copy.
+
+```bash
+paperfactory assign-claim-ids -p paper.json > tracked_paper.json
+paperfactory check-evidence -p tracked_paper.json --bundle before.zip
+# Edit tracked_paper.json, keeping each existing claim_id with its claim.
+paperfactory check-evidence -p tracked_paper.json --bundle after.zip
+paperfactory compare-bundles before.zip after.zip --claims-only
+```
+
+You can also assign IDs under **Quality Check → Track rewritten claims**. Download the
+manuscript with its IDs and the baseline evidence ZIP in that session before editing.
+Authors can supply unique printable strings such as `"claim_id": "nile-period-means"`.
+Running the command on a tracked copy fills in missing IDs for new claims and preserves
+existing IDs. For a newly added claim, leave its ID empty by omitting the field or using
+JSON null. Generating IDs independently on two copies creates different identities.
+
+A shared ID connects earlier and revised wording, even after a move. The aligned field
+`/text` shows the full edit. In the web app, expand **Read revised wording** to read both
+versions in full. Source assessments still depend on their original passage and
+claim wording, so a rewrite can reopen them. Conflicting IDs identify separate claims.
+Invalid or duplicate IDs are reported with the affected claim numbers and ignored for matching.
+
+For manuscripts without IDs, matching uses exact text. Repeated text is distinguished by
+its passage pointer and untagged repetitions at the same passage are paired in order.
+An unambiguous exact-text match also connects a tagged claim to an untagged one. A rewrite
+without a shared ID appears as a removal and an addition. Insertions and removals leave the remaining
 claims in their relative order. A reorder reports a minimum set of moves. For a swap,
 either claim could explain the move and the tool consistently picks one. Evidence entries
 within a claim are compared in their registered order.
@@ -669,7 +694,8 @@ Choose **Download comparison JSON** for the full values of the listed fields.
 In JSON output, `before.reports_match` and `after.reports_match` give each archive's JSON
 and HTML checks. `claim_diff` includes exact counts by kind, the total number of changed
 claims and a list of changes. Each row has one-based `before_claim` and `after_claim`
-numbers, with null for an absent side. Edited rows include a `field_diff` whose JSON
+numbers, with null for an absent side. Rows include `claim_id` when available. Each
+archive's `claim_id_warnings` field, when present, explains ignored IDs. Edited rows include a `field_diff` whose JSON
 Pointers are relative to the matched claim. `--max-differences N` limits the displayed
 claims, the total aligned field rows across them and the positional field rows separately.
 Each listed edit retains its full field count.
@@ -678,7 +704,8 @@ Each listed edit retains its full field count.
 has a `path` and the `before` and `after` values that exist. A new or removed subtree counts
 once. `--claims-only` omits the positional field rows and keeps their count. By default,
 two readable archives with matching saved reports return exit code 0 even
-when the revisions differ. Add `--fail-on-change` to return 1 for any revision difference,
+when the revisions differ. Add `--fail-on-change` to return 1 for any positional report
+difference or changed claim identity,
 including when `--max-differences 0` requests just the count. An unreadable input or a stale
 saved report in either archive returns 1. The `--max-mib` limit applies to each ZIP.
 

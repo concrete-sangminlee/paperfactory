@@ -45,6 +45,7 @@
   "data_availability": "The public-domain Nile series is distributed with statsmodels v0.14.5. This example includes the source observations in nile.csv and both forecasts and their absolute errors by year in results/annual_forecasts.csv.",
   "claims": [
     {
+      "claim_id": "nile-mae-training_mean",
       "text": "The training mean had a mean absolute error of 10.80 km\u00b3.",
       "passage": "/sections/1/content",
       "evidence": [
@@ -56,6 +57,7 @@
       ]
     },
     {
+      "claim_id": "nile-mae-persistence",
       "text": "The persistence forecast had a mean absolute error of 13.00 km\u00b3.",
       "passage": "/sections/1/content",
       "evidence": [
@@ -67,6 +69,7 @@
       ]
     },
     {
+      "claim_id": "nile-period-means",
       "text": "The dataset documentation reports an apparent change near 1898. Mean annual volume in this series was 109.77 km\u00b3 in 1871\u20131897 and 85.34 km\u00b3 in 1898\u20131970.",
       "passage": "/sections/2/content",
       "evidence": [
@@ -93,6 +96,7 @@
       ]
     },
     {
+      "claim_id": "nile-closer-years",
       "text": "Of the 20 evaluation years, the training mean was closer in 12, persistence was closer in 8, and 0 ended in a tie.",
       "passage": "/sections/1/content",
       "evidence": [

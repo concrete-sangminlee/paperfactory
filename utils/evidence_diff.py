@@ -52,14 +52,16 @@ def compare_saved_report(raw: bytes, report: dict, limit: int) -> dict:
     return compare_reports(saved, report, limit, sides=("saved", "recomputed"))
 
 
-def _display_value(change, side):
+def _display_value(change, side, full_values):
     if side not in change:
         return "(absent)"
     value = json.dumps(change[side], ensure_ascii=False)
-    return value if len(value) <= 180 else value[:179] + "…"
+    return value if full_values or len(value) <= 180 else value[:179] + "…"
 
 
-def difference_row(change: dict, *, sides=("saved", "recomputed")) -> dict[str, str]:
+def difference_row(
+    change: dict, *, sides=("saved", "recomputed"), full_values=False
+) -> dict[str, str]:
     """Format a report pointer and its two values for the CLI and web table."""
     path = change["path"]
     location = json.dumps(path, ensure_ascii=False)[1:-1] if path else "(report root)"
@@ -71,5 +73,5 @@ def difference_row(change: dict, *, sides=("saved", "recomputed")) -> dict[str, 
         location = f"{label} · {location}"
     return {
         "Location": location,
-        **{side.capitalize(): _display_value(change, side) for side in sides},
+        **{side.capitalize(): _display_value(change, side, full_values) for side in sides},
     }

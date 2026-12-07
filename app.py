@@ -35,6 +35,7 @@ from utils.claim_evidence import (  # noqa: E402
     review_uploaded_claims,
     source_review_note,
 )
+from utils.claim_ids import assign_claim_ids, read_claim_ids  # noqa: E402
 from utils.claim_revisions import claim_change_row, claim_field_rows  # noqa: E402
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
 from utils.evidence_bundle import (  # noqa: E402
@@ -149,6 +150,8 @@ def figure_inputs() -> list:
 
 
 def _show_archive_status(label, result):
+    for warning in result.get("claim_id_warnings", []):
+        st.warning(f"{label} ZIP: {warning}")
     stale = [name for name, matches in result["reports_match"].items() if not matches]
     if stale:
         st.warning(
@@ -163,8 +166,8 @@ def _show_revision_comparison(after):
         "Compare with an earlier evidence ZIP",
         type=["zip"],
         key="earlier_evidence_zip",
-        help="Upload the revised ZIP above. Matching uses the exact claim text. "
-        "Reworded claims appear as a removal and an addition.",
+        help="Keep the same claim ID to track rewritten text. Claims without a shared ID "
+        "can be matched by exact wording.",
     )
     if earlier is None:
         return
@@ -176,7 +179,7 @@ def _show_revision_comparison(after):
     _show_archive_status("Earlier", before)
     comparison = compare_verified_bundles(before, after)
     diff = comparison["report_diff"]
-    if not diff["total"]:
+    if not diff["total"] and not comparison["claim_diff"]["total"]:
         st.info("The two revisions have identical recomputed claim reports.")
     else:
         _show_claim_changes(comparison)
@@ -197,8 +200,9 @@ def _show_claim_changes(comparison):
         f" · {claims['counts']['unchanged']} unchanged"
     )
     if claims["changes"]:
+        show_id = any("claim_id" in change for change in claims["changes"])
         st.dataframe(
-            [claim_change_row(change) for change in claims["changes"]],
+            [claim_change_row(change, show_id=show_id) for change in claims["changes"]],
             column_config={"Claim text": st.column_config.TextColumn(width="large")},
             hide_index=True,
         )
@@ -207,14 +211,24 @@ def _show_claim_changes(comparison):
         if fields:
             st.caption(f"Changed fields in the listed claims ({len(fields)} of {field_total})")
             st.dataframe(fields, hide_index=True)
+        for change in claims["changes"]:
+            for field in change.get("field_diff", {}).get("changes", []):
+                if field["path"] == "/text":
+                    old, new = change["before_claim"], change["after_claim"]
+                    with st.expander(f"Read revised wording · Claim {old} → {new}"):
+                        st.caption(f"Earlier claim {old}")
+                        st.text(field["before"])
+                        st.caption(f"Revised claim {new}")
+                        st.text(field["after"])
     with st.expander("Position-by-position report differences"):
         st.caption(
             f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After"
         )
-        st.dataframe(
-            [difference_row(change, sides=("before", "after")) for change in diff["changes"]],
-            hide_index=True,
-        )
+        if diff["changes"]:
+            st.dataframe(
+                [difference_row(change, sides=("before", "after")) for change in diff["changes"]],
+                hide_index=True,
+            )
 
 
 def show_claim_evidence(paper):
@@ -255,6 +269,8 @@ def show_claim_evidence(paper):
         st.session_state["_review_document_key"] = document_key
         st.session_state["_review_draft"] = deepcopy(paper)
     paper = st.session_state["_review_draft"]
+    if isinstance(paper.get("claims"), list) and paper["claims"]:
+        paper = _claim_id_editor(paper, document_key)
     artifacts = {}
     for name in claim_artifact_names(paper):
         if example:
@@ -297,6 +313,35 @@ def show_claim_evidence(paper):
         mime="application/zip",
         disabled=bundle is None,
     )
+
+
+def _claim_id_editor(paper, document_key):
+    with st.expander("Track rewritten claims"):
+        st.caption(
+            "Assign IDs before editing. Save the evidence ZIP and download the manuscript "
+            "here, then make revisions in that copy."
+        )
+        ids, warnings = read_claim_ids(paper["claims"])
+        for warning in warnings:
+            st.warning(warning)
+        if warnings:
+            return paper
+        if not all(ids) and st.button("Assign missing claim IDs", key=f"assign_ids_{document_key}"):
+            try:
+                paper = assign_claim_ids(paper)
+            except ValueError as error:
+                st.error(str(error))
+                return paper
+            st.session_state["_review_draft"] = paper
+            st.rerun()
+        if all(ids):
+            st.download_button(
+                "Download manuscript with claim IDs",
+                json.dumps(paper, indent=2, ensure_ascii=False),
+                file_name="tracked_paper.json",
+                mime="application/json",
+            )
+    return paper
 
 
 def _source_review_editor(paper, report, document_key):
