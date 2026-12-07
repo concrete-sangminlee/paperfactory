@@ -17,6 +17,7 @@ from utils.claim_evidence import (
     read_claim_artifact,
     review_uploaded_claims,
 )
+from utils.claim_revisions import compare_claims
 from utils.evidence_diff import DEFAULT_MAX_DIFFERENCES, compare_reports, compare_saved_report
 from utils.evidence_html import render_evidence_html
 from utils.paper_io import parse_paper_json
@@ -176,7 +177,13 @@ def verify_evidence_zip(
     }
 
 
-def compare_verified_bundles(before: dict, after: dict, *, max_differences=DEFAULT_MAX_DIFFERENCES):
+def compare_verified_bundles(
+    before: dict,
+    after: dict,
+    *,
+    max_differences=DEFAULT_MAX_DIFFERENCES,
+    include_report_fields=True,
+):
     """Compare fresh claim findings from two verify_evidence_zip results."""
     comparison = {}
     for side, result in (("before", before), ("after", after)):
@@ -187,5 +194,10 @@ def compare_verified_bundles(before: dict, after: dict, *, max_differences=DEFAU
             "complete_links": report["complete_links"],
             "reports_match": result["reports_match"],
         }
-    comparison["report_diff"] = compare_reports(before["report"], after["report"], max_differences)
+    comparison["claim_diff"] = compare_claims(
+        before["report"]["claims"], after["report"]["claims"], max_differences
+    )
+    comparison["report_diff"] = compare_reports(
+        before["report"], after["report"], max_differences if include_report_fields else 0
+    )
     return comparison

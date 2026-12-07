@@ -207,6 +207,13 @@ def test_compare_uploaded_revisions_replaces_and_clears_earlier_zip(at, tmp_path
         ).run()
     rows = next(item.value for item in at.dataframe if "After" in item.value.columns)
     assert len(rows) == 8
+    summary = next(item.value for item in at.dataframe if "Change" in item.value.columns)
+    assert summary[["Change", "Earlier claim", "Revised claim"]].values.tolist() == [
+        ["Edited", "3", "3"]
+    ]
+    aligned = next(item.value for item in at.dataframe if "Field" in item.value.columns)
+    assert len(aligned) == 7 and "/evidence/2/status" in aligned["Field"].tolist()
+    assert any(b.label == "Download comparison JSON" for b in at.get("download_button"))
     assert {
         "Location": "Claim 3 · Evidence 3 · /claims/2/evidence/2/status",
         "Before": '"source_review"',
@@ -216,8 +223,10 @@ def test_compare_uploaded_revisions_replaces_and_clears_earlier_zip(at, tmp_path
     _by_key(at.file_uploader, key).set_value(("same.zip", same, "application/zip")).run()
     assert any("identical recomputed" in item.value for item in at.info)
     assert not any("After" in item.value.columns for item in at.dataframe)
+    assert not any("Change" in item.value.columns for item in at.dataframe)
     _by_key(at.file_uploader, key).set_value(("bad.zip", b"invalid", "application/zip")).run()
     assert any("Earlier ZIP" in item.value for item in at.error)
+    assert not any(b.label == "Download comparison JSON" for b in at.get("download_button"))
     assert not any("identical recomputed" in item.value for item in at.info)
     _by_key(at.file_uploader, key).set_value(None).run()
     assert not at.error and not at.exception

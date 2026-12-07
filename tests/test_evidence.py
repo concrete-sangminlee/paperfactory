@@ -14,6 +14,7 @@ from lxml import html
 
 import cli
 from utils.claim_evidence import record_source_review, review_claims
+from utils.claim_revisions import compare_claims
 from utils.evidence_diff import compare_saved_report, difference_row
 from utils.guidelines import available_journal_keys
 from utils.quality_checker import check_paper
@@ -170,6 +171,17 @@ def test_compare_revisions_uses_recomputed_claims(tmp_path, capsys):
         }
     )
     diff = result["report_diff"]
+    claims = result["claim_diff"]
+    assert claims["total"] == 1 and claims["counts"]["unchanged"] == 3
+    (edited,) = claims["changes"]
+    assert (edited["kind"], edited["before_claim"], edited["after_claim"]) == ("edited", 3, 3)
+    assert edited["field_diff"]["total"] == 7
+    assert cli.main([*args, "--claims-only", "--max-differences", "1", "--json"]) == 0
+    limited = json.loads(capsys.readouterr().out)
+    assert limited["report_diff"] == {"total": 8, "changes": []}
+    assert limited["claim_diff"]["changes"][0]["field_diff"]["changes"] == [
+        {"path": "/status", "before": "source_review", "after": "source_supported"}
+    ]
     assert diff["total"] == len(diff["changes"]) == 8
     assert {"path": "/review/0", "before": 3} in diff["changes"]
     assert cli.main(args) == 0
@@ -187,6 +199,61 @@ def test_compare_revisions_uses_recomputed_claims(tmp_path, capsys):
     assert {"path": "/review/0", "after": 3} in reverse["changes"]
 
 
+def test_claim_summary_separates_moves_edits_and_shifted_positions():
+    def claim(text, position, value):
+        return {
+            "text": text,
+            "passage": "/abstract",
+            "index": position,
+            "evidence": [{"value": value}],
+        }
+
+    before = [claim(text, i, 1) for i, text in enumerate("ABCD", 1)]
+    after = [
+        claim(text, i, value)
+        for i, (text, value) in enumerate(zip("XCAB", [0, True, 1, 2], strict=True), 1)
+    ]
+    result = compare_claims(before, after, 20)
+    assert result["total"] == 4 and result["counts"]["unchanged"] == 1
+    assert [(r["kind"], r["before_claim"], r["after_claim"]) for r in result["changes"]] == [
+        ("added", None, 1),
+        ("moved_and_edited", 3, 2),
+        ("edited", 2, 4),
+        ("removed", 4, None),
+    ]
+    assert result["changes"][1]["field_diff"]["changes"] == [
+        {"path": "/evidence/0/value", "before": 1, "after": True}
+    ]
+    assert compare_claims(before, after, 0) == {**result, "changes": []}
+    inserted = compare_claims(before, [after[0], *before], 1)
+    assert inserted["total"] == 1 and inserted["counts"]["unchanged"] == 4
+    removed = compare_claims(before, before[1:], 1)
+    assert removed["total"] == 1 and removed["counts"]["unchanged"] == 3
+
+
+def test_matching_repeated_or_rewritten_text_and_field_budget():
+    a = {"text": "Shared", "passage": "/a", "value": None}
+    b = {**a, "passage": "/b"}
+    c = {**a, "text": "Unique"}
+    after = [b, {**a, "value": 1}, {**a, "value": 2}, {**c, "passage": "/c"}]
+    diff = compare_claims([a, a, b, c], after, 2)
+    assert diff["total"] == 4
+    assert [r["kind"] for r in diff["changes"]] == ["moved", "edited"]
+    full = compare_claims([a, a, b, c], after, 10)
+    assert [r["before_claim"] for r in full["changes"]] == [3, 1, 2, 4]
+    assert full["changes"][-1]["field_diff"]["changes"] == [
+        {"path": "/passage", "before": "/a", "after": "/c"}
+    ]
+    # Two changed claims share a global field budget. Each keeps its exact total.
+    edits = compare_claims([a, b], [{**a, "value": False, "extra": None}, {**b, "value": 3}], 2)
+    assert [r["field_diff"]["total"] for r in edits["changes"]] == [2, 1]
+    assert edits["changes"][1]["field_diff"]["changes"] == []
+    rewrite = compare_claims([a], [{**a, "text": "Reworded"}], 2)
+    assert [r["kind"] for r in rewrite["changes"]] == ["added", "removed"]
+    odd = {**c, "text": {"invalid": True}, "passage": ["invalid"]}
+    assert compare_claims([odd], [odd], 0)["total"] == 0
+
+
 @pytest.mark.parametrize("side", ["before", "after"])
 def test_compare_revisions_identifies_stale_or_invalid_side(side, tmp_path, capsys):
     original, changed = tmp_path / "original.zip", tmp_path / "changed.zip"
@@ -202,6 +269,8 @@ def test_compare_revisions_identifies_stale_or_invalid_side(side, tmp_path, caps
     result = json.loads(capsys.readouterr().out)
     assert result["report_diff"] == {"total": 0, "changes": []}
     assert result[side]["reports_match"] == {"evidence.json": False, "evidence.html": True}
+    assert cli.main([*args, "--claims-only", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["claim_diff"]["total"] == 0
     with ZipFile(changed, "a") as dst:
         dst.writestr("extra.txt", b" " * 1024**2)
     assert cli.main([*args, "--max-mib", "1"]) == 1

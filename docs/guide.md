@@ -644,19 +644,40 @@ Save an evidence ZIP for each version of the manuscript, then pass the earlier o
 
 ```bash
 paperfactory compare-bundles before.zip after.zip
-paperfactory compare-bundles before.zip after.zip --json --max-differences 10
+paperfactory compare-bundles before.zip after.zip --claims-only --max-differences 10
 ```
 
-Both archives are rechecked offline. The comparison covers the recomputed claim reports,
-including recorded numbers, observed mismatches and source assessments. Claims and evidence
-entries are paired by position, so inserting or reordering entries can change later rows.
-In **Quality Check**, upload the revised ZIP under **Recheck an evidence ZIP**, then upload the
-original under **Compare with an earlier evidence ZIP**.
+Both archives are rechecked offline. The claim summary lists additions, removals, moves and
+edits with the earlier and revised claim numbers. For matched claims it also lists changed
+fields, including recorded numbers, observed mismatches and source assessments. For example,
+if Nile claim 3 moves to position 1 and receives its two source reviews, one row reads
+**Moved and edited · Claim 3 → 1**. Its seven edited fields refer to that same claim.
+
+Matching uses exact registered claim text. When text repeats, the manuscript passage pointer
+distinguishes entries. Repetitions at the same passage are paired in registration order.
+Rewording appears as a removal and an addition. Insertions and removals leave the remaining
+claims in their relative order. A reorder reports a minimum set of moves. For a swap,
+either claim could explain the move and the tool consistently picks one. Evidence entries
+within a claim are compared in their registered order.
+
+In **Quality Check**, upload the revised ZIP under **Recheck an evidence ZIP**, then upload
+the original under **Compare with an earlier evidence ZIP**. The summary and its field
+table are shown first. Expand **Position-by-position report differences** to inspect every
+kind of change in the underlying reports, including the review queue.
+Choose **Download comparison JSON** for the full values of the listed fields.
 
 In JSON output, `before.reports_match` and `after.reports_match` give each archive's JSON
-and HTML checks. `report_diff.total` counts all revision differences. Each retained change
+and HTML checks. `claim_diff` includes exact counts by kind, the total number of changed
+claims and a list of changes. Each row has one-based `before_claim` and `after_claim`
+numbers, with null for an absent side. Edited rows include a `field_diff` whose JSON
+Pointers are relative to the matched claim. `--max-differences N` limits the displayed
+claims, the total aligned field rows across them and the positional field rows separately.
+Each listed edit retains its full field count.
+
+`report_diff.total` counts all positional field differences. Each retained change
 has a `path` and the `before` and `after` values that exist. A new or removed subtree counts
-once. By default, two readable archives with matching saved reports return exit code 0 even
+once. `--claims-only` omits the positional field rows and keeps their count. By default,
+two readable archives with matching saved reports return exit code 0 even
 when the revisions differ. Add `--fail-on-change` to return 1 for any revision difference,
 including when `--max-differences 0` requests just the count. An unreadable input or a stale
 saved report in either archive returns 1. The `--max-mib` limit applies to each ZIP.
