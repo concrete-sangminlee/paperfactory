@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -570,7 +570,11 @@ def cmd_compare_bundles(args) -> int:
         except (OSError, ValueError) as error:
             raise CLIError(f"{side} ZIP ({path}): {error}") from None
     try:
-        result = compare_verified_bundles(*verified, max_differences=args.max_differences)
+        result = compare_verified_bundles(
+            *verified,
+            max_differences=args.max_differences,
+            include_report_fields=not args.claims_only,
+        )
     except ValueError as error:
         raise CLIError(str(error)) from None
     diff = result["report_diff"]
@@ -582,12 +586,43 @@ def cmd_compare_bundles(args) -> int:
             print(f"{side.capitalize()} ZIP: {summary['claim_count']} registered claims")
             for name, matches in summary["reports_match"].items():
                 print(f"  {name}: {'matches' if matches else 'differs from the recomputed report'}")
-        print(f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After")
-        for change in diff["changes"]:
-            row = difference_row(change, sides=("before", "after"))
-            print(f"  {row['Location']}  {row['Before']} → {row['After']}")
+        _print_claim_changes(result["claim_diff"])
+        if args.claims_only:
+            print(f"Report fields changed by position: {diff['total']}")
+        else:
+            print(
+                f"Revision differences ({len(diff['changes'])} of {diff['total']})"
+                " · Before → After (by position)"
+            )
+            for change in diff["changes"]:
+                row = difference_row(change, sides=("before", "after"))
+                print(f"  {row['Location']}  {row['Before']} → {row['After']}")
     intact = all(all(item["reports_match"].values()) for item in verified)
     return EXIT_ERROR if not intact or (args.fail_on_change and diff["total"]) else EXIT_OK
+
+
+def _print_claim_changes(claims):
+    from utils.claim_revisions import claim_change_row, claim_field_rows
+
+    print(
+        f"Claim changes ({len(claims['changes'])} of {claims['total']})"
+        f" · {claims['counts']['unchanged']} unchanged"
+    )
+    for change in claims["changes"]:
+        row = claim_change_row(change)
+        print(
+            f"  {row['Change']} · Claim {row['Earlier claim']} → {row['Revised claim']}"
+            f" · {' '.join(row['Claim text'].split())}"
+        )
+        for field in claim_field_rows(change):
+            evidence = f"Evidence {field['Evidence']} · " if field["Evidence"] else ""
+            print(
+                f"    {evidence}{field['Field']}  "
+                f"{field['Earlier value']} → {field['Revised value']}"
+            )
+        fields = change.get("field_diff")
+        if fields and len(fields["changes"]) < fields["total"]:
+            print(f"    Showing {len(fields['changes'])} of {fields['total']} changed fields")
 
 
 def _print_claim_report(report):
@@ -1499,11 +1534,16 @@ def build_parser() -> argparse.ArgumentParser:
     compare = add(
         "compare-bundles",
         cmd_compare_bundles,
-        "Compare recomputed claim reports from two evidence ZIPs in registration order",
+        "Compare registered claims and their evidence across two revisions",
         json_flag=True,
     )
     compare.add_argument("before", metavar="BEFORE.zip", help="Earlier evidence ZIP")
     compare.add_argument("after", metavar="AFTER.zip", help="Revised evidence ZIP")
+    compare.add_argument(
+        "--claims-only",
+        action="store_true",
+        help="Show changed claims and their fields, with a count for positional differences",
+    )
     compare.add_argument(
         "--fail-on-change", action="store_true", help="Exit 1 for revision differences"
     )

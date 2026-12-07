@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-07
+
+- Track claim additions, removals, moves and edits across evidence ZIPs. The CLI and web app match registered claim text and show both claim numbers with the fields edited in that claim.
+- Use `compare-bundles --claims-only` for a concise review or read `claim_diff` in JSON. The positional report comparison remains available for checking the entire report, including the review queue.
+
 ## [1.5.0] - 2026-12-07
 
 - Compare two manuscript revisions offline with `paperfactory compare-bundles before.zip after.zip` or upload both evidence ZIPs in **Quality Check**. Each archive is verified independently before comparing the recomputed claim reports in registration order.

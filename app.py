@@ -35,6 +35,7 @@ from utils.claim_evidence import (  # noqa: E402
     review_uploaded_claims,
     source_review_note,
 )
+from utils.claim_revisions import claim_change_row, claim_field_rows  # noqa: E402
 from utils.data_sources import list_sources, suggest_sources  # noqa: E402
 from utils.evidence_bundle import (  # noqa: E402
     build_evidence_zip,
@@ -162,7 +163,8 @@ def _show_revision_comparison(after):
         "Compare with an earlier evidence ZIP",
         type=["zip"],
         key="earlier_evidence_zip",
-        help="Upload the revised ZIP above. Claims and evidence are compared by position.",
+        help="Upload the revised ZIP above. Matching uses the exact claim text. "
+        "Reworded claims appear as a removal and an addition.",
     )
     if earlier is None:
         return
@@ -172,15 +174,47 @@ def _show_revision_comparison(after):
         st.error(f"Earlier ZIP: {error}")
         return
     _show_archive_status("Earlier", before)
-    diff = compare_verified_bundles(before, after)["report_diff"]
+    comparison = compare_verified_bundles(before, after)
+    diff = comparison["report_diff"]
     if not diff["total"]:
         st.info("The two revisions have identical recomputed claim reports.")
-        return
-    st.caption(f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After")
-    st.dataframe(
-        [difference_row(change, sides=("before", "after")) for change in diff["changes"]],
-        hide_index=True,
+    else:
+        _show_claim_changes(comparison)
+    st.download_button(
+        "Download comparison JSON",
+        json.dumps(comparison, indent=2, ensure_ascii=False),
+        file_name="evidence-comparison.json",
+        mime="application/json",
+        help="Includes full values for the listed fields and counts for all differences.",
     )
+
+
+def _show_claim_changes(comparison):
+    diff = comparison["report_diff"]
+    claims = comparison["claim_diff"]
+    st.caption(
+        f"Claim changes ({len(claims['changes'])} of {claims['total']})"
+        f" · {claims['counts']['unchanged']} unchanged"
+    )
+    if claims["changes"]:
+        st.dataframe(
+            [claim_change_row(change) for change in claims["changes"]],
+            column_config={"Claim text": st.column_config.TextColumn(width="large")},
+            hide_index=True,
+        )
+        fields = [field for change in claims["changes"] for field in claim_field_rows(change)]
+        field_total = sum(c.get("field_diff", {}).get("total", 0) for c in claims["changes"])
+        if fields:
+            st.caption(f"Changed fields in the listed claims ({len(fields)} of {field_total})")
+            st.dataframe(fields, hide_index=True)
+    with st.expander("Position-by-position report differences"):
+        st.caption(
+            f"Revision differences ({len(diff['changes'])} of {diff['total']}) · Before → After"
+        )
+        st.dataframe(
+            [difference_row(change, sides=("before", "after")) for change in diff["changes"]],
+            hide_index=True,
+        )
 
 
 def show_claim_evidence(paper):
