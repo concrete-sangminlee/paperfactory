@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -525,9 +525,12 @@ def cmd_check_evidence(args) -> int:
 def cmd_verify_bundle(args) -> int:
     """Recompute archived claims and compare the saved JSON and HTML reports."""
     from utils.evidence_bundle import verify_evidence_zip
+    from utils.evidence_diff import difference_row
 
     try:
-        result = verify_evidence_zip(Path(args.archive), max_mib=args.max_mib)
+        result = verify_evidence_zip(
+            Path(args.archive), max_mib=args.max_mib, max_differences=args.max_differences
+        )
     except ValueError as error:
         raise CLIError(str(error)) from None
     if args.json:
@@ -535,6 +538,16 @@ def cmd_verify_bundle(args) -> int:
     else:
         for name, matches in result["reports_match"].items():
             print(f"{name}: {'matches' if matches else 'differs from the recomputed report'}")
+        diff = result["json_diff"]
+        if "error" in diff:
+            print(diff["error"])
+        elif diff["total"]:
+            print(
+                f"JSON differences ({len(diff['changes'])} of {diff['total']}) · Saved → Recomputed"
+            )
+            for change in diff["changes"]:
+                row = difference_row(change)
+                print(f"  {row['Location']}  {row['Saved']} → {row['Recomputed']}")
         _print_claim_report(result["report"])
     if not all(result["reports_match"].values()) or (
         args.strict and not result["report"]["complete_links"]
@@ -1406,6 +1419,7 @@ def _add_figures_option(p) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     from utils.evidence_bundle import DEFAULT_BUNDLE_LIMIT_MIB
+    from utils.evidence_diff import DEFAULT_MAX_DIFFERENCES
 
     parser = argparse.ArgumentParser(
         prog="paperfactory",
@@ -1443,6 +1457,13 @@ def build_parser() -> argparse.ArgumentParser:
         json_flag=True,
     )
     p.add_argument("archive", metavar="FILE.zip", help="Evidence ZIP to recheck")
+    p.add_argument(
+        "--max-differences",
+        type=int,
+        default=DEFAULT_MAX_DIFFERENCES,
+        metavar="N",
+        help="Maximum number of JSON field differences to return (default: %(default)s)",
+    )
     p.add_argument(
         "--max-mib",
         type=int,

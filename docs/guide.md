@@ -620,6 +620,19 @@ returns exit code 1. With matching reports, `--strict` applies the same evidence
 `check-evidence --strict`. Add `--json` to get the two comparisons in `reports_match` and the
 fresh claim results in `report`.
 
+When the JSON differs, the CLI and web app show the report path and the saved and
+recomputed values side by side. For example, `/claims/0/evidence/1/value` points to
+the recorded value of **claim 1, evidence 2**. An absent field is displayed as
+`(absent)`, and an explicit JSON null is displayed as `null`.
+
+For automation, `json_diff.total` counts all differences and `json_diff.changes` lists
+the first 50. Set `--max-differences N` to adjust the CLI limit, or use zero for the
+count alone. Each entry has a JSON Pointer in `path`. The keys `saved` and `recomputed`
+are present when the corresponding value exists. Text and web views shorten long
+values for readability. JSON output keeps their full values. Arrays are compared by
+position. An added or removed subtree counts once. If the stored JSON cannot be
+parsed, `json_diff.error` gives the reason and `total` is null.
+
 In the web app, upload the ZIP under **Quality Check → Recheck an evidence ZIP** to see
 the comparisons and the recomputed claims. Both readers accept up to 128 MiB of uncompressed
 content by default. For a larger archive, the CLI accepts `--max-mib N`. The web app also

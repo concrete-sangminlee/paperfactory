@@ -16,10 +16,10 @@ from utils.claim_evidence import (
     claim_artifact_names,
     read_claim_artifact,
     review_uploaded_claims,
-    same_json_value,
 )
+from utils.evidence_diff import DEFAULT_MAX_DIFFERENCES, compare_saved_report
 from utils.evidence_html import render_evidence_html
-from utils.paper_io import PaperFileError, parse_json_bytes, parse_paper_json
+from utils.paper_io import parse_paper_json
 
 DEFAULT_BUNDLE_LIMIT_MIB = 128
 
@@ -133,9 +133,14 @@ def _manuscript_member(archive: ZipFile) -> str:
 
 
 def verify_evidence_zip(
-    source: Path | BinaryIO, *, max_mib: int = DEFAULT_BUNDLE_LIMIT_MIB
+    source: Path | BinaryIO,
+    *,
+    max_mib: int = DEFAULT_BUNDLE_LIMIT_MIB,
+    max_differences: int = DEFAULT_MAX_DIFFERENCES,
 ) -> dict:
     """Recheck the enclosed inputs in memory and compare the two archived reports."""
+    if max_differences < 0:
+        raise ValueError("The number of differences to show must be zero or greater.")
     try:
         with ZipFile(source) as archive:
             members = archive.infolist()
@@ -153,19 +158,19 @@ def verify_evidence_zip(
                 for name in claim_artifact_names(paper)
             }
             report = review_uploaded_claims(paper, artifacts)
-            stored_json = archive.read("evidence.json")
-            try:
-                saved, _ = parse_json_bytes(stored_json, "evidence.json")
-                json_matches = same_json_value(saved, report)
-            except PaperFileError:
-                json_matches = False
+            diff = compare_saved_report(archive.read("evidence.json"), report, max_differences)
             html = render_evidence_html(paper.get("title"), report).encode("utf-8")
             comparisons = {
-                "evidence.json": json_matches,
+                "evidence.json": diff["total"] == 0,
                 "evidence.html": archive.read("evidence.html") == html,
             }
     except KeyError as error:
         raise ValueError(f"Missing evidence ZIP member: {error}") from None
     except (BadZipFile, RuntimeError, EOFError, zlib.error, LZMAError) as error:
         raise ValueError(f"Could not read evidence ZIP: {error}") from None
-    return {"manuscript": manuscript, "reports_match": comparisons, "report": report}
+    return {
+        "manuscript": manuscript,
+        "reports_match": comparisons,
+        "json_diff": diff,
+        "report": report,
+    }

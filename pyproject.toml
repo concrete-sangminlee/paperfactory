@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paperfactory"
-version = "1.3.0"
+version = "1.4.0"
 description = "Civil engineering manuscript preparation, journal checks and reproducible claim evidence"
 readme = "README.md"
 license = {text = "MIT"}

@@ -14,6 +14,7 @@ from lxml import html
 
 import cli
 from utils.claim_evidence import record_source_review, review_claims
+from utils.evidence_diff import compare_saved_report, difference_row
 from utils.guidelines import available_journal_keys
 from utils.quality_checker import check_paper
 from utils.submission_utils import submission_checklist
@@ -80,6 +81,7 @@ def test_evidence_bundle_rechecks_from_extracted_files(
         checked = json.loads(capsys.readouterr().out)
         assert checked["manuscript"] == "inputs/paper_content_2.json"
         assert checked["reports_match"] == {"evidence.html": True, "evidence.json": True}
+        assert checked["json_diff"] == {"total": 0, "changes": []}
         assert checked["report"] == json.loads(report)
         assert cli.main([*args, "--strict"]) == exit_code
         capsys.readouterr()
@@ -125,6 +127,54 @@ def test_verify_bundle_reports_differences(changed, json_matches, html_matches, 
         "evidence.html": html_matches,
     }
     assert checked["report"]["complete_links"] == (changed != "inputs/results.json")
+    diff = checked["json_diff"]
+    if changed == "evidence.json":
+        assert diff == {
+            "total": 1,
+            "changes": [{"path": "/claims/0/index", "saved": True, "recomputed": 1}],
+        }
+        assert cli.main(["verify-bundle", str(altered), "--max-differences", "0"]) == 1
+        assert "JSON differences (0 of 1)" in capsys.readouterr().out
+    elif changed == "evidence.html":
+        assert diff == {"total": 0, "changes": []}
+    else:
+        assert {"path": "/claims/0/evidence/0/observed_value", "recomputed": 42} in diff["changes"]
+        assert cli.main(["verify-bundle", str(altered)]) == 1
+        assert (
+            "Claim 1 · Evidence 1 · /claims/0/evidence/0/observed_value  (absent) → 42"
+            in capsys.readouterr().out
+        )
+
+
+def test_json_diff_preserves_types_paths_and_missing_sides():
+    before = {"a/b~c": [False, None, 5], "deleted": None, "same": 3.0}
+    after = {"a/b~c": [0, None], "inserted": None, "same": 3}
+    expected = [
+        {"path": "/a~1b~0c/0", "saved": False, "recomputed": 0},
+        {"path": "/a~1b~0c/2", "saved": 5},
+        {"path": "/inserted", "recomputed": None},
+        {"path": "/deleted", "saved": None},
+    ]
+    raw = json.dumps(before).encode()
+    assert compare_saved_report(raw, after, 10) == {"total": 4, "changes": expected}
+    assert compare_saved_report(raw, after, 1) == {"total": 4, "changes": expected[:1]}
+    assert difference_row(expected[2]) == {
+        "Location": "/inserted",
+        "Saved": "(absent)",
+        "Recomputed": "null",
+    }
+
+
+def test_json_diff_handles_unreadable_report_and_whole_document_change():
+    invalid = compare_saved_report(b"incomplete JSON", {"claims": []}, 10)
+    assert invalid["total"] is None and invalid["changes"] == []
+    assert "evidence.json" in invalid["error"]
+    changed = compare_saved_report(b"null", {"claims": []}, 10)
+    assert changed == {
+        "total": 1,
+        "changes": [{"path": "", "saved": None, "recomputed": {"claims": []}}],
+    }
+    assert difference_row(changed["changes"][0])["Location"] == "(report root)"
 
 
 def test_verify_bundle_rejects_incomplete_and_unreadable_inputs(tmp_path, capsys):
