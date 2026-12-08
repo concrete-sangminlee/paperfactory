@@ -27,7 +27,7 @@ def test_all_default_colors_distinct_in_grayscale():
     levels = [luminance(c) for c in get_colors()]
     assert min(abs(a - b) for a, b in itertools.combinations(levels, 2)) >= 18
     # Consecutive series (the usual 2-3 line plot) are clearly separated.
-    assert all(abs(a - b) >= 40 for a, b in zip(levels, levels[1:]))
+    assert all(abs(a - b) >= 40 for a, b in itertools.pairwise(levels))
 
 
 def test_default_colors_visible_on_white_paper():
