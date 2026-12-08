@@ -363,6 +363,7 @@ from utils.word_generator import generate_word
 paper_content = {
     "title": "Paper Title",
     "authors": "A. Author, B. Author",
+    "affiliations": ["Dept. of Civil Engineering, Example University"],  # centred under the authors
     "abstract": "Abstract text...",
     "keywords": "keyword1; keyword2",
     "sections": [
@@ -1001,7 +1002,7 @@ paperfactory/
 │   └── equation_utils.py   # Equation extraction, numbering, rendering
 ├── tests/                  # pytest suite: one file per module + CLI, web UI, guidelines,
 │   │                       # integration tests (see CI badge)
-│   └── conftest.py         # sys.path, Agg backend, isolated pipeline runs dir
+│   └── conftest.py         # sys.path, Agg backend, isolated runs dir; removes PAPERFACTORY_* settings
 └── outputs/
     ├── figures/            # Generated plots (DPI 300)
     ├── data/               # Result CSVs and JSONs

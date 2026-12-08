@@ -127,3 +127,51 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
     if sentences:
         section["content"] = section["content"] + " " + " ".join(sentences)
     return paper
+
+
+def passing_paper(journal="eng_structures", cite=True, **overrides):
+    """A paper that passes every critical gate of *journal* (all 15 bundled journals).
+
+    Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
+    the paper itself lists seven captions.
+    """
+    base = {
+        **GATE_FIELDS,
+        "title": "Machine Learning Prediction of Wind Pressure on Low-Rise Roofs",
+        "authors": "S.M. Lee, J.H. Kim",
+        "abstract": "Results show that the model achieved R2 = 0.95. " + " ".join(["word"] * 130),
+        "keywords": "wind pressure; machine learning; low-rise building; roof",
+        "highlights": ["Highlight number one", "Highlight number two", "Highlight number three"],
+        "sections": [
+            {
+                "heading": "INTRODUCTION",
+                "content": "However, a research gap remains. This study proposes a novel model. "
+                + " ".join(["intro"] * 1500),
+            },
+            {
+                "heading": "METHODOLOGY",
+                "content": "The machine learning models were evaluated with 10-fold "
+                "cross-validation and random seed 42. " + " ".join(["method"] * 1500),
+            },
+            {
+                "heading": "RESULTS",
+                "content": "Table 1 and Fig. 1 compare the RMSE; the proposed model outperforms "
+                "the baseline. " + " ".join(["result"] * 1800),
+            },
+            {"heading": "DISCUSSION", "content": " ".join(["discussion"] * 700)},
+            {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 600)},
+        ],
+        "tables": real_tables(3),
+        "references": journal_references(journal),
+        "figure_captions": [f"Fig. {i}. Caption {i}." for i in range(1, 8)],
+        "data_availability": "Data will be made available on request.",
+    }
+    if journal == "aci_sj":
+        base["title"] = "Shear Strength of Reinforced Concrete Beams"
+        base["sections"].insert(
+            1, {"heading": "RESEARCH SIGNIFICANCE", "content": " ".join(["sig"] * 80)}
+        )
+    if journal == "eesd":
+        base["novelty_statement"] = "- A new damage model.\n- A new dataset."
+    base.update(overrides)
+    return add_citations(base) if cite else base
