@@ -68,7 +68,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 ### Step 1: Literature Review (문헌 조사)
 
 **Procedure**
-1. 해당 저널의 가이드라인 JSON 파일을 읽는다 (`guidelines/` 폴더).
+1. 해당 저널의 가이드라인을 `utils.guidelines.load_guideline(<journal>)`로 읽는다 (JSON 파일을 직접 열지 않는다).
 2. 주제 관련 검색 키워드를 여러 조합으로 도출한다.
 3. **WebSearch** 도구를 사용하여 실제 학술 논문을 검색한다 (Google Scholar, ScienceDirect, Scopus 등).
 4. 찾은 논문마다 **WebFetch**로 상세 정보를 확인한다 (제목, 저자, 연도, 저널, DOI).
@@ -125,10 +125,11 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 **Allowed Packages**
 - 기본: `numpy`, `pandas`, `scipy`, `matplotlib`, `seaborn`, `scikit-learn`
-- ML/DL: `xgboost`, `lightgbm`, `tensorflow`, `keras`, `pytorch`
+- ML/DL: `xgboost`, `lightgbm`, `tensorflow`, `keras`, PyTorch (`pip install torch`, `import torch`; PyPI의 `pytorch`는 다른 패키지)
 - 시각화: `plotly`
 - 구조해석: `openseespy`
-- 신호처리: `pywt`
+- 신호처리: PyWavelets (`pip install PyWavelets`, `import pywt`)
+- 이 패키지들은 PaperFactory 의존성이 아니다: 처음 쓸 때 `python -c "import <module>"`로 확인하고 없으면 위 배포 이름으로 설치한다 (설치 실패는 5회 디버깅 횟수에 넣지 않는다).
 
 **Code Rules**
 - 공개 데이터셋 사용. 불가능하면 현실적인 합성 데이터를 생성한다.
@@ -264,30 +265,24 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 
 ## PaperBanana Integration (학술 다이어그램 생성)
 
-PaperBanana는 MCP 서버로 연결되어 있으며, 논문에 필요한 고품질 학술 다이어그램을 AI로 자동 생성한다.
+PaperBanana(`pip install "paperbanana[mcp]"`, MCP 실행 파일 `paperbanana-mcp`)가 MCP 서버로 **연결되어 있을 때만** 쓴다. 연결 여부는 도구 목록에 `generate_diagram`이 있는지로 확인하고, 없으면 matplotlib(`figure_utils`)로 그린다. 설정 방법은 `docs/guide.md`의 PaperBanana 절.
 
-### 사용 시점
-- **Step 2 (연구 설계)**: methodology overview diagram을 계획한다.
-- **Step 3 (코드 실행)**: 데이터 기반 statistical plot이 필요할 때 `generate_plot`을 사용한다.
-- **Step 5 (논문 작성)**: methodology 섹션에 들어갈 framework diagram을 `generate_diagram`으로 생성한다.
+### 사용 범위
+- **개념 다이어그램만**: methodology overview, framework/pipeline 그림 (Step 2에서 계획, Step 5에서 `generate_diagram`으로 생성).
+- **데이터 Figure는 AI로 그리지 않는다**: 결과 값·축·범례가 있는 그림(산점도, 막대, 시계열, parity plot, 통계 플롯)은 모두 Step 3 코드에서 `figure_utils`로 그린다. AI 이미지 생성은 수치·축 눈금·범례를 정확히 재현하지 못하므로 PaperBanana의 `generate_plot`은 원고 Figure에 쓰지 않는다 (Principle 5).
+- 저널이 AI artwork를 금지하면(JBE, `figures_tables.ai_artwork_note`) PaperBanana를 쓰지 않는다. 쓴 이미지는 모두 `paper_content["ai_generated_figures"]`에 경로를 기록하고 `ai_declaration`에 밝힌다.
 
-### MCP 도구
+### MCP 도구 (paperbanana 0.3.0 `mcp_server/server.py` 기준)
 
 1. **`generate_diagram`** -- Methodology / framework diagram 생성
-   - `source_context`: 방법론 설명 텍스트
-   - `communicative_intent`: 그림 캡션 / 목적
-   - `optimize`: true (입력 최적화)
-   - 결과: 고품질 PNG 이미지
+   - `source_context` (str): 방법론 설명 텍스트
+   - `caption` (str): 그림이 전달할 내용 (Figure 캡션)
+   - 선택: `iterations` (기본 3), `aspect_ratio` (예: `"16:9"`), `optimize` (입력 최적화, 기본 false), `auto_refine`, `generate_caption`, `input_images`
+   - 결과: PNG 경로와 run id (`continue_diagram`/`continue_run`으로 피드백을 주어 추가 수정)
 
-2. **`generate_plot`** -- Statistical plot 생성
-   - `data`: CSV/JSON 데이터 경로
-   - `intent`: 플롯 목적 설명
-   - 결과: 학술 품질 통계 플롯
-
-3. **`evaluate_diagram`** -- 생성된 다이어그램 품질 평가
-   - `generated`: 생성된 이미지
-   - `reference`: 참고 이미지
-   - 4개 기준 평가: Faithfulness, Readability, Conciseness, Aesthetics
+2. **`evaluate_diagram`** -- 생성된 다이어그램을 사람이 그린 참고 그림과 비교 평가
+   - `generated_path`, `reference_path`, `context` (방법론 텍스트), `caption`
+   - 4개 기준: Faithfulness, Conciseness, Readability, Aesthetics
 
 ### 사용 예시
 
@@ -295,11 +290,11 @@ Step 5에서 methodology diagram 생성:
 ```
 generate_diagram 도구를 사용하여:
 - source_context: "The proposed framework consists of three modules: (1) data preprocessing with wavelet decomposition, (2) feature extraction using CNN encoder, (3) prediction via gradient boosting ensemble..."
-- communicative_intent: "Overview of the proposed hybrid CNN-GBM framework for wind pressure prediction"
+- caption: "Overview of the proposed hybrid CNN-GBM framework for wind pressure prediction"
 - optimize: true
 ```
 
-생성된 다이어그램은 `outputs/figures/`에 저장하고 논문 Figure로 포함한다.
+생성된 다이어그램은 `outputs/figures/`로 복사해 논문 Figure로 포함하고, 같은 경로를 `ai_generated_figures`에 넣는다.
 
 ---
 
@@ -471,7 +466,8 @@ Step 5 완료 후 투고 전에 실행하여 사전 리뷰를 수행한다.
 from utils.ai_reviewer import review_paper
 
 result = review_paper(paper_content, "jweia", figures=figure_paths)  # study_type="experimental" 등 선택
-print(result["decision"])   # "Accept with minor revisions" / "Major revision required"
+print(result["decision"])   # "Accept with minor revisions" / "Minor revision required" /
+                            # "Major revision required" / "... (significant concerns)" / "Reject and resubmit"
 print(result["summary"])    # 전체 리뷰 코멘트 (major/minor 분류)
 print(result["study_type"]) # ml / experimental / numerical / review / general (자동 감지)
 ```
@@ -804,7 +800,7 @@ paperfactory sources -t "<topic>" [--field building_materials] [--all] [--list-f
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `assign-claim-ids`, `record-source-review`, `verify-bundle`, `compare-bundles`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
 
 ### Revision Tracker (`utils/revision_tracker.py`)
 

@@ -34,9 +34,9 @@
     {
       "name": "body_word_count",
       "passed": true,
-      "value": 6579,
+      "value": 6596,
       "severity": "critical",
-      "message": "Body: 6579 words (min: 6000)",
+      "message": "Body: 6596 words (min: 6000)",
       "limit": 6000,
       "shortfall": 0.0,
       "rule_source": {
@@ -116,9 +116,9 @@
     {
       "name": "reference_count",
       "passed": true,
-      "value": 32,
+      "value": 33,
       "severity": "critical",
-      "message": "References: 32 unique (min: 15)",
+      "message": "References: 33 unique (min: 15)",
       "limit": 15,
       "shortfall": 0.0,
       "rule_source": {
@@ -142,9 +142,9 @@
     {
       "name": "recent_references",
       "passed": true,
-      "value": "56%",
+      "value": "55%",
       "severity": "warning",
-      "message": "Recent refs (last 5yr): 18/32 (56%)",
+      "message": "Recent refs (last 5yr): 18/33 (55%)",
       "limit": "50%",
       "shortfall": 0.0,
       "rule_source": {
@@ -176,7 +176,7 @@
       "value": 0,
       "severity": "warning",
       "message": "Reference entries (Elsevier Vancouver (numbered)): OK",
-      "limit": 32,
+      "limit": 33,
       "rule_source": {
         "kind": "Unconfirmed journal rule",
         "url": "https://github.com/citation-style-language/styles/blob/master/dependent/engineering-structures.csl",
@@ -192,10 +192,10 @@
     {
       "name": "reference_dois",
       "passed": true,
-      "value": 32,
+      "value": 33,
       "severity": "warning",
-      "message": "References with DOI: 32/32",
-      "limit": 32,
+      "message": "References with DOI: 33/33",
+      "limit": 33,
       "shortfall": 0.0,
       "rule_source": {
         "kind": "PaperFactory rule",

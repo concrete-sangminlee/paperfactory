@@ -23,6 +23,10 @@
 - Find public datasets for all five supported fields. `utils/data_sources.py` is now a curated catalogue of 31 sources (was 7, wind and earthquake only), adding RC column test databases, bridge inventories, crack and construction-site image sets, concrete mix data, embodied-carbon EPDs, reliability benchmarks, hazard tools, building energy and thermal comfort datasets. Each entry records its access level, the provider's license, the DOI the provider asks you to cite and the date it was checked.
 - `suggest_sources()` ranks by keyword phrases, so unrelated topics such as "lateral earth pressure" or "green roof" no longer get wind-tunnel databases. It accepts `field=` and `limit=`. New `list_fields()`, `resolve_field()` and `general_repositories()`; `list_sources()` accepts field aliases and raises `ValueError` for an unknown field instead of returning an empty list.
 - `paperfactory sources` adds `--all`, `--list-fields` and `--limit`, shows license and citation DOI, and lists general repositories when nothing matches. Set `PAPERFACTORY_ONLINE_TESTS=1` to check every catalogue URL and DOI live.
+- CLAUDE.md documents the real PaperBanana MCP parameters (`generate_diagram(source_context, caption, ...)`, `evaluate_diagram(generated_path, reference_path, context, caption)`) and limits PaperBanana to conceptual diagrams: data figures are always drawn from code with `figure_utils`. Allowed packages give the installable names (`torch`, `PyWavelets`). Step 1 loads guidelines through `load_guideline()`.
+- The seismic demo compares fold accuracies with the corrected resampled t-test (Nadeau and Bengio, 2003) instead of a plain paired t-test, and has its own README. Its reference list (33 entries) passes `verify-refs --strict`.
+- PDF export closes figure files after reading their size; the test suite runs clean with `-W error::ResourceWarning`.
+- Dependabot groups minor and patch updates into one PR per ecosystem; the project tree in the guide lists every module.
 
 ## [1.7.0] - 2026-12-07
 

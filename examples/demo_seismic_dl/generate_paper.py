@@ -12,7 +12,7 @@ Everything in the manuscript is computed by this script:
 2. Classifiers (RF, GB, DNN and a one-feature logistic baseline) predict the damage state from
    ground-motion intensity measures and building attributes only - never from the response
    (the drift defines the label, so using it as an input would be target leakage).
-3. Stratified 5-fold cross-validation, confidence intervals, McNemar and paired t-tests,
+3. Stratified 5-fold cross-validation, confidence intervals, McNemar tests and the corrected resampled t-test,
    permutation importance; the narrative branches on the computed results.
 
 References are real papers verified on Crossref (``paperfactory verify-refs``); the in-text
@@ -49,6 +49,7 @@ from utils.claim_evidence import write_result_claims
 from utils.figure_utils import get_colors, get_figsize, save_figure, setup_style
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
+from utils.stats_utils import corrected_resampled_ttest
 from utils.word_generator import generate_word
 
 setup_style()
@@ -513,7 +514,12 @@ def mcnemar(a, b):
 
 b_count, c_count, mcnemar_chi2, mcnemar_p = mcnemar(best, second)
 bb_count, bc_count, base_chi2, base_p = mcnemar(best, BASELINE)
-paired_t_p = float(stats.ttest_rel(cv_results[best]["acc"], cv_results[second]["acc"]).pvalue)
+# Fold accuracies share most of their training data: use the corrected resampled t-test
+# (Nadeau and Bengio, 2003), never a plain paired t-test on fold scores.
+fold_test = corrected_resampled_ttest(
+    cv_results[best]["acc"], cv_results[second]["acc"], n_folds=skf.get_n_splits(), n_repeats=1
+)
+paired_t_p = float(fold_test["p_value"])
 significant = mcnemar_p < 0.05
 ci_items = [f"{ABBR[n]} {overall[n]['acc']:.1%} ± {acc_ci[n]:.1%}" for n in ranking + [BASELINE]]
 
@@ -539,9 +545,10 @@ significance_paragraph = (
         else "the difference between the two best models is therefore not statistically significant at "
         "the 5% level, and both should be regarded as performing equivalently on this dataset. "
     )
-    + f"A paired t-test on the five fold accuracies gives {p_text(paired_t_p)}; with five folds that "
-    "share most of their training data this test has few degrees of freedom and an optimistic variance "
-    "estimate, so it is reported for completeness only. "
+    + "On the five fold accuracies, the corrected resampled t-test, which inflates the variance to "
+    "account for the training data shared between folds [@nadeau2003], gives "
+    f"t({fold_test['df']}) = {fold_test['statistic']:.2f} ({p_text(paired_t_p)}); with only five "
+    "folds it has little power and is reported as a check on the McNemar result. "
     f"Against the one-feature baseline, {best_ab} is correct on {bb_count} records that the baseline "
     f"misclassifies and wrong on {bc_count} records that the baseline classifies correctly "
     f"(chi-squared = {base_chi2:.1f}, {p_text(base_p)}). "
@@ -838,6 +845,7 @@ REFS = {
     "breiman2001": "Breiman L. Random forests. Mach Learn 2001;45:5–32. https://doi.org/10.1023/a:1010933404324.",
     "friedman2001": "Friedman JH. Greedy function approximation: A gradient boosting machine. Ann Stat 2001;29:1189–232. https://doi.org/10.1214/aos/1013203451.",
     "shwartz2022": "Shwartz-Ziv R, Armon A. Tabular data: Deep learning is not all you need. Inf Fusion 2022;81:84–90. https://doi.org/10.1016/j.inffus.2021.11.011.",
+    "nadeau2003": "Nadeau C, Bengio Y. Inference for the generalization error. Mach Learn 2003;52:239–81. https://doi.org/10.1023/A:1024068626366.",
     "dietterich1998": "Dietterich TG. Approximate statistical tests for comparing supervised classification learning algorithms. Neural Comput 1998;10:1895–923. https://doi.org/10.1162/089976698300017197.",
 }
 
@@ -1342,8 +1350,9 @@ paper_content = {
                         "approximation to the binomial distribution. Pairs of models are compared "
                         "with McNemar's test on the pooled out-of-fold predictions, which has a low "
                         "type I error among approximate tests for comparing classifiers "
-                        "[@dietterich1998]; a paired t-test on the fold accuracies is reported for "
-                        "completeness. Feature importance is assessed for RF with two measures: the "
+                        "[@dietterich1998]; the fold accuracies are compared with the corrected "
+                        "resampled t-test, which accounts for the overlap of training sets between "
+                        "folds [@nadeau2003]. Feature importance is assessed for RF with two measures: the "
                         "impurity-based importance of a forest fitted to all cases, and the "
                         "permutation importance, i.e. the mean decrease in accuracy when one feature "
                         "is randomly permuted in a held-out fold (five repetitions per fold, "
