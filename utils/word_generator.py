@@ -858,7 +858,7 @@ def generate_word(
     Parameters
     ----------
     paper_content:
-        Dict with keys: title, authors, abstract, keywords, sections, tables,
+        Dict with keys: title, authors, affiliations, abstract, keywords, sections, tables,
         references, figure_captions, practical_applications, highlights,
         data_availability, acknowledgments, notation, conflict_of_interest,
         credit_statement / author_contributions, funding and ai_declaration
@@ -969,6 +969,17 @@ def generate_word(
         authors_run = authors_para.add_run(authors)
         _apply_font(authors_run, formatting)
         _set_spacing(authors_para, formatting)
+
+    # Affiliations (one centred line each; a list or a newline-separated string).
+    # check_paper accepts them for the "Author names and affiliations" title-page
+    # item, so they must reach the export.
+    for affiliation in _as_items(paper_content.get("affiliations")):
+        aff_para = doc.add_paragraph()
+        aff_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        aff_run = aff_para.add_run(affiliation)
+        aff_run.italic = True
+        _apply_font(aff_run, formatting)
+        _set_spacing(aff_para, formatting)
 
     # ------------------------------------------------------------------
     # Abstract, keywords, practical applications (ASCE)

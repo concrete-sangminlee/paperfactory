@@ -174,7 +174,7 @@ AI agent that automatically writes civil engineering research papers: user provi
    - **Generative AI 사용 선언**: PaperFactory 논문은 AI로 작성되므로 **항상** `paper_content["ai_declaration"]`을 채운다. Elsevier 저널(KSCE 포함)은 이 내용을 References 바로 앞의 별도 섹션으로 출력한다 (`submission_notes.ai_declaration`의 템플릿 문구 사용). MDPI(`buildings_mdpi`)는 Methods와 Acknowledgments에 기재하라는 규정이므로 `ai_declaration` 대신 해당 위치에 쓴다 (`submission_notes.ai_disclosure`).
    - **Competing interests**: `conflict_of_interest` (Elsevier는 이해상충이 없어도 문장 필요).
    - **CRediT / Author Contributions**: `credit_statement` 또는 `author_contributions`, **Funding**: `funding`, **Data availability**: `data_availability`.
-   - **저널 고유 필수 항목**: EESD는 `novelty_statement`(100단어 미만 bullet), ACI는 Research Significance 섹션(100단어 이하)과 12,000 word-equivalents 상한(그림·표 포함), ASCE 제목은 관사/"Analysis of" 등으로 시작하지 않는다. 모두 `check_paper()`가 가이드라인 데이터로 검사한다.
+   - **저널 고유 필수 항목**: EESD는 `novelty_statement`(100단어 미만 bullet — 정확히 100단어는 실패), ACI는 Research Significance 섹션(100단어 이하)과 12,000 word-equivalents 상한(그림·표 포함), ASCE 제목은 관사/"Analysis of" 등으로 시작하지 않는다. 모두 `check_paper()`가 가이드라인 데이터로 검사한다.
    - **Figure 파일**: `paper_content["figures"]`에 Figure 파일 경로 목록을 넣거나 (`-r RUN_ID`면 Step 3의 `figure_paths`) `-f`로 준다. 캡션만으로는 Figure 수 게이트를 통과할 수 없고, 존재하지 않는 파일은 critical 실패다.
    - **AI 생성 이미지**: PaperBanana 등으로 만든 그림/graphical abstract의 경로는 `paper_content["ai_generated_figures"]`에 기록한다. JBE처럼 AI artwork를 금지하는 저널(`figures_tables.ai_artwork_note`)에서는 critical 실패이므로 PaperBanana를 쓰지 말고 matplotlib/`figure_utils`로 직접 그린다.
    - **템플릿 placeholder**: `generate_skeleton()`의 `[FILL ...]`, `[PLAN] ...`, `[OUTLINE]`, 빈 표는 모두 실제 내용으로 바꾼다 (남아 있으면 critical `placeholders` 실패, `export --strict`/`finalize`가 출력을 거부).
@@ -310,6 +310,7 @@ from utils.word_generator import generate_word
 paper_content = {
     "title": "Paper Title",
     "authors": "Author Names",
+    "affiliations": ["Dept. of Civil Engineering, Univ.", "..."],  # 제목 아래 중앙 정렬 (Word)
     "abstract": "Abstract text",
     "keywords": "keyword1; keyword2; keyword3",
     "sections": [

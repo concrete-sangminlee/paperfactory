@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fix: the EESD novelty statement must have *less than* 100 words, as the guideline says; exactly 100 words now fails the critical `novelty_statement` check (`journal_requirements()` reports `exclusive: True` for "less than N words" notes).
+- Fix: `affiliations` (a list or newline-separated string) are written below the authors on the Word title page; `check_paper` already accepted them for the "Author names and affiliations" item, but the export dropped them.
+- Tests: CLI flag semantics (`--strict` exit codes on passing and failing papers, `--json` shapes, `-r RUN_ID`, `-f` forms, `convert-refs`/`reformat` targets, rejected step outputs), Word layout per journal for all 15 guidelines (page size, margins, font, spacing, headings, page/line numbers, table rules, references, declarations, figures, affiliations), journal limits at their boundaries, hard-coded alias targets, `list_journals`/`validate_guideline` branches, an end-to-end run of the real CLI from `new` to `finalize`, and "mutant must be killed" checks for the critical gates.
+- Tests are isolated from the developer's `PAPERFACTORY_*` settings (a custom guidelines folder no longer breaks the suite); CI fails below 93% coverage.
+
 ## [1.7.0] - 2026-12-07
 
 - Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
