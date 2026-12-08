@@ -271,7 +271,7 @@ flowchart LR
 3. Install dependencies:
 
 ```bash
-pip install "paperbanana[mcp] @ git+https://github.com/llmsresearch/paperbanana.git"
+pip install "paperbanana[mcp]"   # PyPI; provides the paperbanana-mcp server
 ```
 
 ### CLI Usage (without MCP)
@@ -418,7 +418,7 @@ result = check_paper(paper_content, "jweia", figures=figure_paths)
 print(result["summary"])
 # Quality Score: 100/100
 # Status: PASS
-# Checks: 11/11 passed
+# Checks: 25/25 passed   (the number of checks depends on the journal)
 ```
 
 Validates against journal requirements and CLAUDE.md quality criteria:
@@ -467,7 +467,8 @@ To include a statement about author approval, prior publication, or simultaneous
 from utils.ai_reviewer import review_paper
 
 result = review_paper(paper_content, "jweia")
-print(result["decision"])   # "Accept with minor revisions"
+print(result["decision"])   # "Accept with minor revisions", "Minor revision required",
+                            # "Major revision required", "... (significant concerns)" or "Reject and resubmit"
 print(result["summary"])    # Detailed review with major/minor issues
 ```
 
@@ -961,52 +962,79 @@ Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The 
 ```
 paperfactory/
 ├── CLAUDE.md               # Agent instructions (pipeline + quality criteria)
-├── README.md
+├── README.md / README.ko.md
 ├── LICENSE                 # MIT License
-├── CHANGELOG.md
-├── CONTRIBUTING.md
+├── CHANGELOG.md, CONTRIBUTING.md, CITATION.cff
 ├── app.py                  # Streamlit web UI (streamlit run app.py)
-├── cli.py                  # `paperfactory` command-line interface (23 commands + step/revision actions)
+├── cli.py                  # `paperfactory` command-line interface (29 commands; `paperfactory -h`)
 ├── pyproject.toml          # Packaging, ruff, pytest, coverage config
-├── requirements.txt        # Runtime dependencies (requirements-dev.txt for dev tools)
+├── requirements.txt        # Runtime dependencies
+├── requirements-dev.txt    # Test and lint tools
 ├── Dockerfile              # Streamlit UI container
-├── .mcp.json               # PaperBanana MCP config (create during setup, gitignored)
-├── .env                    # API keys (create during setup, gitignored)
-├── guidelines/             # 15 journal guideline JSON files
+├── .mcp.json               # PaperBanana MCP config (optional; create during setup, gitignored)
+├── .github/                # CI (tests.yml, release-evidence.yml), Dependabot, issue/PR templates
+├── docs/                   # guide.md (this file), ROADMAP.md, project-review.ko.md
+├── guidelines/             # 15 journal guideline JSON files + SOURCES.md (provenance)
+├── examples/
+│   ├── sample_paper.json   # Small paper_content used in examples and tests
+│   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript
+│   ├── demo_seismic_dl/    # Seismic damage-state classification demo (Engineering Structures)
+│   └── measured_nile/      # Measured-data example with claim-evidence review
 ├── pipeline/
-│   └── orchestrator.py     # 5-step pipeline state management
+│   └── orchestrator.py     # 5-step pipeline state, quality gates per step
 ├── utils/
 │   ├── guidelines.py       # Journal guideline registry (aliases, cache, validation)
-│   ├── word_generator.py   # Word document builder
-│   ├── latex_generator.py  # LaTeX + BibTeX builder (smart BibTeX parser)
+│   ├── rule_sources.py     # Provenance of each check (project rule, publisher policy, journal)
+│   │   # Manuscript export
+│   ├── word_generator.py   # Word (.docx) builder
 │   ├── pdf_generator.py    # Direct PDF output (no LaTeX needed)
-│   ├── figure_utils.py     # Matplotlib style standardization
-│   ├── table_utils.py      # Academic table styling + CSV export
-│   ├── reference_utils.py  # Reference format validation
-│   ├── quality_checker.py  # Automated paper quality validation
-│   ├── submission_utils.py # Submission checklist, cover letter, journal reformatting
-│   ├── ai_reviewer.py      # Pre-submission peer review simulation
+│   ├── latex_generator.py  # LaTeX + BibTeX builder (self-contained bundle)
+│   ├── manuscript_model.py # Document-level helpers shared by the three generators
+│   ├── body_text.py        # Body-text markup (lists, emphasis, sub/superscripts)
+│   ├── math_render.py      # LaTeX math -> Word OMML, PDF markup, mathtext
+│   ├── equation_utils.py   # Equation extraction, numbering, rendering
+│   ├── rich_text.py        # *italic* / **bold** markup in reference strings
+│   │   # Figures, tables, statistics
+│   ├── figure_utils.py     # Matplotlib style, journal artwork sizes and formats
+│   ├── table_utils.py      # Journal-style (booktabs) table figures + CSV export
+│   ├── graphical_abstract.py # Graphical abstract from result figures (no PaperBanana needed)
 │   ├── research_advisor.py # Statistical test + figure type recommender
 │   ├── stats_utils.py      # CV-aware model comparison, bootstrap CIs, effect sizes, p-adjust
+│   │   # References and citations
+│   ├── reference_model.py  # Structured reference model and parser
+│   ├── reference_styles.py # Journal reference renderers
+│   ├── reference_utils.py  # Reference style / DOI / numbering / duplicate validation
+│   ├── reference_verifier.py # Crossref verification of references
+│   ├── citation_converter.py # Journal and generic style conversion
+│   ├── citation_rewrite.py # Rewrite in-text citations after a style or order change
+│   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
+│   ├── journal_abbrev.py   # Offline ISO 4 journal-title abbreviation
+│   ├── bibtex_import.py    # Import .bib files into paper_content
+│   │   # Quality gates and submission
+│   ├── quality_checker.py  # check_paper(): critical / warning checks and score
+│   ├── submission_utils.py # Submission checklist, cover letter, journal reformatting
+│   ├── ai_reviewer.py      # Pre-submission peer review simulation
 │   ├── revision_tracker.py # Reviewer comment tracking + response letter
-│   ├── data_sources.py     # Curated public dataset catalogue
-│   ├── citation_converter.py # Numbered/author-date/APA style conversion
+│   │   # Claim-evidence review
+│   ├── claim_evidence.py   # Check registered claims against cited passages and result files
+│   ├── claim_ids.py        # Persistent claim IDs for revision matching
+│   ├── claim_revisions.py  # Match claims across two evidence reports
+│   ├── evidence_bundle.py  # Evidence ZIP that repeats a claim review offline
+│   ├── evidence_diff.py    # Field differences between evidence reports
+│   ├── evidence_html.py    # Self-contained HTML report of a claim check
+│   │   # Writing helpers
+│   ├── abstract_generator.py # Generate/improve abstracts within the journal limit
 │   ├── template_system.py  # 4 paper templates (ML, experimental, numerical, review)
 │   ├── paper_analytics.py  # Readability scores, vocabulary, section balance
-│   ├── abstract_generator.py # Auto-generate/improve abstracts
-│   ├── graphical_abstract.py # Graphical abstract from result figures (no PaperBanana needed)
-│   ├── bibtex_import.py    # Import .bib files into paper_content
-│   ├── reference_verifier.py # Crossref verification of references
-│   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
-│   ├── paper_io.py         # Tolerant paper JSON reading (BOM, UTF-16, CP949)
-│   └── equation_utils.py   # Equation extraction, numbering, rendering
+│   ├── data_sources.py     # Curated public dataset catalogue (31 sources, 5 fields)
+│   └── paper_io.py         # Tolerant paper JSON reading (BOM, UTF-16, CP949)
 ├── tests/                  # pytest suite: one file per module + CLI, web UI, guidelines,
-│   │                       # integration tests (see CI badge)
+│   │                       # Word layout, LaTeX compile, end-to-end CLI run
 │   └── conftest.py         # sys.path, Agg backend, isolated runs dir; removes PAPERFACTORY_* settings
 └── outputs/
-    ├── figures/            # Generated plots (DPI 300)
+    ├── figures/            # Generated plots
     ├── data/               # Result CSVs and JSONs
-    └── papers/             # Final .docx and .tex files
+    └── papers/             # Pipeline runs (<run_id>/) and exported manuscripts
 ```
 
 ---

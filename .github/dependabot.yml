@@ -1,13 +1,20 @@
 version: 2
 updates:
   # Actions are pinned to commit SHAs; Dependabot keeps the pins and their
-  # version comments current.
+  # version comments current. Minor and patch bumps arrive as one grouped PR;
+  # major bumps stay separate so each can be reviewed on its own.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
