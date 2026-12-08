@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Generated abstracts keep a quantitative result sentence, use per-part word budgets (purpose/methods/results/conclusions 25/25/35/15%), drop in-text citations and Fig./Table references, and honour the journal limit (`generate_abstract(..., journal_key=)`, `improve_abstract(..., journal_key=)`). Korean headings, cue words and eojeol counts work; `paperfactory abstract -g` exits 1 instead of printing an empty abstract.
+- The default figure palette is now distinguishable in grayscale (first four colours >= 50/255 apart in luminance). New `get_styles()` pairs colours with dash patterns and markers, and `luminance()` reports a colour's grey level.
+- `create_table_figure()` renders journal-style tables: horizontal rules only, no shading, serif font, caption above, measured column widths and wrapped cells (no overflow on long tables). `format_mean_std()` no longer prints a non-zero std as 0; new `format_number(..., sig_figs=)`, `format_p_value()` and `layout_table()`.
+- `track_changes()` compares every field (title, abstract, keywords, highlights, tables cell by cell, references, figures, declarations) and reports `fields_changed`, `tables_changed`, `references_added`/`references_removed`. Response letters with pending comments are marked as drafts and never claim that all comments were addressed (`strict=True` refuses them). Revision records are written atomically per round (`revision_r{n}.json`, never overwritten); `address_comment()` saves them; new `save_revision()`/`load_revision()`.
+- `generate_skeleton(journal_key=...)` follows the journal's section list and required items (ACI Research Significance, ASCE Practical Applications, EESD novelty statement, highlights, CRediT/Author Contributions, Funding, declarations). The review template plans six figures.
+- The AI reviewer understands Korean manuscripts (gap, validation, table/figure, comparison, limitation and novelty cues), so Korean papers no longer get false major comments.
+- New `utils.graphical_abstract.make_graphical_abstract()` composes a graphical abstract from result figures and a text panel with matplotlib, meeting the journal's minimum pixel size (JBE 1328 x 531 px).
+
 ## [1.7.0] - 2026-12-07
 
 - Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
