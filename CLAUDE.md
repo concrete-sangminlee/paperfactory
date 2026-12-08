@@ -14,7 +14,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 ## Language Support
 
 - **논문 본문은 영어**: 지원하는 15개 저널은 모두 영어 저널이다. KSCE Journal of Civil Engineering(`ksce_jce`)도 2025년부터 Elsevier가 발행하는 **영어** 저널이다.
-- **한국어 본문 논문(예: 대한토목학회논문집)은 지원하지 않는다**: 해당 저널의 가이드라인 파일이 없고, 국·영문 이중 초록을 출력하는 기능도 없다 (`guidelines/SOURCES.md`의 Open question 참고). 한글 텍스트가 Word/PDF/LaTeX에서 깨지지 않고 표시될 뿐이다.
+- **한국어 본문 논문(예: 대한토목학회논문집)**: 해당 저널의 가이드라인 파일은 아직 없다 (`guidelines/SOURCES.md`의 Open question). 다만 출력기는 국·영문 이중 원고를 만든다: 제목·초록·핵심용어를 한국어로 쓰고 `title_en`/`authors_en`/`abstract_en`/`keywords_en`(또는 `english` dict)을 채우면 Word/PDF/LaTeX 모두 영문 제목·초록·Keywords 블록을 함께 출력하고, 섹션 라벨(초록, 핵심용어, 참고문헌, 감사의 글 …)을 한국어로 바꾼다. 한국어 여부는 `language`(`"ko"`/`"en"`)로 정하거나 제목·초록·섹션 제목의 한글로 판단한다. PDF는 한글용 TrueType 폰트(Nanum, Noto KR, Un, Baekmuk, 맑은 고딕, AppleMyungjo 또는 `PAPERFACTORY_KOREAN_FONT=<.ttf>`)를 찾아 임베드한다 (없으면 경고 후 비임베드 CID 폰트).
 - 사용자와의 대화는 항상 **한국어**, 논문 내용은 **영어**
 
 ## Usage
@@ -120,7 +120,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 3. **Bash** 도구로 코드를 직접 실행한다.
 4. 에러가 발생하면 직접 디버깅하고 수정하여 재실행한다.
 5. 결과 데이터는 `outputs/data/`에, 그림은 `outputs/figures/`에 저장한다.
-6. `figure_utils.save_figure()`로 Figure를 저장한다 (DPI=300, tight_layout 자동 적용).
+6. `figure_utils.save_figure()`로 Figure를 저장한다 (기본 DPI=300 PNG; `save_figure(fig, name, journal_key="<journal>")`는 저널 artwork 규정의 해상도·형식(예: ACI는 EPS/TIFF, Elsevier line art 1000 dpi 또는 벡터 PDF)으로 저장하고, `get_figsize("single", journal_key=...)`는 저널 단 폭(예: 90 mm)을 쓴다).
 7. 실행 결과와 생성된 Figure를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 `paperfactory step complete -r RUN_ID --figures <이 논문의 Figure 파일들> --code-outputs code.json --note "<승인 내용>"` (`outputs/figures/`에 다른 논문의 그림이 섞여 있으면 폴더 대신 파일 목록을 쉼표로 준다).
 
 **Allowed Packages**
@@ -177,7 +177,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
 6. 원고를 `paper.json`으로 저장하고 `paperfactory step save -r RUN_ID --paper paper.json`으로 run에 기록한다. 이후 검증·출력 명령은 `-p paper.json -j <journal>` 대신 `-r RUN_ID`를 써도 된다 (run의 원고·Figure·저널 사용).
 7. 초록은 `paperfactory abstract -p paper.json -j <journal>`로 저널 단어 수 제한 기준의 점수·제안을 확인한다 (`-g -o paper.json`으로 제한에 맞춘 초록 생성).
-8. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력; `paperfactory export -r RUN_ID`는 run 폴더에 저장).
+8. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력; `paperfactory export -r RUN_ID`는 run 폴더에 저장). 본문의 수식은 LaTeX로 쓴다: `$$...$$`/`\[...\]` display 수식은 Word에서 편집 가능한 수식(OMML)으로 오른쪽에 (1), (2) 번호가 붙고, `\label{eq:x}` + `\eqref{eq:x}`로 번호를 참조한다. 목록·기울임·위첨자 등은 아래 *Body text markup*을 따른다 — 원문에 `$`나 `*`가 그대로 남지 않는다.
 9. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
 10. 최종 파일 경로를 사용자에게 알려주고, 승인되면 `paperfactory step complete -r RUN_ID --note "<승인 내용>"`으로 파이프라인을 완료한다.
 
@@ -322,7 +322,36 @@ paper_content = {
 }
 figures = ["outputs/figures/fig1.png", "outputs/figures/fig2.png"]
 output_path = generate_word(paper_content, "journal_key", figures)
+# equations="image": display 수식을 그림으로 (수식 편집기가 없는 워드프로세서용), "text": 유니코드 텍스트
 ```
+
+**Structured authors** (문자열 `"A, B"`도 그대로 지원): 제목 페이지에 소속(위첨자 a, b / 1, 2), 교신저자 각주, ORCID가 출력된다. LaTeX는 elsarticle에서 `\author[..]`/`\affiliation`/`\cortext`/`\ead`, 그 밖의 클래스에서 `\thanks`를 쓴다.
+
+```python
+paper_content["authors"] = [
+    {"name": "S.M. Lee", "affiliations": ["Dept. of Civil Eng., Seoul National University, Seoul, Korea"],
+     "email": "lee@snu.ac.kr", "orcid": "0000-0002-1825-0097", "corresponding": True},
+    {"name": "J.H. Kim", "affiliations": [2]},       # 정수 = 최상위 affiliations 목록의 1-based 번호
+]
+paper_content["affiliations"] = ["Dept. of Civil Eng., Seoul National University, Seoul, Korea", "KAIST"]
+```
+
+**Bilingual front matter** (한국어 본문 원고): `title`/`abstract`/`keywords`는 한국어, 영문은 `title_en`, `authors_en`, `abstract_en`, `keywords_en` (또는 `"english": {"title", "authors", "abstract", "keywords"}`; `title_ko`/`abstract_ko`/`keywords_ko`를 쓰면 한글이 아닌 `title` 등을 영문으로 본다). `language: "ko"|"en"`으로 강제할 수 있다.
+
+**Body text markup** (모든 본문·초록·선언문 텍스트, 캡션, 표 셀; Word/PDF/LaTeX 동일):
+
+| 입력 | 결과 |
+|------|------|
+| 빈 줄 | 문단 구분 (한 줄 바꿈은 공백) |
+| `- item` / `* item` / `• item` 줄 | 글머리표 목록 |
+| `1. item` / `1) item` 줄 | 번호 목록 (시작 번호 유지, 목록마다 새로 시작) |
+| `$$...$$`, `\[...\]` | 번호 붙은 display 수식 (`\label{eq:peak}` → `\eqref{eq:peak}`는 "(1)", `\ref`는 "1"); `aligned`/`align`/`gathered`/`cases` 지원 |
+| `$...$`, `\(...\)` | 인라인 수식 (`$5 and $10`처럼 숫자 앞 `$`는 수식이 아님) |
+| `*italic*`, `**bold**` | 기울임, 굵게 |
+| `^{2}`, `_{c}` | 위첨자, 아래첨자 (중괄호 필수: `m^2`, `50_000`은 그대로) |
+| `\$`, `\*`, `\^`, `\_` | 문자 그대로 |
+
+섹션은 깊이 제한이 없다 (4단계 이상은 Word `Heading 4`, LaTeX `\paragraph`/`\subparagraph`). 캡션의 "Fig. 1."/"Table 2." 라벨은 저널 캡션 스타일(`figure_caption_style`)과 위치 순번으로 다시 만든다 (번호가 다르면 경고). 그림·표 배치는 가이드라인을 따른다: MDPI는 처음 인용한 문단 바로 뒤, ASCE/ACI는 한 페이지에 하나씩, ACI는 Figure Captions 목록 페이지 추가. 번호식 참고문헌에 `[n]` 라벨이 없으면 자동으로 붙인다. 출력 파일 이름은 제목이 잘리거나 비라틴 문자(한글 등)가 빠질 때 제목 해시를 붙여(`paper_1a2b3c_ksce_jce.tex`) 다른 논문 파일을 덮어쓰지 않는다. Word/PDF/LaTeX 출력 시 그림 파일이 저널 artwork 규정(형식, 해상도)에 맞지 않으면 `FigureSpecWarning`을 낸다 (`check_figure_file(path, journal)`).
 
 ### LaTeX Generator (`utils/latex_generator.py`)
 
@@ -332,7 +361,7 @@ from utils.latex_generator import generate_latex
 tex_path, bib_path = generate_latex(paper_content, "journal_key", figures)
 ```
 
-`.bib`은 구조화된 참고문헌 모델에서 만든다 (`@article`/`@book`/`@incollection`/`@inproceedings`/`@techreport`/`@phdthesis`, cite key는 `firstauthorYEARword`). `paper_content["reference_records"]` (`import_bib_records()`/`paperfactory import-bib` 결과)가 있으면 원래 cite key와 항목 종류를 그대로 쓴다.
+LaTeX 출력은 독립적으로 컴파일된다: 그림을 `<stem>_figures/`에 복사하고(TIFF/BMP/GIF는 PNG로 변환), 없는 그림은 상자 placeholder, 넓은 표는 줄바꿈 `p{}` 열, display 수식은 `equation` 환경 + `\label`이 된다. `.bib`은 구조화된 참고문헌 모델에서 만든다 (`@article`/`@book`/`@incollection`/`@inproceedings`/`@techreport`/`@phdthesis`, cite key는 `firstauthorYEARword`). `paper_content["reference_records"]` (`import_bib_records()`/`paperfactory import-bib` 결과)가 있으면 원래 cite key와 항목 종류를 그대로 쓴다.
 
 ### Figure Utils (`utils/figure_utils.py`)
 
@@ -344,11 +373,16 @@ colors = get_colors()          # 8 colors, B&W print safe
 colors = get_colors("muted")   # Alternative palette
 w, h = get_figsize("single")   # 3.5 x 2.8 inches (single column)
 w, h = get_figsize("double")   # 7.0 x 4.5 inches (double column)
+w, h = get_figsize("single", journal_key="jweia")  # 90 mm wide (guideline figure_widths)
 
 fig, ax = plt.subplots(figsize=get_figsize("single"))
 ax.plot(x, y, color=colors[0])
 save_figure(fig, "fig_1_model_comparison")   # saves to outputs/figures/ and closes fig
 save_figure(fig, "fig_2", close=False)        # keep the figure open for further edits
+save_figure(fig, "fig_3", journal_key="aci_sj")             # journal format/dpi (ACI: EPS line art)
+save_figure(fig, "fig_4", journal_key="jweia", kind="halftone")  # photo: 300-dpi raster
+issues = check_figure_file("outputs/figures/fig_1.png", "jweia")  # format / dpi problems
+spec = get_figure_spec("jweia")   # {"dpi": {"line", "combination", "halftone"}, "formats", "widths_mm"}
 ```
 
 ### Reference Utils (`utils/reference_utils.py`)
@@ -620,6 +654,7 @@ issues = validate_guideline(g)         # [] if the JSON schema is valid
 
 ```python
 from utils.equation_utils import extract_equations, number_equations, equations_to_text, save_equation_image
+from utils.math_render import latex_to_omml, latex_to_markup  # Word OMML / PDF markup (used by the exporters)
 
 eqs = extract_equations(section_text)              # [{"latex", "type": "inline"|"display", "position", "original"}]
 numbered_text, n = number_equations(section_text)  # display equations → (1), (2) ... (재실행해도 안전)

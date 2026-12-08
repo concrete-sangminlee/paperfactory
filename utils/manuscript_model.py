@@ -164,7 +164,9 @@ def author_block(authors, affiliations=None) -> AuthorBlock:
         for aff in affs:
             if isinstance(aff, bool):
                 continue
-            if isinstance(aff, int) and 1 <= aff <= len(aff_list):
+            if isinstance(aff, int):
+                if not 1 <= aff <= len(aff_list):
+                    continue  # index into a missing top-level affiliations list
                 idx = aff
             elif str(aff) in aff_keys:
                 idx = aff_keys.index(str(aff)) + 1
