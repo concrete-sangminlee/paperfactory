@@ -454,20 +454,44 @@ figs = recommend_figure_type(data, data_type="continuous", comparison="groups")
 </details>
 
 <details>
-<summary><b>data_sources.py</b> — Public research database connectors</summary>
+<summary><b>data_sources.py</b> — Curated catalogue of public research datasets</summary>
+
+A static catalogue (metadata only, no downloader) of public datasets for all five supported
+fields. Each entry records `url`, `organization`, `description`, `fields`, `keywords`,
+`data_type`, `access` (`open` / `registration` / `request`, with an optional `access_note`),
+`license` (as stated by the provider, otherwise "see provider terms"), `citation_doi` (the DOI
+the provider asks you to cite, plus `paper_doi` where relevant) and the `verified` date.
 
 ```python
-from utils.data_sources import suggest_sources, list_sources, get_source
+from utils.data_sources import (suggest_sources, list_sources, list_fields, get_source,
+                                general_repositories)
 
-# Suggest relevant databases for your topic
-sources = suggest_sources("wind pressure prediction on low-rise buildings")
-# → [{"name": "TPU Aerodynamic Database", "url": "...", "relevance_score": 5}, ...]
+# Rank catalogue entries by keyword-phrase relevance
+sources = suggest_sources("concrete compressive strength prediction with machine learning")
+# → [{"key": "uci_concrete", "name": "UCI Concrete Compressive Strength", "url": "...",
+#     "relevance_score": 1, "matched_keywords": ["compressive strength"],
+#     "license": "CC BY 4.0", "citation_doi": "10.24432/C5PK67", ...}]
+suggest_sources("crack detection", field="building_materials", limit=3)
 
-# List all databases for a field
-wind_dbs = list_sources("wind_engineering")
+# List one field (main fields, sub-fields such as wind_engineering, or aliases)
+list_sources("structural_reliability")
+list_fields()            # [{"field", "description", "count"}, ...]
+general_repositories()   # DesignSafe, DataCenterHub, Mendeley Data, Zenodo
 ```
 
-Includes: TPU, PEER NGA-West2, CESMD, NIST, DesignSafe, K-NET/KiK-net, COSMOS.
+| Field | Sources |
+|-------|---------|
+| `structural_engineering` | TPU, NIST Aerodynamic, PEER NGA-West2, CESMD, DesignSafe, K-NET/KiK-net, COSMOS, UW-PEER Structural Performance Database, ACI 369 column database, FHWA NBI, LTBP InfoBridge, SDNET2018, CODEBRIM, METU crack images |
+| `construction_automation` | SHWD (safety helmets), Pictor-PPE, ACID (construction machines), SDNET2018, CODEBRIM, METU crack images |
+| `building_materials` | UCI Concrete Compressive Strength, UCI Concrete Slump Test, EC3 (EPD / embodied carbon), SDNET2018, CODEBRIM |
+| `structural_reliability` | RPrepo, JCSS Probabilistic Model Code, NIST Extreme Winds, USGS Earthquake Hazard Toolbox, FHWA NBI, LTBP InfoBridge |
+| `building_engineering` | Building Data Genome 2 (ASHRAE GEPIII), UCI Energy Efficiency, NREL End-Use Load Profiles (ResStock/ComStock), DOE Commercial Reference Buildings, CBECS, RECS, ASHRAE Global Thermal Comfort Database II, EC3 |
+
+Keywords are phrases ("wind pressure", "compressive strength"); generic words such as
+"pressure", "roof", "concrete" or "building" never match on their own. An unknown field raises
+`ValueError` naming the closest field. When nothing matches, search the general repositories.
+Set `PAPERFACTORY_ONLINE_TESTS=1` to run the live URL and DOI check in
+`tests/test_data_sources.py`.
 
 </details>
 
@@ -561,7 +585,7 @@ paperfactory abstract   -p paper.json -j aci_sj [-g -o paper.json]  # journal wo
 paperfactory import-bib -b refs.bib -o refs.json [--into paper.json]
 paperfactory convert-refs -p paper.json -s apa [-o converted.json]
 paperfactory templates [-g ml_comparison -t "topic" -j jweia -o skeleton.json]
-paperfactory sources    -t "seismic damage of RC frames"   # or --field earthquake_engineering
+paperfactory sources    -t "seismic damage of RC frames"   # or --field building_materials, --all, --list-fields
 
 # After a revision decision: response to reviewers
 paperfactory revision init    -p paper.json -c comments.json      # → revision_record.json
@@ -865,7 +889,7 @@ paperfactory/
 │   ├── ai_reviewer.py      # Pre-submission peer review simulation
 │   ├── research_advisor.py # Statistical test + figure type recommender
 │   ├── revision_tracker.py # Reviewer comment tracking + response letter
-│   ├── data_sources.py     # Public research database connectors
+│   ├── data_sources.py     # Curated public dataset catalogue
 │   ├── citation_converter.py # Numbered/author-date/APA style conversion
 │   ├── template_system.py  # 4 paper templates (ML, experimental, numerical, review)
 │   ├── paper_analytics.py  # Readability scores, vocabulary, section balance

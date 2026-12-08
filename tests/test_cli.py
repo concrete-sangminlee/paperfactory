@@ -271,6 +271,31 @@ class TestSources:
         code, out, _ = run(capsys, "sources", "-t", "earthquake ground motion", "--json")
         assert code == 0 and isinstance(json.loads(out), list)
 
+    def test_sources_new_fields(self, capsys):
+        code, out, _ = run(capsys, "sources", "--field", "building_materials", "--json")
+        keys = {s["key"] for s in json.loads(out)}
+        assert code == 0 and "uci_concrete" in keys and "tpu" not in keys
+        code, out, _ = run(capsys, "sources", "-t", "concrete compressive strength", "--json")
+        data = json.loads(out)
+        assert data[0]["key"] == "uci_concrete" and data[0]["license"] == "CC BY 4.0"
+        code, out, _ = run(capsys, "sources", "-t", "building energy prediction", "-n", "1")
+        assert code == 0 and "Building Data Genome" in out and "License:" in out
+
+    def test_sources_all_and_list_fields(self, capsys):
+        from utils.data_sources import SOURCES
+
+        code, out, _ = run(capsys, "sources", "--all", "--json")
+        assert code == 0 and len(json.loads(out)) == len(SOURCES)
+        code, out, _ = run(capsys, "sources", "--list-fields", "--json")
+        fields = {f["field"] for f in json.loads(out)}
+        assert code == 0 and "structural_reliability" in fields
+
+    def test_sources_unknown_field_and_no_match(self, capsys):
+        code, _, err = run(capsys, "sources", "--field", "matrials")
+        assert code == 1 and "building_materials" in err
+        code, out, _ = run(capsys, "sources", "-t", "lateral earth pressure on retaining walls")
+        assert code == 0 and "TPU" not in out and "zenodo.org" in out
+
 
 class TestPipelineCommands:
     def test_lifecycle(self, capsys):

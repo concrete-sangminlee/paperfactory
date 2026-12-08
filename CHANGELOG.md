@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Find public datasets for all five supported fields. `utils/data_sources.py` is now a curated catalogue of 31 sources (was 7, wind and earthquake only), adding RC column test databases, bridge inventories, crack and construction-site image sets, concrete mix data, embodied-carbon EPDs, reliability benchmarks, hazard tools, building energy and thermal comfort datasets. Each entry records its access level, the provider's license, the DOI the provider asks you to cite and the date it was checked.
+- `suggest_sources()` ranks by keyword phrases, so unrelated topics such as "lateral earth pressure" or "green roof" no longer get wind-tunnel databases. It accepts `field=` and `limit=`. New `list_fields()`, `resolve_field()` and `general_repositories()`; `list_sources()` accepts field aliases and raises `ValueError` for an unknown field instead of returning an empty list.
+- `paperfactory sources` adds `--all`, `--list-fields` and `--limit`, shows license and citation DOI, and lists general repositories when nothing matches. Set `PAPERFACTORY_ONLINE_TESTS=1` to check every catalogue URL and DOI live.
+
 ## [1.7.0] - 2026-12-07
 
 - Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
