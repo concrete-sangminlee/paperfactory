@@ -539,21 +539,32 @@ su.p_adjust([0.01, 0.04, 0.03], "holm")                    # "bh" (FDR), "bonfer
 
 ### Data Sources (`utils/data_sources.py`)
 
-Step 1에서 관련 공개 데이터셋을 찾을 때 사용한다.
+Step 1에서 관련 공개 데이터셋을 찾을 때 사용하고, Step 3에서는 합성 데이터보다 여기서 찾은 공개 데이터를 우선한다. 다운로더가 아니라 정적 카탈로그(메타데이터)이다.
 
 ```python
-from utils.data_sources import suggest_sources, list_sources
+from utils.data_sources import suggest_sources, list_sources, list_fields, general_repositories
 
-# 주제에 맞는 데이터베이스 추천
-sources = suggest_sources("wind pressure prediction on low-rise buildings")
-# → [{"name": "TPU Aerodynamic Database", "url": "...", "relevance_score": 5}, ...]
+# 주제에 맞는 데이터셋 추천 (키워드 구문 관련도 순)
+sources = suggest_sources("concrete compressive strength prediction with machine learning")
+# → [{"key": "uci_concrete", "name": "UCI Concrete Compressive Strength", "url": "...",
+#     "relevance_score": 1, "matched_keywords": [...], "license": "CC BY 4.0",
+#     "citation_doi": "10.24432/C5PK67", "access": "open", ...}]
+suggest_sources("crack detection", field="building_materials", limit=3)
 
-# 분야별 데이터베이스 목록
-wind_dbs = list_sources("wind_engineering")
-eq_dbs = list_sources("earthquake_engineering")
+# 분야별 목록 (5개 분야, 하위 분야 wind_engineering 등, 별칭 materials/reliability 허용)
+list_sources("structural_reliability")
+list_fields()            # 분야 이름과 데이터셋 수
+general_repositories()   # 일치하는 항목이 없을 때 검색할 저장소 (DesignSafe, DataCenterHub, Mendeley Data, Zenodo)
 ```
 
-지원 DB: TPU, PEER NGA-West2, CESMD, NIST, DesignSafe, K-NET/KiK-net, COSMOS (총 7개).
+각 항목에는 `url`, `description`, `fields`, `keywords`, `data_type`, `access`(`open`/`registration`/`request`), `license`(제공자가 밝힌 라이선스, 없으면 "see provider terms"), `citation_doi`(제공자가 인용을 요청한 DOI), `verified`(확인 날짜)가 있다. 데이터셋을 쓰면 `license`를 확인하고 `citation_doi`를 참고문헌에 넣는다. 키워드는 구문 단위라 "pressure", "roof", "concrete" 같은 일반 단어만으로는 추천되지 않는다. 잘못된 분야 이름은 `ValueError`와 함께 가장 가까운 이름을 제안한다. CLI: `paperfactory sources -t "<주제>" [--field <분야>] [-n N] [--json]`, `--field <분야>`, `--all`, `--list-fields`.
+
+지원 데이터셋 (총 31개):
+- **구조공학**: TPU, NIST Aerodynamic, PEER NGA-West2, CESMD, DesignSafe, K-NET/KiK-net, COSMOS, UW-PEER Structural Performance Database(RC 기둥), ACI 369 기둥 DB, FHWA NBI, LTBP InfoBridge, SDNET2018, CODEBRIM, METU 균열 이미지
+- **건설관리/자동화**: SHWD(안전모), Pictor-PPE, ACID(건설 장비), SDNET2018, CODEBRIM, METU 균열 이미지
+- **건축재료**: UCI Concrete Compressive Strength, UCI Concrete Slump Test, EC3(EPD·내재 탄소), SDNET2018, CODEBRIM
+- **구조 신뢰성**: RPrepo, JCSS Probabilistic Model Code, NIST Extreme Winds, USGS Earthquake Hazard Toolbox, FHWA NBI, LTBP InfoBridge
+- **건물공학**: Building Data Genome 2(ASHRAE GEPIII), UCI Energy Efficiency, NREL End-Use Load Profiles(ResStock/ComStock), DOE Commercial Reference Buildings, CBECS, RECS, ASHRAE Global Thermal Comfort Database II, EC3
 
 ### Submission Utils (`utils/submission_utils.py`)
 
@@ -789,6 +800,7 @@ paperfactory finalize -r RUN_ID --online                # Step 5 게이트 + 출
 paperfactory reformat -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory abstract -p paper.json -j aci_sj           # 저널 초록 단어 수 제한 기준 점수/제안
 paperfactory revision init -p paper.json -c comments.json   # 리뷰 대응 (아래 Revision Tracker)
+paperfactory sources -t "<topic>" [--field building_materials] [--all] [--list-fields]   # 공개 데이터셋 카탈로그
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
