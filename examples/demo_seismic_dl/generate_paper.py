@@ -45,6 +45,7 @@ import matplotlib.pyplot as plt
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
 
+from utils.claim_evidence import write_result_claims
 from utils.figure_utils import get_colors, get_figsize, save_figure, setup_style
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
@@ -796,7 +797,7 @@ importance_sentence = (
 )
 
 highlights = [
-    "Damage states labelled by nonlinear time-history analysis of 4,000 synthetic cases",
+    f"Damage states labelled by nonlinear time-history analysis of {len(y):,} synthetic cases",
     "Inputs: ground-motion intensity measures and building data, never the response",
     f"{best_ab} reaches {overall[best]['acc']:.1%} accuracy vs {overall[BASELINE]['acc']:.1%} for a one-feature baseline",
     f"At least {adjacent_txt} of misclassifications fall in an adjacent damage state",
@@ -1840,6 +1841,23 @@ paper_content["references"] = [f"[{number[k_]}] {REFS[k_]}" for k_ in order]
 # ── Outputs ──────────────────────────────────────────────────────────────────
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
+paper_content["claims"] = write_result_claims(
+    paper_content,
+    papers_dir,
+    {
+        "synthetic_cases": len(y),
+        "best_model": best_ab,
+        "best_accuracy": overall[best]["acc"],
+        "baseline_accuracy": overall[BASELINE]["acc"],
+        "most_informative_input": perm_top,
+        "permutation_importance": dict(zip(feature_names, perm.tolist(), strict=True)),
+    },
+    {
+        "/highlights/0": ["/synthetic_cases"],
+        "/highlights/2": ["/best_model", "/best_accuracy", "/baseline_accuracy"],
+        "/highlights/4": ["/most_informative_input", "/permutation_importance"],
+    },
+)
 with open(os.path.join(papers_dir, "paper_content.json"), "w", encoding="utf-8") as f:
     json.dump(paper_content, f, indent=2, ensure_ascii=False)
 word_path = generate_word(

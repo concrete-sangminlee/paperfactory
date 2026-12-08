@@ -1032,4 +1032,6 @@ def test_live_crossref():
         f"999999. https://doi.org/{FAKE_DOI}"
     )
     report = verify_references([BRE_REF, fabricated], cache_dir=False, search_missing=False)
-    assert [r["status"] for r in report["results"]] == ["verified", "not_found"]
+    assert [r["status"] for r in report["results"]] == ["verified", "not_found"], [
+        r["issues"] for r in report["results"]
+    ]

@@ -4,6 +4,12 @@ Where each value in `guidelines/*.json` comes from, checked **2026-12-02**. Chan
 value only with a source, and record it here. If something can't be verified, leave
 the data as it is and list it under *Open questions*.
 
+Each bundled journal stores its guide URL, audit date and applicable open questions in
+`rule_sources`. Rules with excerpt evidence or a CSL mapping identify those sources in
+the CLI, web checklist and final report. On 2026-12-03 the dependent CSL files for
+JWEIA and Engineering Structures were checked again and mapped to Elsevier Harvard and
+Elsevier Vancouver respectively. The journal-guide audit date remains 2026-12-02.
+
 ## How the checks were made
 
 - **Official author guides.** ScienceDirect (Elsevier), ascelibrary.org (ASCE) and

@@ -263,5 +263,66 @@
   ],
   "conflict_of_interest": "The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
   "data_availability": "The wind pressure data used in this study were generated synthetically with the stochastic model described in Section 2 to demonstrate the proposed framework; the generating script reproduces them exactly (fixed random seed). The TPU aerodynamic database is publicly available at https://db.wind.arch.t-kougei.ac.jp/.",
-  "acknowledgments": "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic database publicly available."
+  "acknowledgments": "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic database publicly available.",
+  "ai_declaration": "This manuscript is a demonstration produced with the PaperFactory AI research-paper agent. The text, code and figures were generated with AI assistance; all numerical results are computed by the accompanying script, and every reference was verified against its Crossref record. It is not a peer-reviewed study.",
+  "claims": [
+    {
+      "passage": "/highlights/0",
+      "text": "Peak roof Cp over unseen 87.5% of a record predicted from first 12.5%",
+      "evidence": [
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/observed_percent",
+          "value": 12.5
+        },
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/predicted_percent",
+          "value": 87.5
+        }
+      ]
+    },
+    {
+      "passage": "/highlights/2",
+      "text": "RF cuts RMSE by 22% versus Gaussian peak-factor extrapolation",
+      "evidence": [
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/best_model",
+          "value": "RF"
+        },
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/best_rmse",
+          "value": 0.1945683820352455
+        },
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/gaussian_rmse",
+          "value": 0.2487880154521542
+        },
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/gaussian_rmse_reduction_percent",
+          "value": 21.793506941388806
+        }
+      ]
+    },
+    {
+      "passage": "/highlights/3",
+      "text": "Short-record features: R-squared 0.938; position/direction alone: 0.860",
+      "evidence": [
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/signal_r2",
+          "value": 0.9381338769760427
+        },
+        {
+          "artifact": "analysis_results.json",
+          "pointer": "/spatial_r2",
+          "value": 0.8597187938711119
+        }
+      ]
+    }
+  ]
 }

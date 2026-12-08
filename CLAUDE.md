@@ -157,6 +157,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 - 모든 주장에 수치적 근거 포함 (numbers backing claims)
 - 기존 연구와 최소 **3건** 이상 비교
 - 최소 **3개** 이상의 한계점 명시
+- Step 5 원고에서도 확인된다: `check_paper()`의 `prior_comparisons`(인용이 붙은 비교 문장, Introduction 제외)와 `limitations`(Limitations 소절의 항목 또는 한계 문장) 경고. `paper_content["comparisons"]` / `["limitations"]` 목록(analysis.json과 같은 내용)을 주면 그 개수를 쓴다.
 
 **Failure Handling**
 - 결과가 가설과 크게 다를 경우 원인 분석을 수행한다.
@@ -173,13 +174,17 @@ AI agent that automatically writes civil engineering research papers: user provi
    - **Generative AI 사용 선언**: PaperFactory 논문은 AI로 작성되므로 **항상** `paper_content["ai_declaration"]`을 채운다. Elsevier 저널(KSCE 포함)은 이 내용을 References 바로 앞의 별도 섹션으로 출력한다 (`submission_notes.ai_declaration`의 템플릿 문구 사용). MDPI(`buildings_mdpi`)는 Methods와 Acknowledgments에 기재하라는 규정이므로 `ai_declaration` 대신 해당 위치에 쓴다 (`submission_notes.ai_disclosure`).
    - **Competing interests**: `conflict_of_interest` (Elsevier는 이해상충이 없어도 문장 필요).
    - **CRediT / Author Contributions**: `credit_statement` 또는 `author_contributions`, **Funding**: `funding`, **Data availability**: `data_availability`.
+   - **저널 고유 필수 항목**: EESD는 `novelty_statement`(100단어 미만 bullet), ACI는 Research Significance 섹션(100단어 이하)과 12,000 word-equivalents 상한(그림·표 포함), ASCE 제목은 관사/"Analysis of" 등으로 시작하지 않는다. 모두 `check_paper()`가 가이드라인 데이터로 검사한다.
+   - **Figure 파일**: `paper_content["figures"]`에 Figure 파일 경로 목록을 넣거나 (`-r RUN_ID`면 Step 3의 `figure_paths`) `-f`로 준다. 캡션만으로는 Figure 수 게이트를 통과할 수 없고, 존재하지 않는 파일은 critical 실패다.
+   - **AI 생성 이미지**: PaperBanana 등으로 만든 그림/graphical abstract의 경로는 `paper_content["ai_generated_figures"]`에 기록한다. JBE처럼 AI artwork를 금지하는 저널(`figures_tables.ai_artwork_note`)에서는 critical 실패이므로 PaperBanana를 쓰지 말고 matplotlib/`figure_utils`로 직접 그린다.
+   - **템플릿 placeholder**: `generate_skeleton()`의 `[FILL ...]`, `[PLAN] ...`, `[OUTLINE]`, 빈 표는 모두 실제 내용으로 바꾼다 (남아 있으면 critical `placeholders` 실패, `export --strict`/`finalize`가 출력을 거부).
 4. 참고문헌 형식은 `references.style`, `references.format`(본문 인용 방식), `references.list_format`(목록 정렬)과 `references.examples`를 따른다. 저널마다 방식이 다르다: JWEIA는 Elsevier Harvard(저자-연도, 알파벳순), KSCE는 APA(저자-연도, 알파벳순), Eng. Struct./Struct. Saf./Comput. Struct.는 Elsevier Vancouver(번호), ACI는 번호 또는 Harvard 중 선택. 저널에 `manuscript_structure.word_limit`이 있으면 (예: KSCE 약 8,000 단어) 그 분량을 넘지 않는다.
 5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
 6. 원고를 `paper.json`으로 저장하고 `paperfactory step save -r RUN_ID --paper paper.json`으로 run에 기록한다. 이후 검증·출력 명령은 `-p paper.json -j <journal>` 대신 `-r RUN_ID`를 써도 된다 (run의 원고·Figure·저널 사용).
 7. 초록은 `paperfactory abstract -p paper.json -j <journal>`로 저널 단어 수 제한 기준의 점수·제안을 확인한다 (`-g -o paper.json`으로 제한에 맞춘 초록 생성).
 8. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력; `paperfactory export -r RUN_ID`는 run 폴더에 저장). 본문의 수식은 LaTeX로 쓴다: `$$...$$`/`\[...\]` display 수식은 Word에서 편집 가능한 수식(OMML)으로 오른쪽에 (1), (2) 번호가 붙고, `\label{eq:x}` + `\eqref{eq:x}`로 번호를 참조한다. 목록·기울임·위첨자 등은 아래 *Body text markup*을 따른다 — 원문에 `$`나 `*`가 그대로 남지 않는다.
 9. 사용자가 LaTeX를 요청하면 `utils/latex_generator.py`의 `generate_latex()`로 출력한다.
-10. 최종 파일 경로를 사용자에게 알려주고, 승인되면 `paperfactory step complete -r RUN_ID --note "<승인 내용>"`으로 파이프라인을 완료한다.
+10. **`paperfactory finalize -r RUN_ID --online`** (또는 `-p paper.json -j <journal> -f <figures> --online`)로 Post-Generation 전체를 한 번에 실행한다 (아래). exit 0이고 `submission_report.md`에 "Ready to submit: YES"일 때만 최종 파일 경로와 보고서를 사용자에게 보여주고, 승인되면 `paperfactory step complete -r RUN_ID --note "<승인 내용>"`으로 파이프라인을 완료한다 (`finalize --complete-step`은 승인을 받은 뒤에만 쓴다).
 
 **Quality Criteria**
 - Abstract: 저널별 단어 수 제한 준수 (`paperfactory abstract -j <journal>`)
@@ -193,11 +198,24 @@ AI agent that automatically writes civil engineering research papers: user provi
 - 선택: LaTeX (.tex + .bib) -- `utils/latex_generator.py`
 - 선택: PDF (.pdf) -- `utils/pdf_generator.py`
 
-**Post-Generation**
-- `utils/quality_checker.py`의 `check_paper()`로 품질 검증을 실행한다 (`check_paper(..., verify_references=True)` 또는 `paperfactory check --verify-refs`로 Crossref 검증까지 포함).
-- `utils/submission_utils.py`의 `submission_checklist()`로 투고 준비 상태를 확인한다.
-- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`), PaperBanana `generate_diagram`으로 생성한다. 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
-- `generate_cover_letter()`로 에디터 커버레터를 자동 생성한다.
+**Post-Generation** — 하나의 게이트 명령으로 실행한다:
+
+```bash
+paperfactory finalize -r RUN_ID --online [--format docx pdf latex] [-o DIR]
+paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --online
+```
+
+`finalize`는 순서대로 ① `check_paper()` (+ `--online`이면 Crossref 검증), ② `check-citations`, ③ `submission_checklist()`, ④ `review_paper()`를 실행하고, **차단 항목이 하나도 없을 때만** ⑤ Word(기본)/PDF/LaTeX 출력과 ⑥ `cover_letter.txt`를 만든다. 항상 `submission_report.json`/`.md`(모든 검사 결과, 체크리스트, 리뷰, 파일 경로)를 쓰고, 차단 항목이 있으면 exit 1이다. 차단 항목: critical 검사 실패, 체크리스트 필수 항목 실패, Figure 파일 없음(캡션만 있음). `--strict-review`는 리뷰의 major 코멘트도 차단한다. 오프라인 실행은 통과 시 초안을 출력하고 exit 0을 반환한다. 투고 준비 완료 표시와 `finalize --complete-step`에는 `--online` 검증 통과가 필요하다.
+
+- 실패하면 보고서의 "Blocking issues"를 고치고 다시 실행한다. 개별 명령(`check`, `checklist`, `review`, `check-citations`, `verify-refs`, `cover-letter`, `export`)은 원인 조사용이다.
+- 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
+- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 핵심 결과 Figure와 짧은 텍스트 패널을 matplotlib(`figure_utils`)로 조합해 만든다. 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
+- 커버레터(`generate_cover_letter()`)는 초록에서 결과 문장만 골라 쓰고(한계 문장 제외), 체크리스트가 확인한 경우에만 "가이드라인 준수", highlights, graphical abstract, AI 사용 선언을 언급한다. 제출 전에 `novelty=`(기여 요약)와 `corresponding_author=`를 채워 다시 생성하는 것이 좋다.
+
+**품질 게이트의 심각도 모델** (`check_paper`, `submission_checklist`, `review_paper` 공통)
+- `critical`: CLAUDE.md 최소 기준(본문 6,000 단어, 존재하는 Figure 파일 6개, 표 3개, 중복 제외 참고문헌 15편, Introduction/Conclusions, 제목·저자·초록, 본문 인용 일치, placeholder 없음)과 가이드라인 데이터가 필수로 정한 항목(초록·제목·키워드 한도, 필수 highlights 개수·글자 수, graphical abstract, data availability, competing interests·generative AI 선언, AI artwork 금지, EESD novelty statement, ACI Research Significance·word-equivalents). 하나라도 실패하면 `passed=False`, 체크리스트 `ready=False`, 리뷰는 Accept/Minor가 될 수 없다.
+- `warning`: 최근 5년 참고문헌 50%, 기존 연구 비교 3건·한계 3개, 저널 구조 권장 섹션, 참고문헌 스타일·DOI, 길이 추정(EESD 쪽수, KSCE 단어 수), ASCE 제목 규칙 등. 점수를 깎고 체크리스트 권고 항목/리뷰 minor 코멘트가 된다 (비교·한계가 0개면 리뷰 major).
+- 점수 = 100 − Σ(실패한 검사의 가중치 × (0.5 + 0.5 × 부족 비율)), 가중치 critical 20 / warning 5 / info 1 (저널과 무관하게 고정). critical 실패가 있으면 최대 59, 없으면 최소 60 — 점수가 PASS/FAIL과 모순되지 않는다. 각 검사의 `penalty`에 기여분이 나온다.
 
 **Failure Handling**
 - Word/LaTeX/PDF 생성 에러 시 에러 로그를 확인하고 paper_content 구조를 수정하여 재시도한다.
@@ -236,7 +254,8 @@ AI agent that automatically writes civil engineering research papers: user provi
 3. **디버깅 후 재시도**: 코드 실행 에러 시 직접 디버깅하고 수정하여 성공할 때까지 재시도한다 (최대 5회). 5회 초과 시 사용자에게 보고한다.
 4. **저널 가이드라인 준수**: 저널 가이드라인 JSON 파일의 포맷, 구조, 참고문헌 스타일을 충실히 따른다.
 5. **일관된 Figure 품질**: 모든 Figure는 `utils/figure_utils.py`를 통해 생성하여 일관된 학술 품질을 보장한다.
-6. **PaperBanana 다이어그램**: 논문의 methodology overview diagram이 필요할 때는 PaperBanana MCP 도구(`generate_diagram`)를 사용한다.
+6. **PaperBanana 다이어그램**: 논문의 methodology overview diagram이 필요할 때는 PaperBanana MCP 도구(`generate_diagram`)를 사용한다. 단, 저널이 AI 생성 artwork를 금지하면(JBE) 쓰지 않고, 쓴 이미지는 `ai_generated_figures`에 기록한다. PaperBanana가 연결되어 있지 않으면 matplotlib(`figure_utils`)로 그린다.
+7. **게이트 통과 후에만 출력 전달**: 최종 원고는 `paperfactory finalize`가 exit 0일 때만 "투고 준비 완료"라고 말한다.
 
 ---
 
@@ -319,6 +338,11 @@ paper_content = {
     "credit_statement": "A. Author: Conceptualization, Writing - original draft.",  # MDPI: author_contributions
     "funding": "This research received no external funding.",
     "ai_declaration": "During the preparation of this work, the author(s) used [TOOL] in order to [REASON]. ...",
+    "figures": ["outputs/figures/fig_1.png", "outputs/figures/fig_2.png"],  # read by the gates / CLI
+    "graphical_abstract": "outputs/figures/graphical_abstract.png",  # an existing image path
+    "ai_generated_figures": [],        # paths of AI-generated images (PaperBanana)
+    "novelty_statement": "- ...",      # EESD only
+    "comparisons": ["..."], "limitations": ["..."],  # optional Step 4 lists (>= 3 each)
 }
 figures = ["outputs/figures/fig1.png", "outputs/figures/fig2.png"]
 output_path = generate_word(paper_content, "journal_key", figures)
@@ -407,10 +431,13 @@ result = check_paper(paper_content, "jweia", figures=figure_paths)
 print(result["summary"])    # Quality Score: 100/100, Status: PASS
 print(result["passed"])     # True/False (all critical checks pass)
 print(result["score"])      # 0-100
-print(result["checks"])     # list of individual check results
+print(result["checks"])     # list of individual check results (name, severity, passed, message, penalty)
+print(result["critical_failures"])  # names of the failed critical checks
 ```
 
-Validates: abstract word count (journal limit), body word count (min 6,000), required sections, reference count (min 15), recent reference ratio (min 50%), figure count (min 6), table count (min 3), keywords, highlights (if required), title, data availability, journal length cap (`word_limit`, e.g. KSCE).
+Validates (severity in brackets; see "품질 게이트의 심각도 모델" in Step 5): template placeholders / empty tables [critical], abstract word count (journal limit) [critical], body word count (min 6,000) [critical], required sections [critical], unique reference count (min 15) and duplicates [critical], figure count from **existing files** (min 6) and missing files [critical], captions per figure file [critical], filled tables (min 3) [critical], title / authors [critical], journal-mandatory items from the guideline (keywords range, title length, required highlights, graphical abstract file, data availability, competing-interest and generative-AI declarations, AI artwork ban, EESD novelty statement, ACI Research Significance and word-equivalents) [critical], citations vs reference list [critical], Crossref verification with `verify_references=True` [critical]; recent references, reference style/DOIs, journal structure, prior-study comparisons (≥ 3), limitations (≥ 3), ASCE title rule, KSCE word limit, EESD page estimate, ACI AI-language-only policy [warning].
+
+`figures=`가 없으면 `paper_content["figures"]`를 쓰고, 둘 다 없으면 캡션 수로 세면서 `figure_files` 경고를 낸다 (export에 이미지가 없다는 뜻). Shared helpers: `journal_requirements(guideline)`, `resolve_figures()`, `find_placeholders()`, `count_prior_comparisons()`, `count_limitations()`, `critical_failures()`.
 
 ### Table Utils (`utils/table_utils.py`)
 
@@ -437,12 +464,13 @@ Step 5 완료 후 투고 전에 실행하여 사전 리뷰를 수행한다.
 ```python
 from utils.ai_reviewer import review_paper
 
-result = review_paper(paper_content, "jweia")
+result = review_paper(paper_content, "jweia", figures=figure_paths)  # study_type="experimental" 등 선택
 print(result["decision"])   # "Accept with minor revisions" / "Major revision required"
 print(result["summary"])    # 전체 리뷰 코멘트 (major/minor 분류)
+print(result["study_type"]) # ml / experimental / numerical / review / general (자동 감지)
 ```
 
-리뷰 체크 항목: 구조적 완성도, Introduction 품질(gap 분석), Methodology 상세도, Results 비교 분석, Novelty 명시, 참고문헌 최신성, Figure/Table 적절성.
+리뷰 체크 항목: `check_paper()`의 critical 실패는 major, warning은 minor 코멘트가 된다 (그래서 게이트를 통과하지 못한 원고는 Accept/Minor가 될 수 없다). 그 위에 구조적 완성도, Introduction 품질(gap 분석), Methodology 상세도와 연구 유형별 검증 전략(ML: cross-validation/test set, 수치해석: 실험·벤치마크 검증, 리뷰 논문: Methods/Results 불요), Results+Discussion 비교 분석, Novelty 명시를 본다. 같은 범주의 모든 섹션·소절을 함께 읽는다.
 
 ### Research Advisor (`utils/research_advisor.py`)
 
@@ -487,10 +515,12 @@ from utils.submission_utils import submission_checklist, generate_cover_letter, 
 
 # 투고 준비 체크리스트
 result = submission_checklist(paper_content, "jweia", figures=figure_paths)
-print("Ready:", result["ready"])  # True/False
+print("Checklist passed:", result["checks_passed"])  # 투고용 ready 판정에는 verify_references=True 필요
+# 항목의 required == 대응하는 check_paper 검사가 critical; 나머지는 권고(advisory)
 
-# 커버레터 자동 생성
-letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith")
+# 커버레터 자동 생성 (결과 문장만 인용; 준수/highlights/GA/AI 선언은 체크리스트가 확인할 때만 언급)
+letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith",
+                               novelty="...", corresponding_author="Name, affiliation, e-mail")
 
 # Reject 후 다른 저널로 재포맷
 new_content = reformat_paper(paper_content, "jweia", "eng_structures")
@@ -684,7 +714,7 @@ p.revert_to(PipelineStep.CODE_EXECUTION, note="R² below target; retune")
 
 ### CLI (`cli.py`, 설치 시 `paperfactory`)
 
-스크립트/CI에서 쓰기 좋게 오류 시 `Error: ...`와 종료 코드 1을 반환하며 (traceback은 `--debug`일 때만), `--json`으로 기계 판독 출력, `--strict`로 품질 게이트를 종료 코드로 만든다. 출력은 Windows 코드 페이지 파이프에서도 UTF-8이고, paper JSON은 UTF-8(BOM 포함), UTF-16, CP949를 읽는다. 원고를 받는 명령은 `-p paper.json` 대신 `-r RUN_ID`로 run에 저장된 원고·Figure·저널을 쓸 수 있다.
+스크립트/CI에서 쓰기 좋게 오류 시 `Error: ...`와 종료 코드 1을 반환하며 (traceback은 `--debug`일 때만), `--json`으로 기계 판독 출력, `--strict`로 품질 게이트를 종료 코드로 만든다. 출력은 Windows 코드 페이지 파이프에서도 UTF-8이고, paper JSON은 UTF-8(BOM 포함), UTF-16, CP949를 읽는다. 원고를 받는 명령은 `-p paper.json` 대신 `-r RUN_ID`로 run에 저장된 원고·Figure·저널을 쓸 수 있다. `-f/--figures`는 여러 경로, 쉼표 목록, 따옴표로 감싼 glob(`"outputs/figures/fig_*.png"`), 폴더를 받는다 (기본: run의 `figure_paths`, 없으면 `paper_content["figures"]`).
 
 ```bash
 paperfactory new -t "<topic>" -j jweia                  # run 생성 (RUN_ID 출력)
@@ -700,14 +730,15 @@ paperfactory validate-refs -p paper.json -j jweia       # 저널 스타일·DOI�
 paperfactory convert-refs -p paper.json -s asce_jse -o new.json   # 저널 스타일로 참고문헌 변환
 paperfactory verify-refs -p paper.json --strict         # Crossref로 실존·서지 정보 검증
 paperfactory check-citations -p paper.json -j jweia     # 본문 인용 ↔ 참고문헌, 그림/표 번호
-paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers
+paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers [--strict]
+paperfactory finalize -r RUN_ID --online                # Step 5 게이트 + 출력 + submission_report (실패 시 exit 1)
 paperfactory reformat -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory abstract -p paper.json -j aci_sj           # 저널 초록 단어 수 제한 기준 점수/제안
 paperfactory revision init -p paper.json -c comments.json   # 리뷰 대응 (아래 Revision Tracker)
 paperfactory journals --json                            # 지원 저널 메타데이터
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
 
 ### Revision Tracker (`utils/revision_tracker.py`)
 

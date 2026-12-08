@@ -85,5 +85,20 @@
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Technical Note"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/JCBM)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/construction-and-building-materials/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/construction-and-building-materials.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "data_availability",
+      "graphical_abstract"
+    ],
+    "open_questions": {
+      "highlights": "No explicit requirement in the official guide excerpt."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L141"
   }
 }

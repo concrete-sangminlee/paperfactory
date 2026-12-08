@@ -77,5 +77,21 @@
     "review_type": "Single-anonymized peer review",
     "supporting_information": "Supporting information supplied as separate files",
     "submission_system": "Research Exchange submission portal (Wiley)"
+  },
+  "rule_sources": {
+    "guide_url": "https://onlinelibrary.wiley.com/page/journal/10969845/homepage/forauthors.html",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "keywords",
+      "page_estimate"
+    ],
+    "open_questions": {
+      "keywords": "The cached guide gives both six and seven as maximum.",
+      "reference_format": "House style remains unresolved.",
+      "citation_format": "Superscript versus brackets is unresolved.",
+      "competing_interests": "Policy in the current guide still needs confirmation.",
+      "ai_declaration": "Policy in the current guide still needs confirmation."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L412"
   }
 }

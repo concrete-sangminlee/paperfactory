@@ -10,6 +10,7 @@ Examples::
     paperfactory check --paper paper.json --journal jweia [--strict] [--json]
     paperfactory check --run-id RUN_ID              # paper, figures and journal of a run
     paperfactory export --paper paper.json --journal jweia --format docx latex pdf
+    paperfactory finalize --run-id RUN_ID --online      # Step 5 gate, exports, report
     paperfactory revision init --paper paper.json --comments comments.json
     paperfactory journals [--json]
 
@@ -21,11 +22,13 @@ scripts and CI.  Output is always UTF-8, also when piped on Windows code pages.
 from __future__ import annotations
 
 import argparse
+import glob
 import io
 import json
 import os
 import sys
 import traceback
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -51,8 +54,9 @@ from utils.paper_io import (  # noqa: E402
     read_json_file,
     write_json_file,
 )
+from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.1.0"
+__version__ = "1.7.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -138,13 +142,29 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _figure_list(value: str | None, warn_missing: bool = True) -> list | None:
-    """Comma-separated figure paths; a directory expands to the image files inside it."""
+def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:
+    """Figure paths from ``--figures``: space- and/or comma-separated paths, shell
+    globs (``"outputs/figures/*.png"``) and folders (expanded to the image files
+    inside them)."""
     if not value:
         return None
+    if isinstance(value, str):
+        value = [value]
     figures = []
-    for item in (p.strip() for p in value.split(",")):
+    for item in (p.strip() for v in value for p in str(v).split(",")):
         if not item:
+            continue
+        if paper_dir is not None and not os.path.isabs(item) and not os.path.exists(item):
+            sibling = paper_dir / item
+            if sibling.exists():
+                item = str(sibling)
+        if any(ch in item for ch in "*?[") and not os.path.exists(item):
+            matches = sorted(glob.glob(item))
+            if not matches and paper_dir is not None:
+                matches = sorted(glob.glob(str(paper_dir / item)))
+            if not matches:
+                figures.append(item)  # reported as missing below
+            figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
             continue
         if os.path.isdir(item):
             figures += sorted(
@@ -184,13 +204,7 @@ def _resume(run_id: str | None) -> PaperPipeline:
         raise CLIError(f"Corrupt pipeline state: {detail}") from None
 
 
-def _paper_context(args, journal_required: bool = True):
-    """Resolve ``(paper, journal, figures, pipeline)`` from ``-p`` or ``-r``.
-
-    With ``--run-id`` the run's stored ``paper_content`` is used, its journal is
-    the default for ``--journal`` and its ``figure_paths`` the default for
-    ``--figures``.
-    """
+def _paper_and_pipeline(args):
     pipeline = None
     if getattr(args, "run_id", None):
         pipeline = _resume(args.run_id)
@@ -203,6 +217,23 @@ def _paper_context(args, journal_required: bool = True):
             )
     else:
         paper = _load_paper(args.paper)
+    return paper, pipeline
+
+
+def _paper_directory(args, pipeline) -> Path:
+    return (
+        Path(pipeline.state.output_dir).resolve() if pipeline else Path(args.paper).resolve().parent
+    )
+
+
+def _paper_context(args, journal_required: bool = True):
+    """Resolve ``(paper, journal, figures, pipeline)`` from ``-p`` or ``-r``.
+
+    With ``--run-id`` the run's stored ``paper_content`` is used, its journal is
+    the default for ``--journal`` and its ``figure_paths`` the default for
+    ``--figures``.
+    """
+    paper, pipeline = _paper_and_pipeline(args)
     journal = None
     if getattr(args, "journal", None):
         journal = _journal(args.journal)
@@ -213,6 +244,10 @@ def _paper_context(args, journal_required: bool = True):
     figures = _figure_list(getattr(args, "figures", None))
     if figures is None and pipeline is not None and pipeline.state.figure_paths:
         figures = [str(p) for p in pipeline.state.figure_paths]
+    if figures is None and isinstance(paper, dict) and paper.get("figures"):
+        figures = _figure_list(
+            [str(p) for p in paper["figures"] if p], paper_dir=_paper_directory(args, pipeline)
+        )
     return paper, journal, figures, pipeline
 
 
@@ -453,20 +488,217 @@ def cmd_review(args) -> int:
     return EXIT_ERROR if args.strict and major else EXIT_OK
 
 
+def _claim_report(args, paper, pipeline):
+    from utils.claim_evidence import review_claims
+
+    return review_claims(paper, _paper_directory(args, pipeline))
+
+
+def cmd_check_evidence(args) -> int:
+    """Check manuscript passages, artifact values and source locators."""
+    paper, pipeline = _paper_and_pipeline(args)
+    if args.bundle:
+        from utils.evidence_bundle import save_evidence_zip
+
+        target = Path(args.bundle)
+        if target.suffix.lower() != ".zip" or (
+            args.paper and target.resolve() == Path(args.paper).resolve()
+        ):
+            raise CLIError("Choose an output .zip file separate from the manuscript.")
+        try:
+            report = save_evidence_zip(target, paper, _paper_directory(args, pipeline))
+        except (ValueError, RuntimeError) as error:
+            raise CLIError(str(error)) from None
+    else:
+        report = _claim_report(args, paper, pipeline)
+    if args.html:
+        from utils.evidence_html import render_evidence_html
+
+        print(render_evidence_html(paper.get("title"), report), end="")
+    elif args.json:
+        _print_json(report)
+    else:
+        _print_claim_report(report)
+    return EXIT_ERROR if args.strict and not report["complete_links"] else EXIT_OK
+
+
+def cmd_verify_bundle(args) -> int:
+    """Recompute archived claims and compare the saved JSON and HTML reports."""
+    from utils.evidence_bundle import verify_evidence_zip
+    from utils.evidence_diff import difference_row
+
+    try:
+        result = verify_evidence_zip(
+            Path(args.archive), max_mib=args.max_mib, max_differences=args.max_differences
+        )
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    if args.json:
+        _print_json(result)
+    else:
+        for name, matches in result["reports_match"].items():
+            print(f"{name}: {'matches' if matches else 'differs from the recomputed report'}")
+        for warning in result.get("claim_id_warnings", []):
+            print(f"Claim ID warning: {warning}")
+        diff = result["json_diff"]
+        if "error" in diff:
+            print(diff["error"])
+        elif diff["total"]:
+            print(
+                f"JSON differences ({len(diff['changes'])} of {diff['total']}) · Saved → Recomputed"
+            )
+            for change in diff["changes"]:
+                row = difference_row(change)
+                print(f"  {row['Location']}  {row['Saved']} → {row['Recomputed']}")
+        _print_claim_report(result["report"])
+    if not all(result["reports_match"].values()) or (
+        args.strict and not result["report"]["complete_links"]
+    ):
+        return EXIT_ERROR
+    return EXIT_OK
+
+
+def cmd_compare_bundles(args) -> int:
+    """Compare two recomputed claim reports and check the saved reports on each side."""
+    from utils.evidence_bundle import compare_verified_bundles, verify_evidence_zip
+    from utils.evidence_diff import difference_row
+
+    verified = []
+    for side, path in (("Before", args.before), ("After", args.after)):
+        try:
+            verified.append(
+                verify_evidence_zip(Path(path), max_mib=args.max_mib, max_differences=0)
+            )
+        except (OSError, ValueError) as error:
+            raise CLIError(f"{side} ZIP ({path}): {error}") from None
+    try:
+        result = compare_verified_bundles(
+            *verified,
+            max_differences=args.max_differences,
+            include_report_fields=not args.claims_only,
+        )
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    diff = result["report_diff"]
+    if args.json:
+        _print_json(result)
+    else:
+        for side in ("before", "after"):
+            summary = result[side]
+            print(f"{side.capitalize()} ZIP: {summary['claim_count']} registered claims")
+            for name, matches in summary["reports_match"].items():
+                print(f"  {name}: {'matches' if matches else 'differs from the recomputed report'}")
+            for warning in summary.get("claim_id_warnings", []):
+                print(f"  Claim ID warning: {warning}")
+        _print_claim_changes(result["claim_diff"])
+        if args.claims_only:
+            print(f"Report fields changed by position: {diff['total']}")
+        else:
+            print(
+                f"Revision differences ({len(diff['changes'])} of {diff['total']})"
+                " · Before → After (by position)"
+            )
+            for change in diff["changes"]:
+                row = difference_row(change, sides=("before", "after"))
+                print(f"  {row['Location']}  {row['Before']} → {row['After']}")
+    intact = all(all(item["reports_match"].values()) for item in verified)
+    changed = diff["total"] or result["claim_diff"]["total"]
+    return EXIT_ERROR if not intact or (args.fail_on_change and changed) else EXIT_OK
+
+
+def _print_claim_changes(claims):
+    from utils.claim_revisions import claim_change_row, claim_field_rows
+
+    print(
+        f"Claim changes ({len(claims['changes'])} of {claims['total']})"
+        f" · {claims['counts']['unchanged']} unchanged"
+    )
+    for change in claims["changes"]:
+        row = claim_change_row(change)
+        identity = f" · ID {change['claim_id']}" if "claim_id" in change else ""
+        print(
+            f"  {row['Change']} · Claim {row['Earlier claim']} → {row['Revised claim']}"
+            f"{identity} · {' '.join(row['Claim text'].split())}"
+        )
+        for field in claim_field_rows(change):
+            evidence = f"Evidence {field['Evidence']} · " if field["Evidence"] else ""
+            print(
+                f"    {evidence}{field['Field']}  "
+                f"{field['Earlier value']} → {field['Revised value']}"
+            )
+        fields = change.get("field_diff")
+        if fields and len(fields["changes"]) < fields["total"]:
+            print(f"    Showing {len(fields['changes'])} of {fields['total']} changed fields")
+
+
+def _print_claim_report(report):
+    if not report["claims"]:
+        print("; ".join(report.get("issues", [])) or "No registered claims.")
+    for claim in report["claims"]:
+        print(f"  Claim {claim['index']} [{claim['status']}] {claim['text']} ({claim['passage']})")
+        for number, link in enumerate(claim["evidence"], 1):
+            print(f"    Evidence {number} · {_evidence_location(link)}")
+        for issue in claim["issues"]:
+            print(f"    {issue}")
+
+
+def _evidence_location(link):
+    if "url" in link:
+        from utils.claim_evidence import source_review_note
+
+        location = f"{link['url']} — {link.get('locator', '')}"
+        if link.get("quote"):
+            location += f" · “{link['quote']}”"
+        if assessment := source_review_note(link):
+            location += f" · {assessment}"
+        return location
+    return f"{link.get('artifact', '')}#{link.get('pointer', '')} = {link.get('value')}"
+
+
+def cmd_assign_claim_ids(args) -> int:
+    """Emit a manuscript with persistent IDs for its registered claims."""
+    from utils.claim_ids import assign_claim_ids
+
+    paper, _ = _paper_and_pipeline(args)
+    try:
+        tracked = assign_claim_ids(paper)
+    except ValueError as error:
+        raise CLIError(str(error)) from None
+    _print_json(tracked)
+    return EXIT_OK
+
+
+def cmd_record_source_review(args) -> int:
+    """Emit a manuscript with the reader's assessment attached to the selected source."""
+    from utils.claim_evidence import record_source_review
+
+    paper, _ = _paper_and_pipeline(args)
+    try:
+        record_source_review(
+            paper, args.claim, args.evidence, args.decision, args.reviewer, args.note
+        )
+    except (KeyError, IndexError, ValueError) as e:
+        raise CLIError(str(e)) from None
+    _print_json(paper)
+    return EXIT_OK
+
+
 def cmd_checklist(args) -> int:
     """Run the journal-specific submission checklist."""
     from utils.submission_utils import submission_checklist
 
     paper, journal, figures, _ = _paper_context(args)
-    result = submission_checklist(paper, journal, figures=figures)
+    result = submission_checklist(paper, journal, figures=figures, verify_references=args.online)
     if args.json:
         _print_json(result)
     else:
         for item in result["items"]:
             mark = "PASS" if item["passed"] else "FAIL"
             note = f" — {item['note']}" if item.get("note") else ""
-            print(f"  [{mark}] {item['description']}{note}")
-        print(f"\nReady to submit: {'YES' if result['ready'] else 'NO'}")
+            source = source_note(item.get("rule_source"))
+            print(f"  [{mark}] {item['description']}{note}" + (f" — {source}" if source else ""))
+        print(f"\nReference verification: {result['reference_verification'].replace('_', ' ')}")
+        print(f"Ready to submit: {'YES' if result['ready'] else 'NO'}")
     return EXIT_ERROR if args.strict and not result["ready"] else EXIT_OK
 
 
@@ -487,12 +719,32 @@ def cmd_cover_letter(args) -> int:
     return EXIT_OK
 
 
-def cmd_export(args) -> int:
-    """Export a paper to Word, LaTeX and/or PDF."""
-    paper, journal, figures, pipeline = _paper_context(args)
-    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+def _export_blockers(paper: dict, figures) -> list[str]:
+    """Problems that would put template text or missing images into an export."""
+    from utils.quality_checker import find_placeholders, resolve_figures
+
+    problems = []
+    placeholders = find_placeholders(paper)
+    if placeholders:
+        problems.append(
+            "unfilled template placeholders / empty tables in: "
+            + ", ".join(placeholders[:8])
+            + (" ..." if len(placeholders) > 8 else "")
+        )
+    fig = resolve_figures(paper, figures)
+    if fig["source"] == "captions" and paper.get("figure_captions"):
+        problems.append(
+            "no figure files given (-f, the run's figure_paths or paper_content['figures']); "
+            "the export will contain no images"
+        )
+    elif fig["missing"]:
+        problems.append(f"figure file(s) not found: {', '.join(fig['missing'][:6])}")
+    return problems
+
+
+def _export(paper: dict, journal: str, figures, formats, output_dir) -> dict:
     outputs = {}
-    for fmt in dict.fromkeys(args.format):  # de-duplicate, keep order
+    for fmt in dict.fromkeys(formats):  # de-duplicate, keep order
         try:
             if fmt == "docx":
                 from utils.word_generator import generate_word
@@ -509,12 +761,245 @@ def cmd_export(args) -> int:
                 outputs["pdf"] = generate_pdf(paper, journal, figures, output_dir=output_dir)
         except (KeyError, TypeError, ValueError, OSError) as e:
             raise CLIError(f"{fmt} export failed: {type(e).__name__}: {e}") from None
+    return outputs
+
+
+def cmd_export(args) -> int:
+    """Export a paper to Word, LaTeX and/or PDF."""
+    paper, journal, figures, pipeline = _paper_context(args)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+    problems = _export_blockers(paper, figures)
+    if problems and args.strict:
+        lines = "\n".join(f"  - {p}" for p in problems)
+        raise CLIError(f"Export refused (--strict):\n{lines}")
+    for problem in problems:
+        _warn(problem)
+    outputs = _export(paper, journal, figures, args.format, output_dir)
     if args.json:
         _print_json(outputs)
     else:
         for kind, path in outputs.items():
             print(f"  {kind:<5} {path}")
     return EXIT_OK
+
+
+def cmd_finalize(args) -> int:
+    """Step 5 post-generation in one gated command (see CLAUDE.md Step 5).
+
+    Runs check_paper (+ Crossref with --online), the citation check, the
+    submission checklist and the simulated review.  When nothing blocks, it
+    exports the manuscript and writes the cover letter.  It always writes
+    submission_report.json/.md and exits 1 on any blocking issue.
+    """
+    from utils.ai_reviewer import review_paper
+    from utils.citation_check import check_citations
+    from utils.quality_checker import check_paper, critical_failures, resolve_figures
+    from utils.submission_utils import generate_cover_letter, submission_checklist
+
+    paper, journal, figures, pipeline = _paper_context(args)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+    if not output_dir:
+        from utils.word_generator import DEFAULT_PAPERS_DIR
+
+        output_dir = DEFAULT_PAPERS_DIR
+    output_dir = os.path.abspath(output_dir)
+
+    quality = check_paper(paper, journal, figures=figures, verify_references=args.online)
+    citations = check_citations(paper, journal, figures=figures)
+    checklist = submission_checklist(paper, journal, figures=figures, quality=quality)
+    review = review_paper(paper, journal, figures=figures, quality=quality)
+
+    failed = critical_failures(quality)
+    blocking = []
+
+    def block(message, source):
+        blocking.append({"message": message, "rule_source": source})
+
+    for check in failed:
+        block(f"check_paper [{check['name']}]: {check['message']}", check.get("rule_source"))
+    failed_names = {c["name"] for c in failed}
+    for item in checklist["items"]:
+        if item.get("required", True) and not item["passed"]:
+            if item.get("check") not in failed_names:
+                note = f" ({item['note']})" if item.get("note") else ""
+                block(f"checklist: {item['description']}{note}", item.get("rule_source"))
+    if resolve_figures(paper, figures)["source"] != "files":
+        block(
+            "figures: no figure files given (-f, the run's figure_paths or "
+            "paper_content['figures']); the manuscript would be exported without images",
+            rule_source({}, "figure_files", True),
+        )
+    if args.strict_review and review["major_issues"]:
+        block(
+            f"review: {review['decision']} ({review['major_issues']} major issue(s))",
+            rule_source({}, "strict_review", True),
+        )
+
+    if args.complete_step and not args.online:
+        block(
+            "--complete-step requires --online to verify references",
+            rule_source({}, "complete_step", True),
+        )
+
+    evidence = None
+    if "claims" in paper or args.strict_evidence:
+        evidence = _claim_report(args, paper, pipeline)
+        if args.strict_evidence and not evidence["complete_links"]:
+            rejected = [str(c["index"]) for c in evidence["claims"] if c["issues"]]
+            reason = (
+                "check claim(s) " + ", ".join(rejected)
+                if rejected
+                else ", ".join(evidence.get("issues", [])) or "no claims registered"
+            )
+            block(
+                f"--strict-evidence: {reason}",
+                {"kind": "Claim evidence in this report", "url": "#claim-evidence"},
+            )
+
+    outputs = {}
+    if not blocking and not args.no_export:
+        outputs = _export(paper, journal, figures, args.format, output_dir)
+        letter = generate_cover_letter(
+            paper, journal, editor_name=args.editor, checklist=checklist, figures=figures
+        )
+        outputs["cover_letter"] = os.path.join(output_dir, "cover_letter.txt")
+        _write_text(outputs["cover_letter"], letter)
+
+    checks_passed = not blocking
+    ready = checks_passed and checklist["ready"]
+    report = {
+        "checks_passed": checks_passed,
+        "reference_verification": checklist["reference_verification"],
+        "ready": ready,
+        "journal": quality.get("journal"),
+        "journal_key": journal,
+        "online_reference_check": bool(args.online),
+        "blocking": [item["message"] for item in blocking],
+        "blocking_details": blocking,
+        "quality": quality,
+        "citations": citations,
+        "checklist": checklist,
+        "review": review,
+        "outputs": outputs,
+    }
+    if evidence is not None:
+        report["claim_evidence"] = evidence
+        base = _paper_directory(args, pipeline)
+        try:
+            report["claim_evidence"]["artifact_directory"] = os.path.relpath(base, output_dir)
+        except ValueError:  # Separate drives on Windows.
+            report["claim_evidence"]["artifact_directory"] = str(base)
+    report_json = os.path.join(output_dir, "submission_report.json")
+    report_md = os.path.join(output_dir, "submission_report.md")
+    _write_json(report_json, report)
+    _write_text(report_md, _finalize_markdown(report))
+    report["report"] = {"json": report_json, "markdown": report_md}
+
+    completed = None
+    if ready and args.complete_step and pipeline is not None:
+        from pipeline.orchestrator import PipelineStep
+
+        if pipeline.state.current_step == PipelineStep.PAPER_WRITING:
+            pipeline.complete_step(
+                paper_content=paper, note=f"finalize: ready for {quality.get('journal')}"
+            )
+            completed = PipelineStep.PAPER_WRITING.value
+    report["completed_step"] = completed
+
+    if args.json:
+        _print_json(report)
+    else:
+        print(quality["summary"])
+        print(f"\nChecklist: {'PASS' if checklist['checks_passed'] else 'FAIL'}")
+        print(f"Reference verification: {report['reference_verification'].replace('_', ' ')}")
+        print(f"Review: {review['decision']}")
+        if blocking:
+            print("\nBLOCKING (fix before submission):")
+            for item in blocking:
+                print(f"  - {_blocking_text(item)}")
+        for kind, path in outputs.items():
+            print(f"  {kind:<12} {path}")
+        if completed:
+            print(f"Pipeline step completed: {completed}")
+        print(f"\nReport: {report_md}")
+        print(f"Ready to submit: {'YES' if ready else 'NO'}")
+    return EXIT_OK if checks_passed else EXIT_ERROR
+
+
+def _blocking_text(item, *, markdown=False):
+    source = source_note(item.get("rule_source"), markdown=markdown)
+    return item["message"] + (f" — {source}" if source else "")
+
+
+def _finalize_markdown(report: dict) -> str:
+    from urllib.parse import quote
+
+    quality, checklist, review = report["quality"], report["checklist"], report["review"]
+    crossref = report["reference_verification"].replace("_", " ")
+    lines = [
+        f"# Submission report: {report.get('journal')}",
+        "",
+        f"**Ready to submit: {'YES' if report['ready'] else 'NO'}**",
+        "",
+        f"Quality score: {quality['score']}/100 ({'PASS' if quality['passed'] else 'FAIL'}); "
+        f"review: {review['decision']}; Crossref verification: {crossref}",
+        "",
+    ]
+    if report["blocking"]:
+        lines += ["## Blocking issues", ""]
+        lines.extend(
+            "- " + _blocking_text(item, markdown=True) for item in report["blocking_details"]
+        )
+        lines.append("")
+    lines += [
+        "## Quality checks",
+        "",
+        "| Check | Severity | Result | Message | Source |",
+        "|---|---|---|---|---|",
+    ]
+    for c in quality["checks"]:
+        message = str(c["message"]).replace("|", "/")
+        result = "pass" if c["passed"] else "FAIL"
+        source = source_note(c.get("rule_source"), markdown=True)
+        lines.append(f"| {c['name']} | {c['severity']} | {result} | {message} | {source} |")
+    lines += ["", "## Submission checklist", ""]
+    for item in checklist["items"]:
+        mark = "x" if item["passed"] else " "
+        kind = "" if item.get("required", True) else " (advisory)"
+        note = f": {item['note']}" if item.get("note") else ""
+        source = source_note(item.get("rule_source"), markdown=True)
+        lines.append(
+            f"- [{mark}] {item['description']}{kind}{note}" + (f" — {source}" if source else "")
+        )
+    lines += ["", "## Simulated review", "", f"Decision: {review['decision']}", ""]
+    lines += [f"- [{c['severity']}] ({c['section']}) {c['comment']}" for c in review["comments"]]
+    if "claim_evidence" in report:
+        evidence = report["claim_evidence"]
+        lines += [
+            "",
+            "## Claim evidence",
+            "",
+            "Artifact paths are relative to the manuscript folder.",
+            "",
+        ]
+        lines.extend(evidence.get("issues", []))
+        if not evidence["claims"] and not evidence.get("issues"):
+            lines.append("No claims registered.")
+        for claim in evidence["claims"]:
+            lines.append(f"- **{claim['status']}** · {claim['text']} (`{claim['passage']}`)")
+            for link in claim["evidence"]:
+                location = _evidence_location(link)
+                if link["status"] == "matched":
+                    target = Path(evidence["artifact_directory"], link["artifact"]).as_posix()
+                    location += f" · [Open result]({quote(target, safe='/:')})"
+                lines.append("  - " + location)
+            lines.extend(f"  - {issue}" for issue in claim["issues"])
+    if report["outputs"]:
+        lines += ["", "## Files", ""]
+        for kind, path in report["outputs"].items():
+            name = Path(path).name
+            lines.append(f"- {kind} · [{name}]({quote(name)})")
+    return "\n".join(lines) + "\n"
 
 
 def cmd_reformat(args) -> int:
@@ -1000,14 +1485,30 @@ def _add_step_output_options(p) -> None:
     g.add_argument("--design", help="Step 2: research_design JSON object")
     g.add_argument("--code-outputs", help="Step 3: code_outputs JSON object")
     g.add_argument(
-        "--figures", "-f", help="Step 3: figure_paths (comma-separated files or a folder)"
+        "--figures",
+        "-f",
+        nargs="+",
+        help="Step 3: figure_paths (files, comma lists, globs or a folder)",
     )
     g.add_argument("--analysis", help="Step 4: analysis_results JSON object")
     g.add_argument("--paper", "-p", help="Step 5: paper_content JSON file")
     p.add_argument("--note", "-n", help="Note for this step (e.g. the user's approval)")
 
 
+def _add_figures_option(p) -> None:
+    p.add_argument(
+        "--figures",
+        "-f",
+        nargs="+",
+        help="Figure files: paths, comma lists, globs (quoted) or a folder "
+        "(default with -r: the run's figure_paths, else paper_content['figures'])",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
+    from utils.evidence_bundle import DEFAULT_BUNDLE_LIMIT_MIB
+    from utils.evidence_diff import DEFAULT_MAX_DIFFERENCES
+
     parser = argparse.ArgumentParser(
         prog="paperfactory",
         description="PaperFactory — AI Research Paper Agent for Civil Engineering",
@@ -1036,6 +1537,88 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--json", action="store_true", help="Machine-readable JSON output")
         p.set_defaults(func=func)
         return p
+
+    verify = add(
+        "verify-bundle",
+        cmd_verify_bundle,
+        "Recheck a PaperFactory evidence ZIP offline",
+        json_flag=True,
+    )
+    verify.add_argument("archive", metavar="FILE.zip", help="Evidence ZIP to recheck")
+    verify.add_argument(
+        "--strict",
+        action="store_true",
+        help="Also require the recomputed claims to pass check-evidence --strict",
+    )
+    compare = add(
+        "compare-bundles",
+        cmd_compare_bundles,
+        "Compare registered claims and their evidence across two revisions",
+        json_flag=True,
+    )
+    compare.add_argument("before", metavar="BEFORE.zip", help="Earlier evidence ZIP")
+    compare.add_argument("after", metavar="AFTER.zip", help="Revised evidence ZIP")
+    compare.add_argument(
+        "--claims-only",
+        action="store_true",
+        help="Show changed claims and their fields, with a count for positional differences",
+    )
+    compare.add_argument(
+        "--fail-on-change", action="store_true", help="Exit 1 for revision differences"
+    )
+    for command in (verify, compare):
+        command.add_argument(
+            "--max-differences",
+            type=int,
+            default=DEFAULT_MAX_DIFFERENCES,
+            metavar="N",
+            help="Maximum number of JSON field differences to return (default: %(default)s)",
+        )
+        command.add_argument(
+            "--max-mib",
+            type=int,
+            default=DEFAULT_BUNDLE_LIMIT_MIB,
+            help="Maximum uncompressed size per ZIP in MiB (default: %(default)s)",
+        )
+
+    p = add("check-evidence", cmd_check_evidence, "Review claim evidence", paper=True)
+    evidence_format = p.add_mutually_exclusive_group()
+    evidence_format.add_argument("--json", action="store_true", help="Machine-readable JSON output")
+    evidence_format.add_argument(
+        "--html", action="store_true", help="Standalone HTML report on stdout"
+    )
+    p.add_argument("--bundle", metavar="FILE.zip", help="Save a recheckable evidence ZIP")
+    p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit 1 for missing claims, broken evidence or a reviewer-requested revision",
+    )
+    add(
+        "assign-claim-ids",
+        cmd_assign_claim_ids,
+        "Write a manuscript with persistent claim IDs to stdout",
+        paper=True,
+    )
+    p = add(
+        "record-source-review",
+        cmd_record_source_review,
+        "Write a reviewed manuscript to stdout",
+        paper=True,
+    )
+    p.add_argument("--claim", type=int, required=True, help="Claim number (starting at 1)")
+    p.add_argument(
+        "--evidence",
+        type=int,
+        required=True,
+        help="Evidence number within the claim (starting at 1)",
+    )
+    p.add_argument("--decision", choices=["supports", "needs_revision"], required=True)
+    p.add_argument("--reviewer", required=True)
+    p.add_argument(
+        "--note",
+        required=True,
+        help="Explain how the cited passage supports or conflicts with the claim",
+    )
 
     # Pipeline
     p = add("new", cmd_new, "Start a new paper pipeline (saved immediately)", json_flag=True)
@@ -1099,7 +1682,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Paper quality & submission
     p = add("check", cmd_check, "Quality check a paper", paper=True, journal=True, json_flag=True)
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 if any critical check fails")
     p.add_argument(
         "--verify-refs", action="store_true", help="Also verify every reference on Crossref"
@@ -1108,7 +1691,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = add(
         "review", cmd_review, "AI reviewer simulation", paper=True, journal=True, json_flag=True
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument(
         "--strict", action="store_true", help="Exit 1 unless the decision is accept/minor"
     )
@@ -1121,8 +1704,11 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
-    p.add_argument("--strict", action="store_true", help="Exit 1 if not ready to submit")
+    _add_figures_option(p)
+    p.add_argument("--online", action="store_true", help="Verify references for submission")
+    p.add_argument(
+        "--strict", action="store_true", help="Require all submission checks and --online"
+    )
 
     p = add(
         "cover-letter",
@@ -1150,11 +1736,59 @@ def build_parser() -> argparse.ArgumentParser:
         default=["docx"],
         help="Output format(s) (default: docx)",
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument(
         "--output-dir",
         "-o",
         help="Output directory (default: the run folder with -r, else outputs/papers)",
+    )
+    p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Refuse to export when template placeholders remain or figure files are missing",
+    )
+
+    p = add(
+        "finalize",
+        cmd_finalize,
+        "Step 5 gate: check (+Crossref), citations, checklist, review, export, cover letter",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
+    _add_figures_option(p)
+    p.add_argument("--online", action="store_true", help="Also verify references on Crossref")
+    p.add_argument(
+        "--format",
+        nargs="+",
+        choices=["docx", "latex", "pdf"],
+        default=["docx"],
+        help="Export format(s) when every gate passes (default: docx)",
+    )
+    p.add_argument(
+        "--output-dir",
+        "-o",
+        help="Folder for the exports, cover_letter.txt and submission_report.json/.md "
+        "(default: the run folder with -r, else outputs/papers)",
+    )
+    p.add_argument("--editor", "-e", default="Editor-in-Chief", help="Editor name (cover letter)")
+    p.add_argument(
+        "--no-export", action="store_true", help="Run the gates and write the report only"
+    )
+    p.add_argument(
+        "--strict-review",
+        action="store_true",
+        help="Also block on major comments of the simulated review",
+    )
+    p.add_argument(
+        "--strict-evidence",
+        action="store_true",
+        help="Require registered claims with complete evidence links before export",
+    )
+    p.add_argument(
+        "--complete-step",
+        action="store_true",
+        help="With -r: mark Step 5 complete when everything passes (after the user's approval)",
     )
 
     p = add("reformat", cmd_reformat, "Reformat a paper for another journal", paper=True)
@@ -1199,7 +1833,7 @@ def build_parser() -> argparse.ArgumentParser:
         journal=True,
         json_flag=True,
     )
-    p.add_argument("--figures", "-f", help="Comma-separated figure paths (or a folder)")
+    _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 on any critical issue")
 
     p = add("ref-from-doi", cmd_ref_from_doi, "Format reference(s) from DOI(s) via Crossref")

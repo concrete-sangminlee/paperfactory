@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import re
+import warnings
 from datetime import datetime
 
 from utils.citation_rewrite import citation_order, rewrite_citations
@@ -16,12 +17,18 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
 from utils.guidelines import load_guideline as _load_guideline
 from utils.quality_checker import (
     analyze_sections,
+    authors_text,
+    check_paper,
+    critical_failures,
+    has_coi_statement,
     highlight_rules,
+    is_placeholder,
+    journal_requirements,
     list_of,
-    normalize_heading,
     parse_highlights,
     parse_keywords,
     parse_range,
+    resolve_figures,
     text_of,
 )
 from utils.reference_model import parse_reference
@@ -34,56 +41,87 @@ from utils.reference_styles import (
 from utils.reference_utils import (
     check_duplicates,
     detect_citation_style,
-    has_doi,
     normalize_references,
-    validate_references,
 )
+from utils.rule_sources import rule_source
 
-_COI_FIELDS = (
-    "conflict_of_interest",
-    "conflicts_of_interest",
-    "competing_interests",
-    "declaration_of_interest",
-    "declaration_of_competing_interest",
-)
 _CREDIT_FIELDS = ("credit_statement", "credit_author_statement", "author_contributions")
 
 
-def submission_checklist(paper_content: dict, journal_key: str, figures: list = None) -> dict:
+def submission_checklist(
+    paper_content: dict,
+    journal_key: str,
+    figures: list = None,
+    quality: dict | None = None,
+    *,
+    verify_references: bool = False,
+) -> dict:
     """Generate a journal-specific submission checklist.
 
     Returns dict with 'items' (list of check dicts), 'ready' (bool), 'journal'
-    (full name) and 'journal_key'.  Each item has 'description', 'passed',
-    'note' and 'required'; advisory items (``required=False``, e.g. optional
-    sections of the journal's structure) are reported but do not affect
-    'ready'.
+    (full name), 'journal_key' and 'quality' (the :func:`check_paper` verdict
+    the checklist is built on: passed, score, critical_failures).  Each item
+    has 'description', 'passed', 'note', 'required' and, when it mirrors a
+    :func:`check_paper` check, 'check' (the check name).
+
+    Severity model (shared with check_paper and review_paper): an item is
+    *required* exactly when the check_paper check it mirrors is critical;
+    advisory items (``required=False``: journal recommendations, CLAUDE.md
+    quality targets) are reported but do not affect 'ready'.  Every failed
+    critical check_paper check appears as a failing required item, so a paper
+    that fails check_paper is never 'ready'.
+
+    *quality* may pass a precomputed ``check_paper(paper_content, journal_key,
+    figures=figures)`` result (e.g. with Crossref verification) to avoid
+    recomputing it. Otherwise verify_references opts into online lookups.
+    checks_passed covers the checks performed. ready also requires actual
+    figure files and successful reference verification.
     """
     paper_content = paper_content or {}
     guideline = _load_guideline(journal_key)
     ms = guideline.get("manuscript_structure", {}) or {}
+    req = journal_requirements(guideline)
+    if quality is None:
+        quality = check_paper(
+            paper_content, journal_key, figures=figures, verify_references=verify_references
+        )
+    qc = {c["name"]: c for c in quality.get("checks", [])}
     items = []
+
+    def mirror(description: str, name: str, note: str | None = None, default=None):
+        """An item mirroring check_paper's *name* check (skipped if it was not run)."""
+        check = qc.get(name)
+        if check is None:
+            if default is not None:
+                items.append(_check(description, default, note or "", required=False))
+                items[-1]["check"] = name
+            return
+        item = _check(
+            description,
+            check["passed"],
+            note=check["message"] if note is None else note,
+            required=check["severity"] == "critical",
+        )
+        item["check"] = name
+        items.append(item)
 
     # Manuscript format checks
     title = text_of(paper_content.get("title")).strip()
-    items.append(_check("Title page present", bool(title)))
-    items.append(_check("Authors listed", bool(_authors_text(paper_content.get("authors")))))
+    items.append(_check("Title page present", bool(title) and not is_placeholder(title)))
+    items[-1]["check"] = "title"
+    mirror("Authors listed", "authors", note="")
     n_abstract = len(text_of(paper_content.get("abstract")).split())
     limit = ms.get("abstract_word_limit") or 300
-    items.append(
-        _check(
-            "Abstract within word limit",
-            0 < n_abstract <= limit,
-            note=f"{n_abstract}/{limit} words" if n_abstract else "Abstract is empty",
-        )
+    mirror(
+        "Abstract within word limit",
+        "abstract_word_count",
+        note=f"{n_abstract}/{limit} words" if n_abstract else "Abstract is empty",
     )
     if ms.get("abstract_word_minimum"):
-        minimum = ms["abstract_word_minimum"]
-        items.append(
-            _check(
-                f"Abstract meets journal minimum ({minimum}+ words)",
-                n_abstract >= minimum,
-                note=f"{n_abstract} words",
-            )
+        mirror(
+            f"Abstract meets journal minimum ({ms['abstract_word_minimum']}+ words)",
+            "abstract_word_minimum",
+            note=f"{n_abstract} words",
         )
     if ms.get("abstract_word_recommended_minimum"):
         minimum = ms["abstract_word_recommended_minimum"]
@@ -95,32 +133,37 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                 required=False,
             )
         )
+        items[-1]["check"] = "abstract_word_recommended_minimum"
     keywords = parse_keywords(paper_content.get("keywords"))
-    items.append(_check("Keywords provided", bool(keywords)))
+    items.append(
+        _check(
+            "Keywords provided",
+            bool(keywords),
+            note="" if req["keywords_required"] else "Optional for this journal",
+            required=req["keywords_required"],
+        )
+    )
+    items[-1]["check"] = "keywords"
     kw_min, kw_max = parse_range(ms.get("keywords_count"))
     if keywords and (kw_min or kw_max):
-        items.append(
-            _check(
-                f"Keywords count within journal range ({ms['keywords_count']})",
-                (kw_min is None or len(keywords) >= kw_min)
-                and (kw_max is None or len(keywords) <= kw_max),
-                note=f"{len(keywords)} keywords",
-            )
+        mirror(
+            f"Keywords count within journal range ({ms['keywords_count']})",
+            "keywords",
+            note=f"{len(keywords)} keywords",
         )
     if ms.get("title_max_characters"):
-        max_chars = ms["title_max_characters"]
-        items.append(
-            _check(
-                f"Title within {max_chars} characters",
-                0 < len(title) <= max_chars,
-                note=f"{len(title)} characters",
-            )
+        mirror(
+            f"Title within {ms['title_max_characters']} characters",
+            "title_length",
+            note=f"{len(title)} characters",
         )
+    if "title_style" in qc:
+        mirror("Title style follows the journal's rule", "title_style")
 
     # Highlights (count and length rules come from the guideline's highlights_note).
     # Journals that only encourage highlights get the same items as advisory ones.
-    hl_required = bool(ms.get("highlights_required"))
-    if hl_required or ms.get("highlights_recommended"):
+    hl_required = req["highlights"] == "required"
+    if req["highlights"]:
         hl = parse_highlights(paper_content.get("highlights"))
         rules = highlight_rules(guideline)
         items.append(
@@ -131,6 +174,7 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                 required=hl_required,
             )
         )
+        items[-1]["check"] = "highlights"
         if hl:
             over = [f"#{i + 1} ({len(h)})" for i, h in enumerate(hl) if len(h) > rules["max_chars"]]
             items.append(
@@ -142,33 +186,34 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                     required=hl_required,
                 )
             )
+            items[-1]["check"] = "highlights"
 
-    # Graphical abstract
-    if ms.get("graphical_abstract_required"):
-        items.append(
-            _check(
-                "Graphical abstract prepared",
-                bool(paper_content.get("graphical_abstract")),
-                note="Required by journal — use PaperBanana to generate",
+    # Graphical abstract: an existing image file (required or, when given, checked)
+    if "graphical_abstract" in qc:
+        ga_note = qc["graphical_abstract"]["message"]
+        if not qc["graphical_abstract"]["passed"]:
+            ga_note += (
+                " — compose one from your own result figures (matplotlib/figure_utils)"
+                if req["ai_declaration"]["artwork_forbidden"]
+                else " — use PaperBanana generate_diagram, or compose one with matplotlib"
             )
-        )
+        mirror("Graphical abstract prepared", "graphical_abstract", note=ga_note)
 
     # Practical Applications (ASCE; advisory when practical_applications_required is false)
     if ms.get("practical_applications"):
-        items.append(
-            _check(
-                "Practical Applications section provided",
-                bool(text_of(paper_content.get("practical_applications")).strip()),
-                note=str(ms["practical_applications"]),
-                required=bool(ms.get("practical_applications_required", True)),
-            )
+        mirror(
+            "Practical Applications section provided",
+            "practical_applications",
+            note=str(ms["practical_applications"]),
+            default=bool(text_of(paper_content.get("practical_applications")).strip()),
         )
 
     # Sections: Introduction/Conclusion are required, the rest of the journal's
     # core structure is advisory.
     analysis = analyze_sections(paper_content, guideline, figures=figures)
-    for req in ("INTRODUCTION", "CONCLUSION"):
-        items.append(_check(f"Section '{req}' present", req not in analysis["critical_missing"]))
+    for sec in ("INTRODUCTION", "CONCLUSION"):
+        items.append(_check(f"Section '{sec}' present", sec not in analysis["critical_missing"]))
+        items[-1]["check"] = "required_sections"
     for name in analysis["required"]:
         found = analysis["matched"].get(name)
         items.append(
@@ -179,95 +224,85 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                 required=False,
             )
         )
+        items[-1]["check"] = "journal_sections"
+    mirror("Research Significance within the journal limit", "research_significance")
+    mirror("Body length (6,000+ words)", "body_word_count")
+    mirror("Length within the journal's word limit", "body_word_limit")
+    mirror("Word-equivalents within the journal cap", "word_equivalents")
+    mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")
+    mirror("Length within the journal's page guidance", "page_estimate")
+    mirror("No template placeholders or empty tables", "placeholders")
 
     # References
     refs = normalize_references(paper_content.get("references"))
-    items.append(_check("References present (15+)", len(refs) >= 15, note=f"{len(refs)} found"))
-    doi_count = sum(1 for r in refs if has_doi(r))
-    items.append(
-        _check(
-            "References include DOIs",
-            bool(refs) and doi_count >= len(refs) * 0.5,
-            note=f"{doi_count}/{len(refs)} with DOI",
-        )
-    )
+    mirror("References present (15+)", "reference_count")
+    mirror("References include DOIs", "reference_dois", default=False)
     duplicates = check_duplicates(refs)
-    items.append(
-        _check(
-            "No duplicate references",
-            not duplicates,
-            note=", ".join(f"#{d['index_a'] + 1} = #{d['index_b'] + 1}" for d in duplicates),
-        )
+    mirror(
+        "No duplicate references",
+        "duplicate_references",
+        note=", ".join(f"#{d['index_a'] + 1} = #{d['index_b'] + 1}" for d in duplicates),
     )
-    journal_style = guideline.get("references", {}).get("style", "")
-    family = _style_family(journal_style)
-    detected = _detected_family(refs)
-    if family and detected:
-        items.append(
-            _check(
-                f"Reference list style matches journal ({journal_style})",
-                detected == family,
-                note=f"Detected {detected.replace('_', '-')} references",
-            )
+    if "reference_style" in qc:
+        style = guideline.get("references", {}).get("style", "")
+        detected = qc["reference_style"]["value"]
+        mirror(
+            f"Reference list style matches journal ({style})",
+            "reference_style",
+            note=f"Detected {detected.replace('_', '-')} references",
         )
-    if refs and (not family or not detected or detected == family):
-        # Entry-level format (author format, element order, journal abbreviation,
-        # numbering, list order).  Elsevier applies its own style at proof stage and
-        # accepts any consistent style at submission, so it is advisory there.
-        style_issues = [
-            i
-            for i in validate_references(refs, guideline)
-            if i.get("code") in ("format", "author_limit", "numbering", "list_order")
-        ]
-        bad = sorted({i["index"] for i in style_issues if isinstance(i.get("index"), int)})
-        example = next((i for i in style_issues if i.get("expected")), None)
-        note = f"{len(bad)}/{len(refs)} entries deviate" if bad else ""
-        if example:
-            note += f"; e.g. #{example['index'] + 1} should read: {example['expected']}"
-        elif style_issues:
-            note += f"; {style_issues[0]['issue']}"
-        spec = style_for_journal(guideline, "parenthetical" if detected == "author_date" else None)
-        items.append(
-            _check(
-                f"Reference entries follow the journal format ({spec.name})",
-                not bad,
-                note=note,
-                required="elsevier" not in str(guideline.get("publisher", "")).lower(),
-            )
+    mirror("Recent references (50%+ from the last 5 years)", "recent_references")
+    if "reference_format" in qc:
+        # Entry-level format (validate_references): critical outside Elsevier.
+        mirror(
+            f"Reference entries follow the journal format ({qc['reference_format']['style']})",
+            "reference_format",
+            note=qc["reference_format"]["note"],
         )
 
     # Figures
-    figure_list = list_of(figures)
-    captions = list_of(paper_content.get("figure_captions"))
-    n_figs = len(figure_list) if figure_list else len(captions)
-    items.append(_check("Figures included (6+)", n_figs >= 6, note=f"{n_figs} found"))
-    items.append(_check("Figure captions provided", len(captions) >= n_figs))
+    fig = resolve_figures(paper_content, figures)
+    mirror(
+        "Figures included (6+)",
+        "figure_count",
+        note=f"{fig['count']} found"
+        + (" (from captions; no figure files supplied)" if fig["source"] == "captions" else "")
+        + (f"; missing files: {', '.join(fig['missing'][:4])}" if fig["missing"] else ""),
+    )
+    mirror("Figure files exist", "figure_files")
+    if "figure_captions" in qc:
+        mirror("Figure captions provided", "figure_captions")
+    else:
+        items.append(_check("Figure captions provided", fig["captions"] >= fig["count"]))
+        items[-1]["check"] = "figure_captions"
 
     # Tables
-    n_tables = len(list_of(paper_content.get("tables")))
-    items.append(_check("Tables included (3+)", n_tables >= 3, note=f"{n_tables} found"))
+    mirror("Tables included (3+)", "table_count")
+
+    # Step 4 criteria
+    mirror("Comparisons with prior studies (3+)", "prior_comparisons")
+    mirror("Limitations stated (3+)", "limitations")
 
     # Data availability
-    headings = [normalize_heading(h) for h in analysis["headings"]]
-    items.append(
-        _check(
-            "Data availability statement",
-            bool(text_of(paper_content.get("data_availability")).strip())
-            or any("data availability" in h for h in headings),
-        )
-    )
+    mirror("Data availability statement", "data_availability", note="")
 
-    # Ethical statements
-    coi = any(text_of(paper_content.get(f)).strip() for f in _COI_FIELDS) or any(
-        re.search(r"competing interest|conflicts? of interest", h) for h in headings
-    )
-    items.append(
-        _check(
-            "Conflict of interest statement",
-            coi or bool(text_of(paper_content.get("acknowledgments")).strip()),
-            note="Can be included in acknowledgments",
+    # Ethical statements and declarations
+    if "competing_interests" in qc:
+        mirror("Conflict of interest statement", "competing_interests")
+    else:
+        items.append(
+            _check(
+                "Conflict of interest statement",
+                has_coi_statement(paper_content),
+                note="Not listed in this journal's guideline; advisory",
+                required=False,
+            )
         )
-    )
+        items[-1]["check"] = "competing_interests"
+    mirror("Generative-AI use declared", "ai_declaration")
+    mirror("AI use within the journal's policy", "ai_use_policy")
+    mirror("No AI-generated artwork (journal policy)", "ai_artwork")
+    mirror("Novelty statement provided", "novelty_statement")
     if ms.get("credit_author_statement"):
         items.append(
             _check(
@@ -277,65 +312,190 @@ def submission_checklist(paper_content: dict, journal_key: str, figures: list = 
                 required=False,
             )
         )
-
-    # In-text citations vs reference list (dangling / uncited references)
-    from utils.citation_check import check_citations
-
-    cites = check_citations(paper_content, journal_key, figures=figures)
-    critical = [i["message"] for i in cites["issues"] if i["severity"] == "critical"]
-    items.append(
-        _check(
-            "In-text citations match the reference list and figure/table numbering",
-            not critical,
-            "; ".join(critical[:3]),
+        items[-1]["check"] = "credit_statement"
+    if req["author_agreement"]:
+        items.append(
+            _check(
+                "Author agreement file prepared",
+                bool(text_of(paper_content.get("author_agreement")).strip()),
+                note=req["author_agreement"] + " (separate file; reminder)",
+                required=False,
+            )
         )
-    )
+        items[-1]["check"] = "author_agreement"
+    if req["data_driven_policy"]:
+        items.append(
+            _check(
+                "Data-driven methods policy reviewed",
+                bool(text_of(paper_content.get("data_driven_policy_statement")).strip()),
+                note=req["data_driven_policy"] + " (reminder)",
+                required=False,
+            )
+        )
 
-    ready = all(item["passed"] for item in items if item.get("required", True))
+        items[-1]["check"] = "data_driven_policy"
+    # In-text citations vs reference list (dangling / uncited references)
+    mirror(
+        "In-text citations match the reference list and figure/table numbering",
+        "citations",
+        note="; ".join(m.strip() for m in qc.get("citations", {}).get("message", "").split(";")[:3])
+        if not qc.get("citations", {}).get("passed", True)
+        else "",
+    )
+    mirror("References verified on Crossref", "references_verified")
+
+    # Every failed critical check of check_paper must block 'ready'.
+    blocked = {i.get("check") for i in items if i.get("required") and not i["passed"]}
+    for check in critical_failures(quality):
+        if check["name"] not in blocked:
+            item = _check(f"Quality gate: {check['name']}", False, note=check["message"])
+            item["check"] = check["name"]
+            items.append(item)
+
+    for item in items:
+        if key := item.get("check"):
+            if source := rule_source(guideline, key, item["required"]):
+                item["rule_source"] = source
+
+    checks_passed = bool(quality.get("passed", True)) and all(
+        item["passed"] for item in items if item.get("required", True)
+    )
+    verification = qc.get("references_verified")
+    if verification is None:
+        reference_status = "not_run"
+    elif verification["passed"]:
+        reference_status = "verified"
+    else:
+        counts = verification.get("value") or {}
+        has_invalid = any(counts.get(key) for key in ("mismatch", "not_found", "no_doi"))
+        reference_status = "unavailable" if counts.get("error") and not has_invalid else "failed"
+
     return {
         "items": items,
-        "ready": ready,
+        "checks_passed": checks_passed,
+        "reference_verification": reference_status,
+        "ready": checks_passed and fig["source"] == "files" and reference_status == "verified",
         "journal": guideline.get("journal_name", journal_key),
         "journal_key": resolve_journal_key(journal_key),
+        "quality": {
+            "passed": quality.get("passed"),
+            "score": quality.get("score"),
+            "critical_failures": [c["name"] for c in critical_failures(quality)],
+        },
     }
 
 
+#: Verbs that report a result or a contribution.
+_RESULT_CUE_RE = re.compile(
+    r"\bachiev|\breduc|\bimprov|\boutperform|\bshow|\bdemonstrat|\breveal|\bidentif|"
+    r"\bfound\b|\bconfirm|\byield(?:s|ed)\b|\bgave\b|\bincreas|\bdecreas|\bpropos|\bdevelop|"
+    r"\bindicat|\bprovid|\benabl|\bcontribut|"
+    r"\b(?:lower|higher|smaller|better|faster) than\b",
+    re.IGNORECASE,
+)
+#: Sentences that state limitations or caveats (never presented as findings).
+_CAVEAT_CUE_RE = re.compile(
+    r"\bhowever\b|\blimitation|\blimited\b|\brequires? (?:further )?validation|\bunderestimat|"
+    r"\boverestimat|\blarger errors?\b|\berrors? (?:were|was|are|is) larger|\bfuture\b|"
+    r"\bfurther (?:work|research|stud)|\bcould not\b|\bremains? to\b|\bcaveat|"
+    r"\bnot (?:field-)?validated\b",
+    re.IGNORECASE,
+)
+
+
+def key_findings(abstract: str, limit: int = 3) -> list[str]:
+    """Up to *limit* abstract sentences that report results or contributions.
+
+    Sentences with a result verb ("achieved", "reduced", "outperformed",
+    "identified", ...) are chosen, quantitative ones first, and returned in
+    their original order; sentences that state limitations or caveats
+    ("however", "requires validation", "underestimated", ...) are never chosen.
+    """
+    sentences = _sentences(abstract)
+    ranked = sorted(
+        (
+            (0 if re.search(r"\d", s) else 1, i)
+            for i, s in enumerate(sentences)
+            if _RESULT_CUE_RE.search(s) and not _CAVEAT_CUE_RE.search(s)
+        )
+    )
+    chosen = sorted(i for _rank, i in ranked[:limit])
+    return [sentences[i] for i in chosen]
+
+
 def generate_cover_letter(
-    paper_content: dict, journal_key: str, editor_name: str = "Editor-in-Chief"
+    paper_content: dict,
+    journal_key: str,
+    editor_name: str = "Editor-in-Chief",
+    novelty: str | None = None,
+    corresponding_author: str | None = None,
+    checklist: dict | None = None,
+    figures: list = None,
 ) -> str:
-    """Generate a cover letter for journal submission."""
+    """Generate a cover letter for journal submission.
+
+    The key-findings paragraph uses abstract sentences that report results
+    (never limitations).  Statements that the manuscript complies with the
+    journal's guidelines, that highlights or a graphical abstract are included,
+    and that generative-AI use is declared are made only when
+    :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
+    Author declarations are included only when supplied as text in
+    `paper_content["cover_letter_declaration"]`.
+    *novelty* adds a paragraph on the contribution; *corresponding_author*
+    (name, affiliation, e-mail) is added below the signature.  A missing title,
+    abstract or author list triggers a ``UserWarning``.
+    """
     paper_content = paper_content or {}
     guideline = _load_guideline(journal_key)
     journal_name = guideline.get("journal_name", journal_key)
     title = text_of(paper_content.get("title")).strip()
-    authors = _authors_text(paper_content.get("authors")) or "The Authors"
+    authors = authors_text(paper_content.get("authors"))
     abstract = text_of(paper_content.get("abstract")).strip()
     editor = text_of(editor_name).strip() or "Editor-in-Chief"
+    missing = [
+        name
+        for name, value in (("title", title), ("abstract", abstract), ("authors", authors))
+        if not value
+    ]
+    if missing:
+        warnings.warn(
+            f"Cover letter: paper_content has no {', '.join(missing)}; fill them in before "
+            "sending the letter.",
+            UserWarning,
+            stacklevel=2,
+        )
+    if checklist is None:
+        checklist = submission_checklist(paper_content, journal_key, figures=figures)
 
-    # Key findings: the last three sentences of the abstract.
-    sentences = _sentences(abstract)
-    key_findings = " ".join(sentences[-3:]) if len(sentences) >= 3 else abstract
+    findings = key_findings(abstract)
+    findings_paragraph = (
+        "The main findings of the study are as follows. " + " ".join(findings) if findings else ""
+    )
 
     keywords = parse_keywords(paper_content.get("keywords"))
     now = datetime.now()
     date_str = f"{now:%B} {now.day}, {now.year}"
+    entitled = f' entitled "{title}"' if title else ""
+    declaration = paper_content.get("cover_letter_declaration")
 
     paragraphs = [
         f"Dear {editor},",
-        f'We are pleased to submit our manuscript entitled "{title}" for consideration '
+        f"We are pleased to submit our manuscript{entitled} for consideration "
         f"for publication in {journal_name}.",
         _get_scope_statement(guideline, keywords),
-        key_findings,
+        findings_paragraph,
+        text_of(novelty).strip(),
         "We believe this work makes a significant contribution to the field and is "
-        f"well-suited for the readership of {journal_name}. The manuscript has not been "
-        "published previously and is not under consideration for publication elsewhere. "
-        "All authors have approved the manuscript and agree with its submission.",
-        (
-            "We confirm that the manuscript complies with the journal's guidelines for authors. "
-            + _get_highlights_note(paper_content, guideline)
-        ).strip(),
+        f"well-suited for the readership of {journal_name}.",
+        declaration.strip() if isinstance(declaration, str) else "",
+        _get_highlights_note(paper_content, guideline, checklist),
         "We look forward to your favorable consideration.",
-        f"Sincerely,\n{authors}",
+        f"Sincerely,\n{authors or 'The Authors'}"
+        + (
+            f"\n\nCorresponding author:\n{text_of(corresponding_author).strip()}"
+            if text_of(corresponding_author).strip()
+            else ""
+        ),
         f"Date: {date_str}",
     ]
     return "\n\n".join(p for p in paragraphs if p).strip()
@@ -428,6 +588,7 @@ def reformat_paper(
     missing_sections = analysis["critical_missing"] + analysis["missing"]
     if missing_sections:
         warnings.append(f"{to_name} structure: missing section(s) {missing_sections}.")
+    warnings.extend(_mandatory_item_warnings(new_content, to_guideline, to_name))
 
     # References: re-render every entry in the target journal's style, order the list
     # as the journal wants (alphabetical / order of first citation) and keep the
@@ -516,22 +677,61 @@ def reformat_paper(
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 
+def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name: str) -> list:
+    """reformat_paper warnings for the target journal's mandatory items (guideline data)."""
+    from utils.quality_checker import (
+        _category_text,
+        has_ai_declaration,
+        resolve_figures,
+        table_is_filled,
+        word_equivalents,
+    )
+
+    req = journal_requirements(guideline)
+    out = []
+    if req["ai_declaration"]["required"] and not has_ai_declaration(paper_content):
+        out.append(
+            f"{journal_name} requires a generative-AI declaration "
+            f"({req['ai_declaration']['where']})."
+        )
+    if req["ai_declaration"]["artwork_forbidden"] and paper_content.get("ai_generated_figures"):
+        out.append(
+            f"{journal_name} does not permit AI-generated artwork; replace 'ai_generated_figures'."
+        )
+    if req["competing_interests"] and not has_coi_statement(paper_content):
+        out.append(f"{journal_name} requires a '{req['competing_interests']}' statement.")
+    nov = req["novelty_statement"]
+    if nov["required"] and not text_of(paper_content.get("novelty_statement")).strip():
+        limit = f" (< {nov['max_words']} words)" if nov["max_words"] else ""
+        out.append(f"{journal_name} requires a novelty statement{limit}.")
+    rs = req["research_significance"]
+    if rs["required"]:
+        words = len(_category_text(paper_content, "research_significance").split())
+        if not words:
+            out.append(f"{journal_name} requires a Research Significance section.")
+        elif rs["max_words"] and words > rs["max_words"]:
+            out.append(
+                f"Research Significance has {words} words; {journal_name} allows {rs['max_words']}."
+            )
+    if req["max_word_equivalents"]:
+        n_fig = resolve_figures(paper_content)["count"]
+        n_tab = sum(1 for t in list_of(paper_content.get("tables")) if table_is_filled(t))
+        low, _high, detail = word_equivalents(paper_content, guideline, n_fig, n_tab)
+        if low > req["max_word_equivalents"]:
+            out.append(
+                f"About {low:,} word-equivalents ({detail}); {journal_name} allows "
+                f"{req['max_word_equivalents']:,}. Shorten the manuscript."
+            )
+    return out
+
+
 def _check(description: str, passed: bool, note: str = "", required: bool = True) -> dict:
     return {"description": description, "passed": bool(passed), "note": note, "required": required}
 
 
 def _authors_text(authors) -> str:
-    if isinstance(authors, (list, tuple)):
-        names = []
-        for a in authors:
-            if isinstance(a, dict):
-                a = a.get("name") or " ".join(
-                    str(a.get(k, "")) for k in ("given", "family") if a.get(k)
-                )
-            if a:
-                names.append(str(a).strip())
-        return ", ".join(n for n in names if n)
-    return text_of(authors).strip()
+    """Backward-compatible alias of :func:`utils.quality_checker.authors_text`."""
+    return authors_text(authors)
 
 
 def _style_family(style: str) -> str | None:
@@ -650,14 +850,35 @@ def _get_scope_statement(guideline: dict, keywords) -> str:
     return "This work falls within the scope of the journal."
 
 
-def _get_highlights_note(paper_content: dict, guideline: dict) -> str:
+def _get_highlights_note(
+    paper_content: dict, guideline: dict, checklist: dict | None = None
+) -> str:
+    """Compliance sentences for the cover letter, each backed by the checklist.
+
+    Without a *checklist* only verifiable facts are stated (no compliance claim).
+    """
     ms = guideline.get("manuscript_structure", {}) or {}
+    items = (checklist or {}).get("items", [])
+
+    def ok(prefix: str) -> bool:
+        matching = [i for i in items if i["description"].startswith(prefix)]
+        return bool(matching) and all(i["passed"] for i in matching)
+
     notes = []
-    if parse_highlights(paper_content.get("highlights")):
+    if checklist and checklist.get("ready"):
+        notes.append(
+            "We confirm that the manuscript complies with the journal's guidelines for authors."
+        )
+    if parse_highlights(paper_content.get("highlights")) and ok("Highlights"):
         if ms.get("highlights_required"):
             notes.append("Highlights are included as required.")
         elif ms.get("highlights_recommended"):
             notes.append("Highlights are included.")
-    if paper_content.get("graphical_abstract"):
+    if ok("Graphical abstract prepared"):
         notes.append("A graphical abstract is provided.")
+    if ok("Generative-AI use declared"):
+        notes.append(
+            "The use of generative AI and AI-assisted technologies in preparing the manuscript "
+            "is disclosed in the manuscript."
+        )
     return " ".join(notes) if notes else ""
