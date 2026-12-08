@@ -16,6 +16,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
 )
 from utils.guidelines import load_guideline as _load_guideline
 from utils.quality_checker import (
+    abstract_for_limit,
     analyze_sections,
     authors_text,
     check_paper,
@@ -25,6 +26,7 @@ from utils.quality_checker import (
     is_placeholder,
     journal_requirements,
     list_of,
+    min_body_words,
     parse_highlights,
     parse_keywords,
     parse_range,
@@ -110,12 +112,13 @@ def submission_checklist(
     items.append(_check("Title page present", bool(title) and not is_placeholder(title)))
     items[-1]["check"] = "title"
     mirror("Authors listed", "authors", note="")
-    n_abstract = len(text_of(paper_content.get("abstract")).split())
+    abstract_text, abstract_label = abstract_for_limit(paper_content, guideline)
+    n_abstract = len(abstract_text.split())
     limit = ms.get("abstract_word_limit") or 300
     mirror(
-        "Abstract within word limit",
+        f"{abstract_label} within word limit",
         "abstract_word_count",
-        note=f"{n_abstract}/{limit} words" if n_abstract else "Abstract is empty",
+        note=f"{n_abstract}/{limit} words" if n_abstract else f"{abstract_label} is empty",
     )
     if ms.get("abstract_word_minimum"):
         mirror(
@@ -226,7 +229,9 @@ def submission_checklist(
         )
         items[-1]["check"] = "journal_sections"
     mirror("Research Significance within the journal limit", "research_significance")
-    mirror("Body length (6,000+ words)", "body_word_count")
+    body_min = min_body_words(guideline)
+    mirror(f"Body length ({body_min:,}+ words)", "body_word_count")
+    mirror("Abstract, references and captions in English (journal rule)", "english_elements")
     mirror("Length within the journal's word limit", "body_word_limit")
     mirror("Word-equivalents within the journal cap", "word_equivalents")
     mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")

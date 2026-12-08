@@ -1,4 +1,4 @@
-"""tst-04: the Word export follows each journal's guideline, for all 15 journals.
+"""tst-04: the Word export follows each journal's guideline, for all 16 journals.
 
 One complete manuscript is exported per journal and the .docx is opened with
 python-docx.  Every expectation is derived from the bundled guideline with logic
@@ -80,6 +80,9 @@ def _expected_margin_inches(margins: str) -> float:
     m = re.search(r"(\d+(?:\.\d+)?)\s*mm", margins)
     if m:
         return float(m.group(1)) / 25.4
+    m = re.search(r"(\d+(?:\.\d+)?)\s*cm", margins)
+    if m:
+        return float(m.group(1)) / 2.54
     m = re.search(r"(\d+(?:\.\d+)?)\s*(?:inch|in\b)", margins)
     if m:
         return float(m.group(1))

@@ -44,6 +44,8 @@ JOURNAL_ALIASES = {
     "aic": "autom_constr",
     "buildings": "buildings_mdpi",
     "ksce": "ksce_jce",
+    "jksce": "ksce_kr",
+    "ksce_jcer": "ksce_kr",
 }
 
 #: Top-level keys every guideline file must define.
@@ -93,7 +95,7 @@ def get_guidelines_dirs() -> list[str]:
     first, then the bundled ``guidelines/`` folder.
 
     A custom folder therefore *adds* journals (or overrides a bundled one with
-    the same key) instead of hiding the 15 bundled journals.
+    the same key) instead of hiding the 16 bundled journals.
     """
     dirs = []
     for directory in (os.environ.get(GUIDELINES_DIR_ENV), DEFAULT_GUIDELINES_DIR):

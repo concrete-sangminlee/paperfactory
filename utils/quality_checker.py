@@ -213,14 +213,21 @@ def check_paper(
         value=placeholders,
     )
 
-    # 1. Abstract word count
-    abstract_words = len(text_of(paper_content.get("abstract")).split())
+    # 1. Abstract word count (on the English abstract when the journal's limit is for
+    #    it, e.g. a Korean-language journal whose papers carry an English abstract)
+    abstract_text, abstract_label = abstract_for_limit(paper_content, guideline)
+    abstract_words = len(abstract_text.split())
     abstract_limit = ms.get("abstract_word_limit") or 300
     add(
         "abstract_word_count",
         0 < abstract_words <= abstract_limit,
         SEVERITY_CRITICAL,
-        f"Abstract: {abstract_words} words (limit: {abstract_limit})",
+        f"{abstract_label}: {abstract_words} words (limit: {abstract_limit})"
+        + (
+            " -- add the English abstract (abstract_en)"
+            if not abstract_words and abstract_label != "Abstract"
+            else ""
+        ),
         value=abstract_words,
         limit=abstract_limit,
         shortfall=1.0 if not abstract_words else _over(abstract_words, abstract_limit),
@@ -237,16 +244,18 @@ def check_paper(
             shortfall=_under(abstract_words, abstract_min),
         )
 
-    # 2. Body word count
+    # 2. Body word count (a guideline's min_body_words, e.g. eojeol for a
+    #    Korean-language journal, replaces the 6,000-word English minimum)
     body_words = _count_body_words(paper_content)
+    min_body = min_body_words(guideline)
     add(
         "body_word_count",
-        body_words >= MIN_BODY_WORDS,
+        body_words >= min_body,
         SEVERITY_CRITICAL,
-        f"Body: {body_words} words (min: {MIN_BODY_WORDS})",
+        f"Body: {body_words} words (min: {min_body})",
         value=body_words,
-        limit=MIN_BODY_WORDS,
-        shortfall=_under(body_words, MIN_BODY_WORDS),
+        limit=min_body,
+        shortfall=_under(body_words, min_body),
     )
     # Journal length cap (e.g. KSCE J. Civ. Eng.: about 8,000 words; extra pages are
     # allowed for a fee, so this is a warning).
@@ -261,6 +270,20 @@ def check_paper(
             value=body_words,
             limit=word_limit,
             shortfall=_over(body_words, word_limit),
+        )
+
+    # Parts the journal publishes in English (e.g. references and captions of a
+    # Korean-language journal).
+    if ms.get("english_elements"):
+        korean_parts = non_english_elements(paper_content, guideline)
+        add(
+            "english_elements",
+            not korean_parts,
+            SEVERITY_WARNING,
+            "English-only parts: OK"
+            if not korean_parts
+            else "Write these in English (journal rule): " + "; ".join(korean_parts),
+            value=korean_parts,
         )
 
     # 3. Required sections: Introduction and Conclusions are critical; the other
@@ -881,6 +904,70 @@ def critical_failures(result: dict) -> list[dict]:
 
 
 # ── Journal requirements (from the guideline data) ──────────────────────────
+
+
+def min_body_words(guideline: dict | None) -> int:
+    """The body-length minimum: the guideline's ``min_body_words`` or 6,000."""
+    ms = (guideline or {}).get("manuscript_structure") or {}
+    value = ms.get("min_body_words")
+    return value if isinstance(value, int) and value > 0 else MIN_BODY_WORDS
+
+
+def abstract_for_limit(paper_content: dict, guideline: dict | None) -> tuple[str, str]:
+    """``(text, label)`` of the abstract the journal's word limit applies to.
+
+    With ``manuscript_structure.abstract_language == "en"`` a Korean manuscript is
+    checked on its English abstract (``abstract_en`` / ``english.abstract``).
+    """
+    from utils.manuscript_model import front_matter
+
+    ms = (guideline or {}).get("manuscript_structure") or {}
+    if str(ms.get("abstract_language") or "").lower().startswith("en"):
+        front = front_matter(paper_content)
+        if front["korean"]:
+            english = front["english"] or {}
+            return text_of(english.get("abstract")), "English abstract"
+    return text_of(paper_content.get("abstract")), "Abstract"
+
+
+_HANGUL_RE = re.compile("[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]")
+
+
+def non_english_elements(paper_content: dict, guideline: dict | None) -> list[str]:
+    """Parts the journal wants in English (``english_elements``) that contain Hangul."""
+    from utils.manuscript_model import front_matter
+
+    ms = (guideline or {}).get("manuscript_structure") or {}
+    wanted = ms.get("english_elements") or []
+    found: list[str] = []
+    if "abstract" in wanted:
+        text, label = abstract_for_limit(paper_content, guideline)
+        if label == "Abstract" and front_matter(paper_content)["korean"]:
+            text = text_of((front_matter(paper_content)["english"] or {}).get("abstract"))
+        if _HANGUL_RE.search(text):
+            found.append("English abstract")
+    if "references" in wanted:
+        refs = normalize_references(paper_content.get("references") or [])
+        bad = [i + 1 for i, r in enumerate(refs) if _HANGUL_RE.search(str(r))]
+        if bad:
+            found.append(
+                "references " + ", ".join(map(str, bad[:8])) + (" ..." if len(bad) > 8 else "")
+            )
+    if "figure_captions" in wanted:
+        caps = paper_content.get("figure_captions") or []
+        bad = [i + 1 for i, c in enumerate(caps) if _HANGUL_RE.search(text_of(c))]
+        if bad:
+            found.append("figure captions " + ", ".join(map(str, bad)))
+    if "table_captions" in wanted:
+        tables = paper_content.get("tables") or []
+        bad = [
+            i + 1
+            for i, t in enumerate(tables)
+            if isinstance(t, dict) and _HANGUL_RE.search(text_of(t.get("caption")))
+        ]
+        if bad:
+            found.append("table captions " + ", ".join(map(str, bad)))
+    return found
 
 
 def journal_requirements(guideline: dict) -> dict:

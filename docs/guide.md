@@ -85,13 +85,14 @@ Each step runs inside Claude Code using native tools:
 | Journal | Key | Field |
 |:--------|:----|:------|
 | KSCE J. Civil Engineering | `ksce_jce` | General (English; Elsevier since 2025) |
+| 대한토목학회논문집 (KSCE J. Civ. Environ. Eng. Res.) | `ksce_kr` | General (Korean body, English abstract) |
 | Buildings (MDPI) | `buildings_mdpi` | Open Access |
 
 </td>
 </tr>
 </table>
 
-Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). All 15 journals publish in English; Korean-language journals (e.g. 대한토목학회논문집) are not supported.
+Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). Fifteen journals publish in English. `ksce_kr` (대한토목학회논문집) takes a Korean body with an English title, abstract and keywords, English references and captions: its abstract limit applies to `abstract_en`, its body minimum is 2,500 eojeol (`min_body_words`) instead of 6,000 words, and Hangul in the references or captions is a warning (`english_elements`).
 
 ---
 
@@ -113,7 +114,7 @@ pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 > An editable install picks up changes to this checkout. The wheel also includes all 15
 > journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
-> 15 bundled ones (a file with a bundled key overrides it).
+> 16 bundled ones (a file with a bundled key overrides it).
 
 ### 2. Run
 
@@ -651,7 +652,7 @@ output. Output is UTF-8 even when piped on Windows code pages, and paper JSON ma
 (with or without BOM), UTF-16 or CP949.
 
 ```bash
-paperfactory journals                                   # 15 supported journals
+paperfactory journals                                   # 16 supported journals
 paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
 paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
 paperfactory runs                                       # all saved runs
@@ -974,7 +975,7 @@ paperfactory/
 ├── .mcp.json               # PaperBanana MCP config (optional; create during setup, gitignored)
 ├── .github/                # CI (tests.yml, release-evidence.yml), Dependabot, issue/PR templates
 ├── docs/                   # guide.md (this file), ROADMAP.md, project-review.ko.md
-├── guidelines/             # 15 journal guideline JSON files + SOURCES.md (provenance)
+├── guidelines/             # 16 journal guideline JSON files + SOURCES.md (provenance)
 ├── examples/
 │   ├── sample_paper.json   # Small paper_content used in examples and tests
 │   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript

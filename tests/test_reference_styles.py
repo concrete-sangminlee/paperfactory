@@ -109,6 +109,7 @@ class TestGuidelineExamples:
             "jbe": "elsevier_with_titles",
             "jweia": "elsevier_harvard",
             "ksce_jce": "apa",
+            "ksce_kr": "ksce_kr",
             "steel_comp_struct": "elsevier_with_titles",
             "struct_safety": "elsevier_vancouver",
             "thin_walled": "elsevier_with_titles",
