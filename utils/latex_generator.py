@@ -17,13 +17,24 @@ from __future__ import annotations
 
 import os
 import re
-import unicodedata
+import shutil
 
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+from utils.body_text import EquationNumbers, cited_floats, parse_blocks, parse_inline, plain_text
+from utils.equation_utils import DISPLAY_EQ_PATTERN, INLINE_EQ_PATTERN
 from utils.guidelines import (
     UnknownJournalError,
     load_guideline,
     reference_style_family,
     resolve_journal_key,
+)
+from utils.manuscript_model import (
+    author_block,
+    caption_parts,
+    float_rules,
+    front_matter,
+    strip_caption_label,
 )
 from utils.reference_model import Reference, cite_key, parse_reference, to_bibtex
 from utils.rich_text import parse_markup
@@ -34,6 +45,7 @@ from utils.word_generator import (
     _as_sections,
     _as_text,
     _check_content,
+    _check_figure_files,
     _contains_hangul,
     _describe_figure,
     _document_layout,
@@ -42,15 +54,17 @@ from utils.word_generator import (
     _highlight_items,
     _is_unnumbered_heading,
     _journal_features,
+    _labels,
     _line_spacing_value,
     _notation_entries,
+    _output_stem,
     _parse_margin,
     _resolve_output_dir,
     _safe_stem,
-    _section_parts,
     _statements,
     _strip_heading_number,
     _table_parts,
+    _walk_sections,
 )
 
 
@@ -58,13 +72,11 @@ def _latex_stem(paper_content: dict, journal_key: str) -> str:
     """ASCII-only ``<title>_<journal>`` stem for the .tex/.bib pair.
 
     BibTeX cannot read a ``\\bibdata`` name containing non-ASCII characters (kotex
-    turns Hangul into ``\\unihangulchar`` macros), so accents are folded to ASCII,
-    other scripts are dropped, and an empty result falls back to ``paper``.
+    turns Hangul into ``\\unihangulchar`` macros), so accents are folded to ASCII
+    and other scripts are dropped; a short hash of the full title is then added
+    so that, e.g., two Korean papers never share ``paper_<journal>.tex``.
     """
-    title = unicodedata.normalize("NFKD", _safe_stem(paper_content.get("title"), fallback=""))
-    title = title.encode("ascii", "ignore").decode("ascii")
-    title = re.sub(r"_+", "_", re.sub(r"[^A-Za-z0-9_-]", "", title)).strip("_-")
-    return f"{title or 'paper'}_{resolve_journal_key(journal_key)}"
+    return _output_stem(paper_content, journal_key, ascii_only=True)
 
 
 DEFAULT_PAPERS_DIR = os.path.join(
@@ -142,9 +154,6 @@ for _digit, _sub in zip("0123456789", "₀₁₂₃₄₅₆₇₈₉", strict=T
     _UNICODE_LATEX[_sub] = f"\\textsubscript{{{_digit}}}"
 _UNICODE_RE = re.compile("|".join(re.escape(ch) for ch in _UNICODE_LATEX))
 
-_MATH_PATTERN = re.compile(r"(\$[^$\s][^$]*[^$\s]\$|\$[^$\s]\$)")
-_DISPLAY_MATH_PATTERN = re.compile(r"\$\$(.+?)\$\$", re.DOTALL)
-
 
 def _escape_text_segment(part: str) -> str:
     escaped = part.replace("\\", "\x00BACKSLASH\x00")
@@ -156,33 +165,143 @@ def _escape_text_segment(part: str) -> str:
     return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], escaped)
 
 
+def _math_source(latex: str) -> str:
+    """Math source for pdfLaTeX: Unicode Greek/symbols become commands."""
+    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], (latex or "").strip())
+
+
 def _escape_inline(text: str) -> str:
-    result = []
-    for part in _MATH_PATTERN.split(text):
-        if part.startswith("$") and part.endswith("$") and len(part) >= 3:
-            result.append(part)
-        else:
-            result.append(_escape_text_segment(part))
+    """Escape text, keeping inline math (``$..$`` and ``\\(..\\)`` -> ``$..$``)."""
+    result, pos = [], 0
+    for match in INLINE_EQ_PATTERN.finditer(text):
+        latex = match.group(1) if match.group(1) is not None else match.group(2)
+        if not (latex or "").strip():
+            continue
+        result.append(_escape_segment_with_dollars(text[pos : match.start()]))
+        result.append(f"${_math_source(latex)}$")
+        pos = match.end()
+    result.append(_escape_segment_with_dollars(text[pos:]))
     return "".join(result)
+
+
+def _escape_segment_with_dollars(text: str) -> str:
+    # An escaped dollar ("\$5") is a literal dollar sign, not a backslash + "$".
+    return r"\$".join(_escape_text_segment(part) for part in text.split("\\$"))
 
 
 def _escape_latex(text) -> str:
     """Escape LaTeX special characters while preserving math.
 
-    Inline math is detected as $<content>$ where content does not start or end
-    with whitespace (to avoid matching standalone dollar signs like "$5").
-    Display math ``$$...$$`` is emitted as ``\\[...\\]``.  Greek letters and
-    common math symbols outside math are mapped to ``\\ensuremath`` commands so
-    that pdfLaTeX can typeset them.  ``None`` and non-strings are accepted.
+    Inline math ``$..$`` (Pandoc rules: "$5 and $10" is not math) and
+    ``\\(..\\)`` is emitted as ``$..$``; display math ``$$..$$`` and ``\\[..\\]``
+    as ``\\[..\\]``; ``\\$`` is a literal dollar.  Greek letters and common math
+    symbols outside math are mapped to ``\\ensuremath`` commands so that
+    pdfLaTeX can typeset them.  ``None`` and non-strings are accepted.
     """
-    parts = _DISPLAY_MATH_PATTERN.split(_as_text(text))
-    result = []
-    for i, part in enumerate(parts):
-        if i % 2:
-            result.append("\\[" + part.strip() + "\\]")
-        else:
-            result.append(_escape_inline(part))
+    text = _as_text(text)
+    result, pos = [], 0
+    for match in DISPLAY_EQ_PATTERN.finditer(text):
+        latex = match.group(1) if match.group(1) is not None else match.group(2)
+        result.append(_escape_inline(text[pos : match.start()]))
+        result.append("\\[" + _math_source(latex) + "\\]")
+        pos = match.end()
+    result.append(_escape_inline(text[pos:]))
     return "".join(result)
+
+
+def _latex_inline(text) -> str:
+    """LaTeX for marked-up text: ``*italic*``, ``**bold**``, ``^{sup}``, ``_{sub}``,
+    inline math and ``\\ref``/``\\eqref`` (see :mod:`utils.body_text`)."""
+    return "".join(_latex_inline_items(parse_inline(_as_text(text))))
+
+
+def _label_name(label: str) -> str:
+    """A label usable in \\label/\\ref (no braces, backslashes, #, %, ~)."""
+    return re.sub(r"[{}\\#%~\s]", "", label or "") or "eq"
+
+
+def _inline_line(text) -> str:
+    """:func:`_latex_inline` for single-line contexts (captions, cells, headings)."""
+    return _latex_inline(" ".join(_as_text(text).split()))
+
+
+#: Top-level multi-line environments that cannot sit inside ``equation``.
+_OUTER_ENVS = {
+    "align": "aligned",
+    "align*": "aligned",
+    "gather": "gathered",
+    "gather*": "gathered",
+    "multline": "gathered",
+    "multline*": "gathered",
+    "eqnarray": "aligned",
+    "eqnarray*": "aligned",
+}
+_ENV_NAME_RE = re.compile(r"\\(begin|end)\{(\w+\*?)\}")
+
+
+def _equation_body(latex: str) -> str:
+    latex = _ENV_NAME_RE.sub(
+        lambda m: f"\\{m.group(1)}{{{_OUTER_ENVS.get(m.group(2), m.group(2))}}}", latex
+    )
+    if "eqnarray" in latex:  # pragma: no cover - rare
+        latex = latex.replace("&=&", "&=")
+    return _math_source(latex)
+
+
+def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
+    """LaTeX for body text: paragraphs, itemize/enumerate, numbered equations."""
+    out: list[str] = []
+    for block in parse_blocks(_as_text(text, "\n\n"), numbers):
+        if block.kind == "para":
+            para = "".join(_latex_inline_items(block.inlines))
+            if block.continuation and out:
+                out[-1] += "\n" + para  # no blank line: the sentence continues
+            else:
+                out.append(para)
+        elif block.kind == "list":
+            env = "enumerate" if block.ordered else "itemize"
+            lines = [f"\\begin{{{env}}}"]
+            if block.ordered and block.start != 1:
+                lines.append(f"\\setcounter{{enumi}}{{{block.start - 1}}}")
+            lines += [f"\\item {''.join(_latex_inline_items(item))}" for item in block.items]
+            lines.append(f"\\end{{{env}}}")
+            out.append("\n".join(lines))
+        else:
+            body = _equation_body(block.latex)
+            if block.number is None:
+                eq = f"\\[\n{body}\n\\]"
+            else:
+                label = _label_name(block.label or f"eq:{block.number}")
+                eq = f"\\begin{{equation}}\n{body}\n\\label{{{label}}}\n\\end{{equation}}"
+            if out and not out[-1].endswith(("\\end{itemize}", "\\end{enumerate}")):
+                out[-1] += "\n" + eq  # display math belongs to its paragraph
+            else:
+                out.append(eq)
+    return "\n\n".join(out)
+
+
+def _latex_inline_items(inlines) -> list[str]:
+    out = []
+    for item in inlines:
+        if item.kind == "math":
+            chunk = f"${_math_source(item.text)}$"
+        elif item.kind == "eqref":
+            chunk = f"\\eqref{{{_label_name(item.text)}}}"
+        elif item.kind == "ref":
+            chunk = f"\\ref{{{_label_name(item.text)}}}"
+        else:
+            chunk = _escape_text_segment(item.text)
+        style = item.style
+        if "sup" in style:
+            chunk = f"\\textsuperscript{{{chunk}}}"
+        if "sub" in style:
+            chunk = f"\\textsubscript{{{chunk}}}"
+        if "i" in style:
+            chunk = f"\\textit{{{chunk}}}"
+        if "b" in style:
+            chunk = f"\\textbf{{{chunk}}}"
+        out.append(chunk)
+    return out
 
 
 def _escape_line(text) -> str:
@@ -229,19 +348,9 @@ def _bibliography_style(doc_class: str, guideline: dict) -> str:
     return "unsrtnat" if numbered else "plainnat"
 
 
-_FIG_LABEL_RE = re.compile(
-    r"^\s*fig(?:ure)?s?\.?\s*\d+(?-i:[a-z])?(?=[\s.:—–|-]|$)\s*(?:[.:—–|-]\s*)?",
-    re.IGNORECASE,
-)
-_TAB_LABEL_RE = re.compile(
-    r"^\s*tables?\.?\s*\d+(?-i:[a-z])?(?=[\s.:—–|-]|$)\s*(?:[.:—–|-]\s*)?", re.IGNORECASE
-)
-
-
 def _strip_caption_label(caption: str, kind: str = "figure") -> str:
     """Drop a manual "Fig. 1." / "Table 2." prefix; LaTeX numbers floats itself."""
-    pattern = _TAB_LABEL_RE if kind == "table" else _FIG_LABEL_RE
-    return pattern.sub("", caption or "", count=1).strip()
+    return strip_caption_label(caption, kind)
 
 
 def _keyword_list(value) -> list[str]:
@@ -271,16 +380,82 @@ def _graphics_dirs(paths, output_dir: str) -> list[str]:
     return dirs
 
 
+#: File types pdfLaTeX includes directly; others are converted to PNG on export.
+_PDFLATEX_IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".pdf", ".eps")
+
+
+def _bundle_figures(fig_entries, output_dir: str, stem: str) -> list[str | None]:
+    """Copy figure files next to the .tex (``<stem>_figures/``) with unique names.
+
+    Returns the path to use in ``\\includegraphics`` (relative, "/"-separated)
+    per figure, or None for a missing/unreadable file.  TIFF, BMP and GIF files
+    are converted to PNG because pdfLaTeX cannot include them.
+    """
+    folder = f"{stem}_figures"
+    rel_paths: list[str | None] = []
+    for n, (path, _caption) in enumerate(fig_entries, 1):
+        if not path or not os.path.isfile(path):
+            rel_paths.append(None)
+            continue
+        base, ext = os.path.splitext(os.path.basename(path))
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", base).strip("_") or "figure"
+        os.makedirs(os.path.join(output_dir, folder), exist_ok=True)
+        ext = ext.lower()
+        target_ext = ext if ext in _PDFLATEX_IMAGE_TYPES else ".png"
+        name = f"fig{n}_{safe}{target_ext}"
+        target = os.path.join(output_dir, folder, name)
+        try:
+            if target_ext == ext:
+                if os.path.abspath(path) != os.path.abspath(target):
+                    shutil.copyfile(path, target)
+            else:
+                from PIL import Image as PILImage
+
+                with PILImage.open(path) as img:
+                    img.save(target, "PNG", dpi=img.info.get("dpi", (300, 300)))
+        except Exception:
+            rel_paths.append(None)
+            continue
+        rel_paths.append(f"{folder}/{name}")
+    return rel_paths
+
+
 def _latex_heading(command: str, text: str) -> str:
     clean = _strip_heading_number(text).strip()
     star = "*" if _is_unnumbered_heading(clean) else ""
-    return f"\\{command}{star}{{{_escape_line(clean)}}}"
+    return f"\\{command}{star}{{{_inline_line(clean)}}}"
+
+
+_SECTION_COMMANDS = ("section", "subsection", "subsubsection", "paragraph", "subparagraph")
+
+
+def _estimated_width(cells, size: float = 10.0) -> float:
+    return max((stringWidth(plain_text(c), "Times-Roman", size) for c in cells), default=0) + 12
+
+
+def _table_column_spec(headers, rows, available: float = 430.0) -> str:
+    """``l c c`` when the table fits the text width, else wrapping ``p{}`` columns."""
+    n_cols = len(headers) if headers else (len(rows[0]) if rows else 0)
+    columns = [
+        [*(headers[j : j + 1] if headers else []), *(r[j] for r in rows)] for j in range(n_cols)
+    ]
+    natural = [_estimated_width(col) for col in columns]
+    if sum(natural) <= available:
+        return "l" + "c" * (n_cols - 1)
+    total = sum(natural)
+    usable = max(0.5, 1 - 0.035 * n_cols)  # leave room for \tabcolsep
+    minimum = usable / (2 * n_cols)
+    fractions = [max(minimum, usable * w / total) for w in natural]
+    scale = usable / sum(fractions)
+    return "".join(
+        f">{{\\raggedright\\arraybackslash}}p{{{f * scale:.3f}\\linewidth}}" for f in fractions
+    )
 
 
 def _latex_table(tbl_info: dict, number: int, caption_below: bool = False) -> list[str]:
     caption, headers, rows = _table_parts(tbl_info)
     caption_lines = [
-        f"\\caption{{{_escape_line(_strip_caption_label(caption, 'table'))}}}",
+        f"\\caption{{{_inline_line(_strip_caption_label(caption, 'table'))}}}",
         f"\\label{{tab:{number}}}",
     ]
     lines = [r"\begin{table}[htbp]", r"\centering"]
@@ -288,13 +463,13 @@ def _latex_table(tbl_info: dict, number: int, caption_below: bool = False) -> li
         lines += caption_lines
     n_cols = len(headers) if headers else (len(rows[0]) if rows else 0)
     if n_cols:
-        lines.append(f"\\begin{{tabular}}{{l{'c' * (n_cols - 1)}}}")
+        lines.append(f"\\begin{{tabular}}{{{_table_column_spec(headers, rows)}}}")
         lines.append(r"\toprule")
         if headers:
-            lines.append(" & ".join(_escape_line(h) for h in headers) + r" \\")
+            lines.append(" & ".join(_inline_line(h) for h in headers) + r" \\")
             lines.append(r"\midrule")
         for row in rows:
-            lines.append(" & ".join(_escape_line(c) for c in row) + r" \\")
+            lines.append(" & ".join(_inline_line(c) for c in row) + r" \\")
         lines.append(r"\bottomrule")
         lines.append(r"\end{tabular}")
     if caption_below:
@@ -303,17 +478,26 @@ def _latex_table(tbl_info: dict, number: int, caption_below: bool = False) -> li
     return lines
 
 
-def _latex_figure(path, custom_caption: str, number: int) -> list[str]:
+def _latex_figure(path, custom_caption: str, number: int, include: str | None = "") -> list[str]:
+    """Figure float.  *include* is the bundled file path ("" = the file name of
+    *path*, None = missing file: a framed placeholder keeps the document compilable)."""
     caption = (
         _strip_caption_label(custom_caption, "figure") if custom_caption else _describe_figure(path)
     )
     lines = [r"\begin{figure}[htbp]", r"\centering"]
     if path:
-        lines.append(
-            "\\includegraphics[width=0.9\\textwidth,height=0.8\\textheight,keepaspectratio]"
-            f"{{{os.path.basename(path)}}}"
-        )
-    lines += [f"\\caption{{{_escape_line(caption)}}}", f"\\label{{fig:{number}}}"]
+        if include is None:
+            name = _escape_line(os.path.basename(path))
+            lines.append(
+                f"\\fbox{{\\parbox{{0.6\\textwidth}}{{\\centering\\vspace{{2em}}"
+                f"[Figure {number}: {name} not found]\\vspace{{2em}}}}}}"
+            )
+        else:
+            lines.append(
+                "\\includegraphics[width=0.9\\textwidth,height=0.8\\textheight,keepaspectratio]"
+                f"{{{include or os.path.basename(path)}}}"
+            )
+    lines += [f"\\caption{{{_inline_line(caption)}}}", f"\\label{{fig:{number}}}"]
     lines += [r"\end{figure}", ""]
     return lines
 
@@ -321,8 +505,96 @@ def _latex_figure(path, custom_caption: str, number: int) -> list[str]:
 def _latex_notation(label: str, entries) -> list[str]:
     lines = [f"\\section*{{{_escape_line(label)}}}", r"\begin{tabular}{@{}lp{0.75\linewidth}@{}}"]
     for symbol, definition in entries:
-        lines.append(f"{_escape_line(symbol)} & {_escape_line(definition)} \\\\")
+        lines.append(f"{_inline_line(symbol)} & {_inline_line(definition)} \\\\")
     lines += [r"\end{tabular}", ""]
+    return lines
+
+
+_CAPTION_SEPARATORS = {".": "period", ":": "colon", "": "space"}
+
+
+def _caption_setup(fig_config: dict) -> list[str]:
+    """``caption`` package settings reproducing the journal caption style."""
+    fig_word, fig_sep = caption_parts(fig_config.get("figure_caption_style"), "figure")
+    tab_word, tab_sep = caption_parts(fig_config.get("table_caption_style"), "table")
+    lines = [r"\usepackage{caption}"]
+
+    def separator(sep: str, name: str) -> str:
+        core = sep.strip()
+        if core in _CAPTION_SEPARATORS:
+            return _CAPTION_SEPARATORS[core]
+        lines.append(f"\\DeclareCaptionLabelSeparator{{{name}}}{{{_escape_line(core)}}}")
+        return name
+
+    fig_sep_name = separator(fig_sep, "pffig")
+    tab_sep_name = separator(tab_sep, "pftab")
+    lines.append(f"\\captionsetup[figure]{{labelsep={fig_sep_name}}}")
+    lines.append(f"\\captionsetup[table]{{labelsep={tab_sep_name}}}")
+    lines.append(
+        f"\\AtBeginDocument{{\\renewcommand{{\\figurename}}{{{_escape_line(fig_word)}}}"
+        f"\\renewcommand{{\\tablename}}{{{_escape_line(tab_word)}}}}}"
+    )
+    return lines
+
+
+def _elsarticle_authors(block, korean: bool) -> list[str]:
+    """``\\author[a]{..}``/``\\affiliation``/``\\cortext``/``\\ead`` lines (elsarticle)."""
+    if not block.structured:
+        return [f"\\author{{{_escape_line(block.plain)}}}"] if block.plain else []
+    lines = []
+    for author in block.authors:
+        labels = ",".join(f"aff{i}" for i in author.affiliations)
+        option = f"[{labels}]" if labels else ""
+        corr = "\\corref{cor1}" if author.corresponding else ""
+        lines.append(f"\\author{option}{{{_escape_line(author.name)}{corr}}}")
+        if author.email:
+            lines.append(f"\\ead{{{_escape_line(author.email)}}}")
+        if author.orcid:
+            lines.append(f"% ORCID: {author.orcid}")
+    if block.corresponding:
+        lines.append(f"\\cortext[cor1]{{{'교신저자' if korean else 'Corresponding author.'}}}")
+    for i, affiliation in enumerate(block.affiliations, 1):
+        lines.append(f"\\affiliation[aff{i}]{{organization={{{_escape_line(affiliation)}}}}}")
+    return lines
+
+
+def _thanks_authors(block, korean: bool) -> str:
+    """``\\author{...}`` with affiliations as ``\\thanks`` footnotes (article, ascelike)."""
+    if not block.structured:
+        return f"\\author{{{_escape_line(block.plain)}}}"
+    parts = []
+    for author in block.authors:
+        notes = [block.affiliations[i - 1] for i in author.affiliations]
+        if author.corresponding:
+            label = "교신저자" if korean else "Corresponding author"
+            notes.append(f"{label}. E-mail: {author.email}" if author.email else label)
+        elif author.email:
+            notes.append(f"E-mail: {author.email}")
+        if author.orcid:
+            notes.append(f"ORCID: https://orcid.org/{author.orcid}")
+        thanks = "".join(f"\\thanks{{{_escape_line(n)}}}" for n in notes if n)
+        parts.append(f"{_escape_line(author.name)}{thanks}")
+    return "\\author{" + ", ".join(parts) + "}"
+
+
+def _english_block(english: dict) -> list[str]:
+    """English title/authors/abstract/keywords of a Korean manuscript."""
+    lines = ["", r"\begin{center}"]
+    title = _as_text(english.get("title")).strip()
+    if title:
+        lines.append(f"{{\\large\\bfseries {_inline_line(title)}\\par}}")
+    names = author_block(english.get("authors")).names_text()
+    if names:
+        lines.append(f"\\vspace{{4pt}}{{{_escape_line(names)}\\par}}")
+    lines.append(r"\end{center}")
+    abstract = _as_text(english.get("abstract"), "\n\n").strip()
+    if abstract:
+        lines += [r"\noindent\textbf{Abstract}\par", _latex_blocks(abstract), ""]
+    keywords = _keyword_list(english.get("keywords"))
+    if keywords:
+        kw_text = "; ".join(_inline_line(kw) for kw in keywords)
+        lines.append(f"\\noindent\\textbf{{Keywords:}} {kw_text}")
+    lines.append("")
     return lines
 
 
@@ -338,17 +610,23 @@ def generate_latex(
     ----------
     paper_content:
         Dict with keys: title, authors, abstract, keywords, sections (with
-        nested subsections), tables, references, figure_captions, highlights,
-        practical_applications, notation, data_availability, acknowledgments,
-        conflict_of_interest, credit_statement / author_contributions, funding,
-        ai_declaration.  Every key is optional.
+        nested subsections of any depth), tables, references, figure_captions,
+        highlights, practical_applications, notation, data_availability,
+        acknowledgments, conflict_of_interest, credit_statement /
+        author_contributions, funding, ai_declaration.  Every key is optional.
+        ``authors`` may be a list of dicts (affiliations, email, ORCID,
+        corresponding); Korean papers may add ``title_en``/``abstract_en``/
+        ``keywords_en``.  Body text supports the markup of
+        :mod:`utils.body_text`: display equations become numbered
+        ``equation`` environments with ``\\label``s.
     journal_key:
         Key matching a journal (e.g. "asce_jse", "eng_structures"); aliases
         accepted by :func:`utils.guidelines.resolve_journal_key` work too.
     figures:
-        Optional list of paths to figure image files.  The figures are
-        referenced by file name and their directories added to
-        ``\\graphicspath`` relative to *output_dir*.
+        Optional list of paths to figure image files.  They are copied into
+        ``<stem>_figures/`` next to the .tex (TIFF/BMP/GIF converted to PNG),
+        so the export folder compiles on its own (e.g. on Overleaf); a missing
+        file becomes a framed placeholder.
     output_dir:
         Directory in which to save output files. Defaults to
         outputs/papers/ inside the project root.
@@ -377,20 +655,26 @@ def generate_latex(
     features = _journal_features(guideline, key)
     rules = _heading_rules(guideline)
     layout = _document_layout(guideline)
-    labels = layout["labels"]
+    placement = float_rules(guideline)
+    front = front_matter(paper_content)
+    korean = front["korean"]
+    labels = _labels(layout, korean)
 
-    title = _as_text(paper_content.get("title")).strip() or "Untitled"
-    authors = _as_text(paper_content.get("authors"), ", ").strip()
-    abstract = _as_text(paper_content.get("abstract"), "\n\n").strip()
-    keywords = _keyword_list(paper_content.get("keywords"))
+    title = _as_text(front["title"]).strip() or "Untitled"
+    authors = author_block(paper_content.get("authors"), paper_content.get("affiliations"))
+    abstract = _as_text(front["abstract"], "\n\n").strip()
+    keywords = _keyword_list(front["keywords"])
     highlights = _highlight_items(paper_content.get("highlights"))
     practical = _as_text(paper_content.get("practical_applications"), "\n\n").strip()
     sections = _as_sections(paper_content.get("sections"))
     notation = _notation_entries(paper_content.get("notation"))
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
+    _check_figure_files(fig_entries, key)
+    includes = _bundle_figures(fig_entries, output_dir, stem)
     references = _as_items(paper_content.get("references"))
     statements = _statements(paper_content)
+    depth = max((level for level, _h, _c in _walk_sections(sections)), default=1)
 
     lines = []
 
@@ -423,6 +707,7 @@ def generate_latex(
         lines.append(r"\usepackage{amsmath,amssymb}")
     lines.append(r"\usepackage{graphicx}")
     lines.append(r"\usepackage{booktabs}")
+    lines.append(r"\usepackage{array}")
     if doc_class == "article":
         margins = _as_text(formatting.get("margins", "1 inch"))
         margin = 1.0 if margins.lower() in ("standard", "") else _parse_margin(margins)
@@ -432,16 +717,26 @@ def generate_latex(
             lines += [r"\usepackage{setspace}", r"\doublespacing"]
         elif spacing > 1:
             lines += [r"\usepackage{setspace}", r"\onehalfspacing"]
+    if doc_class != "ascelike":
+        # ascelike typesets ASCE captions ("FIG. 1.") itself.
+        lines += _caption_setup(fig_config)
     if formatting.get("line_numbers"):
         lines.append(r"\usepackage{lineno}")
         lines.append(r"\linenumbers")
     lines.append(r"\usepackage{hyperref}")
 
-    graphics_dirs = _graphics_dirs([p for p, _ in fig_entries], output_dir)
-    if graphics_dirs:
-        lines.append("\\graphicspath{" + "".join(f"{{{d}}}" for d in graphics_dirs) + "}")
     if not rules["numbered"]:
         lines.append(r"\setcounter{secnumdepth}{0}")
+    elif depth > 3:
+        lines.append(f"\\setcounter{{secnumdepth}}{{{min(depth, 5)}}}")
+    if korean:
+        names = (
+            f"\\def\\abstractname{{{labels['abstract']}}}\\def\\refname{{{labels['references']}}}"
+        )
+        lines.append(f"\\AtBeginDocument{{{names}}}")
+        if doc_class == "elsarticle":
+            lines.append(f"\\abstracttitle{{{labels['abstract']}}}")
+            lines.append(f"\\keywordtitle{{{labels['keywords']}}}")
     if references and doc_class == "ascelike":
         # ascelike issues \\bibliographystyle{ascelike} itself (v2.3 of 2013 in
         # \\AtEndOfClass, v3 of 2025 likewise); a second one makes BibTeX stop with
@@ -460,84 +755,100 @@ def generate_latex(
     # Title block
     # ------------------------------------------------------------------
     show_highlights = features["highlights"] and highlights
+    english = front["english"]
     if doc_class == "elsarticle":
         lines.append(r"\begin{frontmatter}")
-        lines.append(f"\\title{{{_escape_line(title)}}}")
-        if authors:
-            lines.append(f"\\author{{{_escape_line(authors)}}}")
+        lines.append(f"\\title{{{_inline_line(title)}}}")
+        lines += _elsarticle_authors(authors, korean)
         if abstract:
-            lines += [r"\begin{abstract}", _escape_latex(abstract), r"\end{abstract}"]
+            lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]
         if show_highlights:
             lines.append(r"\begin{highlights}")
-            lines += [f"\\item {_escape_line(h)}" for h in highlights]
+            lines += [f"\\item {_inline_line(h)}" for h in highlights]
             lines.append(r"\end{highlights}")
         if keywords:
             lines.append(r"\begin{keyword}")
-            lines.append(" \\sep ".join(_escape_line(kw) for kw in keywords))
+            lines.append(" \\sep ".join(_inline_line(kw) for kw in keywords))
             lines.append(r"\end{keyword}")
         lines.append(r"\end{frontmatter}")
+        if english:
+            lines += _english_block(english)
     else:
-        lines.append(f"\\title{{{_escape_line(title)}}}")
-        lines.append(f"\\author{{{_escape_line(authors)}}}")
+        lines.append(f"\\title{{{_inline_line(title)}}}")
+        lines.append(_thanks_authors(authors, korean))
         lines.append(r"\maketitle")
         if abstract:
-            lines += [r"\begin{abstract}", _escape_latex(abstract), r"\end{abstract}"]
+            lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]
         if keywords:
-            kw_text = "; ".join(_escape_line(kw) for kw in keywords)
-            lines.append(f"\\noindent\\textbf{{Keywords:}} {kw_text}")
+            kw_text = "; ".join(_inline_line(kw) for kw in keywords)
+            label = _escape_line(labels["keywords"])
+            lines.append(f"\\noindent\\textbf{{{label}:}} {kw_text}")
+        if english:
+            lines += _english_block(english)
         if show_highlights:
-            lines += ["", r"\section*{Highlights}", r"\begin{itemize}"]
-            lines += [f"\\item {_escape_line(h)}" for h in highlights]
+            lines += ["", f"\\section*{{{_escape_line(labels['highlights'])}}}", r"\begin{itemize}"]
+            lines += [f"\\item {_inline_line(h)}" for h in highlights]
             lines.append(r"\end{itemize}")
     lines.append("")
 
     if features["practical_applications"] and practical:
-        lines += [r"\section*{Practical Applications}", _escape_latex(practical), ""]
+        lines += [
+            f"\\section*{{{_escape_line(labels['practical_applications'])}}}",
+            _latex_blocks(practical),
+            "",
+        ]
     if layout["front_notation"] and notation:
         lines += _latex_notation(labels["notation"], notation)
 
     # ------------------------------------------------------------------
-    # Sections
+    # Floats near their first citation (MDPI) and sections of any depth
     # ------------------------------------------------------------------
-    for sec in sections:
-        heading, content, subsections = _section_parts(sec)
+    placed: set = set()
+    table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
+
+    def float_lines(kind, n):
+        if kind == "table":
+            return _latex_table(tables[n - 1], n, caption_below=table_caption_below)
+        path, caption = fig_entries[n - 1]
+        return _latex_figure(path, caption, n, includes[n - 1])
+
+    numbers = EquationNumbers()
+    for _level, _heading, content in _walk_sections(sections):
+        numbers.scan(content)
+    for level, heading, content in _walk_sections(sections):
         if heading:
-            lines.append(_latex_heading("section", heading))
+            command = _SECTION_COMMANDS[min(level, len(_SECTION_COMMANDS)) - 1]
+            lines.append(_latex_heading(command, heading))
         if content.strip():
-            lines.append(_escape_latex(content.strip()))
+            lines.append(_latex_blocks(content, numbers))
+            if placement["near_citation"]:
+                for kind, n in cited_floats(plain_text(content)):
+                    count = len(tables) if kind == "table" else len(fig_entries)
+                    if (kind, n) not in placed and 1 <= n <= count:
+                        placed.add((kind, n))
+                        lines += [""] + float_lines(kind, n)
         lines.append("")
-        for subsec in subsections:
-            sub_heading, sub_content, sub_subsections = _section_parts(subsec)
-            if sub_heading:
-                lines.append(_latex_heading("subsection", sub_heading))
-            if sub_content.strip():
-                lines.append(_escape_latex(sub_content.strip()))
-            lines.append("")
-            for subsub in sub_subsections:
-                h3, c3, _ = _section_parts(subsub)
-                if h3:
-                    lines.append(_latex_heading("subsubsection", h3))
-                if c3.strip():
-                    lines.append(_escape_latex(c3.strip()))
-                lines.append("")
 
     # ------------------------------------------------------------------
     # Back matter and floats, in the order the journal guideline lists them
     # ------------------------------------------------------------------
-    table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
+    separate = layout["floats_at_end"] and placement["separate_pages"]
     for block in layout["order"]:
-        if block == "tables":
-            for n, tbl in enumerate(tables, 1):
-                lines += _latex_table(tbl, n, caption_below=table_caption_below)
-        elif block == "figures":
-            for n, (path, caption) in enumerate(fig_entries, 1):
-                lines += _latex_figure(path, caption, n)
+        if block in ("tables", "figures"):
+            kind = block[:-1]
+            count = len(tables) if kind == "table" else len(fig_entries)
+            for n in range(1, count + 1):
+                if (kind, n) in placed:
+                    continue
+                lines += float_lines(kind, n)
+                if separate:
+                    lines += [r"\clearpage", ""]
         elif block == "notation" and notation and not layout["front_notation"]:
             lines += _latex_notation(labels["notation"], notation)
         elif statements.get(block):
             lines += [
                 f"\\section*{{{_escape_line(labels[block])}}}",
-                _escape_latex(statements[block]),
+                _latex_blocks(statements[block]),
                 "",
             ]
         elif block == "references" and references:

@@ -12,7 +12,13 @@ from pathlib import Path
 import matplotlib
 import matplotlib.pyplot as plt
 
-from utils.figure_utils import save_figure, setup_style
+try:
+    from utils.figure_utils import save_figure, setup_style
+except ModuleNotFoundError:  # run from a clone without `pip install -e .`
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from utils.figure_utils import save_figure, setup_style
 
 HERE = Path(__file__).resolve().parent
 DATA_HASH = "88e97bea7249e5832a85e41aec6ce4b8f7b1b14aae930c8363da7f193286b598"

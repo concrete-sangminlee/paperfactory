@@ -10,7 +10,7 @@ import pytest
 from PIL import Image
 
 from utils import pdf_generator, word_generator
-from utils.guidelines import UnknownJournalError, available_journal_keys
+from utils.guidelines import UnknownJournalError, available_journal_keys, load_guideline
 from utils.pdf_generator import _build_styles, _needs_unicode_font, _safe_xml, generate_pdf
 
 
@@ -224,7 +224,10 @@ def test_full_paper_for_every_journal(tmp_path, journal_key):
     path = _pdf(tmp_path, content, journal=journal_key, figures=[fig])
     text = _text(path)
     assert path.endswith(f"_{journal_key}.pdf")
-    assert "Regression Paper" in text and "Results." in text and "Table 1. T." in text
+    # gen-08: the typed "Table 1." label is rebuilt in the journal's caption style.
+    style = load_guideline(journal_key)["figures_tables"]["table_caption_style"]
+    caption = word_generator._default_caption(style, 1, "T.")
+    assert "Regression Paper" in text and "Results." in text and caption in text
 
 
 def test_default_output_dir_is_module_constant(tmp_path):

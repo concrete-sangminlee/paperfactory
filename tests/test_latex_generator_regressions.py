@@ -233,14 +233,18 @@ def test_default_figure_caption_is_derived_from_file_name(tmp_path):
     assert r"\caption{Load path}" in tex and r"\caption{Figure 2}" not in tex
 
 
-def test_figures_in_other_directory_are_found_via_graphicspath(tmp_path):
+def test_figures_are_copied_next_to_the_tex_file(tmp_path):
+    # gen-13: the export used to point \graphicspath at the source folders, so the
+    # .tex/.bib could not be compiled anywhere else (Overleaf, Editorial Manager).
     fig_dir = tmp_path / "figures"
     fig_dir.mkdir()
     fig = fig_dir / "fig_1.png"
     fig.write_bytes(b"")
-    _, _, tex, _ = _gen(tmp_path / "papers", figures=[str(fig)])
-    assert r"\graphicspath{{../figures/}}" in tex
-    assert "keepaspectratio]{fig_1.png}" in tex
+    tex_path, _, tex, _ = _gen(tmp_path / "papers", figures=[str(fig)])
+    stem = os.path.splitext(os.path.basename(tex_path))[0]
+    assert r"\graphicspath" not in tex
+    assert f"keepaspectratio]{{{stem}_figures/fig1_fig_1.png}}" in tex
+    assert os.path.isfile(tmp_path / "papers" / f"{stem}_figures" / "fig1_fig_1.png")
 
 
 def test_surplus_captions_and_none_figures_are_kept(tmp_path):
@@ -282,7 +286,8 @@ def test_korean_paper_loads_kotex(tmp_path):
     # The title stays Korean inside the document, but the .tex/.bib names must be ASCII:
     # BibTeX cannot open a \bibdata name made of kotex \unihangulchar macros (found by
     # compiling with TeX Live in CI).
-    assert os.path.basename(tex_path) == "paper_ksce_jce.tex"
+    # sec-02: a hash of the title keeps two Korean papers from sharing paper_ksce_jce.tex.
+    assert re.fullmatch(r"paper_[0-9a-f]{6}_ksce_jce\.tex", os.path.basename(tex_path))
     _, _, en, _ = _gen(tmp_path / "en", journal="ksce_jce")
     assert "kotex" not in en
 
@@ -468,7 +473,8 @@ def test_default_output_dir_is_module_constant(tmp_path):
     "title,stem",
     [
         ("Évaluation sismique des ponts", "Evaluation_sismique_des_ponts_eng_structures"),
-        ("철근콘크리트 보 and RC beams", "and_RC_beams_eng_structures"),
+        # Dropped Hangul gets a title hash so different Korean titles never collide.
+        ("철근콘크리트 보 and RC beams", "and_RC_beams_f6f0c0_eng_structures"),
         ("Shear: V/(b·d) ≤ 0.5√f'c", "Shear_Vbd_05fc_eng_structures"),
     ],
 )

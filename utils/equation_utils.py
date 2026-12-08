@@ -52,7 +52,9 @@ def _strip_delimiters(latex_str: str) -> str:
     return latex
 
 
-def render_equation_image(latex_str: str, fontsize: int = 14, dpi: int = 300) -> bytes:
+def render_equation_image(
+    latex_str: str, fontsize: int = 14, dpi: int = 300, fontset: str = None
+) -> bytes:
     """Render a LaTeX equation string to PNG image bytes.
 
     Parameters
@@ -64,6 +66,9 @@ def render_equation_image(latex_str: str, fontsize: int = 14, dpi: int = 300) ->
         Font size for rendering.
     dpi : int
         Image resolution.
+    fontset : str, optional
+        matplotlib ``mathtext.fontset`` to use (e.g. ``"stix"``, Times-like;
+        default: the current rcParams setting).
 
     Returns
     -------
@@ -78,6 +83,9 @@ def render_equation_image(latex_str: str, fontsize: int = 14, dpi: int = 300) ->
     latex = _strip_delimiters(latex_str)
     if not latex:
         raise ValueError("Cannot render an empty equation")
+    if fontset:
+        with matplotlib.rc_context({"mathtext.fontset": fontset}):
+            return render_equation_image(latex, fontsize, dpi)
 
     # A standalone Figure (not pyplot) is never registered globally, so nothing
     # leaks when mathtext raises; layout="none" ignores a global
