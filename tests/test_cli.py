@@ -681,6 +681,28 @@ class TestAbstractJournalLimit:
         assert code == 0 and data["max_words"] == 150 and data["word_count"] <= 150
         assert json.loads(out_path.read_text(encoding="utf-8"))["abstract"] == data["abstract"]
 
+    def test_generate_without_usable_sections_is_an_error(self, capsys, tmp_path):
+        # ana-14: an empty "Generated abstract:" used to be printed with exit 0.
+        path = _write_json(
+            tmp_path / "p.json",
+            {"title": "T", "sections": [{"heading": "Appendix", "content": "Only an appendix."}]},
+        )
+        code, _, err = run(capsys, "abstract", "-p", path, "-g")
+        assert code == 1 and "Could not generate an abstract" in err
+
+    def test_generate_korean_paper(self, capsys, tmp_path):
+        sections = [
+            {"heading": "1. 서론", "content": "본 연구는 최대 풍압 예측 모델을 제안한다."},
+            {
+                "heading": "2. 연구 방법",
+                "content": "랜덤 포레스트 모델을 교차 검증으로 학습하였다.",
+            },
+            {"heading": "3. 결과", "content": "결정계수는 0.97로 나타났다."},
+        ]
+        path = _write_json(tmp_path / "p.json", {"title": "T", "sections": sections})
+        code, out, _ = run(capsys, "abstract", "-p", path, "-g", "--json")
+        assert code == 0 and "0.97" in json.loads(out)["abstract"]
+
 
 class TestRevisionCommands:
     """cli-12: response-to-reviewers workflow from the CLI."""
