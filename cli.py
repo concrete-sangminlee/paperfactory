@@ -1450,28 +1450,50 @@ def cmd_revision_diff(args) -> int:
 
 
 def cmd_sources(args) -> int:
-    """Suggest data sources for a topic, or list the sources of a field."""
-    from utils.data_sources import list_sources, suggest_sources
+    """Search the data-source catalogue by topic, or list it by field."""
+    from utils.data_sources import (
+        general_repositories,
+        list_fields,
+        list_sources,
+        suggest_sources,
+    )
 
-    if args.topic:
-        sources = suggest_sources(args.topic)
-        if args.field:
-            sources = [s for s in sources if args.field in s.get("fields", [])]
-    elif args.field:
-        sources = list_sources(args.field)
-    else:
-        raise CLIError("Give --topic and/or --field")
+    if args.list_fields:
+        fields = list_fields()
+        if args.json:
+            _print_json(fields)
+        else:
+            for f in fields:
+                print(f"{f['field']:<30} {f['count']:>3}  {f['description']}")
+        return EXIT_OK
+    try:
+        if args.topic:
+            sources = suggest_sources(args.topic, field=args.field, limit=args.limit)
+        elif args.field or args.all:
+            sources = list_sources(args.field)
+            if args.limit is not None:
+                sources = sources[: args.limit]
+        else:
+            raise CLIError("Give --topic and/or --field (or --all, --list-fields)")
+    except ValueError as e:
+        raise CLIError(str(e)) from e
     if args.json:
         _print_json(sources)
         return EXIT_OK
     if not sources:
-        print("No matching data sources found.")
+        print("No matching data sources found in the catalogue. Search these repositories:")
+        for r in general_repositories():
+            print(f"  - {r['name']}: {r['url']} ({r['note']})")
         return EXIT_OK
     for s in sources:
         score = f" (relevance: {s['relevance_score']})" if "relevance_score" in s else ""
         print(f"\n[{s.get('key', '?')}] {s['name']}{score}")
         print(f"  URL: {s['url']}")
-        print(f"  Access: {s['access']}")
+        note = f" ({s['access_note']})" if s.get("access_note") else ""
+        print(f"  Access: {s['access']}{note} | License: {s.get('license', '?')}")
+        print(f"  Fields: {', '.join(s.get('fields', []))}")
+        if s.get("citation_doi"):
+            print(f"  Cite: https://doi.org/{s['citation_doi']}")
         desc = s["description"]
         print(f"  {desc[:120]}{'...' if len(desc) > 120 else ''}")
     return EXIT_OK
@@ -1967,9 +1989,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--new", required=True, help="Revised paper_content JSON")
 
     # Reference data
-    p = add("sources", cmd_sources, "Suggest data sources", json_flag=True)
-    p.add_argument("--topic", "-t", help="Research topic")
-    p.add_argument("--field", help="Field, e.g. wind_engineering, earthquake_engineering")
+    p = add(
+        "sources", cmd_sources, "Search or list the public data-source catalogue", json_flag=True
+    )
+    p.add_argument("--topic", "-t", help="Research topic (ranked by keyword relevance)")
+    p.add_argument(
+        "--field",
+        help="Field, e.g. structural_engineering, construction_automation, building_materials, "
+        "structural_reliability, building_engineering, wind_engineering (see --list-fields)",
+    )
+    p.add_argument("--all", action="store_true", help="List the whole catalogue")
+    p.add_argument("--limit", "-n", type=int, help="Show at most N sources")
+    p.add_argument(
+        "--list-fields", action="store_true", help="List the valid field names with counts"
+    )
 
     add("journals", cmd_journals, "List supported journals", json_flag=True)
 
