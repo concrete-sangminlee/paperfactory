@@ -26,7 +26,19 @@ pytest tests/test_cli.py -k export  # a subset
 
 Tests never write into `outputs/`: `tests/conftest.py` redirects pipeline runs to a
 temporary directory (`PAPERFACTORY_RUNS_DIR`) and forces the headless `Agg`
-matplotlib backend. Write file outputs to pytest's `tmp_path`.
+matplotlib backend. Write file outputs to pytest's `tmp_path`. It also removes every
+other `PAPERFACTORY_*` variable from your shell (for example a custom
+`PAPERFACTORY_GUIDELINES_DIR`), so the suite always sees the 15 bundled journals;
+only the opt-in switches `PAPERFACTORY_ONLINE_TESTS` and `PAPERFACTORY_REQUIRE_TEX`
+are kept.
+
+Tests should check what a feature promises, not only that it runs: assert exit codes
+for `--strict` on a passing *and* a failing paper, derive journal limits from
+`load_guideline()` and test them at `limit` and `limit + 1`, and use real files
+(`_paper_fixtures.figure_files`, `passing_paper`). `tests/test_gate_mutants.py` plants
+mutants in the quality gates (a lowered minimum, inverted severities, a check that
+always passes) and requires the gate tests to fail on each; add a mutant there when
+you add a critical gate. CI fails when total coverage drops below 93%.
 
 ### Code Style
 
