@@ -3,7 +3,6 @@
 ## [Unreleased]
 
 - Build and CI hardening: SPDX license metadata (`License-Expression: MIT`, setuptools 77+), GitHub Actions pinned to commit SHAs with Dependabot updates, job timeouts, checkout without persisted credentials, and a `.dockerignore` that excludes the same secrets and local artifacts as `.gitignore`. A test keeps the version in `pyproject.toml`, `cli.py`, `CITATION.cff` and this changelog identical.
-
 - Write equations in LaTeX. Word gets editable numbered equations (OMML) with `\label`/`\eqref` references, PDF renders them with mathtext, and LaTeX uses `equation` environments. Lists, *italic*, **bold**, `^{}` and `_{}` markup now render in every format instead of leaking as raw characters.
 - Give authors as records with affiliations, e-mail, ORCID and a corresponding author. Word and PDF print a title page with superscript affiliations; LaTeX uses `elsarticle` `\author`/`\affiliation`/`\cortext` or `\thanks`.
 - PDF follows the guideline font size, line spacing, line numbers and heading styles, and embeds a Korean TrueType font. Korean manuscripts get bilingual front matter (`title_en`, `abstract_en`, `keywords_en`) and Korean section labels.
