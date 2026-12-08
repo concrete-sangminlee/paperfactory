@@ -13,9 +13,12 @@ jobs:
     name: Reproduce example evidence
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
@@ -38,7 +41,7 @@ jobs:
               | jq '.report' > "$RUNNER_TEMP/$example-rechecked.json"
             jq '.' "$RUNNER_TEMP/$example.json" | cmp - "$RUNNER_TEMP/$example-rechecked.json"
           done
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: evidence-downloads
           path: bundles/*.zip
@@ -48,10 +51,11 @@ jobs:
     name: Attach evidence to the tagged release
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: evidence-downloads
           path: bundles
