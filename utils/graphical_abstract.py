@@ -112,36 +112,60 @@ def make_graphical_abstract(
         # Wrap by measured text width so that nothing runs into the figures.
         panel_pt = (text_share - 2 * margin) * width / DPI * 72.0
         font = 6.0
-        body = []
-        if title:
-            body.append("\n".join(_wrap_text(title, panel_pt, font)))
+        title_font = 7.0
+        bullets = []
         for line in text_lines:
             wrapped = _wrap_text(line, panel_pt - font, font)
-            body.append("• " + "\n   ".join(wrapped))
-        ax.text(
-            0.0,
-            0.5,
-            "\n\n".join(body),
-            ha="left",
-            va="center",
-            fontsize=font,
-            family="serif",
-            linespacing=1.2,
-            transform=ax.transAxes,
-        )
+            bullets.append("• " + "\n   ".join(wrapped))
+        if title:
+            ax.text(
+                0.0,
+                0.56 if bullets else 0.5,
+                # Bold glyphs are ~10 % wider than the regular ones _wrap_text measures.
+                "\n".join(_wrap_text(title, panel_pt * 0.88, title_font)),
+                ha="left",
+                va="bottom" if bullets else "center",
+                fontsize=title_font,
+                fontweight="bold",
+                family="serif",
+                linespacing=1.15,
+                transform=ax.transAxes,
+            )
+        if bullets:
+            ax.text(
+                0.0,
+                0.50 if title else 0.5,
+                "\n\n".join(bullets),
+                ha="left",
+                va="top" if title else "center",
+                fontsize=font,
+                family="serif",
+                linespacing=1.2,
+                transform=ax.transAxes,
+            )
     if n_fig:
-        left = text_share
-        panel = (1 - left - margin) / n_fig
-        for i, path in enumerate(figure_paths):
+        images = []
+        for path in figure_paths:
             try:
-                image = mpimg.imread(path)
+                images.append(mpimg.imread(path))
             except Exception as exc:  # noqa: BLE001 - unreadable image
                 raise ValueError(f"Cannot read figure {path}: {exc}") from None
-            ax = fig.add_axes(
-                [left + i * panel + margin / 2, margin, panel - margin, 1 - 2 * margin]
-            )
-            ax.imshow(image)
+        # Panels keep their aspect ratio and share one height, as large as the
+        # area allows, so the figures fill the space instead of floating in it.
+        gap = 0.015 * width
+        area_w = (1 - text_share - margin) * width - gap * (n_fig - 1)
+        area_h = (1 - 2 * margin) * height
+        ratios = [im.shape[1] / im.shape[0] for im in images]
+        panel_h = min(area_h, area_w / sum(ratios))
+        used_w = panel_h * sum(ratios) + gap * (n_fig - 1)
+        x = text_share * width + ((1 - text_share - margin) * width - used_w) / 2
+        y = (height - panel_h) / 2
+        for image, ratio in zip(images, ratios, strict=True):
+            panel_w = panel_h * ratio
+            ax = fig.add_axes([x / width, y / height, panel_w / width, panel_h / height])
+            ax.imshow(image, interpolation="lanczos")
             ax.axis("off")
+            x += panel_w + gap
 
     directory = os.path.dirname(os.path.abspath(out_path))
     os.makedirs(directory, exist_ok=True)

@@ -103,9 +103,6 @@ class TestFormatMeanStd:
         assert "0.0100" in result
 
 
-HIGHLIGHT = "#c0392b"
-
-
 def _highlighted(monkeypatch, tmp_path, rows, best="max", col=1, headers=("Model", "Value")):
     """Render a table and return the texts of the highlighted cells."""
     captured = []
@@ -123,7 +120,7 @@ def _highlighted(monkeypatch, tmp_path, rows, best="max", col=1, headers=("Model
     return [
         cell.get_text().get_text()
         for (r, _c), cell in sorted(table.get_celld().items())
-        if r > 0 and cell.get_text().get_color() == HIGHLIGHT
+        if r > 0 and cell.get_text().get_fontweight() == "bold"
     ]
 
 
@@ -244,3 +241,42 @@ class TestFormatRegressions:
 
     def test_zero_decimals(self):
         assert format_number(12345.678, 0) == "12,346"
+
+
+class TestJournalLayout:
+    def test_short_label_column_does_not_wrap_next_to_long_text(self):
+        from utils.table_utils import layout_table
+
+        rows = [
+            [f"Model {i}", "0.91", "Gradient boosting with spatial features " * 3] for i in range(5)
+        ]
+        layout = layout_table(["Model", "R2", "Description"], rows)
+        assert all("\n" not in r[0] for r in layout["rows"])  # "Model 3" stays on one line
+        assert any("\n" in r[2] for r in layout["rows"])  # the long text wraps instead
+        assert sum(layout["col_widths"]) <= 7.0 * 72 + 1e-6
+
+    def test_text_columns_left_numbers_centred_highlight_black(self, monkeypatch, tmp_path):
+        captured = []
+        original = Figure.savefig
+
+        def spy(self, *args, **kwargs):
+            captured.append(self)
+            return original(self, *args, **kwargs)
+
+        monkeypatch.setattr(Figure, "savefig", spy)
+        create_table_figure(
+            ["Model", "R2"],
+            [["Random forest", "0.95"], ["GBR", "0.93"]],
+            highlight_best="max",
+            highlight_col=1,
+            output_dir=str(tmp_path),
+            name="t",
+        )
+        table = captured[0].axes[0].tables[0]
+        cells = table.get_celld()
+        assert cells[1, 0].get_text().get_horizontalalignment() == "left"
+        assert cells[0, 0].get_text().get_horizontalalignment() == "left"
+        assert cells[1, 1].get_text().get_horizontalalignment() == "center"
+        best = cells[1, 1].get_text()
+        assert best.get_fontweight() == "bold"
+        assert best.get_color() in ("black", "#000000", (0, 0, 0, 1))

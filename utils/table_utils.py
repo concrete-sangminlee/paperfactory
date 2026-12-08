@@ -17,7 +17,6 @@ TABLES_DIR = os.path.join(
 
 # Leading number of a table cell: "0.95", "-1,234.5", "1e-3", "95%", "0.91 ± 0.02".
 _NUMBER_RE = re.compile(r"[-+]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
-_HIGHLIGHT_COLOR = "#c0392b"
 
 _LINE_SPACING = 1.25
 _PAD_PT = 8.0  # horizontal padding per cell (both sides together), points
@@ -157,6 +156,7 @@ def create_table_figure(
     table.set_fontsize(fs)
 
     last = len(heights_pt) - 1
+    numeric_cols = _numeric_columns(rows, n_cols)
     for (r, c), cell in table.get_celld().items():
         cell.set_height(heights_pt[r] / table_h)
         cell.set_facecolor("white")
@@ -169,11 +169,15 @@ def create_table_figure(
         cell.set_text_props(fontsize=fs, family="serif", color="black", multialignment="center")
         if r == 0 and n_rows:
             cell.set_text_props(fontweight="bold")
+        if not numeric_cols[c]:
+            # Text columns read left-aligned (headers included); numbers stay centred.
+            cell._loc = "left"
+            cell.set_text_props(horizontalalignment="left", multialignment="left")
 
     # Highlight best value(s): non-numeric/NaN cells are ignored, ties all highlighted
     if mode:
         for i in _best_row_indices(rows, highlight_col, mode):
-            table[i + 1, highlight_col].set_text_props(fontweight="bold", color=_HIGHLIGHT_COLOR)
+            table[i + 1, highlight_col].set_text_props(fontweight="bold")
 
     if caption_lines:
         top = fig_h_pt - _MARGIN_PT if caption_position == "above" else _MARGIN_PT + caption_h
@@ -280,10 +284,7 @@ def layout_table(
     elif sum(natural) <= limit:
         widths = natural
     else:
-        spare = max(limit - sum(minimum), 0.0)
-        extra = [natural[c] - minimum[c] for c in range(n_cols)]
-        total_extra = sum(extra) or 1.0
-        widths = [minimum[c] + spare * extra[c] / total_extra for c in range(n_cols)]
+        widths = _fill_widths(natural, minimum, limit)
 
     wrapped = [
         [
@@ -304,6 +305,54 @@ def layout_table(
         "headers": wrapped[0],
         "rows": wrapped[1:],
     }
+
+
+def _fill_widths(natural: list, minimum: list, limit: float) -> list:
+    """Share ``limit`` points between columns like an HTML auto table layout.
+
+    Columns whose natural (unwrapped) width fits a fair share of the remaining
+    space keep it, so short labels such as "Model 3" never wrap; the rest of the
+    width goes to the long columns in proportion to their natural width.
+    """
+    n = len(natural)
+    widths = [None] * n
+    remaining, open_cols = limit, list(range(n))
+    while open_cols:
+        share = remaining / len(open_cols)
+        fixed = [c for c in open_cols if natural[c] <= share]
+        if not fixed:
+            break
+        for c in fixed:
+            widths[c] = natural[c]
+            remaining -= natural[c]
+        open_cols = [c for c in open_cols if c not in fixed]
+    if open_cols:
+        total = sum(natural[c] for c in open_cols) or 1.0
+        for c in open_cols:
+            widths[c] = remaining * natural[c] / total
+        # A column below its longest word borrows from the widest columns.
+        short = sum(max(minimum[c] - widths[c], 0.0) for c in open_cols)
+        if short:
+            for c in open_cols:
+                widths[c] = max(widths[c], minimum[c])
+            excess = sum(widths) - limit
+            donors = sorted(open_cols, key=lambda c: widths[c] - minimum[c], reverse=True)
+            for c in donors:
+                if excess <= 0:
+                    break
+                give = min(widths[c] - minimum[c], excess)
+                widths[c] -= give
+                excess -= give
+    return widths
+
+
+def _numeric_columns(rows: list, n_cols: int) -> list:
+    """True for columns whose non-empty body cells are all numbers."""
+    flags = []
+    for c in range(n_cols):
+        cells = [str(r[c]).strip() for r in rows if c < len(r) and str(r[c]).strip()]
+        flags.append(bool(cells) and all(_is_numeric_cell(v) for v in cells))
+    return flags
 
 
 def _normalize_rows(rows: list, n_cols: int) -> list:
