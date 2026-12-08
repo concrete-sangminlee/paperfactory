@@ -1433,6 +1433,16 @@ def cmd_revision_diff(args) -> int:
     print(f"Similarity:    {result['similarity']:.1%}")
     if result["sections_changed"]:
         print("Sections changed: " + "; ".join(result["sections_changed"]))
+    if result.get("fields_changed"):
+        print("Other fields changed: " + "; ".join(result["fields_changed"]))
+    for t in result.get("tables_changed", []):
+        detail = f"{t.get('cells_changed', 0)} cell(s)" if t["change"] == "modified" else ""
+        print(f"  Table {t['table']}: {t['change']} {detail}".rstrip())
+    if result.get("references_added") or result.get("references_removed"):
+        print(
+            f"References: +{len(result.get('references_added', []))} "
+            f"-{len(result.get('references_removed', []))}"
+        )
     return EXIT_OK
 
 
