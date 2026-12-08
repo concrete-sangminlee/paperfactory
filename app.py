@@ -37,7 +37,7 @@ from utils.claim_evidence import (  # noqa: E402
 )
 from utils.claim_ids import assign_claim_ids, read_claim_ids  # noqa: E402
 from utils.claim_revisions import claim_change_row, claim_field_rows  # noqa: E402
-from utils.data_sources import list_sources, suggest_sources  # noqa: E402
+from utils.data_sources import general_repositories, list_sources, suggest_sources  # noqa: E402
 from utils.evidence_bundle import (  # noqa: E402
     build_evidence_zip,
     compare_verified_bundles,
@@ -511,7 +511,8 @@ with tabs[0]:
             for s in sources[:3]:
                 st.markdown(f"- **[{s['name']}]({s['url']})** — {s['description'][:100]}...")
         else:
-            st.info("No matching public data source; synthetic data may be needed.")
+            repos = ", ".join(f"[{r['name']}]({r['url']})" for r in general_repositories())
+            st.info(f"No curated data source matches this topic. Search {repos} first.")
 
     st.subheader("Saved Runs")
     skipped_runs = []
@@ -715,6 +716,10 @@ with tabs[5]:
             st.markdown(f"**Description:** {s['description']}")
             st.markdown(f"**Data types:** {', '.join(s.get('data_types', []))}")
             st.markdown(f"**Format:** {s.get('format', 'N/A')}")
+            st.markdown(f"**License:** {s.get('license', 'N/A')}")
+            if s.get("citation_doi"):
+                doi = s["citation_doi"]
+                st.markdown(f"**Cite:** [doi:{doi}](https://doi.org/{doi})")
 
 # ── Tab 7: Submission ────────────────────────────────────────────────────────
 with tabs[6]:
