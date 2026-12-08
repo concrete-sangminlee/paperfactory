@@ -16,16 +16,28 @@ FIGURES_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "figures"
 )
 
+
+def luminance(color: str) -> float:
+    """Grayscale luminance (0 = black, 255 = white) of a ``#rrggbb`` colour."""
+    h = color.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) for i in (0, 2, 4))
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
 _PALETTES = {
+    # B&W print safe: distinct hues *and* distinct grey levels.  In grayscale the
+    # first four colours are >= 50/255 apart and all eight >= 20/255 apart
+    # (tested); pair them with ``get_styles()`` linestyles/markers when more than
+    # four series share one plot.
     "default": [
-        "#1f77b4",
-        "#d62728",
-        "#2ca02c",
-        "#ff7f0e",
-        "#9467bd",
-        "#8c564b",
-        "#e377c2",
-        "#7f7f7f",
+        "#0b3d91",  # dark blue   (L =  56)
+        "#e69f00",  # orange      (L = 162)
+        "#2ca02c",  # green       (L = 112)
+        "#000000",  # black       (L =   0)
+        "#7b3294",  # purple      (L =  83)
+        "#4f9fd9",  # sky blue    (L = 142)
+        "#f09bc0",  # pink        (L = 185)
+        "#67000d",  # dark red    (L =  32)
     ],
     "muted": [
         "#4878d0",
@@ -93,7 +105,11 @@ def setup_style():
 
 
 def get_colors(palette: str = "default") -> list[str]:
-    """Return a list of 8 colors for the given palette name."""
+    """Return a list of 8 colors for the given palette name.
+
+    ``"default"`` is B&W print safe (distinct grey levels, see ``_PALETTES``);
+    ``"muted"`` is not; ``"grayscale"`` is grey only.
+    """
     if palette not in _PALETTES:
         raise ValueError(f"Unknown palette '{palette}'. Choose from: {list(_PALETTES.keys())}")
     return list(_PALETTES[palette])
@@ -166,6 +182,28 @@ def get_figure_spec(journal_key: str) -> dict:
         "formats": formats,
         "widths_mm": widths,
     }
+
+
+_LINESTYLES = ["-", "--", "-.", ":", (0, (5, 1)), (0, (3, 1, 1, 1, 1, 1)), (0, (1, 1)), "-"]
+_MARKERS = ["o", "s", "^", "D", "v", "x", "P", "*"]
+
+
+def get_styles(n: int = 8, palette: str = "default") -> list[dict]:
+    """``n`` line styles that stay distinguishable in grayscale print.
+
+    Each item is a dict of ``color``, ``linestyle`` and ``marker`` that can be
+    passed straight to ``ax.plot(x, y, **style)``; colours, dash patterns and
+    markers all differ between consecutive series (cycling after 8).
+    """
+    colors = get_colors(palette)
+    return [
+        {
+            "color": colors[i % len(colors)],
+            "linestyle": _LINESTYLES[i % len(_LINESTYLES)],
+            "marker": _MARKERS[i % len(_MARKERS)],
+        }
+        for i in range(max(int(n), 0))
+    ]
 
 
 def get_figsize(size: str = "single", journal_key: str = None) -> tuple[float, float]:

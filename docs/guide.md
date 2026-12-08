@@ -297,10 +297,12 @@ PaperFactory includes Python utilities that Claude calls during the pipeline. Th
 <summary><b>figure_utils.py</b> — Publication-quality figure styling</summary>
 
 ```python
-from utils.figure_utils import setup_style, save_figure, get_colors, get_figsize
+from utils.figure_utils import setup_style, save_figure, get_colors, get_figsize, get_styles
 
 setup_style()                        # Times New Roman, DPI 300, inward ticks
-colors = get_colors()                # 8 distinct colors (B&W print safe)
+colors = get_colors()                # 8 colors with distinct grey levels (B&W print safe)
+for style in get_styles(3):          # colour + dash pattern + marker per series
+    ax.plot(x, y, **style)
 w, h = get_figsize("single")        # 3.5 x 2.8 in (single column)
 
 fig, ax = plt.subplots(figsize=get_figsize("double"))
@@ -313,6 +315,42 @@ save_figure(fig, "fig_1_model_comparison")   # → outputs/figures/
 | `single` | 3.5 x 2.8 in | Single column figure |
 | `double` | 7.0 x 4.5 in | Full width figure |
 | `square` | 3.5 x 3.5 in | Correlation plots |
+
+In grayscale the first four default colours are at least 50/255 apart and all
+eight at least 20/255 apart (tested); the `muted` palette is not B&W safe.
+
+A graphical abstract can be composed without PaperBanana (and for journals that
+forbid AI artwork, such as JBE) from your own result figures:
+
+```python
+from utils.graphical_abstract import make_graphical_abstract
+
+paper_content["graphical_abstract"] = make_graphical_abstract(
+    ["outputs/figures/fig_3.png", "outputs/figures/fig_5.png"],
+    ["RF predicts peak Cp with R2 = 0.94", "22% lower RMSE than the peak-factor method"],
+    "jbe", "outputs/figures/graphical_abstract.png",
+)   # landscape PNG, at least the journal minimum (JBE 1328 x 531 px)
+```
+
+</details>
+
+<details>
+<summary><b>table_utils.py</b> — Table images in journal (booktabs) style</summary>
+
+```python
+from utils.table_utils import create_table_figure, format_mean_std, format_p_value
+
+create_table_figure(headers, rows, caption="Table 2. Model performance.",
+                    highlight_best="max", highlight_col=2)
+format_mean_std(0.00012, 0.00003)   # "0.00012 ± 0.00003" (a non-zero std never prints as 0)
+format_p_value(3e-7)                # "p < 0.0001"
+```
+
+Horizontal rules only (top, below the header, bottom), no shading, serif font,
+caption above (all 15 guidelines). Columns are sized from the measured text and
+long cells wrap within 7 in, so tables with many rows or long text do not
+overflow. Manuscript tables should stay editable in `paper_content["tables"]`;
+use the image for slides or supplements.
 
 </details>
 
@@ -432,7 +470,25 @@ print(result["decision"])   # "Accept with minor revisions"
 print(result["summary"])    # Detailed review with major/minor issues
 ```
 
-Checks: structural completeness, introduction quality (gap analysis), methodology detail, results comparison, novelty statement, reference recency, figure/table adequacy.
+Checks: structural completeness, introduction quality (gap analysis), methodology detail, results comparison, novelty statement, reference recency, figure/table adequacy. The content cues are recognised in English and Korean (연구 공백, 교차 검증, 표 1/그림 4, 선행 연구와 비교, 한계/향후 연구, ...), and length thresholds are scaled for Korean eojeol counts.
+
+</details>
+
+<details>
+<summary><b>abstract_generator.py</b> — Generate or improve an abstract</summary>
+
+```python
+from utils.abstract_generator import generate_abstract, improve_abstract
+
+abstract = generate_abstract(paper_content, journal_key="aci_sj")   # journal limit (150 words)
+feedback = improve_abstract(abstract, paper_content, journal_key="aci_sj")
+```
+
+Each part gets a word budget (purpose 25%, methods 25%, results 35%, conclusions 15%),
+and a quantitative result sentence is chosen first. In-text citations and
+figure/table references are removed, and sentences that depend on them, or on the
+previous paragraph ("these gaps"), are skipped. Korean headings (서론, 연구 방법,
+결과 및 고찰, 결론) and cue words are understood; Korean length is counted in eojeol.
 
 </details>
 
@@ -610,7 +666,7 @@ paperfactory revision init    -p paper.json -c comments.json      # → revision
 paperfactory revision status                                      # pending comments
 paperfactory revision address --id 1 --response "..." --changes "..."   (or --response-file)
 paperfactory revision letter  -o response.txt --strict            # exit 1 while comments are pending
-paperfactory revision diff    --old paper_v1.json --new paper_v2.json
+paperfactory revision diff    --old paper_v1.json --new paper_v2.json   # body + title, abstract, tables, references, declarations
 ```
 
 Journal keys are case-insensitive and accept aliases (`jcsr`, `cbm`, `ccc`, `aic`, …);
@@ -913,6 +969,7 @@ paperfactory/
 │   ├── template_system.py  # 4 paper templates (ML, experimental, numerical, review)
 │   ├── paper_analytics.py  # Readability scores, vocabulary, section balance
 │   ├── abstract_generator.py # Auto-generate/improve abstracts
+│   ├── graphical_abstract.py # Graphical abstract from result figures (no PaperBanana needed)
 │   ├── bibtex_import.py    # Import .bib files into paper_content
 │   ├── reference_verifier.py # Crossref verification of references
 │   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
