@@ -24,18 +24,18 @@ files the editorial office accepts without reformatting.
 | #23 | Writing helpers: result-first abstracts within the journal limit (English and Korean), grayscale-safe palette, journal-style table figures, full-field revision diffs, journal-aware skeletons, Korean reviewer heuristics, graphical-abstract composer |
 | #24 | 31 curated public datasets across all five supported fields, phrase-ranked suggestions |
 | #25 | Tests of promised behaviour: CLI semantics, limit boundaries, gate mutants, Word layout per journal, end-to-end CLI run, 93% coverage floor; three bugs fixed |
+| #27 | Release 1.8.0 |
+| next | Korean-language journal 대한토목학회논문집 (`ksce_kr`): guideline checked against the official instructions and 2026 issues, `ksce_kr` reference renderer, English-abstract and eojeol gates, English-only parts warning |
 | #26 | Documentation in sync with the code (real PaperBanana parameters, code-only data figures, install names, project tree), seismic demo on the corrected t-test, CI action and ruff updates |
 
 ## Next
 
-1. **Release v1.8.0**: version bump (`pyproject.toml`, `cli.py`, `CITATION.cff`),
-   CHANGELOG section, tag; the release workflow rebuilds and rechecks the evidence ZIPs.
-2. **Korean-language journals** (for example the KSCE 대한토목학회논문집) once a
-   guideline can be verified against the official author instructions; the
-   generators already produce bilingual front matter.
+1. **GitHub release v1.8.0**: the tag and release are created by a maintainer
+   (`gh release create v1.8.0`); the release workflow then rebuilds the evidence ZIPs.
+2. **Korean demo manuscript** for `ksce_kr`, and more Korean-language journals
+   (e.g. 한국콘크리트학회 논문집, 한국강구조학회 논문집) with verified guidelines.
 3. **Measured data in the demos**: the wind and seismic demos use synthetic data;
    versions on TPU records and NGA-West2 motions would show the pipeline on real inputs.
 
 Out of scope: judging whether a cited source supports a claim (left to the
-author; `check-evidence` records the assessment). Korean-language journals wait
-for a verified guideline (open question in `guidelines/SOURCES.md`).
+author; `check-evidence` records the assessment).

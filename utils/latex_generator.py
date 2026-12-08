@@ -100,6 +100,7 @@ _DOCUMENT_CLASSES = {
     "const_build_mat": "elsarticle",
     "steel_comp_struct": "elsarticle",
     "ksce_jce": "elsarticle",  # Elsevier from 2025
+    "ksce_kr": "article",  # Korean text via kotex
     "buildings_mdpi": "article",
 }
 

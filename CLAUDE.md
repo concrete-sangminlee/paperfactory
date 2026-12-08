@@ -13,8 +13,8 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 ## Language Support
 
-- **논문 본문은 영어**: 지원하는 15개 저널은 모두 영어 저널이다. KSCE Journal of Civil Engineering(`ksce_jce`)도 2025년부터 Elsevier가 발행하는 **영어** 저널이다.
-- **한국어 본문 논문(예: 대한토목학회논문집)**: 해당 저널의 가이드라인 파일은 아직 없다 (`guidelines/SOURCES.md`의 Open question). 다만 출력기는 국·영문 이중 원고를 만든다: 제목·초록·핵심용어를 한국어로 쓰고 `title_en`/`authors_en`/`abstract_en`/`keywords_en`(또는 `english` dict)을 채우면 Word/PDF/LaTeX 모두 영문 제목·초록·Keywords 블록을 함께 출력하고, 섹션 라벨(초록, 핵심용어, 참고문헌, 감사의 글 …)을 한국어로 바꾼다. 한국어 여부는 `language`(`"ko"`/`"en"`)로 정하거나 제목·초록·섹션 제목의 한글로 판단한다. PDF는 한글용 TrueType 폰트(Nanum, Noto KR, Un, Baekmuk, 맑은 고딕, AppleMyungjo 또는 `PAPERFACTORY_KOREAN_FONT=<.ttf>`)를 찾아 임베드한다 (없으면 경고 후 비임베드 CID 폰트).
+- **논문 본문은 영어**: 지원하는 16개 저널 중 15개는 영어 저널이다. KSCE Journal of Civil Engineering(`ksce_jce`)도 2025년부터 Elsevier가 발행하는 **영어** 저널이다.
+- **한국어 본문 논문 — 대한토목학회논문집(`ksce_kr`, 별칭 `jksce`)**: 본문은 한국어, 영문 초록·Keywords와 참고문헌·그림/표 캡션은 영어다. 게이트는 가이드라인 데이터를 따른다: 초록 250단어 제한은 **영문 초록**(`abstract_en`)에 적용되고 없으면 critical 실패 (`abstract_language: "en"`), 본문 최소 분량은 6,000단어 대신 **2,500어절** (`min_body_words`), 핵심용어 5개 이하, 참고문헌·캡션에 한글이 있으면 `english_elements` 경고. 참고문헌은 공식 예시 형식(`Surname, I.I., and Surname, I. (Year). "Title." Journal, KSCE, Vol. V, No. N, pp. a-b, https://doi.org/...`, 알파벳순)이고 한국어 문헌은 `(in Korean)`을 붙인다. DOI(10.12652)는 KISTI 등록이라 `verify-refs`가 doi.org로 확인한다. 공식 지침과 게재 관행이 다른 항목(번호식 인용 vs 저자-연도, 초록 200/250단어, 2,500단어 상한)은 `guidelines/SOURCES.md`에 있다. 출력기는 국·영문 이중 원고를 만든다: 제목·초록·핵심용어를 한국어로 쓰고 `title_en`/`authors_en`/`abstract_en`/`keywords_en`(또는 `english` dict)을 채우면 Word/PDF/LaTeX 모두 영문 제목·초록·Keywords 블록을 함께 출력하고, 섹션 라벨(초록, 핵심용어, 참고문헌, 감사의 글 …)을 한국어로 바꾼다. 한국어 여부는 `language`(`"ko"`/`"en"`)로 정하거나 제목·초록·섹션 제목의 한글로 판단한다. PDF는 한글용 TrueType 폰트(Nanum, Noto KR, Un, Baekmuk, 맑은 고딕, AppleMyungjo 또는 `PAPERFACTORY_KOREAN_FONT=<.ttf>`)를 찾아 임베드한다 (없으면 경고 후 비임베드 CID 폰트).
 - 사용자와의 대화는 항상 **한국어**, 논문 내용은 **영어**
 
 ## Usage
@@ -38,10 +38,11 @@ AI agent that automatically writes civil engineering research papers: user provi
 | Structural Safety | `struct_safety` | `guidelines/struct_safety.json` |
 | Construction and Building Materials | `const_build_mat` | `guidelines/const_build_mat.json` |
 | KSCE Journal of Civil Engineering | `ksce_jce` | `guidelines/ksce_jce.json` |
+| 대한토목학회논문집 (KSCE J. Civ. Environ. Eng. Res., 한국어) | `ksce_kr` | `guidelines/ksce_kr.json` |
 | Buildings (MDPI) | `buildings_mdpi` | `guidelines/buildings_mdpi.json` |
 | J. Constructional Steel Research | `steel_comp_struct` | `guidelines/steel_comp_struct.json` |
 
-저널 키는 대소문자를 구분하지 않으며 별칭도 허용된다 (`jcsr` → `steel_comp_struct`, `cbm`, `ccc`, `aic`, `engstruct`, `buildings`, `ksce`). 가이드라인은 **반드시** `utils.guidelines.load_guideline()`으로 읽는다 (JSON 파일을 직접 열지 않는다). 잘못된 키는 `UnknownJournalError`와 함께 가장 가까운 키를 제안한다. 유효한 키 목록: `paperfactory journals`. 각 가이드라인 값의 출처(공식 Guide for Authors 등)와 확인 날짜, 미확인 항목은 `guidelines/SOURCES.md`에 있다. 가이드라인 값을 바꿀 때는 출처를 함께 기록한다.
+저널 키는 대소문자를 구분하지 않으며 별칭도 허용된다 (`jcsr` → `steel_comp_struct`, `cbm`, `ccc`, `aic`, `engstruct`, `buildings`, `ksce`, `jksce`·`ksce_jcer` → `ksce_kr`). 가이드라인은 **반드시** `utils.guidelines.load_guideline()`으로 읽는다 (JSON 파일을 직접 열지 않는다). 잘못된 키는 `UnknownJournalError`와 함께 가장 가까운 키를 제안한다. 유효한 키 목록: `paperfactory journals`. 각 가이드라인 값의 출처(공식 Guide for Authors 등)와 확인 날짜, 미확인 항목은 `guidelines/SOURCES.md`에 있다. 가이드라인 값을 바꿀 때는 출처를 함께 기록한다.
 
 ---
 
@@ -213,11 +214,11 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 
 - 실패하면 보고서의 "Blocking issues"를 고치고 다시 실행한다. 개별 명령(`check`, `checklist`, `review`, `check-citations`, `verify-refs`, `cover-letter`, `export`)은 원인 조사용이다.
 - 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
-- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 `utils.graphical_abstract.make_graphical_abstract(figure_paths, text_lines, journal_key, out_path)`로 핵심 결과 Figure(최대 3개)와 짧은 텍스트 패널을 matplotlib로 조합한다 (가로형, 저널 최소 픽셀 크기를 맞추고 `check_paper`와 같은 규칙으로 검사한다; AI 생성 이미지가 아니므로 `ai_generated_figures`에 넣지 않는다). 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
+- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 `utils.graphical_abstract.make_graphical_abstract(figure_paths, text_lines, journal_key, out_path)`로 핵심 결과 Figure(최대 3개)와 짧은 텍스트 패널을 matplotlib로 조합한다 (가로형, 저널 최소 픽셀 크기를 맞추고 `check_paper`와 같은 규칙으로 검사한다; AI 생성 이미지가 아니므로 `ai_generated_figures`에 넣지 않는다). 현재 16개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
 - 커버레터(`generate_cover_letter()`)는 초록에서 결과 문장만 골라 쓰고(한계 문장 제외), 체크리스트가 확인한 경우에만 "가이드라인 준수", highlights, graphical abstract, AI 사용 선언을 언급한다. 제출 전에 `novelty=`(기여 요약)와 `corresponding_author=`를 채워 다시 생성하는 것이 좋다.
 
 **품질 게이트의 심각도 모델** (`check_paper`, `submission_checklist`, `review_paper` 공통)
-- `critical`: CLAUDE.md 최소 기준(본문 6,000 단어, 존재하는 Figure 파일 6개, 표 3개, 중복 제외 참고문헌 15편, Introduction/Conclusions, 제목·저자·초록, 본문 인용 일치, placeholder 없음)과 가이드라인 데이터가 필수로 정한 항목(초록·제목·키워드 한도, 필수 highlights 개수·글자 수, graphical abstract, data availability, competing interests·generative AI 선언, AI artwork 금지, EESD novelty statement, ACI Research Significance·word-equivalents). 하나라도 실패하면 `passed=False`, 체크리스트 `ready=False`, 리뷰는 Accept/Minor가 될 수 없다.
+- `critical`: CLAUDE.md 최소 기준(본문 6,000 단어 — 가이드라인에 `min_body_words`가 있으면 그 값, 예: `ksce_kr` 2,500어절 —, 존재하는 Figure 파일 6개, 표 3개, 중복 제외 참고문헌 15편, Introduction/Conclusions, 제목·저자·초록, 본문 인용 일치, placeholder 없음)과 가이드라인 데이터가 필수로 정한 항목(초록·제목·키워드 한도, 필수 highlights 개수·글자 수, graphical abstract, data availability, competing interests·generative AI 선언, AI artwork 금지, EESD novelty statement, ACI Research Significance·word-equivalents). 하나라도 실패하면 `passed=False`, 체크리스트 `ready=False`, 리뷰는 Accept/Minor가 될 수 없다.
 - `warning`: 최근 5년 참고문헌 50%, 기존 연구 비교 3건·한계 3개, 저널 구조 권장 섹션, 참고문헌 스타일·DOI, 길이 추정(EESD 쪽수, KSCE 단어 수), ASCE 제목 규칙 등. 점수를 깎고 체크리스트 권고 항목/리뷰 minor 코멘트가 된다 (비교·한계가 0개면 리뷰 major).
 - 점수 = 100 − Σ(실패한 검사의 가중치 × (0.5 + 0.5 × 부족 비율)), 가중치 critical 20 / warning 5 / info 1 (저널과 무관하게 고정). critical 실패가 있으면 최대 59, 없으면 최소 60 — 점수가 PASS/FAIL과 모순되지 않는다. 각 검사의 `penalty`에 기여분이 나온다.
 
@@ -457,7 +458,7 @@ path = create_table_figure(
 csv_path = save_table_csv(headers, rows, name="results")
 ```
 
-`create_table_figure()`는 저널 표 규칙(booktabs)을 따른다: 가로선만(위·헤더 아래·맨 아래), 세로선·음영 없음, serif 글꼴, 캡션은 표 위(15개 가이드라인 모두 `caption_position_table: above`; `caption_position="below"`로 바꿀 수 있다). 열 너비는 실제 텍스트 폭으로 정하고 긴 셀은 줄바꿈해 `max_width`(기본 7 in) 안에 맞춘다 — 10행 이상·긴 텍스트 표도 셀 밖으로 넘치지 않는다. `format_mean_std()`는 0이 아닌 표준편차를 0.0000으로 쓰지 않고, `format_number(v, sig_figs=2)`, `format_p_value(p)`(→ `"p < 0.0001"`)를 쓴다. 원고의 표는 편집 가능한 `paper_content["tables"]`로 두고, 이미지는 슬라이드·보충자료용으로만 쓴다.
+`create_table_figure()`는 저널 표 규칙(booktabs)을 따른다: 가로선만(위·헤더 아래·맨 아래), 세로선·음영 없음, serif 글꼴, 캡션은 표 위(16개 가이드라인 모두 `caption_position_table: above`; `caption_position="below"`로 바꿀 수 있다). 열 너비는 실제 텍스트 폭으로 정하고 긴 셀은 줄바꿈해 `max_width`(기본 7 in) 안에 맞춘다 — 10행 이상·긴 텍스트 표도 셀 밖으로 넘치지 않는다. `format_mean_std()`는 0이 아닌 표준편차를 0.0000으로 쓰지 않고, `format_number(v, sig_figs=2)`, `format_p_value(p)`(→ `"p < 0.0001"`)를 쓴다. 원고의 표는 편집 가능한 `paper_content["tables"]`로 두고, 이미지는 슬라이드·보충자료용으로만 쓴다.
 
 ### AI Reviewer (`utils/ai_reviewer.py`)
 
@@ -604,7 +605,7 @@ num_refs = convert_style(ad_refs, "numbered")         # 왕복 변환 무손실
 asce_refs = convert_style(references_list, "asce_jse")  # 저널 키도 허용 (= format_references)
 ```
 
-모든 참고문헌은 하나의 파서(`utils.reference_model.parse_reference()` → `Reference`: authors(family/given), title, container, volume, issue, pages/article_number, year, doi, type=article/book/chapter/conference/standard/report/thesis/web, publisher, place, edition, editors ...)로 읽고, 저널별 렌더러(`utils/reference_styles.py`)로 쓴다: `elsevier_with_titles` (Autom. Constr., Cem. Concr. Compos., CBM, JBE, JCSR, Thin-Walled), `elsevier_vancouver` (Eng. Struct., Struct. Saf., C&S), `elsevier_harvard` (JWEIA), `apa` (KSCE), `asce`, `aci`/`aci_parenthetical`, `wiley` (EESD), `mdpi`. 각 렌더러는 가이드라인의 `references.examples`를 글자 그대로 재현한다 (테스트로 고정). 파싱하지 못한 항목은 그대로 둔다 (번호만 교체).
+모든 참고문헌은 하나의 파서(`utils.reference_model.parse_reference()` → `Reference`: authors(family/given), title, container, volume, issue, pages/article_number, year, doi, type=article/book/chapter/conference/standard/report/thesis/web, publisher, place, edition, editors ...)로 읽고, 저널별 렌더러(`utils/reference_styles.py`)로 쓴다: `elsevier_with_titles` (Autom. Constr., Cem. Concr. Compos., CBM, JBE, JCSR, Thin-Walled), `elsevier_vancouver` (Eng. Struct., Struct. Saf., C&S), `elsevier_harvard` (JWEIA), `apa` (KSCE J. Civ. Eng.), `ksce_kr` (대한토목학회논문집), `asce`, `aci`/`aci_parenthetical`, `wiley` (EESD), `mdpi`. 각 렌더러는 가이드라인의 `references.examples`를 글자 그대로 재현한다 (테스트로 고정). 파싱하지 못한 항목은 그대로 둔다 (번호만 교체).
 
 저널명 약어는 `utils.journal_abbrev`가 처리한다 (오프라인 ISO 4 표 + LTWA 단어 규칙): `abbreviate("Engineering Structures")` → `"Eng. Struct."`, `abbreviate(..., dots=False)` → `"Eng Struct"`, `expand("Eng. Struct.")` → 전체 이름. 이탤릭·굵게는 `*...*`/`**...**` 마크업으로 표시하며, Word/PDF 생성기가 실제 서식으로 바꾸고 (마크업이 없어도 저널 스타일이 이탤릭을 요구하면 저널명을 이탤릭 처리), 별표가 원고에 남지 않는다.
 
@@ -738,7 +739,7 @@ for j in list_journals():              # key, name, publisher, reference_style,
 issues = validate_guideline(g)         # [] if the JSON schema is valid
 ```
 
-사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 폴더에 `<key>.json`으로 둔다. 이 폴더를 먼저 찾고 번들 저널 15종도 그대로 쓸 수 있다 (같은 키면 사용자 파일이 우선). 읽을 수 없는 파일은 `GuidelineError`로 파일명을 알려 주고 `list_journals()`/`paperfactory journals`에서는 경고와 함께 건너뛴다. 스키마가 맞지 않는 사용자 파일은 로드 시 `GuidelineWarning`이 난다.
+사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 폴더에 `<key>.json`으로 둔다. 이 폴더를 먼저 찾고 번들 저널 16종도 그대로 쓸 수 있다 (같은 키면 사용자 파일이 우선). 읽을 수 없는 파일은 `GuidelineError`로 파일명을 알려 주고 `list_journals()`/`paperfactory journals`에서는 경고와 함께 건너뛴다. 스키마가 맞지 않는 사용자 파일은 로드 시 `GuidelineWarning`이 난다.
 
 ### Equation Utils (`utils/equation_utils.py`)
 

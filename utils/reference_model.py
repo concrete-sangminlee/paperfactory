@@ -184,6 +184,7 @@ class Reference:
     accessed: str = ""
     note: str = ""
     extra: str = ""
+    language: str = ""  # original language of a non-English work: "Korean" -> "(in Korean)"
     key: str = ""
     raw: str = ""
     parsed: bool = False
@@ -539,7 +540,11 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         rf"\s*,\s*(?P<pages>{_PAGES})$",
         body,
     )
-    if m and _journal_like(m.group("journal")):
+    if (
+        m
+        and _journal_like(m.group("journal"))
+        and not re.search(r"\b(?:Vol|No)\.$", m.group("journal"))
+    ):
         out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
         if m.group("issue"):
             out["issue"] = m.group("issue")
@@ -625,10 +630,19 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         elif _MONTH_RE.match(tok):
             out["month"] = tok
         elif year and year[:4] in tok and len(tok) <= 24:  # a date such as "Jan.-Feb. 2006"
-            found_year = found_year or year[:4]
             month = tok.replace(year[:4], "").strip(" ,")
-            if month and _MONTH_RE.match(month):
+            if month and not _MONTH_RE.match(month):
+                return None  # "N.Y.: Plenum Press; 1977" is a place and publisher
+            found_year = found_year or year[:4]
+            if month:
                 out["month"] = month
+        elif (
+            re.fullmatch(r"[A-Z][A-Z&]{1,7}", tok_nodot)
+            and len(out) == 1
+            and re.search(r"\b(?:Vol|No|pp?)\.", tail)
+        ):  # the society after the journal: "Journal of Hydraulic Engineering, ASCE, Vol. 115"
+            out["publisher"] = tok_nodot
+            out["type"] = "article"
         else:
             return None
     if not any(k in out for k in ("volume", "pages", "article_number")):
@@ -684,6 +698,7 @@ _STANDARD_RE = re.compile(
     r"^(?:ASTM|ACI|EN|ISO|BS|AS|AS/NZS|NZS|CSA|KS|KDS|KBC|JIS|GB|ASCE(?:/SEI)?|AASHTO|IEC|"
     r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)(?:\s+EN)?\s+[A-Z]{0,3}-?\d[\w./:\-]*"
 )
+_TITLE_STANDARD_RE = re.compile(r",\s*Standard\s+(?P<num>" + _STANDARD_RE.pattern[1:] + r")$")
 _CONFERENCE_RE = re.compile(
     r"\b(?:Conference|Proceedings|Symposium|Congress|Workshop|Colloquium|Meeting|Convention)\b"
     r"|\b(?:Conf|Proc|Symp)\.",
@@ -699,6 +714,18 @@ _EDITION_RE = re.compile(
     r"^(?P<ed>\w+|\d+(?:st|nd|rd|th))\s+(?:ed\.?|edn\.?|edition)$", re.IGNORECASE
 )
 _EDITORS_RE = re.compile(r"^(?P<names>.+?)\s*\((?:Eds?|eds?)\.?\)$")
+
+
+_EDITORS_FIRST_RE = re.compile(
+    r"^in:?\s+(?P<names>[^()]+?)(?:\s*\((?:Eds?|eds?)\.?\)|,\s*(?:eds?|editors?)\.?)"
+    r"\s*[,.]?\s+(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+_NAME_INV = r"[A-Z][\w'\-]+(?:\s[A-Z][\w'\-]+)*,\s*(?:[A-Z]\.\s?)+"
+_EDITED_BY_RE = re.compile(
+    rf"^(?P<container>[^,]+?),\s*Edited by\s+(?P<names>{_NAME_INV}"
+    rf"(?:,?\s*(?:and\s+)?{_NAME_INV})*)(?:,\s*(?P<rest>.*))?$"
+)
 
 
 def _looks_like_place(text: str) -> bool:
@@ -771,6 +798,37 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
         text = text[:-1].rstrip()
     if not text:
         return out
+    # KSCE / old ASCE chapter: "Book title, Edited by Frost, W., Vol. 1, Publisher, Place"
+    m = _EDITED_BY_RE.match(text)
+    if m:
+        names = parse_authors(m.group("names"))
+        if names:
+            out["container"] = m.group("container").strip()
+            out["editors"] = names[0]
+            out["type"] = "chapter"
+            text = m.group("rest") or ""
+            if not text:
+                return out
+    # Editors before the book title: Harvard "in: Frost, W. (Ed.), Book. Publisher",
+    # Vancouver "In: Frost W, editor. Book. Place: Publisher".
+    m = _EDITORS_FIRST_RE.match(text)
+    if m:
+        names = parse_authors(m.group("names"))
+        rest = m.group("rest") or ""
+        book = re.match(
+            r"(?P<book>.+?)(?:\s*\(pp?\.\s*(?P<pages>[^)]+)\))?"
+            r"(?:(?<!\b[A-Z])[.,]\s+(?P<rest>.*)|\.?$)",
+            rest,
+        )
+        if names and book:
+            out["editors"] = names[0]
+            out["container"] = book.group("book").strip()
+            if book.group("pages"):  # APA "Book (pp. 237-280). Publisher."
+                out["pages"] = book.group("pages").strip()
+            out["type"] = "chapter"
+            text = book.group("rest") or ""
+            if not text:
+                return out
     pre_words: list[str] = []  # tokens before the publisher block / year
     post: list[str] = []
     colon = None  # (left_tokens, right_tokens)
@@ -784,7 +842,8 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
         sent_colon = None
         for tok in tokens:
             tok = tok.strip()
-            bare = tok.rstrip(".") if not re.search(r"\b(?:ed|pp)\.$", tok) else tok
+            keep_dot = re.search(r"\b(?:ed|pp)\.$|(?:\b[A-Z]\.){2,}$", tok)
+            bare = tok if keep_dot else tok.rstrip(".")
             low = bare.lower()
             if expect_container and "container" not in out and not re.search(r"\d{4}", bare):
                 out["container"] = bare
@@ -822,6 +881,15 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
                 continue
             if year and re.fullmatch(rf"{year[:4]}[a-z]?", bare):
                 seen_year = True
+                continue
+            m_eb = re.fullmatch(r"edited by\s+(.+)", bare, re.IGNORECASE)
+            if m_eb and "editors" not in out:
+                names = parse_authors(m_eb.group(1).replace(" and ", ", "))
+                if names:
+                    out["editors"] = names[0]
+                    continue
+            if re.fullmatch(r"[A-Za-z]?\d+[\-\u2013][A-Za-z]?\d+", bare) and "pages" not in out:
+                out["pages"] = bare
                 continue
             m_pp = re.fullmatch(r"pp?\.\s*(.+)", bare)
             if m_pp:
@@ -1118,6 +1186,14 @@ def expand_page_range(pages: str) -> str:
     return text
 
 
+#: "(in Korean)", "[in Japanese]": the language tag of a non-English work.
+_LANGUAGE_RE = re.compile(
+    r"\s*[(\[]\s*in\s+(Korean|Japanese|Chinese|German|French|Spanish|Italian|Portuguese"
+    r"|Russian)\s*[)\]]",
+    re.IGNORECASE,
+)
+
+
 def _clean_work(clean: str) -> tuple[str, dict]:
     fields: dict = {}
     doi = extract_doi(clean)
@@ -1128,6 +1204,10 @@ def _clean_work(clean: str) -> tuple[str, dict]:
     if url:
         fields["url"] = url.group().rstrip(".,;)")
     work = _URL_RE.sub(" ", work)
+    m = _LANGUAGE_RE.search(work)
+    if m:
+        fields["language"] = m.group(1).capitalize()
+        work = work[: m.start()] + work[m.end() :]
     m = re.search(r"\(\s*(?:accessed|retrieved)\s*:?\s*([^)]+)\)", work, re.IGNORECASE)
     if m:
         fields["accessed"] = m.group(1).strip()
@@ -1149,6 +1229,7 @@ def parse_reference(text) -> Reference:
     ref.doi = ids.get("doi", "")
     ref.url = ids.get("url", "") if not (ref.doi and "doi.org" in ids.get("url", "")) else ""
     ref.accessed = ids.get("accessed", "")
+    ref.language = ids.get("language", "")
     year_int = extract_year(clean)
     year = str(year_int) if year_int else None
     if year:
@@ -1186,13 +1267,20 @@ def parse_reference(text) -> Reference:
             if ref.type == "article" or ref.container and ref.volume:
                 ref.article_number, ref.pages = ref.pages, ""
     ref.type = _infer_type(ref, parsed)
+    if ref.type in ("book", "report", "misc") and not ref.number:
+        # "Title, Standard ASCE/SEI 7-16" (KSCE / ASCE report examples)
+        m = _TITLE_STANDARD_RE.search(ref.title)
+        if m:
+            ref.title = ref.title[: m.start()].rstrip(" ,")
+            ref.number = m.group("num")
+            ref.type = "standard"
     ref.parsed = True
     return ref
 
 
 def _infer_type(ref: Reference, parsed: dict) -> str:
     explicit = parsed.get("type")
-    if explicit in ("standard", "thesis"):
+    if explicit in ("standard", "thesis", "article"):
         return explicit
     if (
         "container" in parsed

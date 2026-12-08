@@ -439,27 +439,65 @@ Source: ACI Author Guidelines PDF, https://www.concrete.org/Portals/0/Files/PDF/
   - The conflict-of-interest statement and the AI policy.
   - The cached guideline page is several years old.
 
-## Korean-language papers (대한토목학회논문집)
+## `ksce_kr` — KSCE Journal of Civil and Environmental Engineering Research (대한토목학회논문집, ISSN 1015-6348 / 2799-9629)
 
-`ksce_jce` is published in English (DOAJ: language EN), so it does not cover
-Korean-body papers. The Korean-language journal of the society, 대한토목학회논문집
-(*KSCE Journal of Civil and Environmental Engineering Research*), publishes its
-instructions at https://kscejournal.or.kr/jksce/InstructionAuthors. Those
-instructions apply from the February 2022 issue. Submission is at
-https://journal.ksce.or.kr/. They say:
+Added 2026-12-08. `ksce_jce` is published in English (DOAJ: language EN), so it does
+not cover Korean-body papers; this is the society's Korean-language journal.
 
-- "Manuscripts should be submitted in good scientific Korean and English".
-- The English abstract must be under 200 words.
-- Up to 5 keywords.
-- Original articles have a "Maximum length: 2,500 words of text".
-- References are numbered in order of citation.
-- There is a charge per page beyond 8 printed pages.
-
-**Open question.** No guideline was added. The page does not explain how the
-Korean body and the English abstract fit together. Its 2,500-word limit for
-original articles also conflicts with PaperFactory's 6,000-word minimum, and no
-generator supports a second-language abstract. CLAUDE.md and README no longer claim
-that Korean-body papers are supported.
+- **Official pages, read 2026-12-08.**
+  - Instructions: https://kscejournal.or.kr/jksce/InstructionAuthors ("applied
+    beginning with the February 2022 issue"). About: https://kscejournal.or.kr/jksce/AboutJournal
+    (ISSN 1015-6348 print / 2799-9629 online; publisher KSCE; language Korean, English;
+    bi-monthly; open access). Submission: https://journal.ksce.or.kr/.
+  - Quotes: "Manuscripts should be submitted in good scientific Korean and English";
+    "title page, abstract and keywords, main text (introduction, methods, results, and
+    discussion), conflict of interest, acknowledgments, references, tables, figure
+    legends, and figures"; "Maximum length: 2,500 words of text (not including the
+    abstract, tables, figures, and references)"; "one concise paragraph of less than
+    200 words in a structured format including purpose, methods, results, and
+    conclusion"; "Up to 5 keywords"; "a running title of fewer than 50 characters";
+    "ORCID of all authors should be described"; conflicts of interest "must be
+    stated"; "double spaced … with 3.0 cm margins"; SI units; tables with "heading
+    above", footnotes "a), b), c)", "Vertical rules and horizontal rules between
+    entries should be omitted"; figures "EPS, TIFF, PSD, JPEG, and PPT format over 600
+    dots per inch (dpi) or 3 million pixels"; double-blind peer review.
+  - Author's checklist (docx on the same page): abstract up to 250 words, 11-pt font,
+    references limited to 20 (not enforced: PaperFactory's minimum is 15), page charge
+    100,000 KRW and 40,000 KRW per page beyond 8 printed pages, tables, figures and
+    references in English since 2013, English abstract for every paper.
+- **Published practice** (2026 Vol. 46 No. 6, three articles read in the journal's XML
+  viewer): Korean title then English title; authors "최동호 (Choi, Dong-Ho)"; English
+  ABSTRACT and Keywords, then 핵심용어; headings "1. 서 론", "2.1", "3.1.1"; English
+  captions "Fig. 1." / "Table 1."; author-date citations "Galik et al.(2024)",
+  "(Kim et al., 2024)"; an alphabetical English reference list with "(in Korean)"
+  after Korean works. Body lengths were roughly 2,500-5,000 eojeol and the English
+  abstracts about 200-230 words.
+- **References.** The renderer `ksce_kr` reproduces the official type examples
+  (journal article, book chapter, report/standard; straight quotes in place of the
+  page's typographic quotes). The conference example ("New York, N.Y. Vol. 1") lacks a
+  comma and the dissertation example spaces its initials ("Kim, S. N."), so neither is
+  stored as an example; both forms render consistently with the others. DOIs use the
+  prefix 10.12652, registered at KISTI rather than Crossref; `verify-refs` resolves
+  them through doi.org (CSL-JSON), and Hangul author names are reported as a warning
+  rather than a mismatch.
+- **Gates.**
+  - `abstract_word_limit: 250` with `abstract_language: "en"`: the limit is checked on
+    the English abstract (`abstract_en`) of a Korean manuscript; a missing English
+    abstract fails the critical check.
+  - `min_body_words: 2500` replaces the 6,000-word English minimum, counted in eojeol.
+  - `english_elements`: a warning lists Hangul in the English abstract, references or
+    captions.
+  - The stated 2,500-word maximum is not enforced (published papers exceed it).
+- **Open questions:**
+  - Numbered vs author-date references: the text asks for "Arabic numerals in
+    brackets, numbered in the order cited", but the examples and published papers are
+    author-date and alphabetical. The guideline follows the published practice.
+  - The 2026 issues shorten journal entries to "Journal, 34(1), 34-53"; the official
+    "Vol. 115, No. 11, pp. 1521-1542" form is kept.
+  - Abstract limit: 200 on the instructions page vs 250 in the checklist.
+  - No generative-AI policy was found; PaperFactory's own policy requires a
+    disclosure.
+  - Column widths are not stated; PaperFactory's 84/174 mm defaults are used.
 
 ## Not covered: figure requirements (audit item gdl-12)
 

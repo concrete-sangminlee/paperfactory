@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- New journal: 대한토목학회논문집 (*KSCE Journal of Civil and Environmental Engineering Research*, key `ksce_kr`, aliases `jksce`, `ksce_jcer`), the Korean-language journal of the KSCE. The guideline was checked on 2026-12-08 against the official instructions and three 2026 papers; conflicts between them are recorded in `guidelines/SOURCES.md`.
+- Guideline-driven gates for Korean-language journals: `abstract_language: "en"` applies the abstract limit to the English abstract (`abstract_en`), `min_body_words` replaces the 6,000-word minimum (2,500 eojeol for `ksce_kr`), and `english_elements` warns about Hangul in the English abstract, references or captions. The submission checklist mirrors these.
+- Reference renderer `ksce_kr` reproducing the journal's examples ("Journal, KSCE, Vol. 40, No. 1, pp. 1-10"). The parser keeps an "(in Korean)" tag (`Reference.language`), reads a society after the journal name, "Edited by" chapters and "Title, Standard ASCE/SEI 7-16" reports.
+- Fixed: book chapters with editors did not survive a second rendering in the ASCE, Elsevier Harvard, Elsevier Vancouver and Wiley styles (the editors or the "In" were lost, or the editor names were split); a place such as "New York, N.Y.: Plenum Press; 1977" was read as a journal.
+
 ## [1.8.0] - 2026-12-08
 
 - Build and CI hardening: SPDX license metadata (`License-Expression: MIT`, setuptools 77+), GitHub Actions pinned to commit SHAs with Dependabot updates, job timeouts, checkout without persisted credentials, and a `.dockerignore` that excludes the same secrets and local artifacts as `.gitignore`. A test keeps the version in `pyproject.toml`, `cli.py`, `CITATION.cff` and this changelog identical.

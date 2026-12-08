@@ -110,6 +110,10 @@ STYLES: dict[str, StyleSpec] = {
         "asce", "ASCE author-date", family="author_date", label="", journal_form="iso",
         italic_journal=True, page_dash="-",
     ),
+    "ksce_kr": StyleSpec(
+        "ksce_kr", "KSCE (J. Korean Soc. Civ. Eng.) author-date", family="author_date",
+        label="", journal_form="full", page_dash="-",
+    ),
     "aci": StyleSpec("aci", "ACI numbered", label="{n}. ", journal_form="full", page_dash="-"),
     "aci_parenthetical": StyleSpec(
         "aci_parenthetical", "ACI parenthetical", family="author_date", label="",
@@ -723,6 +727,97 @@ def _r_asce(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _ksce_kr_names(authors, et_al: bool = False) -> str:
+    names = [_name(a, "family_compact") for a in authors]
+    if et_al:
+        return ", ".join(names) + ", et al." if names else "et al."
+    return _join(names, ", ", ", and ")
+
+
+def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """KSCE J. Civ. Environ. Eng. Res. (대한토목학회논문집), the official examples::
+
+        Rahuel, J.L., ..., and Yang, G. (1989). "Title." Journal of Hydraulic
+        Engineering, ASCE, Vol. 115, No. 11, pp. 1521-1542, https://doi.org/...
+        Lewellen, W.S. (1977). "Title." Handbook of turbulence, Edited by Frost, W.,
+        Vol. 1, Plenum Press, New York, N.Y., pp. 237-280.
+        ASCE. (2016). Title, Standard ASCE/SEI 7-16. Reston, VA: ASCE.
+
+    A Korean-language work ends with "(in Korean)" before its DOI.
+    """
+    out = _Out()
+    head = _ksce_kr_names(ref.authors, ref.et_al)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(_sentence(head) if head else "")
+    out.add((" " if head else "") + f"({_year_text(ref)}).")
+    quoted = ref.type in ("article", "chapter", "conference", "thesis")
+    if ref.title:
+        if quoted:
+            title = ref.title if ref.title.endswith(("?", "!")) else ref.title + "."
+            out.add(f' "{title}"')
+        else:
+            out.add(" ").add(ref.title, "i")
+            if ref.type == "standard" and ref.number and ref.number != head:
+                out.add(f", Standard {ref.number}")  # "Title, Standard ASCE/SEI 7-16."
+            out.end()
+    bits: list[str] = []
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+        if ref.publisher:
+            bits.append(ref.publisher)
+        if ref.volume:
+            bits.append(f"Vol. {ref.volume}")
+        if ref.issue:
+            bits.append(f"No. {ref.issue}")
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        elif ref.article_number:
+            bits.append(f"Article No. {ref.article_number}")
+        out.add(" ").add(bits[0], "i" if spec.italic_journal else "")
+        out.add("".join(", " + b for b in bits[1:]))
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(ref.container)
+            if ref.editors:
+                bits.append(f"Edited by {_ksce_kr_names(ref.editors)}")
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.type != "standard":
+            bits.append(ref.number)
+        volume = [f"Vol. {ref.volume}"] if ref.volume else []
+        if ref.container and ref.type in ("chapter", "conference"):
+            where = [b for b in (ref.publisher, ref.place) if b]
+            # chapter: "..., Edited by X, Vol. 1, Publisher, Place"; proceedings:
+            # "..., ASCE, New York, N.Y., Vol. 1"
+            bits += where + volume if ref.type == "conference" else volume + where
+        else:
+            bits += volume
+            pub = _place_publisher(ref)
+            if pub:
+                if bits:
+                    out.add(" " + _sentence(", ".join(bits)))
+                    bits = []
+                bits.append(pub)
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        if bits:
+            out.add(" " + ", ".join(bits))
+    if ref.language:
+        out.add(f" (in {ref.language})")
+    if ref.type == "web" and ref.accessed:
+        out.end()
+        out.add(f" Accessed {ref.accessed}.")
+    link = ref.link
+    if link:
+        out.add(f", {link}" if not out.ends_with(".") else f" {link}")
+    else:
+        out.end()
+    return out.runs
+
+
 def _aci_names(ref: Reference) -> str:
     names = [_name(a, "family_spaced") for a in ref.authors]
     if ref.et_al:
@@ -820,7 +915,7 @@ def _r_wiley(ref: Reference, spec: StyleSpec) -> list[Run]:
     else:
         bits = []
         if ref.container and ref.type in ("chapter", "conference"):
-            bits.append(("In " if ref.editors else "") + ref.container)
+            bits.append(("In " if ref.type == "chapter" or ref.editors else "") + ref.container)
         if ref.number and ref.type != "standard":
             bits.append(ref.number)
         if ref.type == "thesis" and ref.note:
@@ -946,6 +1041,7 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "apa_generic": lambda r: _r_apa(r, spec, generic=True),
         "author_date": lambda r: _r_author_date_generic(r, spec),
         "asce": lambda r: _r_asce(r, spec),
+        "ksce_kr": lambda r: _r_ksce_kr(r, spec),
         "aci": lambda r: _r_aci(r, spec),
         "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
         "wiley": lambda r: _r_wiley(r, spec),
