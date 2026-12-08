@@ -628,7 +628,8 @@ def test_latex_bundle_is_self_contained(tmp_path):
     ]
     for rel in includes:
         assert os.path.isfile(out / rel)
-    assert Image.open(out / includes[1]).size == (200, 100)  # no basename collision
+    with Image.open(out / includes[1]) as copied:
+        assert copied.size == (200, 100)  # no basename collision
     assert "\\fbox{" in tex and "x.png not found" in tex  # missing file: placeholder
     assert "\\graphicspath" not in tex and ".." not in "".join(includes)
 

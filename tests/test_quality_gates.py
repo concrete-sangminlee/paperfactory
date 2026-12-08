@@ -724,7 +724,8 @@ class TestCoverLetter:
 
 class TestScore:
     def test_banding_and_partial_credit(self, figs):
-        sample = json.load(open(os.path.join(ROOT, "examples", "sample_paper.json")))
+        with open(os.path.join(ROOT, "examples", "sample_paper.json"), encoding="utf-8") as f:
+            sample = json.load(f)
         result = check_paper(sample, "jweia")
         assert result["passed"] is False and result["score"] <= FAIL_SCORE_CAP
         body = _check(result, "body_word_count")
@@ -903,7 +904,8 @@ class TestFinalize:
         assert resumed.is_complete
         # paper_content['figures'] is used when no -f is given
         path = _write(tmp_path, good(figures=figs[:7]))
-        assert resolve_figures(json.loads(open(path).read()))["count"] == 7
+        with open(path, encoding="utf-8") as f:
+            assert resolve_figures(json.load(f))["count"] == 7
         code, stdout, _ = _run(
             capsys,
             "finalize",

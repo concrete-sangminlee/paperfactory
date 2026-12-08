@@ -93,10 +93,15 @@ def workspace(tmp_path):
     return tmp_path, figdir, files
 
 
+def _head(path):
+    with open(path, "rb") as f:
+        return f.read(8)
+
+
 def test_cli_workflow_new_to_finalize(workspace):
     cwd, figdir, files = workspace
     figures = sorted(str(p) for p in figdir.glob("*.png"))
-    assert len(figures) == 6 and all(open(p, "rb").read(8) == b"\x89PNG\r\n\x1a\n" for p in figures)
+    assert len(figures) == 6 and all(_head(p) == b"\x89PNG\r\n\x1a\n" for p in figures)
 
     created = json.loads(
         paperfactory(
