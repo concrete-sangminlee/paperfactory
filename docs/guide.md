@@ -897,6 +897,7 @@ paperfactory/
 | `No guideline files found` | Install from a clone with `pip install -e .`, or set `PAPERFACTORY_GUIDELINES_DIR` |
 | `Unknown output(s) for step ...` | `complete_step()` / `step complete` only accept the current step's outputs; the message lists them |
 | `Corrupt pipeline state: ...` | The run's `pipeline_state.json` was edited by hand; fix the named field (`runs` skips such runs) |
+| `pdflatex`: `Font TS1/ntxtlf/... ts1-qtmr ... not loadable` (ASCE export) | The ASCE class `ascelike` uses the newtx fonts, which need the TeX Gyre fonts. Install them (`tlmgr install tex-gyre`, or `apt-get install tex-gyre` on Debian/Ubuntu) |
 | WebSearch not working | Allow web access when prompted. Check tool permissions and the web access available to your account. |
 
 ---

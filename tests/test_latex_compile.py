@@ -150,3 +150,99 @@ def test_structured_bibliography_compiles_with_dois(tmp_path, journal):
     stem = os.path.splitext(os.path.basename(tex))[0]
     with open(os.path.join(os.path.dirname(tex), stem + ".bbl"), encoding="utf-8") as f:
         assert "10.1002/eqe.3228" in f.read()
+
+
+RICH_BODY = (
+    "The peak factor is\n"
+    "$$g = \\sqrt{2\\ln(\\nu T)} + \\frac{0.5772}{\\sqrt{2\\ln(\\nu T)}} \\label{eq:peak}$$\n"
+    "where $\\nu$ is the up-crossing rate; Eq. \\eqref{eq:peak} follows Davenport.\n\n"
+    "Bracket form \\[ M_u = \\phi A_s f_y \\left(d - \\frac{a}{2}\\right) \\] and \\(f_c' = 30\\) "
+    "MPa cost \\$5.\n\n$$\\begin{align} a &= b \\\\ c &= d \\end{align}$$\n\n"
+    "Steps:\n1. Collect *TPU* data\n2. Train the **model** on m^{2} and CO_{2}\n\n"
+    "- bullet one\n- bullet two with $\\sigma ≤ 1$\n\nTable 1 and Fig. 1 summarise the results."
+)
+
+
+def _rich_paper(korean=False):
+    deep = {
+        "heading": "Level 3",
+        "subsections": [
+            {
+                "heading": "Level 4",
+                "content": "Deep text.",
+                "subsections": [{"heading": "Level 5", "content": "x"}],
+            }
+        ],
+    }
+    paper = {
+        "title": "Peak *wind* pressure: $C_{p}$ prediction & more",
+        "authors": [
+            {
+                "name": "S.M. Lee",
+                "affiliations": ["Dept. of Civil Eng., Seoul National Univ., Seoul, Korea"],
+                "email": "lee@snu.ac.kr",
+                "orcid": "0000-0002-1825-0097",
+                "corresponding": True,
+            },
+            {"name": "J.H. Kim", "affiliations": ["KAIST, Daejeon"]},
+        ],
+        "abstract": "We predict $C_{p}$ (R^{2} = 0.97).",
+        "keywords": ["wind", "*C*_{p}"],
+        "highlights": ["Highlight with $\\sigma$"],
+        "sections": [
+            {
+                "heading": "Introduction",
+                "content": RICH_BODY,
+                "subsections": [{"heading": "Level 2", "subsections": [deep]}],
+            },
+            {"heading": "Conclusions", "content": "Done with $\\sum_{i=1}^{n} x_i^2$."},
+        ],
+        "tables": [
+            {
+                "caption": "Table 1. Data *summary* with $R^2$.",
+                "headers": ["Model", "$R^2$", "Description"],
+                "rows": [["GBR", "0.97", "A long description of the model " * 6]],
+            }
+        ],
+        "figure_captions": ["Fig. 1. Mean $\\bar{C}_p$.", "Missing figure."],
+        "references": [
+            "[1] J.D. Holmes, Wind Loading of Structures, third ed., CRC Press, Boca Raton, 2018."
+        ],
+        "data_availability": "Data available on request.",
+    }
+    if korean:
+        paper.update(
+            {
+                "title": "풍하중을 받는 저층 건물의 피크 풍압 예측",
+                "title_en": "Prediction of peak wind pressure on low-rise buildings",
+                "authors_en": "S.M. Lee, J.H. Kim",
+                "abstract": "본 연구는 $C_{p}$를 예측한다.",
+                "abstract_en": "This study predicts $C_{p}$.",
+                "keywords": "풍하중; 머신러닝",
+                "keywords_en": "wind load; machine learning",
+            }
+        )
+        paper["sections"][1]["heading"] = "결론"
+    return paper
+
+
+@pytest.mark.parametrize("journal", available_journal_keys())
+def test_rich_markup_compiles(tmp_path, journal, figure_path):
+    # Equations (labels, \eqref, align), lists, inline markup, structured authors,
+    # deep sections, wide tables, bundled and missing figures (gen-02/05/07/13/15).
+    missing = str(tmp_path / "missing.png")
+    tex, _ = generate_latex(
+        _rich_paper(), journal, [figure_path, missing], output_dir=str(tmp_path)
+    )
+    log = _compile(tex)
+    assert not _tex_errors(log), _tex_errors(log)
+    assert not re.search(r"Reference `[^']+' .*undefined", log), "undefined \\ref"
+
+
+@pytest.mark.parametrize("journal", ["ksce_jce", "buildings_mdpi", "asce_jse"])
+def test_korean_bilingual_paper_compiles(tmp_path, journal, figure_path):
+    # gen-06: Korean body with English title/abstract/keywords and Korean labels.
+    paper = _rich_paper(korean=True)
+    tex, _ = generate_latex(paper, journal, [figure_path], output_dir=str(tmp_path))
+    log = _compile(tex)
+    assert not _tex_errors(log), _tex_errors(log)
