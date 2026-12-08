@@ -44,7 +44,13 @@ TEMPLATES = {
                     },
                     {
                         "heading": "Evaluation protocol",
-                        "outline": ["K-fold CV, metrics (R², RMSE, MAE or Accuracy, F1)"],
+                        "outline": [
+                            "K-fold CV, metrics (R², RMSE, MAE or Accuracy, F1)",
+                            "Model comparison on the same folds: corrected resampled t-test "
+                            "(Nadeau and Bengio, 2003; stats_utils.corrected_resampled_ttest), "
+                            "Holm-adjusted for 3+ models -- never a plain paired t-test or "
+                            "RM-ANOVA on fold scores",
+                        ],
                     },
                 ],
             },

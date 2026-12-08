@@ -147,7 +147,9 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 **Procedure**
 1. Step 3의 실행 결과(stdout, 생성된 데이터/그림)를 학술적으로 해석한다.
-2. 통계적 유의성을 검증한다 (p-value, confidence interval 등).
+2. 통계적 유의성을 검증한다 (p-value, confidence interval, effect size). 검정은 `utils.research_advisor.recommend_statistical_tests()`로 고르고 `utils/stats_utils.py`로 실행한다 (statistic, p, CI, 검정에 맞는 effect size를 담은 JSON 직렬화 가능한 dict → `analysis.json`에 그대로 저장, `format_apa()`로 원고 문장 생성). 비교가 여러 개면 `p_adjust()`(Holm 기본, BH)로 보정한다.
+   - **CV fold 점수를 일반 paired t-test / repeated-measures ANOVA / Wilcoxon에 넣지 않는다**: fold끼리 학습 데이터가 겹쳐 독립이 아니므로 귀무가설이 참이어도 10x10-fold에서 약 60%가 "유의"하게 나온다. 같은 fold에서 평가한 모델 비교는 `corrected_resampled_ttest(a, b, n_folds=k, n_repeats=r)`(Nadeau & Bengio, 2003), 5x2cv는 `paired_5x2cv_ttest()`(Dietterich, 1998), 모델이 3개 이상이면 쌍별 검정 후 Holm 보정을 쓴다 (advisor에 `design="cv", cv_folds=k, n_repeats=r`를 준다).
+   - 하나의 분류 test set: `mcnemar_test()`. 독립 단위(데이터셋, 건물, 풍향, 시험체) 위의 비교: `wilcoxon_test()`(2개), `friedman_test()`(3개 이상, Holm 보정 Wilcoxon post-hoc). 오차 지표의 CI: `bootstrap_ci((y_true, y_pred), metric)` (고정 seed, 상관된 관측은 `groups=`로 cluster bootstrap).
 3. 기존 연구 대비 성능/결과를 비교 분석한다 (최소 3건).
 4. 연구의 한계점을 식별한다 (최소 3개).
 5. Results & Discussion 섹션의 초안을 작성한다.
@@ -155,6 +157,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 
 **Quality Criteria**
 - 모든 주장에 수치적 근거 포함 (numbers backing claims)
+- p-value에는 effect size와 CI를 함께 보고하고, 다중 비교는 보정한다 (CV fold 점수에는 보정된 검정만)
 - 기존 연구와 최소 **3건** 이상 비교
 - 최소 **3개** 이상의 한계점 명시
 - Step 5 원고에서도 확인된다: `check_paper()`의 `prior_comparisons`(인용이 붙은 비교 문장, Introduction 제외)와 `limitations`(Limitations 소절의 항목 또는 한계 문장) 경고. `paper_content["comparisons"]` / `["limitations"]` 목록(analysis.json과 같은 내용)을 주면 그 개수를 쓴다.
@@ -479,13 +482,54 @@ Step 3~4에서 통계 분석과 Figure 유형을 결정할 때 사용한다.
 ```python
 from utils.research_advisor import recommend_statistical_tests, recommend_figure_type
 
-# 데이터 특성에 맞는 통계 검정 추천
+# 데이터 특성에 맞는 통계 검정 추천 (첫 항목은 그룹별 정규성 검사)
 recs = recommend_statistical_tests(data, groups=labels)
-# → [{"test": "One-way ANOVA", "rationale": "Normal data, 3+ groups", "scipy": "..."}]
+# → [{"test": "Shapiro-Wilk", "purpose": "Normality check (each group)", ...},
+#    {"test": "One-way ANOVA", "stats_utils": "stats_utils.compare_groups(*groups, test='anova', labels=names)",
+#     "effect_size": {"name": "Eta-squared", ...}, ...},
+#    {"test": "Eta-squared", ...}]   # 마지막 항목: 선택된 검정에 맞는 effect size
+
+# CV fold 점수 (모델 라벨이 groups): 보정된 검정만 추천된다
+recs = recommend_statistical_tests(fold_scores, groups=model_names, cv_folds=10, n_repeats=10)
+# → "Corrected resampled t-test" (3개 이상이면 쌍별 + Holm); design="5x2cv"도 지원
+recs = recommend_statistical_tests(x, y=y)    # 상관 검정은 y를 줄 때만
 
 # 최적 시각화 유형 추천
 figs = recommend_figure_type(data, data_type="continuous", comparison="groups")
 # → [{"type": "Box plot", "code": "ax.boxplot(data)"}]
+figs = recommend_figure_type(data, comparison="prediction")   # parity, residual, Q-Q plot
+```
+
+스니펫은 scipy와 `utils.stats_utils`만 쓴다 (statsmodels·scikit-posthocs 없음). 이름 없는 group 라벨(None/NaN)은 제외하고 `note`에 개수를 적는다. 정규성을 검사할 수 없는 작은 표본(n < 8)은 "정규"라고 쓰지 않고 비모수 대안(`alternative`)을 함께 준다. 잘못된 `data_type`/`comparison`은 `ValueError` (`"time series"`, `"group"` 같은 표기는 허용).
+
+### Stats Utils (`utils/stats_utils.py`)
+
+Step 4에서 추천된 검정을 실제로 실행한다. numpy/scipy만 쓰며, 모든 결과는 `analysis.json`에 그대로 넣을 수 있는 dict (`test`, `method`, `statistic`, `statistic_name`, `df`, `p_value`, `estimate`, `ci`, `confidence`, `effect_size={"name","symbol","value","ci"}`, `n`, `notes`)이다.
+
+```python
+from utils import stats_utils as su
+
+# 같은 (반복) k-fold 분할에서 평가한 두 모델 — 일반 paired t-test 금지
+res = su.corrected_resampled_ttest(rmse_a, rmse_b, n_folds=10, n_repeats=10)  # Nadeau & Bengio (2003)
+res = su.paired_5x2cv_ttest(scores_a, scores_b)            # (5, 2) 배열, Dietterich (1998); method="f"
+res = su.mcnemar_test(y_true, pred_a, pred_b)              # 하나의 분류 test set (b+c<25면 exact)
+su.format_apa(res)   # → "t(99) = 1.12, p = .265, 95% CI [-0.01, 0.03]"
+
+# 독립 단위 (데이터셋·풍향·시험체) 위의 비교
+res = su.wilcoxon_test(err_a, err_b)                       # effect size: rank-biserial r
+res = su.friedman_test(errors, ["RF", "XGB", "MLP"])       # (n_units, k); Kendall's W + Holm Wilcoxon post-hoc
+
+# advisor가 추천한 검정 실행 (stats_utils 필드의 test 키) + 맞는 effect size + post-hoc
+res = su.compare_groups(g1, g2, g3, test="welch_anova", labels=["C30", "C40", "C50"])
+# test: paired_t(d_z) / wilcoxon(r_rb) / t, welch(Hedges' g) / mannwhitney(Cliff's delta) /
+#       anova, welch_anova(eta²) / rm_anova(partial eta², Greenhouse-Geisser) / kruskal(ε²) / friedman(W)
+
+# 신뢰구간과 effect size
+ci = su.bootstrap_ci((y_true, y_pred), lambda t, p: np.sqrt(np.mean((t - p) ** 2)))  # BCa, seed=42
+ci = su.bootstrap_ci(x, np.median, method="percentile", groups=building_id)      # cluster bootstrap
+su.cohens_d(a, b); su.hedges_g(a, b); su.cohens_d(a, b, paired=True)              # d / g / d_z (+ CI)
+su.cliffs_delta(a, b); su.rank_biserial(a, b); su.eta_squared(*g); su.epsilon_squared(*g, rank=True)
+su.p_adjust([0.01, 0.04, 0.03], "holm")                    # "bh" (FDR), "bonferroni"
 ```
 
 ### Data Sources (`utils/data_sources.py`)
