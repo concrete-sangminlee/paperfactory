@@ -184,6 +184,31 @@ def test_title_authors_affiliations(journal, exported):
     assert abstract > t + 3
 
 
+STRUCTURED_AUTHORS = [
+    {"name": "S.M. Lee", "affiliations": [1], "corresponding": True, "email": "lee@example.ac.kr"},
+    {"name": "J.H. Kim", "affiliations": [2]},
+]
+
+
+@pytest.mark.parametrize("journal", ["eng_structures", "jweia", "asce_jse", "eesd"])
+def test_structured_authors_get_matching_markers(journal, figs, tmp_path):
+    """Author records: each author is marked with their affiliation (letters for
+    Elsevier, numbers elsewhere) and the affiliations carry the same markers."""
+    letters = "elsevier" in load_guideline(journal)["publisher"].lower()
+    a, b = ("a", "b") if letters else ("1", "2")
+    paper = _paper(journal, figs[:7])
+    paper["authors"] = STRUCTURED_AUTHORS
+    doc = Document(generate_word(paper, journal, list(figs[:7]), output_dir=str(tmp_path)))
+    texts = _texts(doc)
+    t = _index(texts, paper["title"])
+    author_para = doc.paragraphs[t + 1]
+    supers = [r.text for r in author_para.runs if r.font.superscript]
+    assert author_para.text.startswith("S.M. Lee") and "J.H. Kim" in author_para.text
+    assert supers == [f"{a},*", b]
+    assert texts[t + 2 : t + 4] == [a + AFFILIATIONS[0], b + AFFILIATIONS[1]]
+    assert any("lee@example.ac.kr" in x for x in texts[t + 4 : t + 7])
+
+
 # ── front matter blocks the journal uses ─────────────────────────────────────
 
 
@@ -246,36 +271,112 @@ def test_every_reference_rendered_in_journal_style(journal, exported):
 
 # ── tables and figures ───────────────────────────────────────────────────────
 
+OFF = ("nil", "none")
+
 
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_tables_follow_rules(journal, exported):
+    """ "No vertical rules" journals get booktabs rules: top, below the header row and
+    bottom only.  The others keep a full grid."""
     _, doc, _ = exported(journal)
     rules = str(load_guideline(journal)["figures_tables"].get("table_rules") or "").lower()
     assert len(doc.tables) == 3
     for table in doc.tables:
         borders = table._tbl.tblPr.find(qn("w:tblBorders"))
+        assert borders is not None
+        val = {side: borders.find(qn(f"w:{side}")).get(qn("w:val")) for side in
+               ("top", "bottom", "left", "right", "insideH", "insideV")}  # fmt: skip
+        assert val["top"] == val["bottom"] == "single"
         if "no vertical" in rules:
-            assert borders is not None
-            for side in ("left", "right", "insideV"):
-                assert borders.find(qn(f"w:{side}")).get(qn("w:val")) == "none"
-            for side in ("top", "bottom", "insideH"):
-                assert borders.find(qn(f"w:{side}")).get(qn("w:val")) == "single"
+            assert all(val[side] in OFF for side in ("left", "right", "insideV", "insideH"))
+            header, body = table.rows[0], table.rows[1:]
+            for cell in header.cells:
+                bottom = cell._tc.tcPr.find(qn("w:tcBorders")).find(qn("w:bottom"))
+                assert bottom.get(qn("w:val")) == "single"
+            for row in body:
+                for cell in row.cells:
+                    tc_pr = cell._tc.tcPr
+                    tcb = tc_pr.find(qn("w:tcBorders")) if tc_pr is not None else None
+                    assert tcb is None or tcb.find(qn("w:bottom")) is None
         else:
-            vals = {
-                b.get(qn("w:val"))
-                for b in (borders if borders is not None else [])
-                if b is not None
-            }
-            assert "none" not in vals
+            assert set(val.values()) == {"single"}
+
+
+def _caption_text(style: str, n: int, description: str) -> str:
+    """Expected caption: the journal's label ("Fig. {n}—", "Figure {n}. ") + description."""
+    m = re.match(r"(.*?)\{n\}(\W*)", style)
+    assert m, style
+    return f"{m.group(1)}{n}{m.group(2)}{description}"
+
+
+def _is_picture(paragraph) -> bool:
+    return bool(paragraph._p.xpath(".//pic:pic"))
+
+
+def _has_page_break(paragraph) -> bool:
+    return any(br.get(qn("w:type")) == "page" for br in paragraph._p.iter(qn("w:br")))
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_figures_embedded_with_captions(journal, exported):
+    """All figures are embedded; captions use the journal's label style and follow the
+    guideline's placement (below the figure, or listed on a page of their own)."""
     paper, doc, _ = exported(journal)
+    ft = load_guideline(journal)["figures_tables"]
+    placement = str(ft.get("placement") or "").lower()
+    caption_pos = str(ft.get("caption_position_figure") or "").lower()
+    caption_list = "listed" in caption_pos or (
+        "separate" in caption_pos and "caption" not in placement
+    )
     assert len(doc.inline_shapes) == 7
     texts = _texts(doc)
-    for n, caption in enumerate(paper["figure_captions"], 1):
-        i = _index(texts, caption)
-        picture = doc.paragraphs[i - 1]
-        assert picture._p.xpath(".//pic:pic"), f"no picture before caption {n}"
+    paragraphs = doc.paragraphs
+    pictures = [i for i, p in enumerate(paragraphs) if _is_picture(p)]
+    assert len(pictures) == 7
+    expected = [_caption_text(ft["figure_caption_style"], n, f"Caption {n}.") for n in range(1, 8)]
     assert not any("not found" in t or "could not be embedded" in t for t in texts)
+    # Every figure has its caption directly below it ("below" in every guideline) ...
+    assert "below" in caption_pos
+    assert [texts[i + 1] for i in pictures] == expected
+    if caption_list:
+        # ... and "listed on a separate page/file" journals also get a caption list
+        # page ahead of the figures.
+        start = _index(texts, expected[0])
+        assert start < pictures[0]
+        assert texts[start : start + 7] == expected
+        assert "caption" in texts[start - 1].lower()
+    else:
+        assert texts.count(expected[0]) == 1
+    if "separate page" in placement:  # ASCE / ACI: one figure per page
+        for prev, nxt in zip(pictures, pictures[1:], strict=False):
+            assert any(_has_page_break(p) for p in paragraphs[prev + 1 : nxt + 1])
+    first_ref = _index(texts, paper["references"][0])
+    if "near" in placement and "citation" in placement:  # MDPI: in the text
+        assert pictures[-1] < first_ref
+        assert pictures[0] < _index(texts, next(t for t in texts if t.endswith("Conclusions")))
+    else:
+        assert pictures[0] > first_ref  # figures at the end of the manuscript
+
+
+@pytest.mark.parametrize("journal", ["eng_structures", "asce_jse", "buildings_mdpi"])
+def test_plain_author_affiliations_reach_every_format(journal, tmp_path):
+    """A plain author string with a top-level affiliations list (or newline string):
+    every exporter prints the affiliations, without dangling markers."""
+    import pdfplumber
+
+    from utils.latex_generator import generate_latex
+    from utils.pdf_generator import generate_pdf
+
+    paper = passing_paper(journal, affiliations="\n".join(AFFILIATIONS))
+    doc = Document(generate_word(paper, journal, output_dir=str(tmp_path)))
+    texts = _texts(doc)
+    t = _index(texts, paper["title"])
+    assert texts[t + 2 : t + 4] == AFFILIATIONS
+    tex, _ = generate_latex(paper, journal, output_dir=str(tmp_path))
+    with open(tex, encoding="utf-8") as f:
+        source = f.read()
+    assert all(a.split(",")[0] in source for a in AFFILIATIONS)
+    with pdfplumber.open(generate_pdf(paper, journal, output_dir=str(tmp_path))) as pdf:
+        first = pdf.pages[0].extract_text()
+    assert "Department of Civil Engineering" in first and "Wind Engineering Laboratory" in first
+    assert "aDepartment" not in first and "1Department" not in first

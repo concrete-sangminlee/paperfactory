@@ -1431,17 +1431,6 @@ def generate_word(
     authors = author_block(paper_content.get("authors"), paper_content.get("affiliations"))
     _add_author_block(doc, authors, formatting, letters, korean, ctx)
 
-    # Affiliations (one centred line each; a list or a newline-separated string).
-    # check_paper accepts them for the "Author names and affiliations" title-page
-    # item, so they must reach the export.
-    for affiliation in _as_items(paper_content.get("affiliations")):
-        aff_para = doc.add_paragraph()
-        aff_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        aff_run = aff_para.add_run(affiliation)
-        aff_run.italic = True
-        _apply_font(aff_run, formatting)
-        _set_spacing(aff_para, formatting)
-
     # ------------------------------------------------------------------
     # Abstract, keywords, English front matter, practical applications (ASCE)
     # ------------------------------------------------------------------
