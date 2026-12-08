@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Write equations in LaTeX. Word gets editable numbered equations (OMML) with `\label`/`\eqref` references, PDF renders them with mathtext, and LaTeX uses `equation` environments. Lists, *italic*, **bold**, `^{}` and `_{}` markup now render in every format instead of leaking as raw characters.
+- Give authors as records with affiliations, e-mail, ORCID and a corresponding author. Word and PDF print a title page with superscript affiliations; LaTeX uses `elsarticle` `\author`/`\affiliation`/`\cortext` or `\thanks`.
+- PDF follows the guideline font size, line spacing, line numbers and heading styles, and embeds a Korean TrueType font. Korean manuscripts get bilingual front matter (`title_en`, `abstract_en`, `keywords_en`) and Korean section labels.
+- Sections of any depth, Word Heading styles and document properties, journal caption styles, float placement (MDPI near first citation, ASCE/ACI one per page, ACI caption list), booktabs tables, and a self-contained LaTeX bundle with copied figures.
+- `save_figure(..., journal_key=)` and `get_figsize(..., journal_key=)` follow the journal artwork rules; exporters warn when a figure file does not meet them (`check_figure_file`).
+- Output names get a short title hash when the title is truncated or written in a non-Latin script, so two manuscripts never overwrite each other. The demo PDFs were regenerated under the new names.
+
 ## [1.7.0] - 2026-12-07
 
 - Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
