@@ -662,13 +662,20 @@ def check_paper(
     nov = req["novelty_statement"]
     if nov["required"]:
         nov_words = len(text_of(paper_content.get("novelty_statement")).split())
-        nov_ok = nov_words > 0 and (nov["max_words"] is None or nov_words <= nov["max_words"])
+        cap = nov["max_words"]
+        # "less than 100 words" excludes 100 itself; "max 100 words" includes it.
+        within = cap is None or (nov_words < cap if nov.get("exclusive") else nov_words <= cap)
+        nov_ok = nov_words > 0 and within
         add(
             "novelty_statement",
             nov_ok,
             SEVERITY_CRITICAL,
             f"Novelty statement: {nov_words} words"
-            + (f" (required, < {nov['max_words']} words)" if nov["max_words"] else " (required)"),
+            + (
+                f" (required, {'<' if nov.get('exclusive') else '<='} {cap} words)"
+                if cap
+                else " (required)"
+            ),
             value=nov_words,
             limit=nov["max_words"],
         )
@@ -884,7 +891,8 @@ def journal_requirements(guideline: dict) -> dict:
     (``"required"``, ``"encouraged"`` or ``None``), ``competing_interests``
     (section name or ``""``), ``ai_declaration`` (dict: required, where, note,
     language_only, artwork_forbidden, artwork_note), ``novelty_statement`` and
-    ``research_significance`` (dict: required, max_words),
+    ``research_significance`` (dict: required, max_words; the novelty statement
+    also has ``exclusive``, True when the note says "less than N words"),
     ``max_word_equivalents``, ``max_pages_single_spaced``, ``title_rule``
     (regex of forbidden title starts or ``None``), ``author_agreement`` and
     ``data_driven_policy`` (reminder text or ``""``).
@@ -947,7 +955,9 @@ def journal_requirements(guideline: dict) -> dict:
 
     # Novelty statement (EESD) and Research Significance (ACI)
     nov_note = text_of(ms.get("novelty_statement_note"))
-    m = re.search(r"(?:less than|fewer than|max(?:imum)?|up to|at most)\s*(\d+)\s*words", nov_note)
+    m = re.search(
+        r"(less than|fewer than|max(?:imum)?|up to|at most)\s*(\d+)\s*words", nov_note, re.I
+    )
     rs_limit = ms.get("research_significance_limit")
     title_note = text_of(ms.get("title_note"))
     title_rule = None
@@ -972,7 +982,8 @@ def journal_requirements(guideline: dict) -> dict:
         "ai_declaration": ai,
         "novelty_statement": {
             "required": bool(ms.get("novelty_statement_required")),
-            "max_words": int(m.group(1)) if m else None,
+            "max_words": int(m.group(2)) if m else None,
+            "exclusive": bool(m and m.group(1).lower() in ("less than", "fewer than")),
             "note": nov_note,
         },
         "research_significance": {

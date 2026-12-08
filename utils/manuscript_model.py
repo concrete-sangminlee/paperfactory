@@ -108,7 +108,8 @@ class AuthorBlock:
         return ",".join(marks)
 
     def show_affiliation_markers(self) -> bool:
-        return len(self.affiliations) > 1
+        # Plain author strings carry no markers, so their affiliations get none either.
+        return self.structured and len(self.affiliations) > 1
 
 
 def _orcid(value) -> str:
@@ -125,6 +126,8 @@ def author_block(authors, affiliations=None) -> AuthorBlock:
     keys into the top-level *affiliations* list or dict), ``email``, ``orcid``
     and ``corresponding`` (bool).
     """
+    if isinstance(affiliations, str):  # one affiliation per line, not per character
+        affiliations = affiliations.splitlines()
     if isinstance(affiliations, dict):
         aff_keys = [str(k) for k in affiliations]
         aff_list = [_text(v).strip() for v in affiliations.values()]

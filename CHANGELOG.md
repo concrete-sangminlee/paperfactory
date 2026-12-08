@@ -27,6 +27,10 @@
 - The seismic demo compares fold accuracies with the corrected resampled t-test (Nadeau and Bengio, 2003) instead of a plain paired t-test, and has its own README. Its reference list (33 entries) passes `verify-refs --strict`.
 - PDF export closes figure files after reading their size; the test suite runs clean with `-W error::ResourceWarning`.
 - Dependabot groups minor and patch updates into one PR per ecosystem; the project tree in the guide lists every module.
+- Fix: the EESD novelty statement must have *less than* 100 words, as the guideline says; exactly 100 words now fails the critical `novelty_statement` check (`journal_requirements()` reports `exclusive: True` for "less than N words" notes).
+- Fix: a plain author string with a top-level `affiliations` list or newline-separated string now reaches every exporter: LaTeX dropped the affiliations, a string was split into single characters, and Word/PDF printed affiliation markers (a, b / 1, 2) that no author carried.
+- Tests: CLI flag semantics (`--strict` exit codes on passing and failing papers, `--json` shapes, `-r RUN_ID`, `-f` forms, `convert-refs`/`reformat` targets, rejected step outputs), Word layout per journal for all 15 guidelines (page size, margins, font, spacing, headings, page/line numbers, table rules, references, declarations, figures, affiliations), journal limits at their boundaries, hard-coded alias targets, `list_journals`/`validate_guideline` branches, an end-to-end run of the real CLI from `new` to `finalize`, and "mutant must be killed" checks for the critical gates.
+- Tests are isolated from the developer's `PAPERFACTORY_*` settings (a custom guidelines folder no longer breaks the suite); CI fails below 93% coverage.
 
 ## [1.7.0] - 2026-12-07
 
