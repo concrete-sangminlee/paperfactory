@@ -776,11 +776,6 @@ def generate_latex(
     else:
         lines.append(f"\\title{{{_inline_line(title)}}}")
         lines.append(_thanks_authors(authors, korean))
-        if doc_class == "ascelike" and authors.structured:
-            # \thanks marks after "*" are text-mode TS1 symbols (\textdagger ...);
-            # ascelike v3 loads newtx, whose TS1 metrics (ts1-qtmr) are not in
-            # every TeX installation.  ASCE numbers author notes anyway.
-            lines.append(r"\makeatletter\renewcommand{\@fnsymbol}[1]{\@arabic{#1}}\makeatother")
         lines.append(r"\maketitle")
         if abstract:
             lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]

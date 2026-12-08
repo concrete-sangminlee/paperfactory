@@ -762,28 +762,3 @@ def test_math_converters():
         latex_to_omml(r"\begin{pmatrix} a \end{pmatrix}")
     with pytest.raises(MathParseError):
         latex_to_omml(r"\unknowncommand{x}")
-
-
-def test_ascelike_author_notes_use_numeric_marks(tmp_path):
-    # TeX Live CI: ascelike v3 loads newtx; the TS1 dagger marks of \thanks
-    # need ts1-qtmr metrics, missing in many installations.
-    from utils.latex_generator import generate_latex
-
-    paper = {
-        "title": "Title",
-        "authors": [
-            {
-                "name": "A. One",
-                "affiliations": ["Univ A"],
-                "email": "a@x.org",
-                "corresponding": True,
-            },
-            {"name": "B. Two", "affiliations": ["Univ B"]},
-        ],
-        "sections": [{"heading": "Introduction", "content": "Text."}],
-    }
-    tex, _ = generate_latex(paper, "asce_jse", output_dir=str(tmp_path))
-    with open(tex, encoding="utf-8") as f:
-        source = f.read()
-    assert r"\renewcommand{\@fnsymbol}[1]{\@arabic{#1}}" in source
-    assert source.index(r"\@fnsymbol") < source.index(r"\maketitle")
