@@ -540,7 +540,10 @@ def _caption_setup(fig_config: dict) -> list[str]:
 def _elsarticle_authors(block, korean: bool) -> list[str]:
     """``\\author[a]{..}``/``\\affiliation``/``\\cortext``/``\\ead`` lines (elsarticle)."""
     if not block.structured:
-        return [f"\\author{{{_escape_line(block.plain)}}}"] if block.plain else []
+        lines = [f"\\author{{{_escape_line(block.plain)}}}"] if block.plain else []
+        return lines + [
+            f"\\affiliation{{organization={{{_escape_line(a)}}}}}" for a in block.affiliations
+        ]
     lines = []
     for author in block.authors:
         labels = ",".join(f"aff{i}" for i in author.affiliations)
@@ -561,7 +564,8 @@ def _elsarticle_authors(block, korean: bool) -> list[str]:
 def _thanks_authors(block, korean: bool) -> str:
     """``\\author{...}`` with affiliations as ``\\thanks`` footnotes (article, ascelike)."""
     if not block.structured:
-        return f"\\author{{{_escape_line(block.plain)}}}"
+        thanks = "".join(f"\\thanks{{{_escape_line(a)}}}" for a in block.affiliations)
+        return f"\\author{{{_escape_line(block.plain)}{thanks}}}"
     parts = []
     for author in block.authors:
         notes = [block.affiliations[i - 1] for i in author.affiliations]

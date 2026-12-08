@@ -3,13 +3,16 @@
 import datetime
 import os
 
+import pdfplumber
 import pytest
-from _paper_fixtures import GATE_FIELDS, add_citations
+from _paper_fixtures import GATE_FIELDS, add_citations, passing_paper
+from docx import Document
 
 from pipeline.orchestrator import PaperPipeline
 from utils.ai_reviewer import review_paper
 from utils.citation_converter import convert_style
 from utils.data_sources import suggest_sources
+from utils.guidelines import DEFAULT_GUIDELINES_DIR
 from utils.latex_generator import generate_latex
 from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
@@ -19,6 +22,16 @@ from utils.word_generator import generate_word
 
 # Fixture years are relative to today so "recent reference" checks never expire.
 THIS_YEAR = datetime.date.today().year
+BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
+
+
+def _docx_text(path):
+    return "\n".join(p.text for p in Document(path).paragraphs)
+
+
+def _pdf_text(path):
+    with pdfplumber.open(path) as pdf:
+        return " ".join((page.extract_text() or "") for page in pdf.pages)
 
 
 def _make_full_paper():
@@ -78,38 +91,62 @@ class TestEndToEndPipeline:
         """Pipeline → paper_content → Word output → quality check."""
         # Step 1: Create pipeline
         pipeline = PaperPipeline("ML wind pressure", "jweia")
-        pipeline.state.output_dir = str(tmp_path)
 
-        # Step 2: Complete all steps
-        pipeline.complete_step(references=["ref1", "ref2"])
-        pipeline.complete_step(research_design={"title": "Test"})
-        pipeline.complete_step(code_outputs={"done": True}, figure_paths=[])
-        pipeline.complete_step(analysis_results={"r2": 0.99})
-
+        # Step 2: Complete all steps (real figure files)
         paper = _make_full_paper()
+        pipeline.complete_step(references=paper["references"])
+        pipeline.complete_step(research_design={"title": "Test"})
+        pipeline.complete_step(code_outputs={"done": True}, figure_paths=list(figs[:7]))
+        pipeline.complete_step(analysis_results={"r2": 0.99})
         pipeline.complete_step(paper_content=paper)
         assert pipeline.is_complete
 
-        # Step 3: Generate Word
-        word_path = generate_word(paper, "jweia", output_dir=str(tmp_path))
-        assert os.path.exists(word_path)
-        assert os.path.getsize(word_path) > 1000
+        # The saved state resumes with the same manuscript and figures.
+        resumed = PaperPipeline.resume(run_id=pipeline.state.run_id)
+        assert resumed.is_complete
+        assert resumed.state.paper_content == paper
+        assert resumed.state.figure_paths == list(figs[:7])
+
+        # Step 3: Generate Word from the resumed state
+        state = resumed.state
+        word_path = generate_word(
+            state.paper_content, "jweia", state.figure_paths, output_dir=str(tmp_path)
+        )
+        text = _docx_text(word_path)
+        assert paper["title"] in text and "Introduction text." in text
+        assert all(ref.split("] ", 1)[1] in text for ref in paper["references"])
+        assert len(Document(word_path).inline_shapes) == 7
 
         # Step 4: Quality check
-        result = check_paper(paper, "jweia", figures=figs[:7])
+        result = check_paper(paper, "jweia", figures=state.figure_paths)
         assert result["passed"] is True
+        assert next(c for c in result["checks"] if c["name"] == "figure_count")["value"] == 7
+
+    def test_fake_figure_paths_do_not_count(self):
+        paper = _make_full_paper()
+        result = check_paper(paper, "jweia", figures=["does_not_exist.png"] * 6)
+        assert result["passed"] is False
+        assert {"figure_count", "figure_files"} <= set(result["critical_failures"])
+        checklist = submission_checklist(paper, "jweia", figures=["does_not_exist.png"] * 6)
+        assert checklist["checks_passed"] is False and checklist["ready"] is False
 
     def test_pipeline_to_pdf(self, tmp_path):
         paper = _make_full_paper()
         pdf_path = generate_pdf(paper, "eng_structures", output_dir=str(tmp_path))
-        assert os.path.exists(pdf_path)
         assert pdf_path.endswith(".pdf")
+        text = _pdf_text(pdf_path)
+        assert "Integration Test" in text and "Conclusion with limitations" in text
+        assert "Title of paper 20" in text  # the last reference made it in
 
     def test_pipeline_to_latex(self, tmp_path):
         paper = _make_full_paper()
         tex_path, bib_path = generate_latex(paper, "jweia", output_dir=str(tmp_path))
-        assert os.path.exists(tex_path)
-        assert os.path.exists(bib_path)
+        with open(tex_path, encoding="utf-8") as f:
+            tex = f.read()
+        with open(bib_path, encoding="utf-8") as f:
+            bib = f.read()
+        assert "Integration Test" in tex and "\\section" in tex
+        assert bib.count("@article") == 20
 
     def test_all_three_outputs(self, tmp_path):
         """Generate Word, PDF, and LaTeX from the same content."""
@@ -130,13 +167,17 @@ class TestWorkflowIntegration:
         quality = check_paper(paper, "jweia", figures=figs[:7])
         assert quality["passed"]
 
-        # AI review
+        # AI review: the decision follows the major issues it reports
         review = review_paper(paper, "jweia", figures=figs[:7])
-        assert review["total_issues"] >= 0
+        assert review["decision"].startswith("Major") is (review["major_issues"] > 0)
+        good = passing_paper("jweia")
+        accepted = review_paper(good, "jweia", figures=figs[:7])
+        assert accepted["decision"].startswith("Accept") and accepted["major_issues"] == 0
 
-        # Submission checklist
+        # Submission checklist: every required item passes; offline it is not "ready"
         checklist = submission_checklist(paper, "jweia", figures=figs[:7])
-        assert len(checklist["items"]) > 0
+        assert checklist["checks_passed"] is True
+        assert checklist["ready"] is False and checklist["reference_verification"] == "not_run"
 
         # Cover letter
         letter = generate_cover_letter(paper, "jweia")
@@ -149,9 +190,10 @@ class TestWorkflowIntegration:
         new_paper = reformat_paper(paper, "jweia", "eng_structures")
         assert new_paper["_reformatted"]["to"] == "eng_structures"
 
-        # Check quality for new journal
+        # Check quality for new journal: Elsevier Vancouver entries, still passing
         result = check_paper(new_paper, "eng_structures", figures=figs[:7])
-        assert result["score"] > 0
+        assert result["passed"] is True
+        assert new_paper["references"][0].startswith("[1] Author A. Title of paper 1. J Eng ")
 
     def test_citation_conversion_roundtrip(self):
         paper = _make_full_paper()
@@ -182,21 +224,15 @@ class TestTemplateIntegration:
 
 
 class TestCrossJournalCompatibility:
-    """Test that paper_content works across all journals."""
+    """Test that paper_content works across all 15 bundled journals."""
 
-    @pytest.mark.parametrize(
-        "journal_key",
-        [
-            "asce_jse",
-            "jweia",
-            "eng_structures",
-            "eesd",
-            "buildings_mdpi",
-        ],
-    )
-    def test_generate_all_formats(self, tmp_path, journal_key):
+    @pytest.mark.parametrize("journal_key", BUNDLED)
+    def test_generate_all_formats(self, tmp_path, journal_key, figs):
         paper = _make_full_paper()
-        word = generate_word(paper, journal_key, output_dir=str(tmp_path))
-        pdf = generate_pdf(paper, journal_key, output_dir=str(tmp_path))
-        tex, bib = generate_latex(paper, journal_key, output_dir=str(tmp_path))
+        word = generate_word(paper, journal_key, figs[:7], output_dir=str(tmp_path))
+        pdf = generate_pdf(paper, journal_key, figs[:7], output_dir=str(tmp_path))
+        tex, bib = generate_latex(paper, journal_key, figs[:7], output_dir=str(tmp_path))
         assert all(os.path.exists(p) for p in [word, pdf, tex, bib])
+        assert "Integration Test" in _docx_text(word)
+        assert len(Document(word).inline_shapes) == 7
+        assert "Integration Test" in _pdf_text(pdf)

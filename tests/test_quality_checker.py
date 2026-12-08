@@ -1,9 +1,13 @@
 import datetime
+import os
 
 import pytest
 from _paper_fixtures import GATE_FIELDS, add_citations
 
+from utils.guidelines import DEFAULT_GUIDELINES_DIR
 from utils.quality_checker import _count_body_words, check_paper, load_guideline
+
+BUNDLED_JOURNALS = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
 # Fixture years are relative to today so "recent reference" checks never expire.
 THIS_YEAR = datetime.date.today().year
@@ -178,23 +182,9 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 10 supported journals."""
+    """Verify check_paper works with all 15 bundled journals (keys from guidelines/)."""
 
-    @pytest.mark.parametrize(
-        "journal_key",
-        [
-            "asce_jse",
-            "aci_sj",
-            "jweia",
-            "jbe",
-            "eng_structures",
-            "eesd",
-            "thin_walled",
-            "cem_con_comp",
-            "comput_struct",
-            "autom_constr",
-        ],
-    )
+    @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
         # Journal-mandatory extras: EESD novelty statement, ACI Research Significance.
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}

@@ -707,7 +707,10 @@ def _figure_flowable(path: str, max_w: float, max_h: float):
     Raises if the file is not a readable raster image, so the caller can show a
     placeholder instead of failing at ``doc.build`` time.
     """
-    width, height = ImageReader(path).getSize()
+    from PIL import Image as PILImage
+
+    with PILImage.open(path) as probe:  # closes the file (ImageReader(path) keeps it open)
+        width, height = probe.size
     if not width or not height:
         raise ValueError(f"Image has no size: {path}")
     scale = min(max_w / width, max_h / height)

@@ -1297,7 +1297,7 @@ def generate_word(
     Parameters
     ----------
     paper_content:
-        Dict with keys: title, authors, abstract, keywords, sections, tables,
+        Dict with keys: title, authors, affiliations, abstract, keywords, sections, tables,
         references, figure_captions, practical_applications, highlights,
         data_availability, acknowledgments, notation, conflict_of_interest,
         credit_statement / author_contributions, funding and ai_declaration
