@@ -57,7 +57,7 @@ from utils.paper_io import (  # noqa: E402
 )
 from utils.rule_sources import rule_source, source_note  # noqa: E402
 
-__version__ = "1.7.0"
+__version__ = "1.8.0"
 
 EXIT_OK = 0
 EXIT_ERROR = 1
