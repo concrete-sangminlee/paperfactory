@@ -3,6 +3,7 @@
 import difflib
 import json
 import os
+import re
 import textwrap
 from datetime import datetime
 
@@ -66,12 +67,58 @@ def create_revision(
             revision["summary"]["minor"] += 1
 
     if output_dir:
-        os.makedirs(output_dir, exist_ok=True)
-        path = os.path.join(output_dir, "revision_record.json")
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(revision, f, indent=2, ensure_ascii=False)
+        # Each round gets its own file (revision_r1.json, revision_r2.json, ...)
+        # that is never overwritten; revision_record.json is the latest round.
+        n = next_round(output_dir)
+        revision["round"] = n
+        revision["record_path"] = os.path.join(output_dir, f"revision_r{n}.json")
+        save_revision(revision, revision["record_path"])
+        save_revision(revision, os.path.join(output_dir, RECORD_NAME))
 
     return revision
+
+
+RECORD_NAME = "revision_record.json"
+
+
+def next_round(output_dir: str) -> int:
+    """The next free round number in ``output_dir`` (1 when there is none)."""
+    n = 1
+    while os.path.exists(os.path.join(output_dir, f"revision_r{n}.json")):
+        n += 1
+    return n
+
+
+def save_revision(revision: dict, path: str) -> str:
+    """Write a revision record atomically (temp file + rename); return the path."""
+    from utils.paper_io import write_json_file
+
+    return write_json_file(path, revision)
+
+
+def load_revision(path: str) -> dict:
+    """Read a revision record written by :func:`save_revision` / ``create_revision``.
+
+    Raises ``ValueError`` if the file is not a revision record.
+    """
+    with open(path, encoding="utf-8-sig") as f:
+        record = json.load(f)
+    if not isinstance(record, dict) or not isinstance(record.get("comments"), list):
+        raise ValueError(f"{path} is not a revision record")
+    _refresh_summary(record)
+    return record
+
+
+def _refresh_summary(revision: dict) -> None:
+    comments = revision.get("comments") or []
+    summary = revision.setdefault("summary", {})
+    summary["total"] = len(comments)
+    summary["major"] = sum(1 for c in comments if c.get("type") == "major")
+    summary["minor"] = len(comments) - summary["major"]
+    summary["addressed"] = sum(1 for c in comments if c.get("status") == "addressed")
+    revision["status"] = (
+        "complete" if comments and summary["addressed"] == summary["total"] else "in_progress"
+    )
 
 
 def address_comment(
@@ -79,8 +126,13 @@ def address_comment(
     comment_id: int,
     response: str,
     changes_made: str,
+    save_to: str = None,
 ) -> dict:
     """Mark a reviewer comment as addressed.
+
+    With ``save_to`` (or when the record was created with ``output_dir`` and so
+    carries ``record_path``), the updated record is written to disk atomically
+    right away, so a response is never lost.
 
     Parameters
     ----------
@@ -115,11 +167,13 @@ def address_comment(
         available = ", ".join(str(c["id"]) for c in revision["comments"]) or "(none)"
         raise KeyError(f"No reviewer comment with id {comment_id!r}. Available: {available}")
 
-    summary = revision["summary"]
-    summary["total"] = len(revision["comments"])
-    summary["addressed"] = sum(1 for c in revision["comments"] if c["status"] == "addressed")
-    if summary["addressed"] == summary["total"]:
-        revision["status"] = "complete"
+    _refresh_summary(revision)
+    path = save_to or revision.get("record_path")
+    if path:
+        save_revision(revision, path)
+        latest = os.path.join(os.path.dirname(path), RECORD_NAME)
+        if not save_to and os.path.exists(latest):
+            save_revision(revision, latest)
 
     return revision
 
@@ -133,30 +187,47 @@ def _indent(text: str) -> str:
     return textwrap.indent(str(text or ""), "  ", lambda line: True)
 
 
-def generate_response_letter(revision: dict) -> str:
+def generate_response_letter(revision: dict, strict: bool = False) -> str:
     """Generate a response-to-reviewers letter as formatted text.
+
+    The letter only claims that all comments were addressed when they were;
+    otherwise it says how many are still pending (and marks them [PENDING]).
+    With ``strict=True`` a record with pending comments raises ``ValueError``.
 
     Returns
     -------
     str
         Formatted response letter text.
     """
+    pending = [c for c in revision["comments"] if c.get("status") != "addressed"]
+    if strict and pending:
+        ids = ", ".join(f"#{c.get('id')}" for c in pending)
+        raise ValueError(f"{len(pending)} comment(s) not addressed yet: {ids}")
     lines = []
     lines.append("RESPONSE TO REVIEWERS")
     lines.append("=" * 60)
     lines.append(f"\nManuscript: {revision.get('original_title', '')}")
     lines.append(f"Date: {datetime.now().strftime('%Y-%m-%d')}")
-    summary = revision["summary"]
-    lines.append(f"Status: {summary['addressed']}/{summary['total']} comments addressed")
+    total = len(revision["comments"])
+    addressed = total - len(pending)
+    lines.append(f"Status: {addressed}/{total} comments addressed")
     lines.append("")
 
     lines.append("Dear Editor and Reviewers,")
     lines.append("")
-    lines.append(
-        "We thank the reviewers for their constructive comments and suggestions. "
-        "We have carefully revised the manuscript to address all the comments. "
-        "Below we provide point-by-point responses."
-    )
+    if pending:
+        ids = ", ".join(f"#{c.get('id')}" for c in pending)
+        lines.append(
+            "We thank the reviewers for their constructive comments and suggestions. "
+            f"This is a DRAFT: {addressed} of {total} comments have been addressed so far; "
+            f"comment(s) {ids} are still being addressed and are marked [PENDING] below."
+        )
+    else:
+        lines.append(
+            "We thank the reviewers for their constructive comments and suggestions. "
+            "We have carefully revised the manuscript to address all the comments. "
+            "Below we provide point-by-point responses."
+        )
     lines.append("")
 
     # Group by reviewer
@@ -190,10 +261,15 @@ def generate_response_letter(revision: dict) -> str:
             lines.append("")
 
     lines.append("=" * 60)
-    lines.append(
-        "We believe the revised manuscript addresses all the reviewers' concerns "
-        "and is now suitable for publication."
-    )
+    if pending:
+        lines.append(
+            f"DRAFT - {len(pending)} comment(s) still pending; complete them before submission."
+        )
+    else:
+        lines.append(
+            "We believe the revised manuscript addresses all the reviewers' concerns "
+            "and is now suitable for publication."
+        )
     lines.append("")
     lines.append("Sincerely,")
     lines.append("The Authors")
@@ -221,16 +297,27 @@ def track_changes(original_text, revised_text) -> dict:
         - net_change (int): revised word count minus original word count
         - sections_changed (list): headings of changed sections (dict inputs only)
         - similarity (float): 0-1 word-sequence similarity ratio
+
+    With dicts, the word counts cover every field (title, abstract, keywords,
+    highlights, tables, references, figure captions and files, declarations ...),
+    not only the body, and these keys are added:
+        - fields_changed (list): changed non-body fields ("abstract", "tables", ...)
+        - tables_changed (list): ``{"table", "change", "cells_changed", "caption_changed"}``
+        - references_added / references_removed (list): reference entries
     """
     sections_changed = []
+    details = None
     if isinstance(original_text, dict) or isinstance(revised_text, dict):
-        orig_sections = _section_texts(original_text if isinstance(original_text, dict) else {})
-        rev_sections = _section_texts(revised_text if isinstance(revised_text, dict) else {})
+        old_paper = original_text if isinstance(original_text, dict) else {}
+        new_paper = revised_text if isinstance(revised_text, dict) else {}
+        orig_sections = _section_texts(old_paper)
+        rev_sections = _section_texts(new_paper)
         for heading in list(orig_sections) + [h for h in rev_sections if h not in orig_sections]:
             if orig_sections.get(heading, "").split() != rev_sections.get(heading, "").split():
                 sections_changed.append(heading)
-        original_text = "\n".join(orig_sections.values())
-        revised_text = "\n".join(rev_sections.values())
+        details = _field_changes(old_paper, new_paper)
+        original_text = "\n".join([*orig_sections.values(), *_field_texts(old_paper).values()])
+        revised_text = "\n".join([*rev_sections.values(), *_field_texts(new_paper).values()])
 
     orig_words = str(original_text or "").lower().split()
     rev_words = str(revised_text or "").lower().split()
@@ -243,13 +330,140 @@ def track_changes(original_text, revised_text) -> dict:
         if tag in ("replace", "insert"):
             added += j2 - j1
 
-    return {
+    result = {
         "added_words": added,
         "removed_words": removed,
         "net_change": len(rev_words) - len(orig_words),
         "sections_changed": sections_changed,
         "similarity": round(matcher.ratio(), 4) if (orig_words or rev_words) else 1.0,
     }
+    if details is not None:
+        result.update(details)
+    return result
+
+
+#: Non-body paper_content fields compared by ``track_changes`` (label, keys).
+_TEXT_FIELDS = (
+    ("title", ("title",)),
+    ("authors", ("authors", "affiliations")),
+    ("abstract", ("abstract",)),
+    ("keywords", ("keywords",)),
+    ("highlights", ("highlights",)),
+    ("practical_applications", ("practical_applications",)),
+    ("research_significance", ("research_significance",)),
+    ("novelty_statement", ("novelty_statement",)),
+    ("notation", ("notation", "nomenclature")),
+    ("figure_captions", ("figure_captions",)),
+    ("figures", ("figures",)),
+    ("graphical_abstract", ("graphical_abstract",)),
+    ("acknowledgments", ("acknowledgments", "acknowledgements")),
+    ("data_availability", ("data_availability",)),
+    ("conflict_of_interest", ("conflict_of_interest", "competing_interests")),
+    ("ai_declaration", ("ai_declaration",)),
+    ("credit_statement", ("credit_statement", "author_contributions")),
+    ("funding", ("funding",)),
+    ("appendices", ("appendices", "appendix")),
+)
+
+
+def _flatten(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return "\n".join(_flatten(v) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return "\n".join(_flatten(v) for v in value)
+    return str(value)
+
+
+def _field_texts(paper: dict) -> dict:
+    """Text of every non-body field, tables and references (for the word diff)."""
+    texts = {}
+    for label, keys in _TEXT_FIELDS:
+        texts[label] = "\n".join(_flatten(paper.get(k)) for k in keys)
+    texts["tables"] = "\n".join(_flatten(t) for t in _list(paper.get("tables")))
+    texts["references"] = "\n".join(_flatten(r) for r in _list(paper.get("references")))
+    return texts
+
+
+def _list(value) -> list:
+    if value is None:
+        return []
+    return list(value) if isinstance(value, (list, tuple)) else [value]
+
+
+def _table_cells(table) -> list:
+    if not isinstance(table, dict):
+        return [[_flatten(table)]]
+    rows = [list(table.get("headers") or [])] + [list(r or []) for r in table.get("rows") or []]
+    return [[_flatten(c) for c in row] for row in rows]
+
+
+def _field_changes(old: dict, new: dict) -> dict:
+    """Which non-body fields, table cells and references differ."""
+    old_texts, new_texts = _field_texts(old), _field_texts(new)
+    fields_changed = [
+        label
+        for label, _keys in _TEXT_FIELDS
+        if old_texts[label].split() != new_texts[label].split()
+    ]
+
+    old_tables, new_tables = _list(old.get("tables")), _list(new.get("tables"))
+    tables_changed = []
+    for i in range(max(len(old_tables), len(new_tables))):
+        a = old_tables[i] if i < len(old_tables) else None
+        b = new_tables[i] if i < len(new_tables) else None
+        if a is None or b is None:
+            tables_changed.append({"table": i + 1, "change": "added" if a is None else "removed"})
+            continue
+        caption_changed = _flatten(a.get("caption") if isinstance(a, dict) else "") != _flatten(
+            b.get("caption") if isinstance(b, dict) else ""
+        )
+        cells_a, cells_b = _table_cells(a), _table_cells(b)
+        n_cells = 0
+        for r in range(max(len(cells_a), len(cells_b))):
+            ra = cells_a[r] if r < len(cells_a) else []
+            rb = cells_b[r] if r < len(cells_b) else []
+            for c in range(max(len(ra), len(rb))):
+                va = ra[c] if c < len(ra) else None
+                vb = rb[c] if c < len(rb) else None
+                if va != vb:
+                    n_cells += 1
+        if n_cells or caption_changed:
+            tables_changed.append(
+                {
+                    "table": i + 1,
+                    "change": "modified",
+                    "cells_changed": n_cells,
+                    "caption_changed": caption_changed,
+                }
+            )
+    if tables_changed:
+        fields_changed.append("tables")
+
+    old_refs = [_flatten(r).strip() for r in _list(old.get("references"))]
+    new_refs = [_flatten(r).strip() for r in _list(new.get("references"))]
+    old_keys = {_ref_key(r): r for r in old_refs}
+    new_keys = {_ref_key(r): r for r in new_refs}
+    refs_added = [r for k, r in new_keys.items() if k not in old_keys]
+    refs_removed = [r for k, r in old_keys.items() if k not in new_keys]
+    if refs_added or refs_removed or old_refs != new_refs:
+        fields_changed.append("references")
+
+    return {
+        "fields_changed": fields_changed,
+        "tables_changed": tables_changed,
+        "references_added": refs_added,
+        "references_removed": refs_removed,
+    }
+
+
+def _ref_key(reference: str) -> str:
+    """Reference identity ignoring its list number ("[3] Kim ..." == "[4] Kim ...")."""
+    text = re.sub(r"^\s*(?:\[\d+\]|\d+\.)\s*", "", reference)
+    return re.sub(r"\W+", " ", text).strip().lower()
 
 
 def _section_texts(paper_content: dict) -> dict:

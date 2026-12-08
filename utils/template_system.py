@@ -304,7 +304,9 @@ TEMPLATES = {
         "figures_plan": [
             "Publication trend chart (papers per year)",
             "Classification taxonomy diagram",
+            "Distribution of reviewed studies by application and structure type",
             "Performance comparison chart",
+            "Summary of datasets and validation strategies in reviewed studies",
             "Research gap visualization",
         ],
         "tables_plan": [
@@ -352,9 +354,12 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
     --strict`` / ``finalize``) until it is replaced by real content.
 
     If ``journal_key`` is given it is validated (and normalised, e.g.
-    ``"JWEIA"`` -> ``"jweia"``) through :mod:`utils.guidelines`, and the
-    journal's abstract word limit, keyword count and highlights requirement are
-    used in the placeholders.
+    ``"JWEIA"`` -> ``"jweia"``) through :mod:`utils.guidelines`; the journal's
+    abstract word limit and keyword count are used in the placeholders, and the
+    skeleton follows ``manuscript_structure.sections`` and the journal's
+    required elements: highlights, Practical Applications (ASCE), Research
+    Significance section (ACI), novelty statement (EESD), CRediT / Author
+    Contributions, Funding and the declarations (see ``_apply_journal_structure``).
 
     Raises
     ------
@@ -409,18 +414,131 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
         "_template": canonical_key,
         "_journal": journal_key,
     }
-    if structure.get("highlights_required") or structure.get("highlights_recommended"):
-        skeleton["highlights"] = ["[FILL HIGHLIGHT — 3-5 bullet points, max 85 characters each]"]
     # Declarations every PaperFactory manuscript needs (it is AI-assisted) and the
     # ones the journal makes mandatory.  The "[FILL]" markers fail the critical
     # ``placeholders`` gate of check_paper until they are replaced.
     skeleton["ai_declaration"] = "[FILL generative-AI declaration]"
+    skeleton["conflict_of_interest"] = "[FILL competing-interest declaration]"
     if journal_key:
-        from utils.quality_checker import journal_requirements
-
-        req = journal_requirements(load_guideline(journal_key))
-        if req["competing_interests"]:
-            skeleton["conflict_of_interest"] = "[FILL competing-interest declaration]"
-        if req["novelty_statement"]["required"]:
-            skeleton["novelty_statement"] = "[FILL novelty statement — bulleted, < 100 words]"
+        _apply_journal_structure(skeleton, load_guideline(journal_key), canonical_key)
+    elif structure.get("highlights_required") or structure.get("highlights_recommended"):
+        skeleton["highlights"] = ["[FILL HIGHLIGHT — 3-5 bullet points, max 85 characters each]"]
     return skeleton
+
+
+def _guideline_names(structure: dict) -> list:
+    return [str(n).strip().lower() for n in structure.get("sections") or []]
+
+
+def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str) -> None:
+    """Add the journal's required elements and sections (``manuscript_structure``).
+
+    * front/back matter the journal lists or requires: highlights (with the
+      journal's count and character limit), Practical Applications (ASCE),
+      novelty statement (EESD), CRediT statement or MDPI Author Contributions,
+      Funding, author agreement / data-driven policy reminders (EESD);
+    * body sections of ``manuscript_structure.sections`` that the template does
+      not cover (e.g. ACI "RESEARCH SIGNIFICANCE" right after the Introduction,
+      separate Results/Discussion), found with the same matcher as
+      ``check_paper()``'s ``journal_sections`` check.
+    """
+    from utils.quality_checker import (
+        analyze_sections,
+        classify_heading,
+        highlight_rules,
+        journal_requirements,
+    )
+
+    structure = guideline.get("manuscript_structure", {}) or {}
+    names = _guideline_names(structure)
+    req = journal_requirements(guideline)
+
+    if req["highlights"] or "highlights" in names:
+        rules = highlight_rules(guideline)
+        lo, hi = rules.get("min") or 3, rules.get("max") or 5
+        max_chars = rules.get("max_chars") or 85
+        skeleton["highlights"] = [
+            f"[FILL HIGHLIGHT {i + 1} — {lo}-{hi} bullet points, max {max_chars} characters each]"
+            for i in range(lo)
+        ]
+    if structure.get("practical_applications") or "practical applications" in names:
+        skeleton["practical_applications"] = (
+            "[FILL PRACTICAL APPLICATIONS — 150-200 words, plain language for practitioners]"
+        )
+    if req["novelty_statement"]["required"]:
+        skeleton["novelty_statement"] = "[FILL novelty statement — bulleted, < 100 words]"
+    if "author contributions" in names:
+        skeleton["author_contributions"] = "[FILL author contributions (CRediT roles)]"
+    elif structure.get("credit_author_statement") or "credit author statement" in names:
+        skeleton["credit_statement"] = "[FILL CRediT author statement]"
+    if "funding" in names:
+        skeleton["funding"] = "[FILL funding statement]"
+    if req["author_agreement"]:
+        skeleton["author_agreement"] = "[FILL author agreement — confirm all authors agreed]"
+    if req["data_driven_policy"]:
+        skeleton["data_driven_policy_statement"] = (
+            "[FILL compliance with the journal's data-driven methods policy]"
+        )
+
+    sections = skeleton["sections"]
+    for name in analyze_sections(skeleton, guideline)["missing"]:
+        cats = classify_heading(name)
+        heading = name.upper()
+        if "research_significance" in cats:
+            limit = req["research_significance"].get("max_words") or 100
+            new = {
+                "heading": heading,
+                "content": _outline_text(
+                    [f"Significance of the work to the research community (max {limit} words)"]
+                ),
+            }
+            position = 1 + next(
+                (
+                    i
+                    for i, s in enumerate(sections)
+                    if "introduction" in classify_heading(s["heading"])
+                ),
+                -1,
+            )
+            sections.insert(position, new)
+            continue
+        if "results" in cats:
+            discussion = next(
+                (s for s in sections if classify_heading(s["heading"]) == ["discussion"]), None
+            )
+            combined = next(
+                (
+                    s
+                    for s in sections
+                    if {"results", "discussion"} <= set(classify_heading(s["heading"]))
+                ),
+                None,
+            )
+            if discussion is not None and "discussion" in cats:
+                discussion["heading"] = heading  # e.g. "RESULTS AND DISCUSSION"
+                continue
+            if combined is not None and "discussion" not in cats:
+                # The journal wants separate Results and Discussion sections.
+                combined["heading"] = heading
+                index = sections.index(combined)
+                sections.insert(
+                    index + 1,
+                    {
+                        "heading": "DISCUSSION",
+                        "content": _outline_text(
+                            ["Interpretation", "Comparison with prior studies", "Limitations"]
+                        ),
+                    },
+                )
+                continue
+            if discussion is not None and template_key == "review":
+                discussion["heading"] = "RESULTS AND DISCUSSION"
+                continue
+        conclusions = next(
+            (i for i, s in enumerate(sections) if "conclusions" in classify_heading(s["heading"])),
+            len(sections),
+        )
+        sections.insert(
+            conclusions,
+            {"heading": heading, "content": _outline_text([f"Content of the {name} section"])},
+        )

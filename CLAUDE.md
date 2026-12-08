@@ -212,7 +212,7 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 
 - 실패하면 보고서의 "Blocking issues"를 고치고 다시 실행한다. 개별 명령(`check`, `checklist`, `review`, `check-citations`, `verify-refs`, `cover-letter`, `export`)은 원인 조사용이다.
 - 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
-- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 핵심 결과 Figure와 짧은 텍스트 패널을 matplotlib(`figure_utils`)로 조합해 만든다. 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
+- 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 `utils.graphical_abstract.make_graphical_abstract(figure_paths, text_lines, journal_key, out_path)`로 핵심 결과 Figure(최대 3개)와 짧은 텍스트 패널을 matplotlib로 조합한다 (가로형, 저널 최소 픽셀 크기를 맞추고 `check_paper`와 같은 규칙으로 검사한다; AI 생성 이미지가 아니므로 `ai_generated_figures`에 넣지 않는다). 현재 15개 저널 중 필수인 곳은 없다 (JWEIA·Thin-Walled Structures 등은 권장).
 - 커버레터(`generate_cover_letter()`)는 초록에서 결과 문장만 골라 쓰고(한계 문장 제외), 체크리스트가 확인한 경우에만 "가이드라인 준수", highlights, graphical abstract, AI 사용 선언을 언급한다. 제출 전에 `novelty=`(기여 요약)와 `corresponding_author=`를 채워 다시 생성하는 것이 좋다.
 
 **품질 게이트의 심각도 모델** (`check_paper`, `submission_checklist`, `review_paper` 공통)
@@ -393,11 +393,12 @@ LaTeX 출력은 독립적으로 컴파일된다: 그림을 `<stem>_figures/`에 
 ### Figure Utils (`utils/figure_utils.py`)
 
 ```python
-from utils.figure_utils import setup_style, save_figure, get_colors, get_figsize
+from utils.figure_utils import setup_style, save_figure, get_colors, get_figsize, get_styles
 
 setup_style()                  # Call once at the top of the research script
-colors = get_colors()          # 8 colors, B&W print safe
-colors = get_colors("muted")   # Alternative palette
+colors = get_colors()          # 8 colors, B&W print safe (회색조 밝기 차: 앞 4색 50/255 이상, 8색 모두 20/255 이상)
+colors = get_colors("muted")   # Alternative palette (B&W 안전하지 않음)
+styles = get_styles(4)         # [{"color", "linestyle", "marker"}, ...] → ax.plot(x, y, **styles[i])
 w, h = get_figsize("single")   # 3.5 x 2.8 inches (single column)
 w, h = get_figsize("double")   # 7.0 x 4.5 inches (double column)
 w, h = get_figsize("single", journal_key="jweia")  # 90 mm wide (guideline figure_widths)
@@ -460,6 +461,8 @@ path = create_table_figure(
 csv_path = save_table_csv(headers, rows, name="results")
 ```
 
+`create_table_figure()`는 저널 표 규칙(booktabs)을 따른다: 가로선만(위·헤더 아래·맨 아래), 세로선·음영 없음, serif 글꼴, 캡션은 표 위(15개 가이드라인 모두 `caption_position_table: above`; `caption_position="below"`로 바꿀 수 있다). 열 너비는 실제 텍스트 폭으로 정하고 긴 셀은 줄바꿈해 `max_width`(기본 7 in) 안에 맞춘다 — 10행 이상·긴 텍스트 표도 셀 밖으로 넘치지 않는다. `format_mean_std()`는 0이 아닌 표준편차를 0.0000으로 쓰지 않고, `format_number(v, sig_figs=2)`, `format_p_value(p)`(→ `"p < 0.0001"`)를 쓴다. 원고의 표는 편집 가능한 `paper_content["tables"]`로 두고, 이미지는 슬라이드·보충자료용으로만 쓴다.
+
 ### AI Reviewer (`utils/ai_reviewer.py`)
 
 Step 5 완료 후 투고 전에 실행하여 사전 리뷰를 수행한다.
@@ -472,6 +475,8 @@ print(result["decision"])   # "Accept with minor revisions" / "Major revision re
 print(result["summary"])    # 전체 리뷰 코멘트 (major/minor 분류)
 print(result["study_type"]) # ml / experimental / numerical / review / general (자동 감지)
 ```
+
+한국어 원고도 같은 기준으로 본다: 연구 공백·교차 검증·표/그림 참조·선행 연구 비교·한계/향후 연구·신규성 단서를 영어와 한국어(공백, 그러나, 교차 검증, 시험 데이터, 표 1, 그림 4, 기준 모델, 선행 연구, 한계, 향후, 시드, 제안 ...)로 찾고, 길이 기준은 어절 수에 맞춰 줄인다.
 
 리뷰 체크 항목: `check_paper()`의 critical 실패는 major, warning은 minor 코멘트가 된다 (그래서 게이트를 통과하지 못한 원고는 Accept/Minor가 될 수 없다). 그 위에 구조적 완성도, Introduction 품질(gap 분석), Methodology 상세도와 연구 유형별 검증 전략(ML: cross-validation/test set, 수치해석: 실험·벤치마크 검증, 리뷰 논문: Methods/Results 불요), Results+Discussion 비교 분석, Novelty 명시를 본다. 같은 범주의 모든 섹션·소절을 함께 읽는다.
 
@@ -611,7 +616,9 @@ skeleton = generate_skeleton("ml_comparison", topic="Wind pressure ML", journal_
 # → paper_content dict with pre-filled section headings and outlines
 ```
 
-지원 템플릿: `ml_comparison`, `experimental`, `numerical`, `review`.
+지원 템플릿: `ml_comparison`, `experimental`, `numerical`, `review` (모두 Figure 6개 이상 계획).
+
+`journal_key`를 주면 뼈대가 저널의 `manuscript_structure.sections`와 필수 항목을 따른다: 빠진 본문 섹션을 추가하고(ACI는 Introduction 바로 뒤 `RESEARCH SIGNIFICANCE`, Results/Discussion 구성), highlights(저널의 개수·글자 수), ASCE `practical_applications`, EESD `novelty_statement`·`author_agreement`·`data_driven_policy_statement`, CRediT(`credit_statement`, MDPI는 `author_contributions`), `funding`, `conflict_of_interest`, `ai_declaration` placeholder를 넣는다. 모두 `[FILL ...]`이므로 채우기 전에는 `placeholders` 게이트에서 실패한다.
 
 ### Paper Analytics (`utils/paper_analytics.py`)
 
@@ -639,14 +646,17 @@ Step 5에서 초록을 자동 생성하거나 기존 초록을 개선할 때 사
 ```python
 from utils.abstract_generator import generate_abstract, improve_abstract
 
-# 본문에서 초록 자동 생성
+# 본문에서 초록 자동 생성 (journal_key → 가이드라인의 abstract_word_limit; max_words가 우선; 둘 다 없으면 250)
+abstract = generate_abstract(paper_content, journal_key="aci_sj")
 abstract = generate_abstract(paper_content, max_words=250)
 
-# 기존 초록 품질 분석 + 개선 제안 (max_words는 저널의 abstract_word_limit에 맞춘다)
-feedback = improve_abstract(existing_abstract, paper_content, max_words=150)
+# 기존 초록 품질 분석 + 개선 제안
+feedback = improve_abstract(existing_abstract, paper_content, journal_key="aci_sj")
 print(feedback["score"])        # 0-100
-print(feedback["suggestions"])  # 개선 제안 목록
+print(feedback["suggestions"])  # 개선 제안 목록 (인용·Figure 참조가 있으면 지적)
 ```
+
+생성 규칙: 목적 25% / 방법 25% / 결과 35% / 결론 15%의 단어 예산을 두고 **정량적 결과 문장을 먼저** 고른다 (긴 목적·방법 문장이 결과를 밀어내지 않는다). 본문 인용(`[7]`, `(Kim et al., 2020)`)과 "As shown in Fig. 4," 같은 Figure/Table 참조는 지우고, 그래도 인용·참조에 기대는 문장("Table 3 summarizes ...")이나 앞 문단에 기대는 문장("these gaps")은 쓰지 않는다. 섹션은 `check_paper()`와 같은 제목 분류기로 찾으므로 한국어 제목(서론, 연구 방법, 결과 및 고찰, 결론)과 한국어 단서어도 처리하며, 단어 수는 공백 단위(한국어는 어절)로 센다. 쓸 수 있는 섹션이 없으면 `AbstractWarning`과 함께 `""`를 반환하고, CLI(`paperfactory abstract -g`)는 오류(exit 1)로 끝난다.
 
 CLI: `paperfactory abstract -p paper.json -j <journal>`은 저널의 초록 단어 수 제한을 자동 적용한다 (`-m`이 우선; `-j`가 없으면 250). `-g -o paper.json`은 생성한 초록을 paper JSON에 써 넣는다.
 
@@ -791,10 +801,14 @@ paperfactory journals --json                            # 지원 저널 메타�
 ```python
 from utils.revision_tracker import create_revision, address_comment, generate_response_letter, track_changes
 
-rev = create_revision(paper_content, comments)            # comments: [{"reviewer", "comment", "section", "type": "major"|"minor"}]
-address_comment(rev, 1, "We added five references ...", "Section 1, paragraph 2 revised")
-letter = generate_response_letter(rev)                    # 미응답 코멘트는 [PENDING]으로 표시
-diff = track_changes(original_paper, revised_paper)       # added_words, removed_words, sections_changed, similarity
+rev = create_revision(paper_content, comments, output_dir="outputs/papers/<run>")  # revision_r1.json, revision_r2.json ... (덮어쓰지 않음) + revision_record.json(최신)
+address_comment(rev, 1, "We added five references ...", "Section 1, paragraph 2 revised")  # output_dir로 만든 기록은 즉시 저장 (save_to=로 경로 지정)
+save_revision(rev, "revision_record.json"); rev = load_revision("revision_record.json")   # 원자적 저장 / 검증하며 읽기
+letter = generate_response_letter(rev)                    # 미응답이 있으면 DRAFT 문구 + [PENDING], "모두 반영" 문장을 쓰지 않음
+letter = generate_response_letter(rev, strict=True)       # 미응답이 있으면 ValueError
+diff = track_changes(original_paper, revised_paper)       # added_words, removed_words, sections_changed, similarity,
+                                                          # fields_changed(title/abstract/keywords/highlights/tables/references/figures/선언문 ...),
+                                                          # tables_changed(셀 단위), references_added / references_removed
 ```
 
 ```bash
