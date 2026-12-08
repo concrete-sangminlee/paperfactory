@@ -43,12 +43,32 @@ from utils.revision_tracker import (
     generate_response_letter,
     track_changes,
 )
+from utils.stats_utils import (
+    bootstrap_ci,
+    compare_groups,
+    corrected_resampled_ttest,
+    format_apa,
+    friedman_test,
+    mcnemar_test,
+    p_adjust,
+    paired_5x2cv_ttest,
+    wilcoxon_test,
+)
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 from utils.table_utils import create_table_figure, format_mean_std, format_number, save_table_csv
 from utils.template_system import generate_skeleton, get_template, list_templates
 from utils.word_generator import generate_word
 
 __all__ = [
+    "wilcoxon_test",
+    "paired_5x2cv_ttest",
+    "p_adjust",
+    "mcnemar_test",
+    "friedman_test",
+    "format_apa",
+    "corrected_resampled_ttest",
+    "compare_groups",
+    "bootstrap_ci",
     "GuidelineError",
     "PaperFileError",
     "Reference",
