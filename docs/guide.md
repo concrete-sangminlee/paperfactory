@@ -36,7 +36,7 @@ Each step runs inside Claude Code using native tools:
 | **1** | Searches Google Scholar, ScienceDirect for real papers. Collects 15+ references with DOIs. Identifies research gaps. | `WebSearch` `WebFetch` |
 | **2** | Designs hypothesis, methodology, experiment plan. Plans 6+ figures and 3+ tables. Checks journal scope fit. | `Read` (guidelines JSON) |
 | **3** | Writes Python code, executes it, auto-debugs errors (up to 5 retries). Generates publication-quality figures. | `Bash` `Write` |
-| **4** | Statistical interpretation, comparison with prior work, honest limitations. Drafts Results & Discussion. | `Read` (outputs) |
+| **4** | Statistical interpretation (p-values with effect sizes and CIs, multiple-comparison correction, CV-aware model comparison), comparison with prior work, honest limitations. Drafts Results & Discussion. | `Read` (outputs) `utils/stats_utils.py` |
 | **5** | Assembles full manuscript per journal guidelines. Validates references. Exports Word (default) or LaTeX. | `utils/` |
 
 > **Human-in-the-loop**: After each step, you review the output and can request changes before proceeding.
@@ -442,13 +442,55 @@ Checks: structural completeness, introduction quality (gap analysis), methodolog
 ```python
 from utils.research_advisor import recommend_statistical_tests, recommend_figure_type
 
-# Statistical test recommendations
+# Statistical test recommendations (item 0: per-group normality; last item: matching effect size)
 recs = recommend_statistical_tests(data, groups=labels)
-# → [{"test": "One-way ANOVA", "rationale": "Normal data, 3+ groups", ...}]
+# → [..., {"test": "One-way ANOVA", "stats_utils": "stats_utils.compare_groups(*groups, test='anova', ...)",
+#          "effect_size": {"name": "Eta-squared", ...}}, {"test": "Eta-squared", ...}]
+
+# Cross-validation fold scores (model label per score): corrected tests only
+recs = recommend_statistical_tests(fold_scores, groups=model_names, cv_folds=10, n_repeats=10)
+# → "Corrected resampled t-test" (pairwise + Holm for 3+ models); design="5x2cv" also supported
+recs = recommend_statistical_tests(x, y=y)   # correlation is recommended only when y is given
 
 # Figure type recommendations
 figs = recommend_figure_type(data, data_type="continuous", comparison="groups")
 # → [{"type": "Box plot", "best_for": "Comparing distributions", "code": "ax.boxplot(...)"}]
+figs = recommend_figure_type(data, comparison="prediction")  # parity, residuals, Q-Q
+```
+
+Snippets use only scipy and `utils.stats_utils` (no statsmodels or scikit-posthocs). Rows with a missing group label are dropped and counted in `note`. Groups too small to test for normality (n < 8) are not called normal; the non-parametric alternative is given in `alternative`. Unknown `data_type`/`comparison` values raise `ValueError` (spellings such as `"time series"` and `"group"` are accepted).
+
+</details>
+
+<details>
+<summary><b>stats_utils.py</b> — Step 4 statistics: CV-aware tests, bootstrap CIs, effect sizes, p-value adjustment</summary>
+
+Every function uses numpy/scipy only and returns a JSON-serialisable dict (`test`, `method`, `statistic`, `statistic_name`, `df`, `p_value`, `estimate`, `ci`, `confidence`, `effect_size`, `n`, `notes`) that can be stored in `analysis.json` as is.
+
+> **Do not put cross-validation fold scores into a plain paired t-test, repeated-measures ANOVA or Wilcoxon test.** The folds share training data, so the scores are not independent: with 10x10-fold CV a plain paired t-test calls about 60% of truly equal model pairs "significant" (5% expected; see `tests/test_stats_utils.py`). Use the corrected resampled t-test (Nadeau & Bengio, 2003, [doi:10.1023/A:1024068626366](https://doi.org/10.1023/A:1024068626366)) or the 5x2cv test (Dietterich, 1998, [doi:10.1162/089976698300017197](https://doi.org/10.1162/089976698300017197)), pairwise with Holm correction for 3+ models.
+
+```python
+from utils import stats_utils as su
+
+# Two models on the same (repeated) k-fold splits
+res = su.corrected_resampled_ttest(rmse_a, rmse_b, n_folds=10, n_repeats=10)
+res = su.paired_5x2cv_ttest(scores_a, scores_b)          # shape (5, 2); method="f" for the combined F test
+res = su.mcnemar_test(y_true, pred_a, pred_b)            # one classification test set
+su.format_apa(res)   # → "t(99) = 1.12, p = .265, 95% CI [-0.01, 0.03]"
+
+# Models compared over independent units (data sets, wind directions, specimens)
+res = su.wilcoxon_test(err_a, err_b)                     # rank-biserial r
+res = su.friedman_test(errors, ["RF", "XGB", "MLP"])     # (n_units, k); Kendall's W, Holm-adjusted Wilcoxon post-hoc
+
+# Run the test the advisor recommends, with the matching effect size and post-hoc tests
+res = su.compare_groups(g1, g2, g3, test="welch_anova", labels=["C30", "C40", "C50"])
+
+# Confidence intervals, effect sizes, multiple comparisons
+ci = su.bootstrap_ci((y_true, y_pred), lambda t, p: np.sqrt(np.mean((t - p) ** 2)))  # BCa, seed=42
+ci = su.bootstrap_ci(x, np.median, method="percentile", groups=building_id)       # cluster bootstrap
+su.hedges_g(a, b); su.cohens_d(a, b, paired=True); su.cliffs_delta(a, b)
+su.eta_squared(*groups); su.epsilon_squared(*groups, rank=True); su.kendalls_w(matrix)
+su.p_adjust(p_values, "holm")                            # or "bh", "bonferroni"
 ```
 
 </details>
@@ -864,6 +906,7 @@ paperfactory/
 │   ├── submission_utils.py # Submission checklist, cover letter, journal reformatting
 │   ├── ai_reviewer.py      # Pre-submission peer review simulation
 │   ├── research_advisor.py # Statistical test + figure type recommender
+│   ├── stats_utils.py      # CV-aware model comparison, bootstrap CIs, effect sizes, p-adjust
 │   ├── revision_tracker.py # Reviewer comment tracking + response letter
 │   ├── data_sources.py     # Public research database connectors
 │   ├── citation_converter.py # Numbered/author-date/APA style conversion

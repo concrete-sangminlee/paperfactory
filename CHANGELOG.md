@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add `utils/stats_utils.py` for Step 4 statistics (numpy/scipy only, JSON-serialisable results): the corrected resampled t-test for k-fold and repeated k-fold scores (Nadeau and Bengio, 2003), the 5x2cv paired t and combined F tests (Dietterich, 1998), McNemar, Wilcoxon and Friedman with Holm-adjusted post-hoc tests, Welch and repeated-measures ANOVA, percentile/BCa/cluster bootstrap CIs with a fixed seed, matching effect sizes, Holm/Benjamini-Hochberg adjustment, `compare_groups()` and `format_apa()`. A seeded simulation test shows the type-I error: 60.5% for a plain paired t-test on 10x10-fold scores, 5.0% for the corrected test.
+- `recommend_statistical_tests()` takes `design=`, `cv_folds=`, `n_repeats=` and `y=`. Cross-validation fold scores now get the corrected test (pairwise with Holm for 3+ models) instead of a paired t-test or RM-ANOVA, and other paired recommendations warn about fold scores. Snippets reference only scipy and `stats_utils` (no statsmodels or scikit-posthocs), and the effect size matches the chosen test.
+- Normality is reported per group instead of on the pooled data. Groups with n < 8 are labelled not testable. Correlation is recommended only when `y` is given. Missing group labels (None/NaN, including categorical columns) are dropped with a note instead of raising `TypeError`, and 2-D data with groups gets per-variable tests with Holm correction.
+- `recommend_figure_type()` raises `ValueError` for an unknown `data_type` or `comparison` and accepts spellings such as `"time series"`. It adds `comparison="prediction"` (parity, residual and Q-Q plots), and its error-bar snippet now draws a 95% CI instead of the SD.
+
 ## [1.7.0] - 2026-12-07
 
 - Follow rewritten claims across revisions using an optional persistent `claim_id`. Assign missing IDs with `paperfactory assign-claim-ids` or **Quality Check → Track rewritten claims**, then save the tracked manuscript and its baseline evidence ZIP before editing.
