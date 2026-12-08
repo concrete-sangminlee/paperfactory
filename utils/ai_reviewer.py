@@ -77,31 +77,86 @@ _METRIC_TERMS = (
     "f1",
     "auc",
     "error",
+    # Korean
+    "결정계수",
+    "정확도",
+    "정밀도",
+    "재현율",
+    "오차",
 )
+
+# Content cue words.  English and Korean (KCI-style manuscripts) are both listed
+# so that a Korean paper is not given false "missing gap/validation/..." comments.
+_HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
+_OBJECTIVE_TERMS = (
+    "this study", "this paper", "this work", "the present", "this review",
+    "본 연구", "본 논문", "이 연구", "본고", "본 고", "연구 목적", "목적으로",
+)  # fmt: skip
+_GAP_TERMS = (
+    "gap", "limitation", "however", "despite", "lacking", "lack of",
+    "공백", "한계", "그러나", "하지만", "부족", "미흡", "연구되지 않", "다루지 않",
+)  # fmt: skip
+_RANDOM_TERMS = ("random", "랜덤", "무작위", "난수")
+_SEED_TERMS = ("seed", "시드")
+_FIG_TABLE_RE = re.compile(r"\btables?\b|\bfig\.|\bfigures?\b|(?:표|그림)\s*\d", re.IGNORECASE)
+_COMPARISON_TERMS = (
+    "compar", "outperform", "superior", "baseline", "prior", "consistent with",
+    "비교", "기준 모델", "기준모델", "선행 연구", "선행연구", "기존 연구", "기존연구",
+    "우수", "일치",
+)  # fmt: skip
+_FUTURE_TERMS = ("limitation", "future", "further", "한계", "향후", "추후")
+_ABSTRACT_RESULT_TERMS = (
+    "result", "found", "achieved", "show", "demonstrate", "reveal", "indicate",
+    "결과", "나타났", "나타내", "확인", "달성", "보였", "밝혔",
+)  # fmt: skip
+_NOVELTY_TERMS = (
+    "novel", "first time", "for the first", "contribution", "unique", "new approach",
+    "proposed",
+    "새로운", "최초", "처음으로", "독창", "기여", "제안", "신규",
+)  # fmt: skip
+
+
+def _has_any(text: str, terms) -> bool:
+    low = text.lower()
+    return any(t in low for t in terms)
+
+
+def _length_factor(text: str) -> float:
+    """Word-count thresholds for Korean text (eojeol are ~1.5 English words): 0.65."""
+    letters = re.findall(r"[^\W\d_]", text)
+    hangul = len(_HANGUL_RE.findall(text))
+    return 0.65 if letters and hangul / len(letters) > 0.5 else 1.0
+
 
 _ML_RE = re.compile(
     r"machine learning|deep learning|neural network|random forest|gradient boost|xgboost|"
     r"lightgbm|support vector|\bsvm\b|\bcnn\b|\blstm\b|\bann\b|training (?:set|data)|"
-    r"hyperparameter|cross-validation|classifier|regression model",
+    r"hyperparameter|cross-validation|classifier|regression model|"
+    r"기계\s*학습|머신\s*러닝|딥\s*러닝|심층\s*학습|신경망|랜덤\s*포레스트|그래디언트\s*부스팅|"
+    r"교차\s*검증|분류기|회귀\s*모델|학습\s*데이터|하이퍼\s*파라미터",
     re.IGNORECASE,
 )
 _NUMERICAL_RE = re.compile(
     r"finite[- ]element|\bfe model|\bfem\b|numerical model|numerical simulation|opensees|abaqus|"
-    r"ansys|ls-dyna|\bcfd\b|mesh",
+    r"ansys|ls-dyna|\bcfd\b|mesh|유한\s*요소|수치\s*해석|수치\s*모델|요소망|메쉬",
     re.IGNORECASE,
 )
 _EXPERIMENTAL_RE = re.compile(
     r"specimens?|test(?:ing)? program|tested|loading protocol|laboratory|test setup|"
-    r"strain gauges?|\blvdts?\b|actuator|wind tunnel|shake table",
+    r"strain gauges?|\blvdts?\b|actuator|wind tunnel|shake table|"
+    r"실험체|시험체|재하|실험\s*프로그램|풍동|진동대|변형률\s*게이지|가력",
     re.IGNORECASE,
 )
 _ML_VALIDATION_RE = re.compile(
     r"cross-validation|cross validation|validation set|test set|hold-?out|train(?:ing)?[- /]test|"
-    r"out-of-fold|k-fold|leave-one",
+    r"out-of-fold|k-fold|leave-one|"
+    r"교차\s*검증|검증\s*(?:데이터|집합|세트)|시험\s*(?:데이터|집합|세트)|"
+    r"테스트\s*(?:데이터|집합|세트)|학습\s*/\s*시험|홀드\s*아웃",
     re.IGNORECASE,
 )
 _MODEL_VALIDATION_RE = re.compile(
-    r"validat|verif|calibrat|benchmark|compared (?:with|to|against) (?:the )?(?:test|experiment)",
+    r"validat|verif|calibrat|benchmark|compared (?:with|to|against) (?:the )?(?:test|experiment)|"
+    r"검증|보정|벤치마크|실험\s*결과와\s*비교",
     re.IGNORECASE,
 )
 
@@ -225,7 +280,7 @@ def review_paper(
     intro_text = _category_full_text(paper_content, ["introduction", "literature_review"])
     if _category_sections(paper_content, ["introduction"]):
         intro_words = len(intro_text.split())
-        if intro_words < 500:
+        if intro_words < 500 * _length_factor(intro_text):
             comments.append(
                 _comment(
                     "major",
@@ -235,10 +290,7 @@ def review_paper(
                     "prior work, identify research gaps, and state objectives.",
                 )
             )
-        if not any(
-            phrase in intro_text.lower()
-            for phrase in ["this study", "this paper", "this work", "the present", "this review"]
-        ):
+        if not _has_any(intro_text, _OBJECTIVE_TERMS):
             comments.append(
                 _comment(
                     "minor",
@@ -247,10 +299,7 @@ def review_paper(
                     "study.",
                 )
             )
-        if not is_review and not any(
-            phrase in intro_text.lower()
-            for phrase in ["gap", "limitation", "however", "despite", "lacking", "lack of"]
-        ):
+        if not is_review and not _has_any(intro_text, _GAP_TERMS):
             comments.append(
                 _comment(
                     "major",
@@ -262,8 +311,7 @@ def review_paper(
     # 3. Methodology (every methods section / subsection read together)
     method_text = _category_full_text(paper_content, ["methodology", "theory"])
     if _category_sections(paper_content, ["methodology"]) and not is_review:
-        low = method_text.lower()
-        if "random" in low and "seed" not in low:
+        if _has_any(method_text, _RANDOM_TERMS) and not _has_any(method_text, _SEED_TERMS):
             comments.append(
                 _comment(
                     "minor",
@@ -298,7 +346,7 @@ def review_paper(
                     "Describe how the method or model was validated.",
                 )
             )
-        if len(method_text.split()) < 300:
+        if len(method_text.split()) < 300 * _length_factor(method_text):
             comments.append(
                 _comment(
                     "major",
@@ -311,7 +359,7 @@ def review_paper(
     # 4. Results quality (Results and Discussion sections read together)
     results_text = _category_full_text(paper_content, ["results", "discussion"]).lower()
     if results_text and not is_review:
-        if not any(w in results_text for w in ["table", "fig.", "figure"]):
+        if not _FIG_TABLE_RE.search(results_text):
             comments.append(
                 _comment(
                     "major",
@@ -319,10 +367,7 @@ def review_paper(
                     "Results should reference specific tables and figures to support claims.",
                 )
             )
-        if "prior_comparisons" not in qc and not any(
-            w in results_text
-            for w in ["compar", "outperform", "superior", "baseline", "prior", "consistent with"]
-        ):
+        if "prior_comparisons" not in qc and not _has_any(results_text, _COMPARISON_TERMS):
             comments.append(
                 _comment(
                     "major", "Results", "Results should compare with existing methods or baselines."
@@ -345,9 +390,7 @@ def review_paper(
     # 5. Conclusions
     conc_text = _category_full_text(paper_content, ["conclusions"])
     if _category_sections(paper_content, ["conclusions"]):
-        if "limitations" not in qc and not any(
-            w in conc_text.lower() for w in ["limitation", "future", "further"]
-        ):
+        if "limitations" not in qc and not _has_any(conc_text, _FUTURE_TERMS):
             comments.append(
                 _comment(
                     "minor",
@@ -356,7 +399,7 @@ def review_paper(
                     "directions.",
                 )
             )
-        if len(conc_text.split()) < 150:
+        if len(conc_text.split()) < 150 * _length_factor(conc_text):
             comments.append(
                 _comment(
                     "minor",
@@ -369,28 +412,14 @@ def review_paper(
     if quality is None:
         comments.extend(_generic_gate_comments(paper_content, refs, abstract, figures))
 
-    if not any(
-        w in abstract.lower()
-        for w in ["result", "found", "achieved", "show", "demonstrate", "reveal", "indicate"]
-    ):
+    if not _has_any(abstract, _ABSTRACT_RESULT_TERMS):
         comments.append(
             _comment("minor", "Abstract", "Abstract should include specific quantitative results.")
         )
 
     # 9. Novelty
     all_text = " ".join(_get_full_text(s) for s in sections)
-    if not any(
-        phrase in all_text.lower()
-        for phrase in [
-            "novel",
-            "first time",
-            "for the first",
-            "contribution",
-            "unique",
-            "new approach",
-            "proposed",
-        ]
-    ):
+    if not _has_any(all_text, _NOVELTY_TERMS):
         comments.append(
             _comment(
                 "major",
@@ -498,7 +527,7 @@ def _generic_gate_comments(paper_content: dict, refs: list, abstract: str, figur
             )
         )
     abstract_words = len(abstract.split())
-    if abstract_words < 100:
+    if abstract_words < 100 * _length_factor(abstract):
         comments.append(
             _comment(
                 "minor",

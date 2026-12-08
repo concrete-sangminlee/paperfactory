@@ -28,6 +28,7 @@ import json
 import os
 import sys
 import traceback
+import warnings
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1183,12 +1184,19 @@ def _abstract_limit(args, journal: str | None) -> tuple[int, str]:
 
 def cmd_abstract(args) -> int:
     """Generate or improve abstract (word limit from -j/--journal unless -m is given)."""
-    from utils.abstract_generator import generate_abstract, improve_abstract
+    from utils.abstract_generator import AbstractWarning, generate_abstract, improve_abstract
 
     paper, journal, _, _ = _paper_context(args, journal_required=False)
     max_words, limit_source = _abstract_limit(args, journal)
     if args.generate:
-        abstract = generate_abstract(paper, max_words=max_words)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", AbstractWarning)
+            abstract = generate_abstract(paper, max_words=max_words, journal_key=journal)
+        if not abstract:
+            raise CLIError(
+                "Could not generate an abstract: no Introduction/Methods/Results/Conclusions "
+                "section with usable sentences (English or Korean headings) was found."
+            )
         if args.output:
             _write_json(args.output, {**paper, "abstract": abstract})
         if args.json:
@@ -1209,7 +1217,7 @@ def cmd_abstract(args) -> int:
     existing = paper.get("abstract", "")
     if not existing:
         raise CLIError("No abstract found. Use --generate to create one.")
-    result = improve_abstract(existing, paper, max_words=max_words)
+    result = improve_abstract(existing, paper, max_words=max_words, journal_key=journal)
     if args.json:
         _print_json(result | {"max_words": max_words})
         return EXIT_OK
@@ -1425,6 +1433,16 @@ def cmd_revision_diff(args) -> int:
     print(f"Similarity:    {result['similarity']:.1%}")
     if result["sections_changed"]:
         print("Sections changed: " + "; ".join(result["sections_changed"]))
+    if result.get("fields_changed"):
+        print("Other fields changed: " + "; ".join(result["fields_changed"]))
+    for t in result.get("tables_changed", []):
+        detail = f"{t.get('cells_changed', 0)} cell(s)" if t["change"] == "modified" else ""
+        print(f"  Table {t['table']}: {t['change']} {detail}".rstrip())
+    if result.get("references_added") or result.get("references_removed"):
+        print(
+            f"References: +{len(result.get('references_added', []))} "
+            f"-{len(result.get('references_removed', []))}"
+        )
     return EXIT_OK
 
 

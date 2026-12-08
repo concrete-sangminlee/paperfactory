@@ -119,7 +119,9 @@ class TestGenerateAbstractRegressions:
         # Trimming used rfind("."), which found the "." of "0.987" -> "... of 0."
         abstract = generate_abstract(_long_paper(), max_words=46)
         assert not abstract.endswith("0.")
-        assert abstract.endswith("database.")
+        # ana-05: the quantitative result now has priority over the method sentence.
+        assert abstract.endswith("held-out test set.")
+        assert "0.987" in abstract
         assert len(abstract.split()) <= 46
 
     def test_trim_never_ends_mid_sentence(self):
@@ -159,7 +161,9 @@ class TestGenerateAbstractRegressions:
             ]
         }
         abstract = generate_abstract(paper)
-        assert abstract.startswith("As shown in Fig. 3, the random forest")
+        # The sentence is not split at "Fig." and (ana-05) its figure lead-in is removed.
+        assert abstract.startswith("The random forest achieved an R2 of 0.95 on the test set.")
+        assert "Fig" not in abstract
 
     def test_purpose_does_not_match_claim(self):
         # "aim" used to match inside "claim" and picked the wrong sentence.
