@@ -1,0 +1,22 @@
+name: Journal guideline correction
+description: Suggest a correction or a new requirement from a publisher.
+body:
+  - type: input
+    id: journal
+    attributes:
+      label: Journal name or PaperFactory journal key
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Publisher guideline URL
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Identify the relevant section, the current check and the expected behavior.
+    validations:
+      required: true

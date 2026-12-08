@@ -1,0 +1,3 @@
+nile.csv text eol=lf
+results/table_1.csv text eol=lf
+results/annual_forecasts.csv text eol=lf

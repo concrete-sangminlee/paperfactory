@@ -88,5 +88,19 @@
     "manuscript_types": ["Research Paper", "Review Paper", "Short Communication", "Letter"],
     "review_type": "Single-anonymized (single-blind)",
     "submission_system": "Editorial Manager (https://www.editorialmanager.com/INDAER)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/journal-of-wind-engineering-and-industrial-aerodynamics/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-wind-engineering-and-industrial-aerodynamics.csl",
+    "checked_on": "2026-12-02",
+    "excerpt_checks": [
+      "highlights",
+      "graphical_abstract"
+    ],
+    "open_questions": {
+      "data_availability": "Whether the statement is required or expected at submission.",
+      "credit_statement": "Whether CRediT is mandatory for this journal."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L60"
   }
 }

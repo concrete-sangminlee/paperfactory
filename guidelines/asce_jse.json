@@ -87,5 +87,14 @@
     "data_availability": "Mandatory section titled 'Data Availability Statement' before the Acknowledgments (or before the References when there are no Acknowledgments), using ASCE's standard statements",
     "manuscript_types": ["Technical Paper", "Case Study", "State-of-the-Art Review", "Technical Note", "Discussion"],
     "file_format": "Microsoft Word or LaTeX"
+  },
+  "rule_sources": {
+    "guide_url": "https://ascelibrary.org/author-center/preparing-manuscript",
+    "checked_on": "2026-12-02",
+    "open_questions": {
+      "ai_declaration": "The inspected template does not specify this policy.",
+      "competing_interests": "The inspected template does not specify this policy."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L334"
   }
 }

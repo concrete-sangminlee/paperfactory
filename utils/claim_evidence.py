@@ -1,0 +1,326 @@
+"""Review explicit manuscript claims against cited passages and local result files."""
+
+from __future__ import annotations
+
+import re
+from datetime import date, datetime, timezone
+from functools import cache
+from pathlib import Path
+from reprlib import repr as short_repr
+from urllib.parse import urlsplit
+
+from utils.paper_io import parse_json_bytes, write_json_file
+
+SOURCE_DECISIONS = {"supports": "Supports the claim", "needs_revision": "Needs revision"}
+SOURCE_STATUSES = {"source_review", "source_supported", "source_disputed"}
+
+
+def _pointer(document, pointer):
+    if (
+        not isinstance(pointer, str)
+        or not pointer.startswith("/")
+        or re.search(r"~(?![01])", pointer)
+    ):
+        raise ValueError("expected a JSON Pointer beginning with '/'")
+    for part in pointer[1:].split("/"):
+        key = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(document, list) and re.fullmatch(r"0|[1-9][0-9]*", key):
+            document = document[int(key)]
+        elif isinstance(document, dict):
+            document = document[key]
+        else:
+            raise ValueError(f"cannot resolve {key!r}")
+    return document
+
+
+def claim_passage(paper, claim):
+    """Return the cited manuscript passage containing the registered claim text."""
+    passage = _pointer(paper, claim.get("passage"))
+    text = claim.get("text")
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("missing claim text")
+    if not isinstance(passage, str) or text not in passage:
+        raise ValueError("claim text missing from its manuscript passage")
+    if claim["passage"].split("/")[1] not in {
+        "abstract",
+        "sections",
+        "tables",
+        "figure_captions",
+        "highlights",
+        "title",
+    }:
+        raise ValueError("passage must identify manuscript content")
+    return passage
+
+
+def _review_basis(paper, claim, link, passage):
+    return {
+        "title": paper.get("title"),
+        "claim": claim.get("text"),
+        "passage": claim.get("passage"),
+        "passage_text": passage,
+        "url": link["url"],
+        "locator": link["locator"],
+        "quote": link.get("quote"),
+    }
+
+
+def _validate_review(record):
+    if not isinstance(record, dict) or not isinstance(record.get("basis"), dict):
+        raise ValueError("missing source review context")
+    if not isinstance(record.get("decision"), str) or record["decision"] not in SOURCE_DECISIONS:
+        raise ValueError("choose a source assessment")
+    for key in ("reviewer", "note", "reviewed_on"):
+        if not isinstance(record.get(key), str) or not record[key].strip():
+            raise ValueError(f"missing source review field: {key}")
+    if date.fromisoformat(record["reviewed_on"]).isoformat() != record["reviewed_on"]:
+        raise ValueError("expected a source review date in YYYY-MM-DD format")
+
+
+def record_source_review(paper, claim_number, evidence_number, decision, reviewer, note):
+    """Attach a reader's assessment to a numbered source in the supplied manuscript."""
+    claims = paper.get("claims")
+    if not isinstance(claims, list) or not 1 <= claim_number <= len(claims):
+        raise ValueError("select a registered claim number")
+    claim = claims[claim_number - 1]
+    links = claim.get("evidence") if isinstance(claim, dict) else None
+    if not isinstance(links, list) or not 1 <= evidence_number <= len(links):
+        raise ValueError("select an evidence number in this claim")
+    link = links[evidence_number - 1]
+    if not isinstance(link, dict) or "url" not in link:
+        raise ValueError("select an external source for review")
+    _validate_source(link)
+    record = {
+        "basis": _review_basis(paper, claim, link, claim_passage(paper, claim)),
+        "decision": decision,
+        "reviewer": reviewer.strip(),
+        "note": note.strip(),
+        "reviewed_on": datetime.now(timezone.utc).date().isoformat(),
+    }
+    _validate_review(record)
+    link["source_review"] = record
+
+
+def source_review_note(link):
+    """Reader-facing assessment from a checked link."""
+    state = link.get("review_state")
+    if state == "invalid":
+        return "Invalid source review record. Record a new assessment."
+    if state not in ("current", "outdated"):
+        return ""
+    record = link["source_review"]
+    prefix = "Reader assessment"
+    if state == "outdated":
+        prefix = "Previous assessment (recheck the source)"
+        if changes := link.get("review_changes"):
+            prefix += " · Changed " + ", ".join(key.replace("_", " ") for key in changes)
+    return (
+        f"{prefix} · {SOURCE_DECISIONS[record['decision']]} · {record['reviewer']} "
+        f"({record['reviewed_on']}) · {record['note']}"
+    )
+
+
+def _source_review_status(checked, paper, claim, passage):
+    record = checked["source_review"]
+    _validate_review(record)
+    current = _review_basis(paper, claim, checked, passage)
+    changes = [key for key, value in current.items() if record["basis"].get(key) != value]
+    if passage is None or changes or record["basis"].keys() != current.keys():
+        checked["review_state"] = "outdated"
+        checked["review_changes"] = changes
+        return "source_review"
+    checked["review_state"] = "current"
+    return "source_supported" if record["decision"] == "supports" else "source_disputed"
+
+
+def write_result_claims(paper: dict, directory, results: dict, passages: dict) -> list[dict]:
+    """Save computed results and link manuscript passages to the selected JSON pointers."""
+    artifact = "analysis_results.json"
+    claims = [
+        {
+            "passage": passage,
+            "text": _pointer(paper, passage),
+            "evidence": [
+                {"artifact": artifact, "pointer": pointer, "value": _pointer(results, pointer)}
+                for pointer in pointers
+            ],
+        }
+        for passage, pointers in passages.items()
+    ]
+    write_json_file(Path(directory) / artifact, results)
+    return claims
+
+
+def same_json_value(actual, expected):
+    """Compare JSON values recursively, keeping booleans distinct from numbers."""
+    if isinstance(expected, dict):
+        return (
+            isinstance(actual, dict)
+            and actual.keys() == expected.keys()
+            and all(same_json_value(actual[k], v) for k, v in expected.items())
+        )
+    if isinstance(expected, list):
+        return (
+            isinstance(actual, list)
+            and len(actual) == len(expected)
+            and all(same_json_value(a, b) for a, b in zip(actual, expected, strict=True))
+        )
+    if isinstance(actual, bool) or isinstance(expected, bool):
+        return actual is expected
+    return actual == expected
+
+
+def _validate_source(link):
+    if not isinstance(link.get("url"), str):
+        raise ValueError("expected a source URL string")
+    url = urlsplit(link["url"])
+    if url.scheme not in {"https", "http"} or not url.hostname:
+        raise ValueError("expected a public source URL")
+    if not isinstance(link.get("locator"), str) or not link["locator"].strip():
+        raise ValueError("missing page, table or source section")
+    if "quote" in link and (not isinstance(link["quote"], str) or not link["quote"].strip()):
+        raise ValueError("expected a nonempty source quotation")
+
+
+def _evidence_link(link, load_artifact):
+    if not isinstance(link, dict):
+        raise ValueError("expected an evidence object")
+    if "url" in link:
+        _validate_source(link)
+        return "source_review", None
+
+    actual = _pointer(load_artifact(link["artifact"]), link["pointer"])
+    expected = link["value"]
+    return ("matched" if same_json_value(actual, expected) else "needs_attention"), actual
+
+
+def claim_artifact_names(paper: dict) -> list[str]:
+    """List each named result file once, in claim order."""
+    claims = paper.get("claims")
+    if not isinstance(claims, list):
+        return []
+    return list(
+        dict.fromkeys(
+            link["artifact"]
+            for claim in claims
+            if isinstance(claim, dict) and isinstance(claim.get("evidence"), list)
+            for link in claim["evidence"]
+            if isinstance(link, dict)
+            and "url" not in link
+            and isinstance(link.get("artifact"), str)
+        )
+    )
+
+
+def read_claim_artifact(directory: Path, name: str) -> bytes:
+    """Read a local result using the manuscript directory as its boundary."""
+    root = Path(directory).resolve()
+    relative = Path(name)
+    path = (root / relative).resolve()
+    if relative.is_absolute() or not path.is_relative_to(root) or path.suffix.lower() != ".json":
+        raise ValueError("expected a JSON artifact inside the manuscript folder")
+    return path.read_bytes()
+
+
+def review_claims(paper: dict, directory: Path) -> dict:
+    """Check registered claims against files inside the manuscript directory."""
+    return _review_claims(
+        paper, lambda name: parse_json_bytes(read_claim_artifact(directory, name), name)[0]
+    )
+
+
+def review_uploaded_claims(paper: dict, uploads: dict[str, bytes]) -> dict:
+    """Resolve each manuscript artifact from its assigned upload."""
+
+    def load_artifact(name):
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts or path.suffix.lower() != ".json":
+            raise ValueError("expected a relative JSON artifact path")
+        if name not in uploads:
+            raise ValueError(f"Upload {name} to check this value")
+        return parse_json_bytes(uploads[name], name)[0]
+
+    return _review_claims(paper, load_artifact)
+
+
+def _review_claims(paper, load_artifact):
+    """A source locator still needs a human reader."""
+    claims = paper.get("claims", [])
+    if not isinstance(claims, list):
+        return {
+            "claims": [],
+            "review": [],
+            "issues": ["paper.claims must be a list"],
+            "complete_links": False,
+        }
+    load_artifact = cache(load_artifact)
+    results = []
+    for index, claim in enumerate(claims, 1):
+        claim = claim if isinstance(claim, dict) else {}
+        text = claim.get("text")
+        issues = []
+        passage = None
+        try:
+            passage = claim_passage(paper, claim)
+        except (KeyError, IndexError, ValueError) as error:
+            issues.append(f"Passage: {error}")
+        evidence = claim.get("evidence")
+        links = []
+        if not isinstance(evidence, list) or not evidence:
+            issues.append("Missing supporting evidence")
+        else:
+            for link in evidence:
+                checked = dict(link) if isinstance(link, dict) else {}
+                checked.pop("observed_value", None)
+                checked.pop("review_state", None)
+                checked.pop("review_changes", None)
+                issue_prefix = f"Evidence {len(links) + 1}: "
+                status = "needs_attention"
+                try:
+                    status, observed = _evidence_link(link, load_artifact)
+                    if status == "source_review" and "source_review" in link:
+                        status = _source_review_status(checked, paper, claim, passage)
+                    if status == "source_disputed":
+                        issues.append(f"{issue_prefix}reviewer requested revision")
+                    elif status == "needs_attention":
+                        checked["observed_value"] = observed
+                        issues.append(
+                            f"{issue_prefix}recorded value differs from the artifact "
+                            f"(found {short_repr(observed)})"
+                        )
+                except (
+                    KeyError,
+                    IndexError,
+                    ValueError,
+                    TypeError,
+                    OSError,
+                    RuntimeError,
+                ) as error:
+                    issues.append(f"{issue_prefix}{error}")
+                    if status == "source_review":
+                        checked["review_state"] = "invalid"
+                links.append({**checked, "status": status})
+        status = "matched"
+        if issues:
+            status = "needs_attention"
+        elif any(link["status"] == "source_review" for link in links):
+            status = "source_review"
+        elif any(link["status"] == "source_supported" for link in links):
+            status = "source_supported"
+        results.append(
+            {
+                "index": index,
+                "text": text,
+                "passage": claim.get("passage"),
+                "status": status,
+                "issues": issues,
+                "evidence": links,
+            }
+        )
+    return {
+        "claims": results,
+        "review": [
+            r["index"] for r in results if r["status"] in {"needs_attention", "source_review"}
+        ],
+        "complete_links": bool(results) and all(not r["issues"] for r in results),
+    }
