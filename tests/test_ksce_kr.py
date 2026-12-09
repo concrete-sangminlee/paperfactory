@@ -11,6 +11,7 @@ from utils.guidelines import load_guideline, resolve_journal_key
 from utils.quality_checker import (
     abstract_for_limit,
     check_paper,
+    classify_heading,
     min_body_words,
     non_english_elements,
 )
@@ -167,6 +168,21 @@ class TestGates:
         assert "Body length (2,500+ words)" in items
 
 
+@pytest.mark.parametrize(
+    ("heading", "category"),
+    [
+        ("1. 서 론", "introduction"),
+        ("4. 결 론", "conclusions"),
+        ("5. 결 론 및 제 언", "conclusions"),
+        ("2. 연구 방법", "methodology"),
+        ("3. 결과 및 고찰", "results"),
+    ],
+)
+def test_letter_spaced_korean_headings_are_recognised(heading, category):
+    # Published KSCE papers letter-space short headings: '1. 서 론', '4. 결 론'.
+    assert category in classify_heading(heading)
+
+
 @pytest.mark.parametrize("fmt", ["docx", "latex"])
 def test_export_korean_manuscript(tmp_path, fmt):
     from utils.latex_generator import generate_latex
@@ -181,3 +197,37 @@ def test_export_korean_manuscript(tmp_path, fmt):
         with open(tex, encoding="utf-8") as f:
             source = f.read()
         assert r"\usepackage{kotex}" in source and "Machine Learning Prediction" in source
+
+
+def test_cover_letter_uses_the_english_front_matter():
+    from utils.submission_utils import generate_cover_letter
+
+    paper = _korean_paper()
+    paper["title_en"] = "Wind pressure prediction on low-rise roofs"
+    paper["abstract_en"] = (
+        "Wind pressures on low-rise roofs were predicted with gradient boosting. "
+        "The model achieved R2 = 0.95 on the test set, 12% better than the baseline."
+    )
+    letter = generate_cover_letter(paper, "ksce_kr", figures=FIGS)
+    assert '"Wind pressure prediction on low-rise roofs"' in letter
+    assert "R2 = 0.95" in letter
+
+
+def test_bundled_korean_demo_passes_the_gates():
+    # examples/demo_ksce_kr writes a full Korean manuscript; it must pass every
+    # critical gate offline (Crossref verification is run by `finalize --online`).
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    paper = json.loads(
+        (root / "examples" / "demo_ksce_kr" / "paper" / "paper_content.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    figures = [str(root / f) for f in paper["figures"]]
+    result = check_paper(paper, "ksce_kr", figures=figures)
+    assert result["passed"], result["critical_failures"]
+    names = {c["name"]: c for c in result["checks"]}
+    assert names["english_elements"]["passed"]
+    assert "Body: " in names["body_word_count"]["message"]

@@ -9,6 +9,7 @@ PaperFactory는 토목·구조공학 연구자가 원고를 저널 형식에 맞
 | [나일강 연간 유량](examples/measured_nile/README.md) | 아스완의 실측 유량 100년으로 두 예측법을 비교합니다. 검증 기간 20년의 평균절대오차는 학습 기간 평균을 썼을 때 10.80 km³, 직전 해 유량을 썼을 때 13.00 km³였습니다. |
 | [풍공학 원고 PDF](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_495e3a_jweia.pdf) | 합성 풍압 시계열 앞부분으로 남은 구간의 최대 흡입압을 예측하는 JWEIA 형식의 원고입니다. |
 | [지진공학 원고 PDF](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_616366_eng_structures.pdf) | 철근콘크리트 골조 시뮬레이션 4,000건에서 손상 등급을 분류하는 Engineering Structures 형식의 원고입니다. |
+| [대한토목학회논문집 한국어 원고 PDF](examples/demo_ksce_kr/paper/seismic_damage_ksce_kr.pdf) | 같은 연구를 한국어 본문, 영문 초록·캡션·참고문헌으로 쓴 대한토목학회논문집 형식의 원고입니다. `finalize --online`을 통과합니다. [만든 방법](examples/demo_ksce_kr/README.md) |
 
 릴리스에서 예제 ZIP을 받아 압축을 풀고 `evidence.html`을 열면 주장별 근거를 볼 수 있습니다. 설치 후에는 `paperfactory verify-bundle nile.zip --strict` 한 줄로 ZIP 안의 원고와 결과를 다시 검사하고, 저장된 JSON·HTML 보고서가 일치하는지 확인할 수 있습니다. 웹에서는 **Quality Check → Recheck an evidence ZIP**에 파일을 올리면 달라진 주장·근거 번호와 저장값·재계산값을 나란히 볼 수 있습니다. [검토 ZIP 다운로드](https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.8.0)
 

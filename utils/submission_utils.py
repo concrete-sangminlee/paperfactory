@@ -15,6 +15,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
+from utils.manuscript_model import front_matter
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -456,6 +457,14 @@ def generate_cover_letter(
     title = text_of(paper_content.get("title")).strip()
     authors = authors_text(paper_content.get("authors"))
     abstract = text_of(paper_content.get("abstract")).strip()
+    keyword_field = paper_content.get("keywords")
+    # The letter is in English: a Korean manuscript is introduced by its English title,
+    # abstract, keywords and author names when it has them.
+    english = front_matter(paper_content)["english"] or {}
+    title = text_of(english.get("title")).strip() or title
+    abstract = text_of(english.get("abstract")).strip() or abstract
+    authors = authors_text(english.get("authors")) or authors
+    keyword_field = english.get("keywords") or keyword_field
     editor = text_of(editor_name).strip() or "Editor-in-Chief"
     missing = [
         name
@@ -477,7 +486,7 @@ def generate_cover_letter(
         "The main findings of the study are as follows. " + " ".join(findings) if findings else ""
     )
 
-    keywords = parse_keywords(paper_content.get("keywords"))
+    keywords = parse_keywords(keyword_field)
     now = datetime.now()
     date_str = f"{now:%B} {now.day}, {now.year}"
     entitled = f' entitled "{title}"' if title else ""

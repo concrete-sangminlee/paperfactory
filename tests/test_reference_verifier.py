@@ -154,11 +154,25 @@ def test_lookup_normalises_record():
     assert record["type"] == "journal-article"
 
 
-def test_lookup_decodes_entities_and_prefers_issued_year():
+def test_lookup_decodes_entities_and_prefers_print_year():
     record = crossref_lookup("10.1002/eqe.141", fetch=FakeCrossref())
     assert record["journal"] == "Earthquake Engineering & Structural Dynamics"
-    assert record["year"] == 2001  # issued (online) date
-    assert record["years"] == [2001, 2002]  # print year kept for matching
+    assert record["year"] == 2002  # the issue year, as the paper is cited
+    assert sorted(record["years"]) == [2001, 2002]  # online year kept for matching
+
+
+def test_lookup_prefers_journal_issue_year_and_plain_hyphens():
+    message = {
+        "DOI": "10.5555/i",
+        "title": ["A state\u2010of\u2010the\u2011art review"],
+        "issued": {"date-parts": [[2020, 10]]},
+        "published-online": {"date-parts": [[2020, 10]]},
+        "journal-issue": {"issue": "8", "published-print": {"date-parts": [[2022, 6]]}},
+    }
+    record = crossref_lookup("10.5555/i", fetch=FakeCrossref(works={"10.5555/i": _work(message)}))
+    assert record["year"] == 2022
+    assert 2020 in record["years"]
+    assert record["title"] == "A state-of-the-art review"
 
 
 def test_lookup_year_falls_back_to_print_then_online():

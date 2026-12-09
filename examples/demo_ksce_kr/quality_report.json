@@ -1,0 +1,411 @@
+{
+  "score": 100,
+  "passed": true,
+  "critical_failures": [],
+  "summary": "Quality Score: 100/100\nStatus: PASS\nChecks: 26/26 passed",
+  "checks": [
+    {
+      "name": "placeholders",
+      "passed": true,
+      "value": [],
+      "severity": "critical",
+      "message": "Placeholders: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "abstract_word_count",
+      "passed": true,
+      "value": 210,
+      "severity": "critical",
+      "message": "English abstract: 210 words (limit: 250)",
+      "limit": 250,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Official guide excerpt recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442",
+        "open_question": "The instructions page says 'less than 200 words'; the author's checklist allows 250. The gate uses 250."
+      },
+      "penalty": 0
+    },
+    {
+      "name": "body_word_count",
+      "passed": true,
+      "value": 2626,
+      "severity": "critical",
+      "message": "Body: 2626 words (min: 2500)",
+      "limit": 2500,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "english_elements",
+      "passed": true,
+      "value": [],
+      "severity": "warning",
+      "message": "English-only parts: OK",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "required_sections",
+      "passed": true,
+      "value": [
+        "1. 서 론",
+        "2. 연구 방법",
+        "3. 결과 및 고찰",
+        "4. 결 론"
+      ],
+      "severity": "critical",
+      "message": "Sections: 4 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "missing": [],
+      "penalty": 0
+    },
+    {
+      "name": "journal_sections",
+      "passed": true,
+      "value": {
+        "Title": "field:title",
+        "Author Names and Affiliations": "field:authors",
+        "Abstract": "field:abstract",
+        "Keywords": "field:keywords",
+        "Introduction": "1. 서 론",
+        "Methods": "2. 연구 방법",
+        "Results and Discussion": "3. 결과 및 고찰",
+        "Conclusions": "4. 결 론",
+        "Conflict of Interest": "field:conflict_of_interest",
+        "Acknowledgments": "field:acknowledgments",
+        "References": "field:references"
+      },
+      "severity": "warning",
+      "message": "Journal structure: 2/2 core body sections",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "missing": [],
+      "optional_missing": [
+        "ORCID"
+      ],
+      "inferred": {},
+      "front_back_matter": {
+        "Title": true,
+        "Author Names and Affiliations": true,
+        "Abstract": true,
+        "Keywords": true,
+        "Conflict of Interest": true,
+        "Acknowledgments": true,
+        "References": true
+      },
+      "penalty": 0
+    },
+    {
+      "name": "reference_count",
+      "passed": true,
+      "value": 22,
+      "severity": "critical",
+      "message": "References: 22 unique (min: 15)",
+      "limit": 15,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "duplicate_references",
+      "passed": true,
+      "value": 0,
+      "severity": "critical",
+      "message": "Duplicate references: none",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "recent_references",
+      "passed": true,
+      "value": "55%",
+      "severity": "warning",
+      "message": "Recent refs (last 5yr): 12/22 (55%)",
+      "limit": "50%",
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "reference_style",
+      "passed": true,
+      "value": "author_date",
+      "severity": "warning",
+      "message": "Reference list style: author-date (journal: KSCE author-date (official examples; ASCE-derived))",
+      "limit": "author_date",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "reference_format",
+      "passed": true,
+      "value": 0,
+      "severity": "critical",
+      "message": "Reference entries (KSCE author-date (official examples; ASCE-derived)): OK",
+      "limit": 22,
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442",
+        "open_question": "The instructions say references are 'cited with Arabic numerals in brackets, numbered in the order cited', but the type examples are author-date and papers published in 2024-2026 cite author-date with an alphabetical list; the guideline follows the published practice. 2026 issues also shorten the article form to 'Journal, 34(1), 34-53'."
+      },
+      "style": "KSCE author-date (official examples; ASCE-derived)",
+      "note": "",
+      "penalty": 0
+    },
+    {
+      "name": "reference_dois",
+      "passed": true,
+      "value": 22,
+      "severity": "warning",
+      "message": "References with DOI: 22/22",
+      "limit": 22,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "figure_count",
+      "passed": true,
+      "value": 7,
+      "severity": "critical",
+      "message": "Figures: 7 (min: 6)",
+      "limit": 6,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "source": "files",
+      "penalty": 0
+    },
+    {
+      "name": "figure_files",
+      "passed": true,
+      "value": 7,
+      "severity": "critical",
+      "message": "Figure files: 7 found",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L208"
+      },
+      "missing": [],
+      "penalty": 0
+    },
+    {
+      "name": "figure_captions",
+      "passed": true,
+      "value": 7,
+      "severity": "critical",
+      "message": "Figure captions: 7 for 7 figure file(s)",
+      "limit": 7,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "table_count",
+      "passed": true,
+      "value": 6,
+      "severity": "critical",
+      "message": "Tables: 6 (min: 3)",
+      "limit": 3,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "keywords",
+      "passed": true,
+      "value": 5,
+      "severity": "critical",
+      "message": "Keywords: 5",
+      "limit": "1-5",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Official guide excerpt recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "title",
+      "passed": true,
+      "value": 61,
+      "severity": "critical",
+      "message": "Title: 61 chars",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "authors",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Authors: PaperFactory 예제",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "data_availability",
+      "passed": true,
+      "value": true,
+      "severity": "warning",
+      "message": "Data availability: present",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "competing_interests",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Competing interests declaration: present",
+      "rule_source": {
+        "kind": "Journal requirement",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Official guide excerpt recorded in the guideline audit",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "ai_declaration",
+      "passed": true,
+      "value": true,
+      "severity": "critical",
+      "message": "Generative-AI declaration: present",
+      "rule_source": {
+        "kind": "Unconfirmed journal rule",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442",
+        "open_question": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy."
+      },
+      "penalty": 0
+    },
+    {
+      "name": "prior_comparisons",
+      "passed": true,
+      "value": 4,
+      "severity": "warning",
+      "message": "Comparisons with cited prior studies: 4 (min: 3)",
+      "limit": 3,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "limitations",
+      "passed": true,
+      "value": 5,
+      "severity": "warning",
+      "message": "Limitations stated: 5 (min: 3)",
+      "limit": 3,
+      "shortfall": 0.0,
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "citations",
+      "passed": true,
+      "value": [],
+      "severity": "critical",
+      "message": "Citations: consistent with the reference list, figures and tables",
+      "rule_source": {
+        "kind": "PaperFactory rule",
+        "url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/CLAUDE.md#L215"
+      },
+      "penalty": 0
+    },
+    {
+      "name": "citation_format",
+      "passed": true,
+      "value": [],
+      "severity": "warning",
+      "message": "Citation format: OK",
+      "rule_source": {
+        "kind": "Journal guidance",
+        "url": "https://kscejournal.or.kr/jksce/InstructionAuthors",
+        "checked_on": "2026-12-08",
+        "basis": "Recorded in the bundled guideline",
+        "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+      },
+      "penalty": 0
+    }
+  ]
+}

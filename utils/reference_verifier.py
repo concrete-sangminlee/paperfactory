@@ -129,7 +129,7 @@ NEGATIVE_TTL = 7 * 24 * 3600
 STATUSES = ("verified", "mismatch", "not_found", "no_doi", "error", "skipped")
 
 _SEARCH_FIELDS = (
-    "DOI,title,subtitle,original-title,author,issued,published-print,published-online,"
+    "DOI,title,subtitle,original-title,author,issued,published-print,published-online,journal-issue,"
     "container-title,volume,issue,page,article-number,type,publisher,score"
 )
 _CSL_ACCEPT = "application/vnd.citationstyles.csl+json"
@@ -190,6 +190,10 @@ def normalize_doi(doi: str) -> str:
     return text
 
 
+#: Unicode hyphens (U+2010, U+2011) that publishers put in titles; written as "-".
+_HYPHENS = str.maketrans({"\u2010": "-", "\u2011": "-"})
+
+
 def _clean_text(value) -> str:
     """Plain text from a Crossref field: entities decoded, tags dropped, spaces collapsed."""
     if value is None:
@@ -197,7 +201,7 @@ def _clean_text(value) -> str:
     if isinstance(value, (list, tuple)):
         value = next((v for v in value if v), "")
     text = html.unescape(str(value))
-    text = _TAG_RE.sub("", text)
+    text = _TAG_RE.sub("", text).translate(_HYPHENS)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -384,9 +388,22 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
             details.append({"family": family, "given": given})
         elif literal or given:
             details.append({"literal": literal or given})
+    # The citation year is the year of the issue the work appeared in (print), not the
+    # earlier online-first date that Crossref's "issued" often holds (an article online in
+    # December 2001 and printed in the March 2002 issue is cited as 2002). The other dates
+    # stay in "years" so that a reference citing the online year still verifies.
+    issue = msg.get("journal-issue") if isinstance(msg.get("journal-issue"), dict) else {}
+    dated = [
+        issue.get("published-print"),
+        msg.get("published-print"),
+        msg.get("issued"),
+        issue.get("published-online"),
+        msg.get("published-online"),
+        msg.get("published"),
+    ]
     years = []
-    for key in ("issued", "published-print", "published-online", "published"):
-        year = _date_year(msg.get(key))
+    for value in dated:
+        year = _date_year(value)
         if year and year not in years:
             years.append(year)
     page = _clean_text(msg.get("page")).replace("\u2013", "-") or None

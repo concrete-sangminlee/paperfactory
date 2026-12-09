@@ -749,7 +749,11 @@ def test_sample_paper_runs():
 
 @pytest.mark.parametrize(
     "demo,journal,system",
-    [("demo_seismic_dl", "eng_structures", "numbered"), ("demo_tpu_ml", "jweia", "author_date")],
+    [
+        ("demo_seismic_dl", "eng_structures", "numbered"),
+        ("demo_tpu_ml", "jweia", "author_date"),
+        ("demo_ksce_kr", "ksce_kr", "author_date"),
+    ],
 )
 def test_demo_manuscripts_cite_consistently(demo, journal, system):
     # The demo scripts write the manuscript they export; every citation must

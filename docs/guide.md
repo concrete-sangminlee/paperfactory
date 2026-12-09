@@ -912,9 +912,18 @@ ML prediction of full-record peak wind pressure from short TPU-style records (le
 cd examples/demo_seismic_dl && python generate_paper.py
 ```
 
-Simulation-based benchmark for classifying the seismic damage state of RC frames from ground-motion intensity measures and building attributes. The data are synthetic but physics-based: 4,000 nonlinear shear-building models (3-12 stories, bilinear story springs) under stochastic ground motions (modulated, Kanai-Tajimi filtered white noise), with peak inter-story drift from explicit Newmark time integration and damage states from assumed drift thresholds. The drift is never an input (no target leakage). RF / GB / DNN vs a one-feature baseline, stratified 5-fold CV, confidence intervals and McNemar tests — 7 figures, 6 tables, 32 Crossref-verified references in Elsevier Vancouver style, Word + PDF output, runs in about a minute.
+Simulation-based benchmark for classifying the seismic damage state of RC frames from ground-motion intensity measures and building attributes. The data are synthetic but physics-based: 4,000 nonlinear shear-building models (3-12 stories, bilinear story springs) under stochastic ground motions (modulated, Kanai-Tajimi filtered white noise), with peak inter-story drift from explicit Newmark time integration and damage states from assumed drift thresholds. The drift is never an input (no target leakage). RF / GB / DNN vs a one-feature baseline, stratified 5-fold CV, confidence intervals and McNemar tests — 7 figures, 6 tables, 33 Crossref-verified references in Elsevier Vancouver style, Word + PDF output, runs in about two minutes.
 
-In both demos the data are synthetic and labelled as such; every number and comparative statement about the demo's own results is computed by the script, every reference was checked with `paperfactory verify-refs`, and claims about prior work are limited to what the cited papers' titles and abstracts state. Each script also writes `paper/paper_content.json`, so the checks can be re-run:
+### 3. Korean-language manuscript (대한토목학회논문집)
+
+```bash
+python examples/demo_ksce_kr/build_paper.py
+paperfactory finalize -p examples/demo_ksce_kr/paper/paper_content.json -j ksce_kr --online --format docx pdf
+```
+
+The seismic benchmark written as a Korean paper for `ksce_kr`: Korean title, abstract, 핵심용어 and a body of about 2,600 eojeol in numbered chapters (`1. 서 론` ... `4. 결 론`), with the English title, abstract, keywords, tables, figure captions and 22 references (from `ref-from-doi -j ksce_kr`, alphabetical, author-date citations) the journal requires. It reuses the seismic demo's results and figures and passes `finalize --online`. [How the journal's rules are met](../examples/demo_ksce_kr/README.md)
+
+In the demos the data are synthetic and labelled as such; every number and comparative statement about the demo's own results is computed by the script, every reference was checked with `paperfactory verify-refs`, and claims about prior work are limited to what the cited papers' titles and abstracts state. Each script also writes `paper/paper_content.json`, so the checks can be re-run:
 
 ```bash
 paperfactory verify-refs -p examples/demo_seismic_dl/paper/paper_content.json --strict
@@ -980,6 +989,7 @@ paperfactory/
 │   ├── sample_paper.json   # Small paper_content used in examples and tests
 │   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript
 │   ├── demo_seismic_dl/    # Seismic damage-state classification demo (Engineering Structures)
+│   ├── demo_ksce_kr/       # The same study as a Korean paper (대한토목학회논문집)
 │   └── measured_nile/      # Measured-data example with claim-evidence review
 ├── pipeline/
 │   └── orchestrator.py     # 5-step pipeline state, quality gates per step
