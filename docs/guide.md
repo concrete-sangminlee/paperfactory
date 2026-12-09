@@ -111,7 +111,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 ```
 
-> An editable install picks up changes to this checkout. The wheel also includes all 15
+> An editable install picks up changes to this checkout. The wheel also includes all 16
 > journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
 > 16 bundled ones (a file with a bundled key overrides it).
@@ -348,7 +348,7 @@ format_p_value(3e-7)                # "p < 0.0001"
 ```
 
 Horizontal rules only (top, below the header, bottom), no shading, serif font,
-caption above (all 15 guidelines). Columns are sized from the measured text and
+caption above (all 16 guidelines). Columns are sized from the measured text and
 long cells wrap within 7 in, so tables with many rows or long text do not
 overflow. Manuscript tables should stay editable in `paper_content["tables"]`;
 use the image for slides or supplements.

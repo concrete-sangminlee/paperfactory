@@ -108,7 +108,7 @@ class TestEnvironmentIsolation:
 # ── tst-11 ───────────────────────────────────────────────────────────────────
 
 
-def test_fifteen_bundled_journals():
+def test_sixteen_bundled_journals():
     assert len(BUNDLED) == 16
 
 
