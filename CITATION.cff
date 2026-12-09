@@ -5,8 +5,8 @@ title: PaperFactory
 authors:
   - family-names: Lee
     given-names: SangMin
-version: 1.8.0
-date-released: 2026-12-08
+version: 1.9.0
+date-released: 2026-12-09
 license: MIT
 repository-code: "https://github.com/concrete-sangminlee/paperfactory"
-url: "https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.8.0"
+url: "https://github.com/concrete-sangminlee/paperfactory/releases/tag/v1.9.0"

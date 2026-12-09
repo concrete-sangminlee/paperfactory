@@ -23,7 +23,7 @@ ALL_KEYS = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswi
 
 
 class TestGuidelineFiles:
-    def test_fifteen_journals_bundled(self):
+    def test_sixteen_journals_bundled(self):
         assert len(ALL_KEYS) == 16
 
     @pytest.mark.parametrize("key", ALL_KEYS)

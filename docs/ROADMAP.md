@@ -1,6 +1,6 @@
 # PaperFactory Roadmap
 
-Status as of 2026-12-08. The goal is a tool a civil or structural engineering
+Status as of 2026-12-09. The goal is a tool a civil or structural engineering
 researcher can rely on for a real submission: every reference real and checked,
 every number traceable to code that ran or to a cited source, every rule that a
 journal's official Guide for Authors makes mandatory enforced before export, and
@@ -24,18 +24,23 @@ files the editorial office accepts without reformatting.
 | #23 | Writing helpers: result-first abstracts within the journal limit (English and Korean), grayscale-safe palette, journal-style table figures, full-field revision diffs, journal-aware skeletons, Korean reviewer heuristics, graphical-abstract composer |
 | #24 | 31 curated public datasets across all five supported fields, phrase-ranked suggestions |
 | #25 | Tests of promised behaviour: CLI semantics, limit boundaries, gate mutants, Word layout per journal, end-to-end CLI run, 93% coverage floor; three bugs fixed |
-| #27 | Release 1.8.0 |
-| next | Korean-language journal 대한토목학회논문집 (`ksce_kr`): guideline checked against the official instructions and 2026 issues, `ksce_kr` reference renderer, English-abstract and eojeol gates, English-only parts warning |
 | #26 | Documentation in sync with the code (real PaperBanana parameters, code-only data figures, install names, project tree), seismic demo on the corrected t-test, CI action and ruff updates |
+| #27 | Release 1.8.0 |
+| #28 | Korean-language journal 대한토목학회논문집 (`ksce_kr`): guideline checked against the official instructions and 2026 issues, `ksce_kr` reference renderer, English-abstract and eojeol gates, English-only parts warning |
+| #29 | Korean demo manuscript (`examples/demo_ksce_kr`, passes `finalize --online`); letter-spaced Korean headings, issue-year citations from Crossref, English cover letter for Korean papers |
+| #30 | Release 1.9.0, repository polish (roadmap order, journal counts, link check) |
 
 ## Next
 
-1. **GitHub release v1.8.0**: the tag and release are created by a maintainer
-   (`gh release create v1.8.0`); the release workflow then rebuilds the evidence ZIPs.
-2. **Korean demo manuscript** for `ksce_kr`, and more Korean-language journals
-   (e.g. 한국콘크리트학회 논문집, 한국강구조학회 논문집) with verified guidelines.
-3. **Measured data in the demos**: the wind and seismic demos use synthetic data;
-   versions on TPU records and NGA-West2 motions would show the pipeline on real inputs.
+1. **GitHub releases v1.8.0 and v1.9.0**: the tags and releases are created by a
+   maintainer (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
+2. **More Korean-language journals** (e.g. 한국콘크리트학회 논문집, 한국강구조학회 논문집),
+   each with a guideline checked against the official instructions and recent issues.
+3. **Measured data in the demos**: the wind and seismic demos use synthetic data. The
+   TPU aerodynamic database serves its records through an interactive page under "all
+   rights reserved" terms, and NGA-West2 requires a registered account, so neither can
+   be downloaded by a reproducible script or redistributed in this repository. A version
+   on openly licensed measured records (as in `examples/measured_nile`) remains open.
 
 Out of scope: judging whether a cited source supports a claim (left to the
 author; `check-evidence` records the assessment).
