@@ -1747,10 +1747,14 @@ _HEADING_NUMBER_RE = re.compile(
 
 
 def normalize_heading(heading) -> str:
-    """'2.1. Materials & Methods' -> 'materials and methods'; '제1장 서론' -> '서론'."""
+    """'2.1. Materials & Methods' -> 'materials and methods'; '제1장 서론', '1. 서 론' -> '서론'."""
     text = text_of(heading).strip()
     text = re.sub(r"^\s*제?\s*\d+\s*장\s*", "", text)
     text = _HEADING_NUMBER_RE.sub("", text, count=1)
+    # Korean journals letter-space short headings ("서 론", "결 론", "결 론 및 제 언").
+    tokens = text.split()
+    if len(tokens) > 1 and all(len(t) == 1 and "\uac00" <= t <= "\ud7a3" for t in tokens):
+        text = "".join(tokens)
     text = text.replace("&", " and ").replace("/", " / ").lower()
     text = re.sub(r"\s+", " ", text)
     return text.strip(" .:;-")

@@ -6,6 +6,10 @@
 - Guideline-driven gates for Korean-language journals: `abstract_language: "en"` applies the abstract limit to the English abstract (`abstract_en`), `min_body_words` replaces the 6,000-word minimum (2,500 eojeol for `ksce_kr`), and `english_elements` warns about Hangul in the English abstract, references or captions. The submission checklist mirrors these.
 - Reference renderer `ksce_kr` reproducing the journal's examples ("Journal, KSCE, Vol. 40, No. 1, pp. 1-10"). The parser keeps an "(in Korean)" tag (`Reference.language`), reads a society after the journal name, "Edited by" chapters and "Title, Standard ASCE/SEI 7-16" reports.
 - Fixed: book chapters with editors did not survive a second rendering in the ASCE, Elsevier Harvard, Elsevier Vancouver and Wiley styles (the editors or the "In" were lost, or the editor names were split); a place such as "New York, N.Y.: Plenum Press; 1977" was read as a journal.
+- New example [`examples/demo_ksce_kr`](examples/demo_ksce_kr/README.md): the seismic benchmark written as a Korean paper for 대한토목학회논문집 (Korean body of about 2,600 eojeol, English abstract, tables, captions and 22 Crossref-verified references in the journal's style). `finalize --online` passes with "Ready to submit: YES".
+- Fixed: letter-spaced Korean headings as KSCE papers print them (`1. 서 론`, `4. 결 론`, `결 론 및 제 언`) were not recognised as Introduction and Conclusions, so a correct Korean manuscript failed the critical section check.
+- Fixed: `ref-from-doi` and `reference_from_doi()` gave the online-first year (Crossref `issued`) instead of the year of the printed issue, e.g. Vamvatsikos and Cornell (2002) came out as 2001. The issue year is now used; the other dates still match during verification. Unicode hyphens (U+2010/U+2011) in Crossref titles are written as "-".
+- Fixed: the cover letter for a Korean manuscript quoted the Korean title and found no result sentences; it now uses the English title, abstract, keywords and author names.
 
 ## [1.8.0] - 2026-12-08
 
