@@ -28,7 +28,7 @@ Tests never write into `outputs/`: `tests/conftest.py` redirects pipeline runs t
 temporary directory (`PAPERFACTORY_RUNS_DIR`) and forces the headless `Agg`
 matplotlib backend. Write file outputs to pytest's `tmp_path`. It also removes every
 other `PAPERFACTORY_*` variable from your shell (for example a custom
-`PAPERFACTORY_GUIDELINES_DIR`), so the suite always sees the 16 bundled journals;
+`PAPERFACTORY_GUIDELINES_DIR`), so the suite always sees the 18 bundled journals;
 only the opt-in switches `PAPERFACTORY_ONLINE_TESTS` and `PAPERFACTORY_REQUIRE_TEX`
 are kept.
 

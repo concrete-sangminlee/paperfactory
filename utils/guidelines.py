@@ -46,6 +46,9 @@ JOURNAL_ALIASES = {
     "ksce": "ksce_jce",
     "jksce": "ksce_kr",
     "ksce_jcer": "ksce_kr",
+    "kci": "jkci",
+    "kssc": "jkssc",
+    "kjoss": "jkssc",
 }
 
 #: Top-level keys every guideline file must define.

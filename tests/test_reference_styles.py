@@ -107,6 +107,8 @@ class TestGuidelineExamples:
             "eesd": "wiley",
             "eng_structures": "elsevier_vancouver",
             "jbe": "elsevier_with_titles",
+            "jkci": "jkci",
+            "jkssc": "jkssc",
             "jweia": "elsevier_harvard",
             "ksce_jce": "apa",
             "ksce_kr": "ksce_kr",

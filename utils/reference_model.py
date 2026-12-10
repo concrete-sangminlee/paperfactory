@@ -498,12 +498,21 @@ def _known_journal(name: str) -> bool:
     return is_abbreviated(name) or any(same_journal(name, full) for full in JOURNALS)
 
 
+_THESIS_START_RE = re.compile(
+    r"(?:Ph\.?\s?D\.?|Doctoral|Master'?s?|M\.?\s?Sc?\.?|MSc)\s*(?:thesis|dissertation)\b"
+    r"|(?:thesis|dissertation)\b",
+    re.IGNORECASE,
+)
+
+
 def _parse_tail(tail: str, year: str | None) -> dict | None:
     """Parse the journal part of a reference (everything after the title)."""
     tail = tail.strip().strip(",;").strip()
     if not tail:
         return None
     body = tail.rstrip(".")
+    if _THESIS_START_RE.match(body):  # "Ph.D. Thesis. Georgia Institute of Technology"
+        return None
     # Wiley / Vancouver: "Earthquake Spectra 2008; 24(1):99-138", "Eng Struct 2018;160:85–94"
     m = re.match(
         r"^(?P<journal>.+?)\s+(?P<year>(?:18|19|20)\d{2})[a-z]?\s*;\s*(?P<vol>\w+)?\s*"
@@ -598,7 +607,7 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         found_year = year[:4]
     if not _journal_like(journal):
         return None
-    if ":" in journal:
+    if ":" in journal or ";" in journal:  # "Proceedings. KSSC; 2011" is not a journal
         return None
     out: dict = {"container": journal}
     for tok in tokens[1:]:
@@ -637,12 +646,12 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
             if month:
                 out["month"] = month
         elif (
-            re.fullmatch(r"[A-Z][A-Z&]{1,7}", tok_nodot)
+            (re.fullmatch(r"[A-Z][A-Z&]{1,7}", tok_nodot) or _kssc_society(tok_nodot))
             and len(out) == 1
             and re.search(r"\b(?:Vol|No|pp?)\.", tail)
         ):  # the society after the journal: "Journal of Hydraulic Engineering, ASCE, Vol. 115"
             out["publisher"] = tok_nodot
-            out["type"] = "article"
+            out["type"] = "conference" if _CONFERENCE_RE.search(out["container"]) else "article"
         else:
             return None
     if not any(k in out for k in ("volume", "pages", "article_number")):
@@ -695,7 +704,7 @@ _COUNTRIES = {
     "austria",
 }
 _STANDARD_RE = re.compile(
-    r"^(?:ASTM|ACI|EN|ISO|BS|AS|AS/NZS|NZS|CSA|KS|KDS|KBC|JIS|GB|ASCE(?:/SEI)?|AASHTO|IEC|"
+    r"^(?:ASTM|ACI|EN|ISO|BS|AS|AS/NZS|NZS|CSA|KS|KDS|KCS|KBC|JIS|GB|ASCE(?:/SEI)?|AASHTO|IEC|"
     r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)(?:\s+EN)?\s+[A-Z]{0,3}-?\d[\w./:\-]*"
 )
 _TITLE_STANDARD_RE = re.compile(r",\s*Standard\s+(?P<num>" + _STANDARD_RE.pattern[1:] + r")$")
@@ -794,6 +803,20 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
         text = re.sub(r"^In\s+Proc\.,\s*", "in: ", text)
         out["type"] = "conference"
     text = re.sub(r"^In\s+(?=[A-Z])(?!Press\b)", "in: ", text)
+    # APA proceedings without editors: "In Proceedings name (pp. 222-232). Publisher"
+    m = re.match(
+        r"^in:\s+(?P<book>[^()]+?)\s*\(pp?\.\s*(?P<pages>[^)]+)\)\.?\s*(?P<rest>.*)$", text
+    )
+    if m:
+        out["container"] = m.group("book").strip()
+        out["pages"] = m.group("pages").strip()
+        out["type"] = "conference" if _CONFERENCE_RE.search(m.group("book")) else "chapter"
+        text = m.group("rest").strip().rstrip(".")
+        if not text:
+            return out
+        if "," not in text and ":" not in text:
+            out["publisher"] = text
+            return out
     if text.endswith(".") and not re.search(r"\b(?:ed|pp|al|Inc|Ltd|Co)\.$", text):
         text = text[:-1].rstrip()
     if not text:
@@ -975,13 +998,50 @@ _TITLE_EDITION_RE = re.compile(
 )
 
 
+_TITLE_REPORT_RE = re.compile(
+    r"\s*\((?P<num>(?:Technical\s+)?(?:Report|Rep\.)\s+(?:No\.\s*)?[^()]+)\)$"
+)
+
+
+_BRACKET_THESIS_RE = re.compile(
+    r"^(?P<title>[^\[\]]+?)\s*\[(?P<note>[^\[\],]*\b(?:thesis|dissertation)\b[^\[\],]*)"
+    r"(?:,\s*(?P<pub>[^\[\]]+))?\]\.?(?P<rest>.*)$",
+    re.IGNORECASE,
+)
+_TITLE_THESIS_RE = re.compile(
+    r"\s*\[(?P<note>[^\[\],]*\b(?:thesis|dissertation)\b[^\[\],]*)(?:,\s*(?P<pub>[^\[\]]+))?\]$",
+    re.IGNORECASE,
+)
+
+
 def _split_title(rest: str, year: str | None) -> tuple[str, dict]:
     """Split "Title. Journal, Vol, Pages" into a title and the parsed tail.
 
     An edition written after a book title ("Title (5th ed.)", "Title, fifth ed.")
     is returned as ``edition``.
     """
+    m = _BRACKET_THESIS_RE.match(rest.strip())
+    if m:  # APA: "Title [Doctoral dissertation, University]. URL"
+        tail = {"note": m.group("note").strip(), "type": "thesis"}
+        if m.group("pub"):
+            tail["publisher"] = m.group("pub").strip()
+        if m.group("rest").strip(" ."):
+            tail["rest"] = m.group("rest").strip()
+        return m.group("title").strip().rstrip("."), tail
     title, tail = _split_title_raw(rest, year)
+    # APA report: "Title (Report CM-92). Publisher."
+    m = _TITLE_REPORT_RE.search(title)
+    if m and not tail.get("container") and not tail.get("number"):
+        tail = {**tail, "number": m.group("num"), "type": "report"}
+        title = title[: m.start()].rstrip(" ,")
+    # APA thesis: "Title [Doctoral dissertation, University]."
+    m = _TITLE_THESIS_RE.search(title)
+    if m and not tail.get("container"):
+        extra = {"note": m.group("note").strip(), "type": "thesis"}
+        if m.group("pub"):
+            extra["publisher"] = m.group("pub").strip()
+        tail = {**tail, **extra}
+        title = title[: m.start()].rstrip(" ,")
     m = _TITLE_EDITION_RE.search(title)
     if m and not tail.get("container"):
         tail = {**tail, "edition": m.group("a") or m.group("b")}
@@ -1047,6 +1107,238 @@ def _parse_author_date(work: str, year: str | None) -> dict | None:
             out["year_suffix"] = suffix
         return out
     return None
+
+
+_KSSC_HEAD_RE = re.compile(r"^(?P<authors>.+?)\s*\(\s*(?P<year>\d{4})(?P<sfx>[a-z])?\s*\)\s+(?=\S)")
+_KSSC_VOL_RE = re.compile(r"^Vol\.\s?(?P<v>\d+[A-Za-z]?)$")
+_KSSC_NO_RE = re.compile(r"^No\.\s?(?P<v>[\w\-]+)$")
+_KSSC_PP_RE = re.compile(rf"^pp\.\s?(?P<v>{_PAGES})$")
+_KSSC_DEGREE_RE = re.compile(
+    r"^(?:Ph\.\s?D\.|Doctoral|Master'?s|M\.\s?S\.|M\.\s?Sc\.)\s*(?:Dissertation|Thesis)$",
+    re.IGNORECASE,
+)
+_KSSC_REPORT_RE = re.compile(r"\bReport\b|\bSpecial Publication\b", re.IGNORECASE)
+_KSSC_EDITION_RE = re.compile(r"\s*\((?P<ed>\d+(?:st|nd|rd|th))\s+[Ee]d\.\)$")
+
+
+def _kssc_society(token: str) -> bool:
+    """A society or publisher between the journal name and the volume ("KSSC", "Elsevier")."""
+    bare = token.strip()
+    if re.fullmatch(r"[A-Z][A-Za-z&]{1,9}", bare) and sum(c.isupper() for c in bare) >= 2:
+        return True  # KSSC, MDPI, KIFSE, ASCE, IABSE
+    return bool(re.fullmatch(r"(?:Elsevier|Springer|Wiley|Taylor & Francis|Sage)(?:\s+\w+)?", bare))
+
+
+def _parse_kssc(work: str, year: str | None) -> dict | None:
+    """J. Korean Soc. Steel Constr. (한국강구조학회 논문집): one comma-separated sentence::
+
+        Ga, N.D., Lee, G.J., and Cho, A.R. (1996) Composite Behaviors of Shear Studs,
+        Journal of Korean Society of Steel Construction, KSSC, Vol.11, No.1,
+        pp.111-120 (in Korean).
+
+    Only entries with a parenthesised year followed directly by the title (no period)
+    and a KSSC detail token (``Vol.11``, ``pp.222-232``, a degree or a report) qualify.
+    """
+    m = _KSSC_HEAD_RE.match(work)
+    if not m or (year and m.group("year") != year[:4]):
+        return None
+    rest = work[m.end() :].strip().rstrip(".").strip()
+    if re.search(r"[\"“”]", rest) or rest.startswith((".", ",")):
+        return None
+    tokens = _split_top_level(rest, ",")
+    if len(tokens) < 2:
+        return None
+
+    def kind(tok: str) -> str:
+        if _KSSC_VOL_RE.match(tok):
+            return "vol"
+        if _KSSC_NO_RE.match(tok):
+            return "no"
+        if _KSSC_PP_RE.match(tok):
+            return "pp"
+        if _KSSC_DEGREE_RE.match(tok):
+            return "degree"
+        if _KSSC_REPORT_RE.search(tok) and re.search(r"\d", tok):
+            return "report"
+        return ""
+
+    marks = [i for i, t in enumerate(tokens) if kind(t)]
+    if not marks:
+        # Online-first article: "Title, Computer-Aided Civil and Infrastructure Engineering"
+        if len(tokens) >= 2 and _known_journal(tokens[-1]) and not re.search(r"\.\s", tokens[0]):
+            names = parse_authors(m.group("authors")) or _corporate_author(m.group("authors"))
+            if names:
+                return {
+                    "authors": names[0],
+                    "et_al": names[1],
+                    "title": ", ".join(tokens[:-1]),
+                    "container": tokens[-1],
+                    "type": "article",
+                    "_layout": "kssc",
+                }
+        return None
+    first = marks[0]
+    # A sentence break in the title means another (period-separated) style; an
+    # abbreviated journal name ("Earthquake Eng. Struct. Dyn.") is not one.
+    if re.search(r"[a-z]{3}\.\s+[A-Z][a-z]{3,}\s+[a-z]", tokens[0]):
+        return None
+    names = parse_authors(m.group("authors")) or _corporate_author(m.group("authors"))
+    if not names:
+        return None
+    out: dict = {"authors": names[0], "et_al": names[1], "_layout": "kssc"}
+    if m.group("sfx"):
+        out["year_suffix"] = m.group("sfx")
+    pre, post = tokens[:first], tokens[first:]
+    if kind(post[0]) in ("degree", "report"):
+        out["type"] = "thesis" if kind(post[0]) == "degree" else "report"
+        out["title"] = ", ".join(pre)
+        out["note" if out["type"] == "thesis" else "number"] = post[0]
+        after = post[1:]
+        if after:
+            out["publisher"] = after[0]
+        if len(after) > 1:
+            out["place"] = ", ".join(after[1:])
+        return out
+    for tok in post:
+        k = kind(tok)
+        if k == "vol":
+            out["volume"] = _KSSC_VOL_RE.match(tok).group("v")
+        elif k == "no":
+            out["issue"] = _KSSC_NO_RE.match(tok).group("v")
+        elif k == "pp":
+            out["pages"] = _KSSC_PP_RE.match(tok).group("v")
+        elif re.fullmatch(r"[A-Za-z]?\d+[A-Za-z]?", tok) and "volume" in out:
+            out["article_number"] = tok
+        else:
+            return None  # an unknown trailing element: leave it to the other parsers
+    if len(pre) < 2:
+        return None
+    pre = _merge_edited_by(pre)
+    edited = next((i for i, t in enumerate(pre) if t.startswith("Edited by ")), None)
+    conf = next((i for i, t in enumerate(pre) if i and _CONFERENCE_RE.search(t)), None)
+    if edited and edited >= 2:  # "Title, Book, Edited by Frost, W., Publisher, Place, Vol.1"
+        editors = parse_authors(pre[edited][len("Edited by ") :])
+        if not editors:
+            return None
+        out.update(container=pre[edited - 1], editors=editors[0], type="chapter")
+        out["title"] = ", ".join(pre[: edited - 1])
+        after = pre[edited + 1 :]
+    elif conf is not None:  # "Title, Proceedings of ..., KSSC, Korea, pp.222-232"
+        out.update(container=pre[conf], type="conference", title=", ".join(pre[:conf]))
+        after = pre[conf + 1 :]
+    else:
+        if len(pre) >= 3 and _kssc_society(pre[-1]):
+            out["publisher"] = pre[-1]
+            pre = pre[:-1]
+        out.update(container=pre[-1], type="article", title=", ".join(pre[:-1]))
+        after = []
+    if after:
+        out["publisher"] = after[0]
+        if len(after) > 1:
+            out["place"] = ", ".join(after[1:])
+    ed = _KSSC_EDITION_RE.search(out["title"])
+    if ed:
+        out["title"] = out["title"][: ed.start()]
+        out["edition"] = ed.group("ed")
+    return out
+
+
+def _merge_edited_by(tokens: list[str]) -> list[str]:
+    """Rejoin "Edited by Frost, W., and Smith, J." split at its commas."""
+    out: list[str] = []
+    for tok in tokens:
+        if (
+            out
+            and out[-1].startswith("Edited by ")
+            and (
+                re.fullmatch(r"(?:[A-Z]\.\s?-?)+", tok)
+                or re.match(r"and\s+[^,]+$", tok)
+                or (re.fullmatch(r"[A-Z][\w'\-]+", tok) and re.search(r"[A-Z]\.$", out[-1]))
+            )
+        ):
+            out[-1] = f"{out[-1]}, {tok}"
+        else:
+            out.append(tok)
+    return out
+
+
+_KCI_SPLIT_RE = re.compile(r"(?<!\b[A-Z])(?<!\bNo)(?<!\bVol)(?<!\bpp)(?<!\bed)\.\s+(?=[A-Z(\d])")
+_KCI_THESIS_RE = re.compile(
+    r"^(?:Ph\.\s?D\.|Doctoral|Master'?s|M\.\s?S\.?|M\.\s?Sc\.?)\s*(?:Thesis|Dissertation)$",
+    re.IGNORECASE,
+)
+_KCI_STANDARD_TITLE_RE = re.compile(r"^(?P<title>.+?)\s*\((?P<num>[^()]+)\)(?:\s+(?P<rest>.+))?$")
+
+
+def _parse_kci(work: str, year: str | None) -> dict | None:
+    """J. Korea Concr. Inst. (한국콘크리트학회 논문집) books, reports, theses and standards::
+
+        Bishop, A. W. (1993) Title. USA, Illinois: Portland Cement Association. No. CM-92.
+        Jayapalan, P., and Raj, A. (2013) Title. Ph.D. Thesis. Georgia Institute of Technology.
+        KCI (2024) Title (KCS 14 20 10). Sejong, Korea: Ministry of Land, ... (KCI).
+
+    The year is in parentheses without a period; the elements are sentences.  Journal
+    articles ("Title. ACI Structural Journal 79(4), 257-269.") are left to the
+    general author-date parser.
+    """
+    m = _KSSC_HEAD_RE.match(work)
+    if not m or (year and m.group("year") != year[:4]):
+        return None
+    rest = work[m.end() :].strip()
+    if re.search(r"[\"“”]", rest):
+        return None
+    sentences = [s.strip().rstrip(".").strip() for s in _KCI_SPLIT_RE.split(rest)]
+    sentences = [s for s in sentences if s]
+    if not sentences:
+        return None
+    out: dict = {"title": sentences[0]}
+    std = _KCI_STANDARD_TITLE_RE.match(sentences[0])
+    if std and _STANDARD_RE.match(std.group("num")):
+        out["title"], out["number"], out["type"] = std.group("title"), std.group("num"), "standard"
+        if std.group("rest"):  # "(ACI 209.2R-08) Farmington Hills, MI: ACI" (as published)
+            sentences.insert(1, std.group("rest").rstrip("."))
+    elif len(sentences) < 2:
+        return None
+    for sentence in sentences[1:]:
+        if _KCI_THESIS_RE.match(sentence):
+            out["type"], out["note"] = "thesis", sentence
+        elif out.get("type") == "thesis" and "publisher" not in out:
+            out["publisher"] = sentence
+        elif re.match(r"^No\.\s*\S", sentence) or _REPORT_RE.search(sentence):
+            # "No. CM-92" is stored as the bare number (other styles write "Report CM-92").
+            out["number"] = re.sub(r"^No\.\s*", "", sentence)
+            out.setdefault("type", "report")
+        elif m_ed := _EDITION_RE.match(sentence):
+            out["edition"] = m_ed.group("ed")
+        elif re.fullmatch(_PAGES, sentence) and re.search(r"\d\s*[-\u2013]\s*\d", sentence):
+            out["pages"] = sentence
+        elif m_in := re.match(r"^In\s+(?P<c>[^,]+)(?:,\s*(?P<r>.+))?$", sentence):
+            out["container"] = m_in.group("c").strip()
+            if m_in.group("r"):
+                out["number"] = m_in.group("r").strip()
+            out["type"] = "conference" if _CONFERENCE_RE.search(sentence) else "chapter"
+        elif ":" in sentence and "publisher" not in out:
+            place, _, publisher = sentence.rpartition(":")
+            out["place"], out["publisher"] = place.strip(), publisher.strip()
+        elif (
+            "publisher" not in out
+            and not re.search(r"\d", sentence)
+            and (_kssc_society(sentence) or _is_publisher(sentence))
+            and not re.search(r"\b(?:Journal|Transactions|Review|Letters)\b", sentence)
+        ):
+            out["publisher"] = sentence
+        else:
+            return None  # a journal name or anything else: not this layout
+    if "publisher" not in out and out.get("type") not in ("thesis",):
+        return None
+    names = parse_authors(m.group("authors")) or _corporate_author(m.group("authors"))
+    if not names:
+        return None
+    out.update({"authors": names[0], "et_al": names[1], "_layout": "kci"})
+    if m.group("sfx"):
+        out["year_suffix"] = m.group("sfx")
+    out.setdefault("type", "book")
+    return out
 
 
 def _parse_quoted(work: str, year: str | None) -> dict | None:
@@ -1236,7 +1528,14 @@ def parse_reference(text) -> Reference:
         ref.year = year
 
     parsed = None
-    for parser in (_parse_author_date, _parse_quoted, _parse_elsevier, _parse_sentence):
+    for parser in (
+        _parse_kssc,
+        _parse_kci,
+        _parse_author_date,
+        _parse_quoted,
+        _parse_elsevier,
+        _parse_sentence,
+    ):
         parsed = parser(work, year)
         if parsed and parsed.get("title"):
             break

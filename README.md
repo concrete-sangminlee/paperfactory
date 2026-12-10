@@ -1,6 +1,6 @@
 # PaperFactory
 
-Prepare a civil engineering manuscript for one of 16 journals, check its citations and trace numerical claims back to the results that produced them. Use the CLI in a research pipeline, review a manuscript in Streamlit, or work through the five authoring stages with Claude Code.
+Prepare a civil engineering manuscript for one of 18 journals, check its citations and trace numerical claims back to the results that produced them. Use the CLI in a research pipeline, review a manuscript in Streamlit, or work through the five authoring stages with Claude Code.
 
 [![Tests](https://github.com/concrete-sangminlee/paperfactory/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/concrete-sangminlee/paperfactory/actions/workflows/tests.yml) [![GitHub release](https://img.shields.io/github/v/release/concrete-sangminlee/paperfactory)](https://github.com/concrete-sangminlee/paperfactory/releases/latest) [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)](pyproject.toml) [![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -45,7 +45,7 @@ To review the same manuscript visually, run `streamlit run app.py`, open **Quali
 
 ## Supported journals
 
-The 16 profiles (15 English-language journals and the Korean-language 대한토목학회논문집) cover structural, wind, earthquake, materials and construction engineering. Each records formatting, manuscript sections, references and declarations. Run `paperfactory journals` to see the journal keys. The audit lists the publisher sources, dates checked and open questions. [Journal directory](docs/guide.md#supported-journals) · [Guideline audit](guidelines/SOURCES.md)
+The 18 profiles (15 English-language journals and three Korean-language ones: 대한토목학회논문집, 한국콘크리트학회 논문집 and 한국강구조학회 논문집) cover structural, wind, earthquake, materials and construction engineering. Each records formatting, manuscript sections, references and declarations. Run `paperfactory journals` to see the journal keys. The audit lists the publisher sources, dates checked and open questions. [Journal directory](docs/guide.md#supported-journals) · [Guideline audit](guidelines/SOURCES.md)
 
 ## Command-line interface
 

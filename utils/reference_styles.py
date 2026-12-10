@@ -18,6 +18,12 @@ Each journal guideline maps to one renderer (see :func:`style_for_journal`):
 * ``wiley`` (eesd) --
   ``1. Boore DM, Atkinson GM. Title. Earthquake Spectra 2008; 24(1):99-138.``
 * ``mdpi`` (buildings_mdpi) -- ``1. Zhou, Y.; Liu, X. Title. Buildings 2024, 14, 1604.``
+* ``ksce_kr`` (ksce_kr) -- ``Kim, J.H. (2020). "Title." Journal, KSCE, Vol. 40, No. 1, pp. 1-10.``
+* ``jkci`` (jkci) --
+  ``Paulay, T., and Synge, A. J. (1982) Title. ACI Structural Journal 79(4), 257-269.``
+* ``jkssc`` (jkssc) --
+  ``[1] Ga, N.D. (1996) Title, Journal of Korean Society of Steel Construction, KSSC, Vol.11, No.1,
+  pp.111-120 (in Korean).``
 
 plus the three generic styles of :func:`utils.citation_converter.convert_style`
 (``numbered``, ``author_date``, ``apa_generic``).  Every renderer reproduces
@@ -113,6 +119,14 @@ STYLES: dict[str, StyleSpec] = {
     "ksce_kr": StyleSpec(
         "ksce_kr", "KSCE (J. Korean Soc. Civ. Eng.) author-date", family="author_date",
         label="", journal_form="full", page_dash="-",
+    ),
+    "jkci": StyleSpec(
+        "jkci", "KCI (J. Korea Concr. Inst.) author-date", family="author_date", label="",
+        journal_form="full", italic_journal=True, page_dash="-",
+    ),
+    "jkssc": StyleSpec(
+        "jkssc", "KSSC (J. Korean Soc. Steel Constr.) numbered", journal_form="full",
+        page_dash="-",
     ),
     "aci": StyleSpec("aci", "ACI numbered", label="{n}. ", journal_form="full", page_dash="-"),
     "aci_parenthetical": StyleSpec(
@@ -614,7 +628,7 @@ def _r_apa(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
             if ref.edition:
                 extras.append(_edition(ref.edition, "ordinal"))
             if ref.number and ref.type in ("report", "standard"):
-                extras.append(ref.number)
+                extras.append(_report_number(ref))
             if extras:
                 out.add(f" ({', '.join(extras)})")
             if ref.type == "thesis" and ref.note:
@@ -818,6 +832,149 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _jkci_names(ref: Reference) -> str:
+    names = [_name(a, "family_spaced") for a in ref.authors]
+    if ref.et_al:
+        return ", ".join(names) + ", et al." if names else "et al."
+    return _join(names, ", ", ", and ")
+
+
+def _r_jkci(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Korea Concr. Inst. (한국콘크리트학회 논문집), the official examples::
+
+        Paulay, T., Priestley, M. J. N., and Synge, A. J. (1982) Title. ACI Structural
+        Journal 79(4), 257-269.
+        Bishop, A. W. (1993) Title. USA, Illinois: Portland Cement Association. No. CM-92.
+        Jayapalan, P., and Raj, A. (2013) Title. Ph.D. Thesis. Georgia Institute of
+        Technology.
+
+    No period after the year; journal, book, report and proceedings names are italic;
+    a Korean-language work ends with "(In Korean)" after the final period.  A DOI, when
+    known, follows the entry (the journal's lists print none; kept for verification).
+    """
+    out = _Out()
+    head = _jkci_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(head)
+    out.add((" " if head else "") + f"({_year_text(ref)})")
+    italic_title = ref.type in ("book", "report", "standard", "web")
+    if ref.title:
+        out.add(" ").add(ref.title, "i" if italic_title else "")
+        if ref.type == "standard" and ref.number and ref.number != head:
+            out.add(f" ({ref.number})")
+        out.end()
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        if ref.volume:
+            out.add(f" {ref.volume}")
+            if ref.issue:
+                out.add(f"({ref.issue})")
+        elif ref.issue:
+            out.add(f" ({ref.issue})")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if page:
+            out.add(f", {page}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            out.add(" In ").add(ref.container, "i")
+            if ref.number:
+                out.add(f", {ref.number}")
+            out.end()
+        if ref.edition:
+            # "3rd edition" (official book example)
+            out.add(" " + _sentence(_edition(ref.edition, "ordinal").replace(" ed.", " edition")))
+        if ref.type == "thesis" and ref.note:
+            out.add(" " + _sentence(ref.note))
+        pub = _place_publisher(ref)
+        if pub:
+            out.add(" " + _sentence(pub))
+        if ref.number and ref.type == "report":
+            labelled = re.match(r"(?i)(?:report|rep\.|technical|tech\.|no\.)", ref.number)
+            out.add(" " + _sentence(ref.number if labelled else f"No. {ref.number}"))
+        if ref.pages:
+            out.add(" " + _sentence(_pages(ref.pages, spec.page_dash)))
+    if ref.type == "web" and ref.url and not ref.doi:
+        out.add(f" {ref.url}")
+        if ref.accessed:
+            out.add(f". Accessed {ref.accessed}")
+    elif ref.link:
+        out.add(f" {ref.link}")
+    if ref.language:
+        out.add(f" (In {ref.language})")
+    return out.runs
+
+
+def _jkssc_names(ref: Reference) -> str:
+    names = [_name(a, "family_compact") for a in ref.authors]
+    if ref.et_al:  # "Ga, N.D. et al." (official research-report example)
+        return f"{', '.join(names)} et al." if names else "et al."
+    return _join(names, ", ", ", and ")
+
+
+def _r_jkssc(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Korean Soc. Steel Constr. (한국강구조학회 논문집), the official examples::
+
+        Ga, N.D., Lee, G.J., and Cho, A.R. (1996) Composite Behaviors of Shear Studs,
+        Journal of Korean Society of Steel Construction, KSSC, Vol.11, No.1,
+        pp.111-120 (in Korean).
+        Ga, N.D. (2002) Title, Ph.D. Dissertation, University of Steel Structures,
+        Korea (in Korean).
+
+    One comma-separated sentence: authors (all of them), year, title, journal,
+    society or publisher, volume, issue, pages, DOI, language.
+    """
+    out = _Out()
+    head = _jkssc_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(head)
+    out.add((" " if head else "") + f"({_year_text(ref)})")
+    title = ref.title
+    if title and ref.edition:
+        title = f"{title} ({_edition(ref.edition, 'ordinal').replace(' ed.', ' Ed.')})"
+    bits: list[str] = []
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+        if ref.publisher:
+            bits.append(ref.publisher)
+    elif ref.type in ("chapter", "conference") and ref.container:
+        bits.append(ref.container)
+        if ref.editors:
+            bits.append(f"Edited by {_jkssc_names(replace(ref, authors=ref.editors, et_al=False))}")
+    if ref.type == "thesis":
+        bits += [b for b in (ref.note, ref.publisher, ref.place) if b]
+    elif ref.type != "article":
+        if ref.number and ref.number != head:
+            labelled = ref.type != "report" or re.search(r"(?i)\breport\b", ref.number)
+            bits.append(ref.number if labelled else _report_number(ref))
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+    if ref.volume:
+        bits.append(f"Vol.{ref.volume}")
+    if ref.issue:
+        bits.append(f"No.{ref.issue}")
+    if ref.pages:
+        bits.append(f"pp.{_pages(ref.pages, spec.page_dash)}")
+    elif ref.article_number:
+        bits.append(ref.article_number)
+    if ref.type == "web" and ref.url and not ref.doi:
+        bits.append(ref.url)
+        if ref.accessed:
+            bits.append(f"accessed {ref.accessed}")
+    elif ref.link:
+        bits.append(ref.link)
+    if title:
+        out.add(f" {title}")
+    if bits:
+        out.add(", ").add(bits[0], "i" if spec.italic_journal and ref.type == "article" else "")
+        out.add("".join(", " + b for b in bits[1:]))
+    if ref.language:
+        out.add(f" (in {ref.language})")
+    out.end()
+    return out.runs
+
+
 def _aci_names(ref: Reference) -> str:
     names = [_name(a, "family_spaced") for a in ref.authors]
     if ref.et_al:
@@ -973,7 +1130,8 @@ def _r_mdpi(ref: Reference, spec: StyleSpec) -> list[Run]:
             out.add(" In ").add(ref.container, "i")
         pub = _place_publisher(ref, "publisher_first")
         if book:
-            tail = "; ".join(p for p in (pub, ref.number if ref.type != "standard" else "") if p)
+            number = _report_number(ref) if ref.type != "standard" else ""
+            tail = "; ".join(p for p in (pub, number) if p)
             if year:
                 tail = f"{tail}, {year}" if tail else year
             out.add(f"; {tail}" if tail else "")
@@ -1042,6 +1200,8 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "author_date": lambda r: _r_author_date_generic(r, spec),
         "asce": lambda r: _r_asce(r, spec),
         "ksce_kr": lambda r: _r_ksce_kr(r, spec),
+        "jkci": lambda r: _r_jkci(r, spec),
+        "jkssc": lambda r: _r_jkssc(r, spec),
         "aci": lambda r: _r_aci(r, spec),
         "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
         "wiley": lambda r: _r_wiley(r, spec),

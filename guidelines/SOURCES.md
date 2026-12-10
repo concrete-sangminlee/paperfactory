@@ -499,6 +499,93 @@ not cover Korean-body papers; this is the society's Korean-language journal.
     disclosure.
   - Column widths are not stated; PaperFactory's 84/174 mm defaults are used.
 
+## `jkci` — Journal of the Korea Concrete Institute (한국콘크리트학회 논문집, ISSN 1229-5515 / 2234-2842)
+
+Added 2026-12-10. Korean- or English-language papers; the guideline covers the
+Korean-language paper.
+
+- **Official pages, read 2026-12-10.**
+  - Instructions for authors: http://www.jkci.or.kr/jkci/InstructionAuthors (revised
+    June 2023). Korean rules (국문논문집 규정 및 지침, 2024.6):
+    https://www.kci.or.kr/download/국문논문집규정_및_지침.pdf, the Word template
+    (견본) and the author's checklist; fees: https://www.kci.or.kr/pages_publication/kci_journals.vm.
+  - Quotes: "The order of the sections in a manuscript shall be Title, Author(s),
+    Affiliation, Address, Abstract in English, Body of Main Text, Acknowledgements,
+    References, and Abstract in Korean"; "Maximum 5 Keywords can be provided … In case of
+    Korean article, they shall be written both in Korean and English"; "Figure(s) and
+    Table(s) shall be constructed in English"; "References shall be arranged by the
+    authors' name in alphabetical order"; citations "(Wang and Roush 2000) or Jones et
+    al.(2007)"; "All references shall be constructed in English; and a Korean reference
+    is marked with (In Korean) after the period"; names of proceedings, books, reports
+    and journals "must be in italic". The type examples (journal, book, report,
+    proceedings, thesis) are quoted from this page.
+  - Korean rules and checklist: English abstract within 15 lines and Korean 요약 within
+    12 lines; 8 printed pages in principle, at most 12; fee 120,000 KRW up to 8 pages
+    plus 20,000 KRW per page; English title within 10 words; A4, margins 20/25/15 mm,
+    two columns 7.5 mm apart; "Fig. 1" / "Table 1" captions without a period, tables
+    captioned above and figures below; figures 300 dpi or more with 8-10.5 pt text;
+    conflicts of interest and funding in 감사의 글; three reviewers, with names,
+    affiliations and acknowledgements removed from the review file.
+- **Published practice** (2026 Vol. 38 No. 5: 10.4334/JKCI.2026.38.5.583, .593, .621):
+  Korean title, English title, English Abstract (about 200-220 words), 요약, Keywords,
+  핵심용어; headings "1. 서 론", "2.1"; citations "(Garbacz et al. 2006)", "(PCA 2001;
+  …)"; alphabetical English list with "(In Korean)" after Korean works and no DOIs;
+  standards written "Title (ACI 117-10) Farmington Hills, MI: ...". DOIs (prefix
+  10.4334) are registered at Crossref.
+- **References.** The renderer `jkci` reproduces the official journal, report and thesis
+  examples and the template's Korean example ("… 28(1), 75-84. (In Korean)"). The
+  official book example has a typo ("3rd editon") and is not stored; books render as
+  "Title. 3rd edition. Place: Publisher. pages.". A DOI is appended so that
+  `verify-refs` can check the entry.
+- **Gates.** `abstract_word_limit: 250` on the English abstract (`abstract_language:
+  "en"`), `min_body_words: 2500` (eojeol), keywords up to 5, `english_elements`, and a
+  competing-interest statement (written in 감사의 글).
+- **Open questions:** the abstract limit is in printed lines, not words (250 is
+  PaperFactory's estimate); "(In Korean)" is applied inconsistently in published lists;
+  published lists omit DOIs; published standards omit the period after the number; no
+  generative-AI or data availability policy was found.
+
+## `jkssc` — Journal of Korean Society of Steel Construction (한국강구조학회 논문집, pISSN 1226-363X / eISSN 2287-4054)
+
+Added 2026-12-10. Korean-language papers with English abstract, key words, captions and
+references.
+
+- **Official pages, read 2026-12-10.**
+  - Manuscript and Submission Regulations (revised 2019-09-18):
+    https://ksscjournal.or.kr/_common/do.php?a=html&b=41. Review Regulations (b=42),
+    Research and Publication Ethics (b=43), the submission checklist
+    (https://ksscjournal.or.kr/file/KSSC_Checklist.pdf) and the HWP template.
+  - Quotes: article structure "(1) The Korean title … (5) Abstract (6) Key words (7)
+    Introduction (8) Main Subject (9) Conclusions (10) Acknowledgement (11) References
+    (12) Appendices (13) Korean abstract (14) Korean key words"; "The Korean title should
+    be less than 30 letters, and the English title should be less than 15 words"; "written
+    in one paragraph using less than 100 words"; "A minimum of 5 keywords and a maximum
+    of 10 keywords"; figure and table "contents and captions should be written in
+    English"; "citations are indicated with a superscript number"; "The references should
+    be written in English. The references should be numbered in the order cited";
+    "If there are multiple authors, write down all of them"; Korean abstract "in one
+    paragraph using less than 300 letters after Appendices"; "maximum of 12 pages … extra
+    fee of 20,000 won per each extra page" beyond 8; publishing fee 100,000 won. The
+    journal, proceedings, thesis and report examples are quoted from this page.
+  - Template: page 210 x 280 mm, margins 20 mm left/right, 16 mm top, 12 mm bottom.
+- **Published practice** (10.7781/kjoss.2026.38.5.261 and 10.7781/kjoss.2025.37.6.339):
+  English abstracts of about 140-200 words; "Keywords" and "키워드"; headings "1. 서 론";
+  "감사의 글"; "참고문헌(References)" numbered "[1]"; in-text "[1], [2], [3]"; captions
+  "Fig. 1." and "Table 1."; journal entries such as "Journal of Hazardous Materials,
+  Elsevier, Vol.379, 120730." with en-dash page ranges and no DOIs. DOIs (prefix
+  10.7781) are registered at Crossref.
+- **References.** The renderer `jkssc` reproduces the official journal, proceedings and
+  thesis examples and a 2026 journal entry with an article number. The book example
+  ("(2nd Ed.), Chapter 2: Theoretical Background, …") is not stored; books render with
+  the edition after the title. A DOI is appended before the language note.
+- **Gates.** `abstract_word_limit: 99` ("less than 100 words") on the English abstract,
+  `min_body_words: 2500` (eojeol), keywords 5-10, `english_elements`. No
+  competing-interest statement is required in the manuscript.
+- **Open questions:** published English abstracts exceed 100 words; the examples use
+  hyphens and published lists en dashes in page ranges; the Korean abstract belongs
+  after the References (PaperFactory prints it in the front matter); no resolution is
+  stated for figures; no generative-AI or data availability policy was found.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by
