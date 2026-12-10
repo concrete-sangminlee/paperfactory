@@ -44,7 +44,7 @@
     "credit_author_statement": false
   },
   "formatting": {
-    "font": "As in the KCI Word/HWP template",
+    "font": "Not specified (KCI template)",
     "font_size": 10,
     "line_spacing": "single",
     "margins": "20 mm top, 25 mm bottom, 15 mm left and right (two columns, 7.5 mm gap)",
@@ -107,10 +107,10 @@
     ],
     "review_type": "Peer review by three reviewers; author names, affiliations and acknowledgements are removed from the review file",
     "open_access": "Open access (CC BY-NC 4.0); publication fee 120,000 KRW up to 8 pages plus 20,000 KRW per additional page.",
-    "submission_system": "http://www.kci.or.kr/submission/?ViewFlag=author"
+    "submission_system": "https://www.kci.or.kr/submission/?ViewFlag=author"
   },
   "rule_sources": {
-    "guide_url": "http://www.jkci.or.kr/jkci/InstructionAuthors",
+    "guide_url": "https://www.jkci.or.kr/jkci/InstructionAuthors",
     "checked_on": "2026-12-10",
     "excerpt_checks": [
       "keywords",

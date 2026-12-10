@@ -505,7 +505,7 @@ Added 2026-12-10. Korean- or English-language papers; the guideline covers the
 Korean-language paper.
 
 - **Official pages, read 2026-12-10.**
-  - Instructions for authors: http://www.jkci.or.kr/jkci/InstructionAuthors (revised
+  - Instructions for authors: https://www.jkci.or.kr/jkci/InstructionAuthors (revised
     June 2023). Korean rules (국문논문집 규정 및 지침, 2024.6):
     https://www.kci.or.kr/download/국문논문집규정_및_지침.pdf, the Word template
     (견본) and the author's checklist; fees: https://www.kci.or.kr/pages_publication/kci_journals.vm.

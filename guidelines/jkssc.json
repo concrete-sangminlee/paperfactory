@@ -40,12 +40,12 @@
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Not requested.",
     "heading_format": {
-      "style": "Numbered chapters, sections and subsections: 1., 2.1, 2.1.1 (Korean headings, e.g. '1. 서 론')"
+      "style": "Numbered sections: 1., 2.1, 2.1.1 (Korean headings, e.g. '1. 서 론')"
     },
     "credit_author_statement": false
   },
   "formatting": {
-    "font": "As in the KSSC HWP template",
+    "font": "Not specified (KSSC HWP template)",
     "font_size": 10,
     "line_spacing": "single",
     "margins": "16 mm top, 12 mm bottom, 20 mm left and right (template page 210 x 280 mm)",
@@ -105,7 +105,7 @@
     ],
     "review_type": "Double-blind peer review (KSSC Review Regulations)",
     "open_access": "Open access (CC BY-NC 4.0); publication fee 100,000 KRW plus 20,000 KRW per page beyond 8.",
-    "submission_system": "http://www.ksscjournal.or.kr"
+    "submission_system": "https://www.ksscjournal.or.kr"
   },
   "rule_sources": {
     "guide_url": "https://ksscjournal.or.kr/_common/do.php?a=html&b=41",

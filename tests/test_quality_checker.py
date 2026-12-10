@@ -188,7 +188,10 @@ class TestAllJournals:
     def test_valid_paper_passes_all_journals(self, journal_key):
         # Journal-mandatory extras: EESD novelty statement, ACI Research Significance.
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
-        paper = _make_paper(abstract=" ".join(["word"] * 100), **extra)
+        if journal_key == "jkssc":  # "less than 100 words", 5-10 keywords
+            extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
+        words = 90 if journal_key == "jkssc" else 100
+        paper = _make_paper(abstract=" ".join(["word"] * words), **extra)
         paper["sections"].insert(
             1, {"heading": "RESEARCH SIGNIFICANCE", "content": " ".join(["sig"] * 80)}
         )
