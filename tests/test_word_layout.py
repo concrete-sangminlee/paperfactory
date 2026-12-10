@@ -1,4 +1,4 @@
-"""tst-04: the Word export follows each journal's guideline, for all 16 journals.
+"""tst-04: the Word export follows each journal's guideline, for all 18 journals.
 
 One complete manuscript is exported per journal and the .docx is opened with
 python-docx.  Every expectation is derived from the bundled guideline with logic

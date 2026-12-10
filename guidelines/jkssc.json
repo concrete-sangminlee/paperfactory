@@ -1,0 +1,128 @@
+{
+  "journal_name": "Journal of Korean Society of Steel Construction (한국강구조학회 논문집)",
+  "abbreviation": "J. Korean Soc. Steel Constr.",
+  "publisher": "Korean Society of Steel Construction (KSSC)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1226-363X, eISSN 2287-4054; bi-monthly (27th of every even month), open access (CC BY-NC 4.0). DOIs use the prefix 10.7781 (e.g. 10.7781/kjoss.2026.38.5.261) and are registered at Crossref. The first author and the corresponding author must be full members of the Society.",
+  "scope": "Steel structures and structures of other high-strength materials (nonferrous metals, composite materials): steel and composite members, connections, stability, fatigue, fire resistance, seismic design, bridges and buildings, fabrication and construction.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Official order: Korean title, Korean names and affiliations, English title, English names and affiliations, Abstract, Key words, Introduction, Main Subject, Conclusions, Acknowledgement, References, Appendices, Korean abstract, Korean key words. Published papers use numbered Korean headings ('1. 서 론', '2. 본 론', '4. 결 론', '2.1', '2.1.1'), '감사의 글' and '참고문헌(References)'. PaperFactory prints the Korean abstract in the front matter.",
+    "abstract_word_limit": 99,
+    "abstract_language": "en",
+    "abstract_note": "'The abstract should summarize the contents of the article in a concise and written in one paragraph using less than 100 words' (Submission Regulations 1.4.3), so at most 99 words on the English abstract (abstract_en for a Korean manuscript). The Korean abstract is 'one paragraph using less than 300 letters' after the References or Appendices.",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (at most 12).",
+    "length_note": "At most 12 printed pages; publication fee 100,000 KRW (300,000 KRW for urgent manuscripts) plus 20,000 KRW per page beyond 8. Korean title under 30 letters; English title under 15 words, with prepositions, articles and conjunctions in lower case.",
+    "keywords_count": "5-10",
+    "keywords_note": "A minimum of 5 and a maximum of 10 English key words after the abstract, and 5-10 Korean key words after the Korean abstract.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "Figure and table contents and captions are written in English; references are written in English, with the language noted for other languages, e.g. '(in Korean)'.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 2.1, 2.1.1 (Korean headings, e.g. '1. 서 론')"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Not specified (KSSC HWP template)",
+    "font_size": 10,
+    "line_spacing": "single",
+    "margins": "16 mm top, 12 mm bottom, 20 mm left and right (template page 210 x 280 mm)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP (아래한글 2004 or later) or MS Word (2003 or later) on the KSSC template",
+    "page_size_note": "The HWP template uses a 210 x 280 mm page; PaperFactory exports A4 with the same margins."
+  },
+  "references": {
+    "style": "KSSC numbered (official examples)",
+    "renderer": "jkssc",
+    "format": "Numbered in the order cited; superscript citation numbers in the text, written [1] in published papers",
+    "list_format": "Numerical, in order of first citation",
+    "examples": [
+      "[1] Ga, N.D., Lee, G.J., and Cho, A.R. (1996) Composite Behaviors of Shear Studs, Journal of Korean Society of Steel Construction, KSSC, Vol.11, No.1, pp.111-120 (in Korean).",
+      "[2] Ga, N.D., Lee, G.J., and Cho, A.R. (2011) Composite Behaviors of Shear Studs, Proceedings of Annual Conference of Korean Society of Steel Construction, KSSC, pp.222-232 (in Korean).",
+      "[3] Ga, N.D. (2002) Composite Behaviors of Shear Studs, Ph.D. Dissertation, University of Steel Structures, Korea (in Korean).",
+      "[4] Wang, Z., Yang, H., Li, Y., Wang, G., and Wang, J. (2019) Thermal Runaway and Fire Behaviors of Large-Scale Lithium Ion Batteries with Different Heating Methods, Journal of Hazardous Materials, Elsevier, Vol.379, 120730.",
+      "[5] Ryu, E.-M., Cho, G.-H., Yun, H.-S., Ahn, J.-K., and Lee, S.-Y. (2026) Comparative Evaluation of the Fire-Resistance Behavior of Steel Beams under Battery Fire Conditions, Journal of Korean Society of Steel Construction, KSSC, Vol.38, No.5, pp.261-274, https://doi.org/10.7781/kjoss.2026.38.5.261 (in Korean)."
+    ],
+    "formatting_rules": "Surname, I.I., Surname, I.I., and Surname, I.I. (Year) Title, Journal Name in Full, Society or Publisher, Vol.V, No.N, pp.first-last, (doi), (in Language). Proceedings: Title, Proceedings Name, Organization, Country, (Vol.), pp. Book: Title (2nd Ed.), Chapter, Publisher, Country. Thesis: Title, Ph.D. Dissertation, University, Country. Report: Title, Research Report No. X, Organization, Country. List all authors (a research report may use 'Ga, N.D. et al.'). References are written in English.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "80 mm",
+      "double_column": "170 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values follow from the template page (210 mm wide, 20 mm side margins).",
+    "text_in_figures_pt": 8,
+    "color_note": "Figures (photos also) and tables are referred to as Fig. 1 and Table 1; their contents and captions are written in English. The resolution is not stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered consecutively; a list of symbols (Nomenclature) where needed",
+    "terminology": "Foreign words are written in Korean, with the original word in parentheses when it is hard to express in Korean.",
+    "ethical_requirements": "Original work not published or under review elsewhere (KSSC Research and Publication Ethics). Conflicts of interest are disclosed to the editor at submission; funding sources go in the Acknowledgement (감사의 글).",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found on the journal's pages (checked 2026-12-10). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Manuscript",
+      "Technical Note",
+      "Discussion"
+    ],
+    "review_type": "Double-blind peer review (KSSC Review Regulations)",
+    "open_access": "Open access (CC BY-NC 4.0); publication fee 100,000 KRW plus 20,000 KRW per page beyond 8.",
+    "submission_system": "https://www.ksscjournal.or.kr"
+  },
+  "rule_sources": {
+    "guide_url": "https://ksscjournal.or.kr/_common/do.php?a=html&b=41",
+    "checked_on": "2026-12-10",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The rule says less than 100 words, but 2025-2026 papers carry English abstracts of about 140-200 words; the gate enforces the written rule.",
+      "page_dash": "The official examples use a hyphen in page ranges ('pp.111-120'); published lists use an en dash ('pp.246–267'). The renderer follows the examples.",
+      "doi_in_references": "The format lists '(doi)' as optional and published lists print none; PaperFactory appends the DOI so that verify-refs can check each entry.",
+      "korean_abstract_position": "The rules place the Korean abstract after the References (or Appendices); PaperFactory prints it in the front matter with the English abstract.",
+      "competing_interests": "No conflict-of-interest statement is requested in the manuscript (it is reported to the editor), so none is required by the gate.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution is stated for TIFF/EPS figures."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L548"
+  }
+}

@@ -35,8 +35,8 @@ def _markdown(app):
 def test_initial_render(at):
     assert at.title[0].value.startswith("📝 PaperFactory")
     assert len(at.tabs) >= 7
-    # every journal selectbox lists all 16 bundled guidelines
-    assert len(_by_key(at.selectbox, "qc_journal").options) == 16
+    # every journal selectbox lists all 18 bundled guidelines
+    assert len(_by_key(at.selectbox, "qc_journal").options) == 18
 
 
 def test_quality_check_runs(at):
@@ -509,7 +509,7 @@ def test_broken_custom_guideline_does_not_blank_the_ui(tmp_path, monkeypatch):
     app.run()
     assert not app.exception, app.exception
     assert any("broken" in w.value for w in app.warning)
-    assert len(_by_key(app.selectbox, "qc_journal").options) == 16
+    assert len(_by_key(app.selectbox, "qc_journal").options) == 18
 
 
 def test_streamlit_config_limits_uploads_and_telemetry():

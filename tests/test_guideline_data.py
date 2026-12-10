@@ -21,6 +21,8 @@ AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the m
 
 #: DOI -> title of every example reference, as registered at Crossref (checked 2026-12-02).
 EXAMPLE_DOIS = {
+    "10.4334/JKCI.2026.38.5.583": "Point Cloud-Based Method for Flatness and Levelness Evaluation",
+    "10.7781/kjoss.2026.38.5.261": "Fire-Resistance Behavior of Steel Beams under Battery Fire",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",
     "10.1680/iicep.1961.11304": "application of statistical concepts to the wind loading of structures",

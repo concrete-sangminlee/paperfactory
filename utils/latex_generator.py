@@ -101,6 +101,8 @@ _DOCUMENT_CLASSES = {
     "steel_comp_struct": "elsarticle",
     "ksce_jce": "elsarticle",  # Elsevier from 2025
     "ksce_kr": "article",  # Korean text via kotex
+    "jkci": "article",
+    "jkssc": "article",
     "buildings_mdpi": "article",
 }
 

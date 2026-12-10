@@ -1,0 +1,129 @@
+{
+  "journal_name": "Journal of the Korea Concrete Institute (한국콘크리트학회 논문집)",
+  "abbreviation": "J. Korea Concr. Inst.",
+  "publisher": "Korea Concrete Institute (KCI)",
+  "language": "Korean, English",
+  "publisher_note": "ISSN 1229-5515 (print), 2234-2842 (online); bi-monthly, open access (CC BY-NC 4.0). DOIs use the prefix 10.4334 (e.g. 10.4334/JKCI.2026.38.5.583) and are registered at Crossref. Papers are written in Korean or English; this guideline covers the Korean-language paper (an English paper omits the Korean title and abstract).",
+  "scope": "Concrete materials and structures: cement and binders, concrete technology and durability, reinforced and prestressed concrete members and structures, construction, maintenance and evaluation of concrete structures, and related computational and experimental methods.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Official order: Title, Author(s), Affiliation, Address, Abstract in English, Body of Main Text, Acknowledgements, References, and Abstract in Korean (요약), where the title, authors, affiliations and address are written both in Korean and English. Published papers (2026) give the English Abstract, the Korean 요약, Keywords and 핵심용어 together after the title block, use numbered Korean headings ('1. 서 론', '2.1', '2.1.1') and end with '감사의 글' and 'References'. PaperFactory prints the Korean abstract in the front matter.",
+    "abstract_word_limit": 250,
+    "abstract_language": "en",
+    "abstract_note": "English Abstract 'within 15 lines' and Korean 요약 'within 12 lines' in the printed layout, one paragraph without equations, citations or figures (author's checklist). No word limit is stated; 2026 English abstracts run about 200-220 words, so the gate uses 250 words on the English abstract (abstract_en for a Korean manuscript).",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (8 in principle, at most 12).",
+    "length_note": "8 printed pages in principle and at most 12 (two-column A4 layout); publication fee 120,000 KRW up to 8 pages plus 20,000 KRW per additional page. The English title should be within 10 words.",
+    "keywords_count": "up to 5",
+    "keywords_note": "Maximum 5 keywords after the abstract, in English; a Korean paper gives them in both Korean (핵심용어) and English with the same meaning and order.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "Figures and tables (titles and contents) are constructed in English; all references are written in English, and a Korean reference is marked '(In Korean)' after the final period.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 2.1, 2.1.1 (Korean headings in Korean papers, e.g. '1. 서 론')"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Not specified (KCI template)",
+    "font_size": 10,
+    "line_spacing": "single",
+    "margins": "20 mm top, 25 mm bottom, 15 mm left and right (two columns, 7.5 mm gap)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP, MS Word or PDF prepared on the KCI template; names, affiliations and acknowledgements are removed from the review file",
+    "page_size_note": "A4, two-column camera-ready layout of the KCI template"
+  },
+  "references": {
+    "style": "KCI author-date (official examples)",
+    "renderer": "jkci",
+    "format": "Author-date in text without a comma: '(Wang and Roush 2000)', 'Jones et al. (2007)'",
+    "list_format": "Alphabetical by first author surname",
+    "examples": [
+      "Paulay, T., Priestley, M. J. N., and Synge, A. J. (1982) Laboratory Study of Flaw Detection in Concrete by Pulse Echo Method. ACI Structural Journal 79(4), 257-269.",
+      "Kim, T. H., Lee, S. H., Lee, J. H., and Shin, H. M. (2016) Performance Assessment of Solid Reinforced Concrete Columns with Triangular Reinforcement Details. Journal of the Korea Concrete Institute 28(1), 75-84. (In Korean)",
+      "Bishop, A. W. (1993) Mechanical Properties of Concrete. USA, Illinois: Portland Cement Association. No. CM-92.",
+      "Jayapalan, P., and Raj, A. (2013) Properties of Cement-based Materials in the Presence of Nano and Microparticle Additives. Ph.D. Thesis. Georgia Institute of Technology.",
+      "Yoon, T., Woo, U., and Choi, H. (2026) Development of a Point Cloud-Based Method for Flatness and Levelness Evaluation of Concrete Slabs. Journal of the Korea Concrete Institute 38(5), 583-592. https://doi.org/10.4334/JKCI.2026.38.5.583 (In Korean)"
+    ],
+    "formatting_rules": "Surname, I. I., Surname, I. I., and Surname, I. (Year) Title. Journal Name in Full Volume(Issue), first-last. Book: Title. Edition. Place: Publisher. pages. Report: Title. Place: Publisher. Number. Proceedings: Title. In Proceedings Name, Place and Date. Place: Publisher. pages. Thesis: Title. Ph.D. Thesis. Institution. Journal, book, report and proceedings names in italics. All references in English; a Korean reference ends with '(In Korean)' after the period.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "86 mm",
+      "double_column": "180 mm"
+    },
+    "figure_widths_note": "Column widths follow from the A4 template (15 mm side margins, 7.5 mm column gap); the journal does not state them.",
+    "text_in_figures_pt": 8,
+    "color_note": "Figures of 300 dpi or more; text in figures 8-10.5 pt. Figures and tables are labelled 'Fig. 5' and 'Table 3' and written in English.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units (KRISS); temperatures in degrees Celsius",
+    "equations": "Numbered consecutively in parentheses: (1), (2)",
+    "terminology": "Terms and symbols follow the KCI Concrete Design Code and Concrete Glossary; symbols are defined at first use.",
+    "ethical_requirements": "Original work not published or under review elsewhere (KCI research and publication ethics). Conflicts of interest and research funding are stated in the acknowledgements (감사의 글).",
+    "data_availability": "",
+    "competing_interests": "Conflicts of interest are disclosed in the acknowledgements (감사의 글) of the manuscript.",
+    "ai_policy": "No generative-AI policy found on the journal's pages (checked 2026-12-10). PaperFactory discloses AI assistance in the acknowledgements (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Article",
+      "Technical Note",
+      "Review Article"
+    ],
+    "review_type": "Peer review by three reviewers; author names, affiliations and acknowledgements are removed from the review file",
+    "open_access": "Open access (CC BY-NC 4.0); publication fee 120,000 KRW up to 8 pages plus 20,000 KRW per additional page.",
+    "submission_system": "https://www.kci.or.kr/submission/?ViewFlag=author"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.jkci.or.kr/jkci/InstructionAuthors",
+    "checked_on": "2026-12-10",
+    "excerpt_checks": [
+      "keywords",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The abstract is limited by printed lines (15 lines), not words; the gate's 250 words is PaperFactory's estimate from 2026 papers.",
+      "korean_reference_tag": "The rule writes '(In Korean)' after the period; published lists apply it inconsistently.",
+      "doi_in_references": "Published lists print no DOIs; PaperFactory appends the DOI so that verify-refs can check each entry.",
+      "standards": "Published standards omit the period after the number, e.g. 'Title (ACI 209.2R-08) Farmington Hills, MI: ...'; the renderer writes 'Title (ACI 209.2R-08). Farmington Hills, MI: ...'.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "data_availability": "No data availability policy was found."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L502"
+  }
+}

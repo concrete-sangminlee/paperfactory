@@ -55,12 +55,12 @@ class TestJournals:
         code, out, _ = run(capsys, "journals")
         assert code == 0
         assert "jweia" in out and "Journal of Constructional Steel Research" in out
-        assert len(out.strip().splitlines()) == 16
+        assert len(out.strip().splitlines()) == 18
 
     def test_json(self, capsys):
         code, out, _ = run(capsys, "journals", "--json")
         assert code == 0
-        assert len(json.loads(out)) == 16
+        assert len(json.loads(out)) == 18
 
 
 class TestPaperCommands:
@@ -871,7 +871,7 @@ class TestConsistentFlags:
         (tmp_path / "broken.json").write_text('{"journal_name": ', encoding="utf-8")
         monkeypatch.setenv("PAPERFACTORY_GUIDELINES_DIR", str(tmp_path))
         code, out, err = run(capsys, "journals")
-        assert code == 0 and len(out.strip().splitlines()) == 16
+        assert code == 0 and len(out.strip().splitlines()) == 18
         assert "broken" in err and "Traceback" not in err
         code, _, err = run(capsys, "check", "-p", SAMPLE, "-j", "broken")
         assert code == 1 and "broken.json" in err

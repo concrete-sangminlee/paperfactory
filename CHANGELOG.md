@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- New journals: 한국콘크리트학회 논문집 (*Journal of the Korea Concrete Institute*, key `jkci`, alias `kci`) and 한국강구조학회 논문집 (*Journal of Korean Society of Steel Construction*, key `jkssc`, aliases `kssc`, `kjoss`), two more Korean-language journals with English abstracts, captions and references. Both guidelines were checked on 2026-12-10 against the official rules and 2026 papers; where they disagree (JKSSC's "less than 100 words" abstract, JKCI's line-based abstract limit, DOIs missing from published lists) is recorded in `guidelines/SOURCES.md`.
+- Reference renderers `jkci` (`Paulay, T., and Synge, A. J. (1982) Title. ACI Structural Journal 79(4), 257-269. (In Korean)`) and `jkssc` (`[1] Ga, N.D. (1996) Title, Journal, KSSC, Vol.11, No.1, pp.111-120 (in Korean).`) reproduce the journals' official examples. The parser reads both layouts, including theses, reports, standards and proceedings.
+- Fixed: reports and theses did not survive a second rendering in several styles: APA "(Report CM-92)" and "[Ph.D. thesis, University]" stayed in the title, MDPI lost the report label, ACI typed a proceedings with a society as a journal article, and "Proceedings. Society; 2011" (Vancouver) was read as a journal. A journal entry with its publisher ("Journal, Elsevier, Vol. 379") was read as a book.
+
 ## [1.9.0] - 2026-12-09
 
 - New journal: 대한토목학회논문집 (*KSCE Journal of Civil and Environmental Engineering Research*, key `ksce_kr`, aliases `jksce`, `ksce_jcer`), the Korean-language journal of the KSCE. The guideline was checked on 2026-12-08 against the official instructions and three 2026 papers; conflicts between them are recorded in `guidelines/SOURCES.md`.
