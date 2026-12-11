@@ -48,10 +48,15 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # Full Python range on Linux; one version each on macOS and Windows.
+      # macOS minutes cost about 10x Linux, so one macOS job keeps the
+      # portability check without running it four times per push.
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13"]
         include:
+          - os: macos-latest
+            python-version: "3.12"
           - os: windows-latest
             python-version: "3.12"
     env:
