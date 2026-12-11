@@ -88,13 +88,15 @@ Each step runs inside Claude Code using native tools:
 | 대한토목학회논문집 (KSCE J. Civ. Environ. Eng. Res.) | `ksce_kr` | General (Korean body, English abstract) |
 | 한국콘크리트학회 논문집 (J. Korea Concr. Inst.) | `jkci` | Concrete (Korean body, English abstract) |
 | 한국강구조학회 논문집 (J. Korean Soc. Steel Constr.) | `jkssc` | Steel (Korean body, English abstract) |
+| 한국지진공학회 논문집 (J. Earthq. Eng. Soc. Korea) | `jeesk` | Earthquake (Korean body, English abstract) |
+| 대한건축학회논문집 (J. Archit. Inst. Korea) | `jaik` | Architecture (Korean body, English abstract) |
 | Buildings (MDPI) | `buildings_mdpi` | Open Access |
 
 </td>
 </tr>
 </table>
 
-Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). Fifteen journals publish in English. `ksce_kr` (대한토목학회논문집) takes a Korean body with an English title, abstract and keywords, English references and captions: its abstract limit applies to `abstract_en`, its body minimum is 2,500 eojeol (`min_body_words`) instead of 6,000 words, and Hangul in the references or captions is a warning (`english_elements`). `jkci` (한국콘크리트학회 논문집) and `jkssc` (한국강구조학회 논문집) use the same bilingual front matter and gates with their own limits: JKCI keeps up to 5 keywords, author-date references without a comma before the year (`(Wang and Roush 2000)`) and a conflict-of-interest statement in the acknowledgements; JKSSC limits the English abstract to less than 100 words, asks for 5-10 keywords and numbers its references `[1]` in order of citation.
+Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). Fifteen journals publish in English. `ksce_kr` (대한토목학회논문집) takes a Korean body with an English title, abstract and keywords, English references and captions: its abstract limit applies to `abstract_en`, its body minimum is 2,500 eojeol (`min_body_words`) instead of 6,000 words, and Hangul in the references or captions is a warning (`english_elements`). `jkci` (한국콘크리트학회 논문집) and `jkssc` (한국강구조학회 논문집) use the same bilingual front matter and gates with their own limits: JKCI keeps up to 5 keywords, author-date references without a comma before the year (`(Wang and Roush 2000)`) and a conflict-of-interest statement in the acknowledgements; JKSSC limits the English abstract to less than 100 words, asks for 5-10 keywords and numbers its references `[1]` in order of citation. `jeesk` (한국지진공학회 논문집) limits the English abstract to 200 words with 3-6 keywords and lists its numbered references in NLM (Vancouver) form (`1. Kim HH, Park JH. Title. J Earthq Eng Soc Korea. 2026 Nov;30(6):241-252.`); `jaik` (대한건축학회논문집) allows a 300-word English abstract and 3-8 keywords, cites author-date (`Kim(2013)`) with an alphabetical list (`Kim, H. G., & Kim, J. P. (2024). Title, *Journal*, 36(6), 553-560.`), captions figures `Figure 1.` and uses 150% line spacing.
 
 ---
 
@@ -113,10 +115,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 ```
 
-> An editable install picks up changes to this checkout. The wheel also includes all 18
+> An editable install picks up changes to this checkout. The wheel also includes all 20
 > journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
-> 18 bundled ones (a file with a bundled key overrides it).
+> 20 bundled ones (a file with a bundled key overrides it).
 
 ### 2. Run
 
@@ -350,7 +352,7 @@ format_p_value(3e-7)                # "p < 0.0001"
 ```
 
 Horizontal rules only (top, below the header, bottom), no shading, serif font,
-caption above (all 18 guidelines). Columns are sized from the measured text and
+caption above (all 20 guidelines). Columns are sized from the measured text and
 long cells wrap within 7 in, so tables with many rows or long text do not
 overflow. Manuscript tables should stay editable in `paper_content["tables"]`;
 use the image for slides or supplements.
@@ -654,7 +656,7 @@ output. Output is UTF-8 even when piped on Windows code pages, and paper JSON ma
 (with or without BOM), UTF-16 or CP949.
 
 ```bash
-paperfactory journals                                   # 18 supported journals
+paperfactory journals                                   # 20 supported journals
 paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
 paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
 paperfactory runs                                       # all saved runs
@@ -986,7 +988,7 @@ paperfactory/
 ├── .mcp.json               # PaperBanana MCP config (optional; create during setup, gitignored)
 ├── .github/                # CI (tests.yml, release-evidence.yml), Dependabot, issue/PR templates
 ├── docs/                   # guide.md (this file), ROADMAP.md, project-review.ko.md
-├── guidelines/             # 18 journal guideline JSON files + SOURCES.md (provenance)
+├── guidelines/             # 20 journal guideline JSON files + SOURCES.md (provenance)
 ├── examples/
 │   ├── sample_paper.json   # Small paper_content used in examples and tests
 │   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript

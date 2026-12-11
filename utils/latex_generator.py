@@ -103,6 +103,8 @@ _DOCUMENT_CLASSES = {
     "ksce_kr": "article",  # Korean text via kotex
     "jkci": "article",
     "jkssc": "article",
+    "jeesk": "article",
+    "jaik": "article",
     "buildings_mdpi": "article",
 }
 

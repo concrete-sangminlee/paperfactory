@@ -1341,6 +1341,325 @@ def _parse_kci(work: str, year: str | None) -> dict | None:
     return out
 
 
+_NLM_NAME_RE = re.compile(
+    r"^(?P<family>[^\W\d_][\w'\-]*(?:\s[a-z]+)*(?:\s[^\W\d_][\w'\-]+)*?)"
+    r"\s(?P<ini>[A-Z](?:-?[A-Z]){0,3})$"
+)
+_NLM_SPLIT_RE = re.compile(
+    r"(?<!\bNo)(?<!\bVol)(?<!\bSt)\.\s+(?=[A-Z\[(]|p\.\s)|(?<!\bNo)(?<!\bp)\.\s+(?=\d)"
+)
+_NLM_DATE = (
+    r"(?P<year>(?:18|19|20)\d{2})(?P<sfx>[a-z])?"
+    r"(?:\s(?P<mon>[A-Z][a-z]{2}(?:-[A-Z][a-z]{2})?(?:\s\d{1,2}(?:-\d{1,2})?)?))?"
+)
+_NLM_ARTICLE_RE = re.compile(rf"^(?P<journal>.+?)\.\s{_NLM_DATE};(?P<loc>[^;\s]+)\.?$")
+_NLM_LOC_RE = re.compile(r"^(?P<vol>[^():]+)?(?:\((?P<iss>[^()]+)\))?(?::(?P<pages>.+))?$")
+_NLM_PUB_RE = re.compile(rf"^(?P<pub>.+?);\s*c?{_NLM_DATE}(?:\s*\[cited\s(?P<cited>[^\]]+)\])?$")
+_NLM_THESIS_RE = re.compile(
+    r"\s*\[(?P<kind>[^\[\]]*(?:dissertation|thesis)[^\[\]]*)\]$", re.IGNORECASE
+)
+
+
+def _nlm_authors(block: str) -> tuple[list[Author], bool] | None:
+    authors: list[Author] = []
+    et_al = False
+    for tok in (t.strip() for t in block.split(",")):
+        if tok.lower() in ("et al", "et al."):
+            et_al = True
+            continue
+        m = _NLM_NAME_RE.match(tok)
+        if not m or et_al:
+            return None
+        # "SH" -> "S.H.", "J-S" -> "J.-S."
+        given = "".join(c + "." if c.isalpha() else c for c in m.group("ini"))
+        authors.append(Author(family=m.group("family"), given=given))
+    return (authors, et_al) if authors else None
+
+
+def _parse_nlm(work: str, year: str | None) -> dict | None:
+    """NLM / Citing Medicine (J. Earthq. Eng. Soc. Korea, 한국지진공학회 논문집)::
+
+        Ghith A, Ezzeldin M. Title. J Struct Eng. 2019 Aug;145(8):04019080.
+        Federal Emergency Management Agency. Title. 2nd ed. Washington (DC):
+        Federal Emergency Management Agency; c2018 Dec. 340 p. Report No.: FEMA P-58-1.
+        Author A. Title [dissertation]. Place: University; 2002.
+
+    Author names without periods ("Eem SH") or a corporate author, then elements
+    separated by periods; the date follows the journal ("2018 Apr;22(3):113-119")
+    or the publisher ("Place: Publisher; c2002").
+    """
+    head, sep, rest = work.partition(". ")
+    if not sep or not rest:
+        return None
+    names = _nlm_authors(head)
+    corporate = None
+    if names is None:
+        if re.search(r"\d|\b[A-Z]\.", head) or len(head) > 120:
+            return None
+        corporate = head
+    out: dict = {"_layout": "nlm"}
+    if names:
+        out["authors"], out["et_al"] = names
+    else:
+        out["authors"], out["et_al"] = [Author(literal=corporate)], False
+    rest = rest.strip()
+    # Journal article: "Title. Journal. 2018 Apr;22(3):113-119."
+    title, tsep, tail = rest.partition(". ")
+    m = _NLM_ARTICLE_RE.match(tail) if tsep and not (corporate and "," in corporate) else None
+    if m and not re.search(r"[:;]\s", m.group("journal")):
+        loc = _NLM_LOC_RE.match(m.group("loc").rstrip("."))
+        if not loc:
+            return None
+        out.update(title=title.strip(), container=m.group("journal").strip(), type="article")
+        out["_year"] = m.group("year")
+        if m.group("sfx"):
+            out["year_suffix"] = m.group("sfx")
+        if m.group("mon"):
+            out["month"] = m.group("mon")
+        if loc.group("vol"):
+            out["volume"] = loc.group("vol").strip()
+        if loc.group("iss"):
+            out["issue"] = loc.group("iss").strip()
+        if loc.group("pages"):
+            pages = loc.group("pages").strip()
+            out["pages" if re.search(r"\d\s*-\s*\d", pages) else "article_number"] = pages
+        if year and out["_year"] != year[:4]:
+            return None
+        return out
+    # Book, report, thesis, standard, conference paper: find "Place: Publisher; Date".
+    sentences = [x.strip() for x in _NLM_SPLIT_RE.split(rest.rstrip("."))]
+    pub_at = next((i for i, x in enumerate(sentences) if i and _NLM_PUB_RE.match(x)), None)
+    if pub_at is None:
+        return None
+    pm = _NLM_PUB_RE.match(sentences[pub_at])
+    place, colon, publisher = pm.group("pub").partition(": ")
+    if colon:
+        out["place"], out["publisher"] = place.strip(), publisher.strip()
+    else:
+        out["publisher"] = pm.group("pub").strip()
+    out["_year"] = pm.group("year")
+    if pm.group("sfx"):
+        out["year_suffix"] = pm.group("sfx")
+    if pm.group("mon"):
+        out["month"] = pm.group("mon")
+    if pm.group("cited"):
+        out["accessed"] = pm.group("cited")
+    title_parts = [sentences[0]]
+    for x in sentences[1:pub_at]:
+        if m_ed := _EDITION_RE.match(x):
+            out["edition"] = m_ed.group("ed")
+        elif x.startswith("In: "):
+            container = x[4:].strip()
+            ed = re.match(r"^(?P<names>[^.]+?),\s*editors?$", container)
+            if ed:
+                editors = _nlm_authors(ed.group("names"))
+                if not editors:
+                    return None
+                out["editors"] = editors[0]
+                continue
+            out["container"] = container
+            out["type"] = "conference" if _CONFERENCE_RE.search(container) else "chapter"
+        elif "container" not in out and _CONFERENCE_RE.search(x) and len(title_parts) == 1:
+            out["container"], out["type"] = x, "conference"
+        elif "container" not in out and "editors" in out:
+            out["container"] = x
+            out["type"] = "conference" if _CONFERENCE_RE.search(x) else "chapter"
+        elif re.fullmatch(r"[A-Z]{1,6}-?\d[\w.\-]*", x) and "number" not in out:
+            out["number"] = x  # "CM-92" (a report number before the publisher)
+            out["type"] = "report"
+        else:
+            title_parts.append(x)
+    title = ". ".join(title_parts)
+    tm = _NLM_THESIS_RE.search(title)
+    if tm:
+        title = title[: tm.start()]
+        out["type"] = "thesis"
+        kind = tm.group("kind")
+        out["note"] = {
+            "dissertation": "Ph.D. Dissertation",
+            "master's thesis": "Master's Thesis",
+        }.get(kind.lower(), kind)
+    elif title.endswith(" [Internet]"):
+        title = title[: -len(" [Internet]")]
+        out["type"] = "web"
+    out["title"] = title.strip()
+    for x in sentences[pub_at + 1 :]:
+        if re.fullmatch(r"\d+\s*p", x):
+            out["extent"] = x + "."
+        elif m_p := re.fullmatch(r"p\.\s*(?P<p>" + _PAGES + ")", x):
+            out["pages"] = m_p.group("p")
+        elif x.startswith("Report No.:"):
+            out["number"] = x[len("Report No.:") :].strip()
+            out["type"] = "report"
+        elif x.startswith("Available from:"):
+            continue
+        elif "number" not in out:
+            out["number"] = x
+            if _STANDARD_RE.match(x) or re.search(r"\bStd\b", x):
+                out.setdefault("type", "standard")
+        else:
+            return None
+    if year and out["_year"] != year[:4]:
+        return None
+    out.setdefault("type", "book")
+    return out
+
+
+_JAIK_HEAD_RE = re.compile(
+    r"^(?P<authors>.+?)\s*\(\s*(?P<year>\d{4})(?P<sfx>[a-z])?\s*\)\.\s+(?=\S)"
+)
+_JAIK_VOL_RE = re.compile(r"^(?P<vol>\d+[A-Za-z]?)(?:\((?P<iss>[^()]+)\))?$")
+_JAIK_DEGREE_RE = re.compile(
+    r"^(?:(?:Ph\.\s?D\.|Doctoral|Master'?s|M\.\s?S\.|M\.\s?Sc\.)\s*)?(?:Dissertation|Thesis)$",
+    re.IGNORECASE,
+)
+
+
+def _ltwa_word(word: str) -> bool:
+    """An abbreviated journal word ("Eng", "Struct", "Dyn") from the LTWA table."""
+    from utils.journal_abbrev import LTWA
+
+    global _LTWA_WORDS
+    if _LTWA_WORDS is None:
+        _LTWA_WORDS = {v.rstrip(".").lower() for v in LTWA.values() if v.endswith(".")}
+    return word.lower() in _LTWA_WORDS
+
+
+_LTWA_WORDS: set[str] | None = None
+
+
+def _parse_jaik(work: str, year: str | None) -> dict | None:
+    """J. Archit. Inst. Korea (대한건축학회논문집): APA head, then one comma-separated sentence::
+
+    Kim, H. G., Yang, K. H., & Kim, J. P. (2024). Title, Journal of the Korea
+    Concrete Institute, 36(6), 553-560.
+    Hwang, J. H. (2013). Title, Thesis, Hanyang University, Korea.
+    Amemiya, T. (1985). Advanced Econometrics, Cambridge, Harvard University Press, 135.
+    MOLIT. (2021). KDS 14 20 66: Title, Sejong, Korea: MOLIT.
+    """
+    m = _JAIK_HEAD_RE.match(work)
+    if not m or (year and m.group("year") != year[:4]):
+        return None
+    rest = work[m.end() :].strip().rstrip(".").strip()
+    # A sentence break after a word means APA ("Title. Journal, 3(1), 1-9."), not this layout.
+    if not rest or re.search(r"[\"“”]", rest):
+        return None
+    # A sentence break means APA ("Title. Journal, 3(1), 1-9."), not this layout; only an
+    # abbreviation with inner periods ("Ph.D. Dissertation") may be followed by a space.
+    if any(
+        re.search(r"[?!]\s+\S", t) and not t.rstrip().endswith(("?", "!")) for t in rest.split(",")
+    ):
+        return None  # "Title? Journal, 31, 1-9" (APA); "Title?, Journal, 31, 1-9" is this layout
+    for brk in re.finditer(r"(\S+)\.(?=\s+\S)", rest):
+        if "." not in brk.group(1) and not _ltwa_word(brk.group(1)):
+            return None
+    tokens = [t.strip() for t in _split_top_level(rest) if t.strip()]
+    if len(tokens) < 2:
+        return None
+    block = m.group("authors").strip()
+    names = parse_authors(block.replace(" & ", " and ")) or _corporate_author(block.rstrip("."))
+    if not names and not re.search(r"\b[A-Z]\.|\d", block) and len(block) <= 120:
+        # "Ministry of Land, Infrastructure and Transport (MOLIT)." -- a corporate author
+        names = ([Author(literal=block.rstrip(". "))], False)
+    if not names:
+        return None
+    out: dict = {"authors": names[0], "et_al": names[1], "_layout": "jaik"}
+    if m.group("sfx"):
+        out["year_suffix"] = m.group("sfx")
+    vol_at = next(
+        (
+            i
+            for i, t in enumerate(tokens)
+            if i >= 2 and _JAIK_VOL_RE.match(t) and not tokens[i - 1].isdigit()
+        ),
+        None,
+    )
+    degree_at = next((i for i, t in enumerate(tokens) if i and _JAIK_DEGREE_RE.match(t)), None)
+    if (
+        vol_at is not None
+        and len(tokens) - vol_at <= 2
+        and degree_at is None
+        and ("(" in tokens[vol_at] or vol_at + 1 < len(tokens))
+    ):
+        vm = _JAIK_VOL_RE.match(tokens[vol_at])
+        container_at = vol_at - 1
+        if container_at >= 2 and _kssc_society(tokens[container_at]):
+            out["publisher"] = tokens[container_at]
+            container_at -= 1
+        if re.search(r"[?!]\s", tokens[container_at]):
+            return None  # "Title? Journal, 31, 1-9" is APA
+        out["container"] = tokens[container_at]
+        out["title"] = ", ".join(tokens[:container_at])
+        out["volume"] = vm.group("vol")
+        if vm.group("iss"):
+            out["issue"] = vm.group("iss")
+        if vol_at + 1 < len(tokens):
+            loc = tokens[vol_at + 1]
+            if not re.fullmatch(_PAGES, loc):
+                return None
+            out["pages" if re.search(r"\d\s*[-–]\s*\d", loc) else "article_number"] = loc
+        out["type"] = "conference" if _CONFERENCE_RE.search(out["container"]) else "article"
+        return out if out["title"] else None
+    if degree_at is not None:
+        out["type"], out["note"] = "thesis", tokens[degree_at]
+        out["title"] = ", ".join(tokens[:degree_at])
+        after = tokens[degree_at + 1 :]
+        if after and after[-1].isdigit():
+            out["extent"] = after.pop()
+        if after:
+            out["publisher"] = after[0]
+        if len(after) > 1:
+            out["place"] = ", ".join(after[1:])
+        return out
+    if (
+        degree_at is None
+        and len(tokens) >= 3
+        and re.fullmatch(r"\d+\s*[-\u2013]\s*\d+", tokens[-1])
+        and any(_CONFERENCE_RE.search(t) for t in tokens[1:-1])
+    ):
+        conf_at = max(i for i, t in enumerate(tokens[:-1]) if i and _CONFERENCE_RE.search(t))
+        out.update(title=", ".join(tokens[:conf_at]), container=tokens[conf_at], type="conference")
+        out["pages"] = tokens[-1]
+        middle = tokens[conf_at + 1 : -1]
+        if middle:
+            out["publisher"] = ", ".join(middle)
+        return out
+    if vol_at is None and degree_at is None and len(tokens) >= 2 and _known_journal(tokens[-1]):
+        # Online-first article without volume: "Title, Journal Name"
+        out.update(title=", ".join(tokens[:-1]), container=tokens[-1], type="article")
+        return out
+    ed_at = next((i for i, t in enumerate(tokens) if i and _EDITION_RE.match(t)), None)
+    split = ed_at if ed_at is not None else 1
+    title = ", ".join(tokens[:split])
+    after = tokens[split:]
+    std = re.match(r"^(?P<num>[^:]+?):\s+(?P<title>.+)$", title)
+    if std and _STANDARD_RE.match(std.group("num")):
+        out.update(number=std.group("num"), title=std.group("title"), type="standard")
+        joined = ", ".join(after)
+        place, colon, publisher = joined.rpartition(": ")
+        if colon:
+            out["place"], out["publisher"] = place, publisher
+        elif joined:
+            out["publisher"] = joined
+        return out
+    out["title"] = title
+    if after and after[-1].isdigit():
+        out["extent"] = after.pop()
+    if after and (m_ed := _EDITION_RE.match(after[0])):
+        out["edition"] = m_ed.group("ed")
+        after = after[1:]
+    if after and (_REPORT_RE.search(after[0]) or re.match(r"^No\.\s", after[0])):
+        out["number"], out["type"] = after.pop(0), "report"
+    if len(after) >= 2 and _is_publisher(after[0]) and not _is_publisher(after[-1]):
+        out["publisher"], out["place"] = after[0], ", ".join(after[1:])  # "CRC Press, Boca Raton"
+    elif len(after) >= 2:  # "Cambridge, Harvard University Press"
+        out["place"], out["publisher"] = ", ".join(after[:-1]), after[-1]
+    elif after:
+        out["publisher"] = after[0]
+    out.setdefault("type", "book")
+    return out
+
+
 def _parse_quoted(work: str, year: str | None) -> dict | None:
     """Authors, "Title," Journal, V. x, No. y, Date, pp. z. -- ACI style."""
     m = re.search(r"[\"\u201c](.+?)[\"\u201d]", work)
@@ -1529,6 +1848,8 @@ def parse_reference(text) -> Reference:
 
     parsed = None
     for parser in (
+        _parse_nlm,
+        _parse_jaik,
         _parse_kssc,
         _parse_kci,
         _parse_author_date,
@@ -1579,7 +1900,9 @@ def parse_reference(text) -> Reference:
 
 def _infer_type(ref: Reference, parsed: dict) -> str:
     explicit = parsed.get("type")
-    if explicit in ("standard", "thesis", "article"):
+    if explicit in ("standard", "thesis", "article") or (
+        explicit == "report" and ref.layout == "nlm"
+    ):
         return explicit
     if (
         "container" in parsed
@@ -1627,6 +1950,7 @@ def reference_from_fields(fields: dict) -> Reference:
         )
     ref.et_al = bool(fields.get("et_al"))
     ref.title = fields.get("title", "")
+    ref.month = str(fields.get("month") or "")
     year = str(fields.get("year") or "")
     m = re.fullmatch(r"(\d{4})([a-z]?)", year)
     if m:

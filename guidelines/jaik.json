@@ -1,0 +1,128 @@
+{
+  "journal_name": "Journal of the Architectural Institute of Korea (대한건축학회논문집)",
+  "abbreviation": "J. Archit. Inst. Korea",
+  "publisher": "Architectural Institute of Korea (AIK)",
+  "language": "Korean",
+  "publisher_note": "pISSN 2733-6239, eISSN 2733-6247; monthly (30th), indexed in KCI and Scopus. The planning-and-design and structure-and-construction journals were merged from Vol.36 No.6 (June 2020). DOIs use the prefix 10.5659 (e.g. 10.5659/JAIK.2026.42.6.323) and are registered with KISTI (doi.org), not Crossref.",
+  "scope": "Architecture: planning and design, history, urban design, building environment and equipment, building structures (reinforced concrete, steel, composite, timber, seismic design), building materials and construction management.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Official order (논문작성지침): title, names, affiliations and positions, abstract, keywords, body (introduction, main body, conclusions, citations and references). Headings are numbered '1. 서 론', '1.1 연구의 목적', '(1)'; the list is headed 'REFERENCES'. Funding goes in a footnote at the bottom left of the first page.",
+    "abstract_word_limit": 300,
+    "abstract_language": "en",
+    "abstract_note": "The Korean guideline and template ask for an English abstract of '최소 150단어, 최대 350단어(최대 1500자)' in one paragraph; the English guideline says 'A minimum of 100 words and a maximum of 300 words'. The gate applies the stricter 300 words to the English abstract (abstract_en for a Korean manuscript).",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (6-12).",
+    "length_note": "6 to 12 printed pages (규정: based on 8 pages, at most 12; 50,000 KRW per 2 pages beyond 8). Submission fee 100,000 KRW, publication fee 150,000 KRW (urgent 200,000 / 300,000 KRW).",
+    "keywords_count": "3-8",
+    "keywords_note": "'키워드(최소 3개, 최대 8개)', given in Korean and English (Keywords).",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'요약, 표, 그림, 참고문헌은 영어(로마자)로 표기하되 표, 그림, 참고문헌은 국어를 병기할 수 있다'; '참고문헌은 본문 뒤에 영문으로 일괄 기재'.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1, (1) (Korean headings, e.g. '1. 서 론')"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 9,
+    "line_spacing": 1.5,
+    "margins": "As in the AIK template (two columns, 84 mm wide, 10 mm gap)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP template (MS Word for foreign authors); submitted as PDF with names and affiliations removed",
+    "page_size_note": "Template: 휴먼명조 / Times New Roman 9 pt body, 150% line spacing, title 16 pt, references 9 pt, captions 8 pt; one column through the keywords, two columns for the body."
+  },
+  "references": {
+    "style": "AIK author-date (APA-based, comma-separated)",
+    "renderer": "jaik",
+    "format": "Author-year with no space before the parenthesis: Kim(2013), Kim & Lee(2013), Kim, Lee, & Park(2013), Kim et al.(2013); (Kim, 2013), (Kim & Lee, 2013), (Kim, 2009; Lee & Park, 2010); Kim(2009a)",
+    "list_format": "Alphabetical by first author's surname, in English",
+    "examples": [
+      "Boehm, T. (1982). A hierarchical model of housing choice, Urban Studies, 19, 22-23.",
+      "Hong, S. Y. (2019). Introduction of hybrid precast concrete column method, Proceedings of the Korea Concrete Institute Conference, 31(2), 493-494.",
+      "Hwang, J. H. (2013). Evaluation on the structural stability and economic efficiency of super tall buildings by building shape, Thesis, Hanyang University, Korea.",
+      "Kim, H. G., Yang, K. H., Kim, Y. H., & Kim, J. P. (2024). Evaluation of Compressive Performance of Precast Concrete Seismic Hollow Columns Filled with Cast-in-Place Concrete and Reinforced with Supplementary Ties, Journal of the Korea Concrete Institute, 36(6), 553-560. https://doi.org/10.4334/JKCI.2024.36.6.553",
+      "Lerman, S. (1975). A Disaggregate Behavioral Model of Urban Mobility Decisions, Ph.D. Dissertation, M.I.T."
+    ],
+    "formatting_rules": "Surname, I. I., Surname, I. I., & Surname, I. I. (Year). Title, Journal Name in Full, Volume(Issue), pages. All authors are listed; '&' before the last author. Thesis: Title, Thesis (or Ph.D. Dissertation), University, Country. Book: Title, Edition, Place, Publisher, page. Standard (published lists): Ministry of Land, Infrastructure and Transport (MOLIT). (2021). KDS 14 20 66: Title, Sejong, Korea: MOLIT. Journal names are italic; book, thesis and report titles are italic. Rules not covered follow APA.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "168 mm"
+    },
+    "figure_widths_note": "Template: two columns 84 mm wide with a 10 mm gap.",
+    "text_in_figures_pt": 8,
+    "color_note": "Captions in English, centred: 'Figure 1. Experiment of slab' below the figure, 'Table 5. …' above the table; sub-figures a), b); table notes below as 'Note.'. Tables have no vertical lines and a bold top rule. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered on the right: (1), (2)",
+    "terminology": "Korean is the principal language; title, names, affiliations, positions and keywords are also given in English (romanized).",
+    "ethical_requirements": "Original work not published or under review elsewhere (AIK research ethics regulation). 'Authors must inform the editorial board of potential conflicts of interest'; funding sources are stated in the first-page footnote.",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the AIK rules, guideline or ethics regulation (checked 2026-12-11). PaperFactory discloses AI assistance in the acknowledgement or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper"
+    ],
+    "review_type": "Double-blind peer review by two reviewers (a third if one rejects)",
+    "open_access": "Full text through the AIK site (members' login); licence statements differ between CC BY 4.0 and CC BY-NC 3.0.",
+    "submission_system": "https://journal.cricit.kr/jaik"
+  },
+  "rule_sources": {
+    "guide_url": "https://journal.cricit.kr/jaik/InstructionAuthors",
+    "checked_on": "2026-12-11",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The Korean guideline and template give 150-350 words and the English guideline 100-300 words; the gate enforces 300. Published structural papers have about 160-200 words.",
+      "reference_punctuation": "The guideline examples put a period after the title ('Site Planning. 3rd ed., …'); the template and published lists use a comma. The renderer follows the template and published lists.",
+      "doi_in_references": "DOIs appear as 'doi:10…', 'https://doi.org/…' or not at all in published lists; PaperFactory appends 'https://doi.org/…' after the final period.",
+      "verification": "JAIK DOIs (10.5659) are registered with KISTI; verify-refs checks them at doi.org.",
+      "corporate_author": "The template writes a corporate author without a period before the year ('Korea Research Institute For Human Settlements (1988).'); published lists write 'Ministry … (MOLIT). (2021).' The renderer follows the published form.",
+      "competing_interests": "No conflict-of-interest statement is requested in the manuscript, so none is required by the gate.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; manuscripts are submitted as PDF."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L635"
+  }
+}

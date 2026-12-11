@@ -30,4 +30,4 @@ paperfactory check-evidence -p examples/measured_nile/results/reviewed_paper.jso
 
 웹 화면은 `streamlit run app.py`로 엽니다. **Quality Check → Use the Nile flow example**을 선택하면 같은 네 가지 주장이 표시됩니다. 내 원고를 사용할 때는 화면에 표시된 경로별로 근거 JSON을 올리면 **Download evidence ZIP**이 활성화됩니다.
 
-지원 저널 18곳(영어 저널 15곳과 국문 저널 3곳: 대한토목학회논문집 `ksce_kr`, 한국콘크리트학회 논문집 `jkci`, 한국강구조학회 논문집 `jkssc`)의 키는 `paperfactory journals`로 확인할 수 있습니다. 저널별 발행사 지침, 확인 날짜, 추가 확인이 필요한 항목도 공개합니다. [저널 지침 감사 기록](guidelines/SOURCES.md) · [프로젝트 검증 기록](docs/project-review.ko.md)
+지원 저널 20곳(영어 저널 15곳과 국문 저널 5곳: 대한토목학회논문집 `ksce_kr`, 한국콘크리트학회 논문집 `jkci`, 한국강구조학회 논문집 `jkssc`, 한국지진공학회 논문집 `jeesk`, 대한건축학회논문집 `jaik`)의 키는 `paperfactory journals`로 확인할 수 있습니다. 저널별 발행사 지침, 확인 날짜, 추가 확인이 필요한 항목도 공개합니다. [저널 지침 감사 기록](guidelines/SOURCES.md) · [프로젝트 검증 기록](docs/project-review.ko.md)
