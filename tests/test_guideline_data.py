@@ -23,6 +23,8 @@ AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the m
 EXAMPLE_DOIS = {
     "10.4334/JKCI.2026.38.5.583": "Point Cloud-Based Method for Flatness and Levelness Evaluation",
     "10.7781/kjoss.2026.38.5.261": "Fire-Resistance Behavior of Steel Beams under Battery Fire",
+    "10.5000/EESK.2026.30.6.241": "Seismic Response Analysis of a Battery Rack",
+    "10.4334/JKCI.2024.36.6.553": "Precast Concrete Seismic Hollow Columns",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",
     "10.1680/iicep.1961.11304": "application of statistical concepts to the wind loading of structures",

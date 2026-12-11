@@ -353,6 +353,18 @@ def _date_year(value) -> int | None:
         return None
 
 
+_MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _date_month(value) -> str | None:
+    """'Aug' for a Crossref date with a month (``{"date-parts": [[2019, 8]]}``)."""
+    try:
+        month = int(value["date-parts"][0][1])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+    return _MONTH_ABBR[month - 1] if 1 <= month <= 12 else None
+
+
 def _initials(given: str) -> str:
     """'Juan M.' -> 'J.M.', 'Jong-Su' -> 'J.-S.', 'C. Allin' -> 'C.A.'."""
     out = []
@@ -375,6 +387,13 @@ def _author_label(author: dict) -> str:
     return f"{family}, {initials}" if initials else family
 
 
+_AFFILIATION_RE = re.compile(
+    r"\b(?:University|Department|Dept\.|Institute|Research Team|Laboratory|Graduate Student|"
+    r"Professor|School of|College of|Division of|Center for|Centre for)\b",
+    re.IGNORECASE,
+)
+
+
 def _normalise_record(msg: dict, source: str = "crossref") -> dict:
     """Map a Crossref ``message`` (or doi.org CSL-JSON) onto a flat record dict."""
     details = []
@@ -388,6 +407,10 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
             details.append({"family": family, "given": given})
         elif literal or given:
             details.append({"literal": literal or given})
+    # Some deposits (e.g. J. Earthq. Eng. Soc. Korea, prefix 10.5000) list an affiliation
+    # as a nameless first "author"; drop it when personal names follow.
+    if any("family" in d for d in details):
+        details = [d for d in details if "family" in d or not _AFFILIATION_RE.search(d["literal"])]
     # The citation year is the year of the issue the work appeared in (print), not the
     # earlier online-first date that Crossref's "issued" often holds (an article online in
     # December 2001 and printed in the March 2002 issue is cited as 2002). The other dates
@@ -406,6 +429,11 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
         year = _date_year(value)
         if year and year not in years:
             years.append(year)
+    month = None
+    for value in dated:
+        month = _date_month(value) if _date_year(value) == (years[0] if years else None) else None
+        if month:
+            break
     page = _clean_text(msg.get("page")).replace("\u2013", "-") or None
     article_number = _clean_text(msg.get("article-number")) or None
     first = details[0] if details else {}
@@ -418,6 +446,7 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
         "first_author_family": first.get("family") or first.get("literal"),
         "year": years[0] if years else None,
         "years": years,
+        "month": month,
         "journal": _clean_text(msg.get("container-title")) or None,
         "volume": _clean_text(msg.get("volume")) or None,
         "issue": _clean_text(msg.get("issue")) or None,
@@ -1278,6 +1307,8 @@ def _record_fields(record: dict) -> dict:
     }
     if record.get("year"):
         fields["year"] = str(record["year"])
+    if record.get("month"):
+        fields["month"] = record["month"]
     if record.get("doi"):
         fields["doi"] = "https://doi.org/" + record["doi"]
     journal = record.get("journal")
@@ -1318,7 +1349,10 @@ def format_record(record: dict, *, style: str = "numbered", index: int = 1) -> s
     if key in renderers:
         return renderers[key](_record_fields(record), index)
     spec = _journal_style(style)
-    return render(reference_from_fields(_record_fields(record)), spec, index)
+    ref = reference_from_fields(_record_fields(record))
+    if spec.renderer != "nlm":
+        ref.month = ""  # only the NLM date carries the month ("2019 Aug;145(8):04019080")
+    return render(ref, spec, index)
 
 
 def _journal_style(style):

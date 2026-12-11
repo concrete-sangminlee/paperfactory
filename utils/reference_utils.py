@@ -39,7 +39,7 @@ _NUMBERING_RE = re.compile(r"^\s*(?:\[\s*\d{1,4}\s*\]|\(\s*\d{1,4}\s*\)|\d{1,4}\
 # hyphens/dashes (page ranges, "EN 1993-1-3") or slashes.  Hangul may follow
 # ("2023년").  An optional disambiguation letter ("2023a") is allowed.
 _YEAR_RE = re.compile(
-    r"(?<![A-Za-z0-9\-\u2010-\u2015/])"
+    r"(?:(?<![A-Za-z0-9\-\u2010-\u2015/])|(?<=[\s;:]c))"  # "c2002": NLM copyright year
     r"((?:18|19|20)\d{2})([a-z])?"
     r"(?![A-Za-z0-9\-\u2010-\u2015/]|\.\d)"
 )

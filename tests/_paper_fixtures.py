@@ -130,7 +130,7 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
 
 
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 18 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 20 bundled journals).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.

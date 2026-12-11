@@ -1,4 +1,4 @@
-"""tst-04: the Word export follows each journal's guideline, for all 18 journals.
+"""tst-04: the Word export follows each journal's guideline, for all 20 journals.
 
 One complete manuscript is exported per journal and the .docx is opened with
 python-docx.  Every expectation is derived from the bundled guideline with logic
@@ -90,6 +90,8 @@ def _expected_margin_inches(margins: str) -> float:
 
 
 def _expected_spacing(value) -> float:
+    if isinstance(value, (int, float)):
+        return float(value)  # "line_spacing": 1.5 (JAIK template: 150%)
     return {"single": 1.0, "double": 2.0}[str(value)]
 
 

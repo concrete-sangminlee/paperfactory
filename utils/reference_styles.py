@@ -128,6 +128,14 @@ STYLES: dict[str, StyleSpec] = {
         "jkssc", "KSSC (J. Korean Soc. Steel Constr.) numbered", journal_form="full",
         page_dash="-",
     ),
+    "jaik": StyleSpec(
+        "jaik", "AIK (J. Archit. Inst. Korea) author-date", family="author_date", label="",
+        journal_form="full", italic_journal=True, page_dash="-",
+    ),
+    "nlm": StyleSpec(
+        "nlm", "NLM (Citing Medicine) numbered", label="{n}. ", journal_form="iso_nodots",
+        page_dash="-",
+    ),
     "aci": StyleSpec("aci", "ACI numbered", label="{n}. ", journal_form="full", page_dash="-"),
     "aci_parenthetical": StyleSpec(
         "aci_parenthetical", "ACI parenthetical", family="author_date", label="",
@@ -975,6 +983,200 @@ def _r_jkssc(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _nlm_thesis_label(note: str) -> str:
+    if re.fullmatch(
+        r"(?i)(?:ph\.?\s?d\.?|doctoral)\s+(?:dissertation|thesis)|dissertation", note or ""
+    ):
+        return "dissertation"
+    if re.fullmatch(r"(?i)master'?s\s+thesis|m\.\s?s\.?\s+thesis", note or ""):
+        return "master's thesis"
+    return note or "dissertation"
+
+
+_MONTHS = {
+    m.lower(): m
+    for m in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+}
+
+
+def _nlm_month(month: str) -> str:
+    """'July-Aug.' -> 'Jul-Aug', 'Mar. 2' -> 'Mar 2' (NLM three-letter months)."""
+
+    def short(m):
+        return _MONTHS.get(m.group(1)[:3].lower(), m.group(1))
+
+    return re.sub(r"([A-Za-z]+)\.?", short, month or "").strip()
+
+
+def _nlm_year(ref: Reference, copyright_mark: bool) -> str:
+    year = ref.year + ref.year_suffix
+    if not year:
+        return ""
+    date = " ".join(p for p in (year, _nlm_month(ref.month)) if p)
+    return f"c{date}" if copyright_mark else date
+
+
+def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """NLM / Citing Medicine (J. Earthq. Eng. Soc. Korea, 한국지진공학회 논문집)::
+
+        Ghith A, Ezzeldin M, Tait M, El-Dakhakhni W. Shake table seismic performance
+        assessment of auxiliary battery power systems using the FEMA 461 protocol.
+        J Struct Eng. 2019 Aug;145(8):04019080.
+        Federal Emergency Management Agency. Seismic performance assessment of
+        buildings. 2nd ed. Washington (DC): Federal Emergency Management Agency;
+        c2018 Dec. 340 p. Report No.: FEMA P-58-1.
+
+    Names without periods (all of them, as published), sentence-case elements
+    separated by periods, the date as "Year Mon", full page ranges.  A DOI is
+    appended as a doi.org link.
+    """
+    out = _Out()
+    names = [_name(a, "vancouver") for a in ref.authors]
+    if ref.et_al:
+        names.append("et al")
+    head = ", ".join(names)
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher if ref.type != "standard" or ref.publisher else ref.number
+    if head:
+        out.add(_sentence(head))
+    title = ref.title
+    if title and ref.type == "thesis":
+        title = f"{title} [{_nlm_thesis_label(ref.note)}]"
+    elif title and ref.type == "web" and not ref.doi:
+        title = f"{title} [Internet]"
+    if title:
+        out.add(" " if out.text else "").add(_sentence(title))
+    if ref.type == "article" and ref.container:
+        out.add(" " + _sentence(_journal(ref, spec.journal_form)))
+        date = _nlm_year(ref, False)
+        loc = ref.volume
+        if ref.issue:
+            loc += f"({ref.issue})"
+        page = _pages(ref.pages, spec.page_dash) if ref.pages else ref.article_number
+        if page:
+            loc = f"{loc}:{page}" if loc else page
+        if date:
+            out.add(f" {date}")
+        if loc:
+            out.add(f";{loc}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            if ref.editors:
+                eds = ", ".join(_name(a, "vancouver") for a in ref.editors)
+                label = "editors" if len(ref.editors) > 1 else "editor"
+                out.add(f" In: {eds}, {label}. {_sentence(ref.container)}")
+            else:
+                out.add(f" In: {_sentence(ref.container)}")
+        if ref.edition:
+            out.add(" " + _edition(ref.edition, "ordinal"))
+        pub = _place_publisher(ref)
+        date = _nlm_year(ref, ref.type not in ("thesis", "web", "misc"))
+        if ref.type == "web" and ref.accessed:
+            date = f"{date} [cited {ref.accessed}]".strip()
+        tail = "; ".join(p for p in (pub, date) if p)
+        if tail:
+            out.add(f" {_sentence(tail)}")
+        if ref.extent:
+            out.add(f" {_sentence(ref.extent)}")
+        if ref.pages:
+            out.add(f" p. {_pages(ref.pages, spec.page_dash)}.")
+        if ref.number and ref.number != head:
+            number = ref.number
+            if ref.type == "report" and not re.match(
+                r"(?i)(?:report|rep\.|technical|no\.)", number
+            ):
+                number = f"Report No.: {number}"
+            out.add(f" {_sentence(number)}")
+        if ref.type == "web" and ref.url and not ref.doi:
+            out.add(f" Available from: {ref.url}")
+            return out.runs
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
+def _jaik_names(ref: Reference) -> str:
+    names = [_name(a, "family_spaced") for a in ref.authors]
+    if ref.et_al:
+        return ", ".join(names) + ", et al." if names else ""
+    if len(names) >= 2:
+        return ", ".join(names[:-1]) + ", & " + names[-1]
+    return names[0] if names else ""
+
+
+def _r_jaik(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Archit. Inst. Korea (대한건축학회논문집), the official template and published lists::
+
+        Chung, M. H., Lee, S. J., & Park, J. C. (2021). Zero-Energy planning with modular
+        system in residential buildings, Journal of the Architectural Institute of Korea,
+        37(10), 159-164.
+        Hwang, J. H. (2013). Title, Thesis, Hanyang University, Korea.
+        Amemiya, T. (1985). Advanced Econometrics, Cambridge, Harvard University Press, 135.
+
+    APA names and year, then the title and the other elements separated by commas;
+    the journal name in full and in italics (book, thesis and report titles in
+    italics).  A DOI is appended as a doi.org link after the final period.
+    """
+    out = _Out()
+    head = _jaik_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    if head:
+        out.add(head if head.endswith(".") else head + ".")
+    out.add((" " if head else "") + f"({_year_text(ref)}).")
+    title = ref.title
+    if ref.type == "standard" and ref.number and ref.number != head:
+        title = f"{ref.number}: {title}" if title else ref.number
+    italic_title = ref.type in ("book", "thesis", "report")
+    if title:
+        out.add(" ").add(title, "i" if italic_title else "")
+    bits: list[tuple[str, str]] = []
+    if ref.type in ("article", "conference", "chapter") and ref.container:
+        bits.append(
+            (
+                ref.container if ref.type != "article" else _journal(ref, spec.journal_form),
+                "i" if ref.type == "article" else "",
+            )
+        )
+        if ref.publisher and ref.type in ("article", "conference"):
+            bits.append((ref.publisher, ""))
+        if ref.volume:
+            bits.append((ref.volume + (f"({ref.issue})" if ref.issue else ""), ""))
+        if ref.pages:
+            bits.append((_pages(ref.pages, spec.page_dash), ""))
+        elif ref.article_number:
+            bits.append((ref.article_number, ""))
+        if ref.type == "chapter" and ref.publisher:
+            bits.append((_place_publisher(ref, "publisher_first"), ""))
+    elif ref.type == "thesis":
+        bits += [(b, "") for b in (ref.note or "Thesis", ref.publisher, ref.place) if b]
+    elif ref.type == "standard":
+        pub = ref.publisher if ref.publisher != head else ref.publisher
+        if ref.place and pub:
+            bits.append((f"{ref.place}: {pub}", ""))
+        elif pub:
+            bits.append((pub, ""))
+    else:
+        if ref.edition:
+            bits.append((_edition(ref.edition, "ordinal"), ""))
+        if ref.number:
+            bits.append((ref.number, ""))
+        bits += [(b, "") for b in (ref.place, ref.publisher) if b and b != head]
+        if ref.pages:
+            bits.append((_pages(ref.pages, spec.page_dash), ""))
+    if ref.extent:
+        bits.append((ref.extent.rstrip("."), ""))
+    for text, style in bits:
+        out.add(", ").add(text, style)
+    if ref.type == "web" and ref.url and not ref.doi:
+        out.end()
+        out.add(f" Retrieved {ref.accessed} from {ref.url}" if ref.accessed else f" {ref.url}")
+        return out.runs
+    out.end()
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
 def _aci_names(ref: Reference) -> str:
     names = [_name(a, "family_spaced") for a in ref.authors]
     if ref.et_al:
@@ -1002,7 +1204,10 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
             bits.append(f"V. {ref.volume}")
         if ref.issue:
             bits.append(f"No. {ref.issue}")
-        date = ref.month if parenthetical else " ".join(p for p in (ref.month, year) if p)
+        month = ref.month
+        if re.fullmatch(r"(?:Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec)", month):
+            month += "."  # ACI: "Nov. 2026" (a three-letter NLM month from Crossref)
+        date = month if parenthetical else " ".join(p for p in (month, year) if p)
         if date:
             bits.append(date)
         if ref.pages:
@@ -1202,6 +1407,8 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "ksce_kr": lambda r: _r_ksce_kr(r, spec),
         "jkci": lambda r: _r_jkci(r, spec),
         "jkssc": lambda r: _r_jkssc(r, spec),
+        "nlm": lambda r: _r_nlm(r, spec),
+        "jaik": lambda r: _r_jaik(r, spec),
         "aci": lambda r: _r_aci(r, spec),
         "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
         "wiley": lambda r: _r_wiley(r, spec),

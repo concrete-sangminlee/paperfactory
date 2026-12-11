@@ -177,6 +177,6 @@ jobs:
           python -m pip install dist/*.whl
           cd "$RUNNER_TEMP"
           paperfactory journals --json > journals.json
-          python -c 'import json; assert len(json.load(open("journals.json"))) == 18'
+          python -c 'import json; assert len(json.load(open("journals.json"))) == 20'
       - name: Docker build
         run: docker build -t paperfactory:ci .

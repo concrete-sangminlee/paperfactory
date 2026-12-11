@@ -30,13 +30,14 @@ files the editorial office accepts without reformatting.
 | #29 | Korean demo manuscript (`examples/demo_ksce_kr`, passes `finalize --online`); letter-spaced Korean headings, issue-year citations from Crossref, English cover letter for Korean papers |
 | #30 | Release 1.9.0, repository polish (roadmap order, journal counts, link check) |
 | #31 | Korean-language journals 한국콘크리트학회 논문집 (`jkci`) and 한국강구조학회 논문집 (`jkssc`): guidelines checked against the official rules and 2026 papers, `jkci` and `jkssc` reference renderers |
+| #32 | Korean-language journals 한국지진공학회 논문집 (`jeesk`) and 대한건축학회논문집 (`jaik`): guidelines checked against the official rules and 2026 papers, `nlm` and `jaik` reference renderers, Crossref month and affiliation handling |
 
 ## Next
 
 1. **GitHub releases v1.8.0 and v1.9.0**: the tags and releases are created by a
    maintainer (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
-2. **More Korean-language journals** beyond `ksce_kr`, `jkci` and `jkssc` (e.g.
-   한국지진공학회 논문집, 한국건축구조기술사회지), each with a guideline checked against the
+2. **More Korean-language journals** beyond `ksce_kr`, `jkci`, `jkssc`, `jeesk` and `jaik` (e.g.
+   한국지반공학회논문집, 한국구조물진단유지관리공학회 논문집), each with a guideline checked against the
    official instructions and recent issues.
 3. **Measured data in the demos**: the wind and seismic demos use synthetic data. The
    TPU aerodynamic database serves its records through an interactive page under "all
