@@ -586,6 +586,98 @@ references.
   after the References (PaperFactory prints it in the front matter); no resolution is
   stated for figures; no generative-AI or data availability policy was found.
 
+## `jeesk` — Journal of the Earthquake Engineering Society of Korea (한국지진공학회 논문집, pISSN 1226-525X / eISSN 2234-1099)
+
+Added 2026-12-11. Korean- or English-language papers; Korean papers carry an English
+abstract, key words, captions and references.
+
+- **Official pages, read 2026-12-11.**
+  - 투고규정 (revised 2015-12-04): https://submission.eesk-j.or.kr/society/ruledoc/?on=79.
+    "Introductions for Authors" and "Editorial Policies":
+    http://www.eesk-j.or.kr/sub/sub2_1.html and http://www.eesk-j.or.kr/sub/sub2_2.html
+    (no https). The HWP template was not parsed.
+  - Quotes: "사용언어는 국문 또는 영문으로 작성한다"; order "국문 제목, 저자명, 국문
+    저자소속, 영문 제목, 저자 영문명, 영문 저자소속, 영문 요약, 영문 주요어, 본문, 감사의 글,
+    기호정리, 참고문헌, 부록"; English abstract "길이는 200단어 이내" (English page: "an
+    abstract of 150-200 words, and (5) 3-6 key words"); "영문 주요어를 3개 이상 6개 이하";
+    citations "[1], 두 개는 [1, 2], 연속된 3개 이상은 [2-5]", "Hong and Lee[1]", "Hong et
+    al.[1]"; references "본문내용에 인용된 순서에 따라", "영문으로 작성한다. 국문논문의
+    참고문헌도 영문으로", "NLM(National Library of Medicine) 방식을 따른다", months as
+    three letters, journal names abbreviated, "무형식(No italic, No bold, No underline)";
+    "인쇄지면으로 10쪽 이내 … 매1쪽 당 30,000원 … 총14쪽을 초과할 수 없다"; "게재료는 …
+    편당 100,000원". The official reference examples are medical NLM samples (one is
+    stored: Meneton et al. 2005).
+- **Published practice** (10.5000/EESK.2026.30.6.231 and .241, PDF of .241 read): Korean
+  body, headings "1. 서 론", "2.1", "6. 결 론", "감사의 글"; English abstract only (about
+  176 and 234 words); "Key Words" (5); captions "Fig. 1." and "Table 1."; citations
+  "[1]", "[4, 5]", "Lee et al.[12]"; list headed "REFERENCES", numbered "1.", in citation
+  order, in NLM form ("Ghith A, Ezzeldin M, Tait M, El-Dakhakhni W. Title. J Struct Eng.
+  2019 Aug;145(8):04019080."), books and reports "Place: Publisher; c2018 Dec. 340 p.
+  Report No.: FEMA P-58-1.", standards "… Sejong (Korea): Ministry of Land, Infrastructure
+  and Transport; c2022 Oct 11. KDS 41 12 00:2022."; no DOIs and no "(in Korean)" in the
+  lists. Crossref records (prefix 10.5000) list an affiliation as a nameless first
+  author; `verify-refs` and `ref-from-doi` drop it.
+- **References.** The renderer `nlm` reproduces the official example and three published
+  entries; the DOI example is rendered from the Crossref record of
+  10.5000/EESK.2026.30.6.241 (title in sentence case as in the lists). `ref-from-doi -j
+  jeesk` takes the month from Crossref. A DOI is appended as a doi.org link.
+- **Gates.** `abstract_word_limit: 200` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-6, `english_elements`. No competing-interest statement is required
+  in the manuscript (an agreement is filed after acceptance).
+- **Open questions:** a published abstract exceeds 200 words; rule 13-7 writes "Jang, YS,
+  Ellingwood, BR" with commas while the lists write "Eem SH, Choi IK"; the journal's own
+  papers are cited as "EESK J. Earthquake Eng." in the lists (the renderer writes the NLM
+  abbreviation "J Earthq Eng Soc Korea"); the English pages contradict the Korean rules on
+  list order ("alphabetical"), reviewers (two or three) and licence (CC BY or CC BY-NC); no
+  figure resolution, page size or font size is stated; no generative-AI or data
+  availability policy was found.
+
+## `jaik` — Journal of the Architectural Institute of Korea (대한건축학회논문집, pISSN 2733-6239 / eISSN 2733-6247)
+
+Added 2026-12-11. Korean-language papers with English abstract, keywords, captions and
+references.
+
+- **Official pages, read 2026-12-11.**
+  - Instructions: https://journal.cricit.kr/jaik/InstructionAuthors; journal information
+    (/JournalInformation, /AimsAndScope, /BusinessModel); the AIK submission page
+    https://www.aik.or.kr/pages_submission/ko_journal.vm with the 논문작성지침 (rev.
+    2021-12-28, aik_journal_guideline_20211228a.pdf), the English Manuscript Editing
+    Guidelines (journal.cricit.kr/download/aik/Manuscript_Editing_Guidelines_20220104.pdf),
+    the 규정 (rev. 2026-09-11, aik_journal_rule_20261019.pdf), the ethics regulation and
+    the HWP template (aik_journal_sample_20260915.hwp).
+  - Quotes: "사용어는 국어를 원칙으로 한다. 다만 요약, 표, 그림, 참고문헌은 영어(로마자)로
+    표기"; "요약(최소 150단어, 최대 350단어)" (English text: "A minimum of 100 words and a
+    maximum of 300 words"); "키워드(최소 3개, 최대 8개)"; headings "장 : 1. / 절 : 1.1 /
+    항 : (1)"; citations "Kim(2013)은..., Kim & Lee(2013)는..., Kim, Lee, & Park(2013)",
+    "(Kim, 2013)", "Kim et al.(2013)", "(Kim, 2009; Lee & Park, 2010)", "Kim(2009a)";
+    "참고문헌은 본문 뒤에 영문으로 일괄 기재", "제1 저자명의 알파벳 순"; captions "Figure 1.
+    Experiment of slab" below and "Table 5. …" above; "최소 6쪽, 최대 12쪽" (규정: "8쪽을
+    기준으로 12쪽 이하 … 2쪽마다 50,000원"). Template: 휴먼명조 / Times New Roman 9 pt,
+    "논문전체 행간격 150%", two columns 84 mm wide with a 10 mm gap. The template's
+    reference examples (Amemiya 1985, Boehm 1982, Chung et al. 2021, Lerman 1975 …) use a
+    comma after the title.
+- **Published practice** (10.5659/JAIK.2026.42.6.323 and .315, reference lists on
+  KoreaScience; full texts need a login): abstracts of 164 and 193 words, five keywords;
+  alphabetical, unnumbered lists such as "Kim, H. G., Yang, K. H., Kim, Y. H., & Kim, J.
+  P. (2024). Title, Journal of the Korea Concrete Institute, 36(6), 553-560.
+  https://doi.org/10.4334/JKCI.2024.36.6.553" and "Hwang, J. H. (2013). Title, Thesis,
+  Hanyang University, Korea."; DOIs written as "doi:…", "https://doi.org/…" or omitted.
+  JAIK DOIs (prefix 10.5659) are registered with KISTI, not Crossref; `verify-refs`
+  checks them at doi.org.
+- **References.** The renderer `jaik` reproduces two template examples (Boehm 1982,
+  Lerman 1975) and three published entries (a conference paper, a thesis and a 2024
+  article with its DOI). The guideline's own examples put a period after the title and
+  are not stored.
+- **Gates.** `abstract_word_limit: 300` (the stricter of 300 and 350) on the English
+  abstract, `min_body_words: 2500` (eojeol), keywords 3-8, captions "Figure 1.",
+  `english_elements`. No competing-interest statement is required in the manuscript.
+- **Open questions:** the Korean and English guidelines give different abstract ranges
+  (150-350 and 100-300 words) and page ranges (6-12 and 8-12); the guideline puts a
+  period after the title, the template and published lists a comma; the template numbers
+  its examples while published lists do not; DOI forms vary; licence (CC BY 4.0 or CC
+  BY-NC 3.0) and fee statements conflict; no generative-AI or data availability policy
+  and no figure resolution were found.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by
