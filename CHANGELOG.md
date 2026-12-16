@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Journal indexing: guidelines record the Web of Science index (all 19 English journals are SCIE), the KCI level of the eleven Korean-language journals (대한토목학회논문집 and 대한건축학회논문집 우수등재, the rest 등재) and the SJR 2025 quartile per Scopus category (from the SCImago journal pages, 2026-12-16) in an optional `indexing` block with source links; `list_journals()` reports `wos_index`, `kci`, `kci_level`, `sjr_year`, `sjr_quartile` and `sjr_categories`, and `paperfactory journals --q1 [--index SCI+SCIE|ESCI|KCI]` lists the matching journals. Fifteen of the bundled journals are SJR Q1.
 - New journals: *Steel and Composite Structures* (key `scs`) and *Structural Engineering and Mechanics* (key `sem`), SCIE journals of Techno-Press, checked on 2026-12-16 against the 2026 Techno-Press guide, template and 2025-2026 papers.
 - Reference renderer `technopress` (2026 guide): `[1] Mojtabaei, S.M., Becque, J., Hajirasouliha, I. (2021). Title. Journal of Structural Engineering, 147(4), 04021013. https://doi.org/....`
 - `verify-refs` explains DOIs that resolve without metadata (Techno-Press after 2017) instead of calling them registered outside Crossref.

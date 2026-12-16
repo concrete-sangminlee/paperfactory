@@ -103,5 +103,21 @@
       "reference_format": "Publisher examples include an issue number that the CSL style omits."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L232"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/17299",
+    "sjr": {
+      "year": 2025,
+      "value": 4.762,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Materials Science (miscellaneous)": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=23811&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

@@ -100,5 +100,23 @@
       "abstract_word_count": "The limit was confirmed only by a third-party template."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L162"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/13939",
+    "sjr": {
+      "year": 2025,
+      "value": 1.244,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Mechanics of Materials": "Q1",
+        "Metals and Alloys": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=16274&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }
