@@ -1178,8 +1178,8 @@ def verify_reference(
     if not record.get("title") and not record.get("author_details"):
         result["status"] = "error"
         result["issues"].append(
-            f"DOI {doi} is registered outside Crossref but no metadata could be retrieved; "
-            "check the reference manually"
+            f"DOI {doi} resolves, but neither Crossref nor doi.org serves its metadata "
+            "(e.g. Techno-Press DOIs after 2017); check the reference manually"
         )
         return result
     hard, warn, score = _compare(fields, text, record)

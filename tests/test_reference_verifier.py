@@ -489,7 +489,7 @@ def test_registered_elsewhere_without_metadata_is_error():
     fake = FakeCrossref(handles=[doi])
     result = verify_reference(f"A. Author, Some title of a report, 2020. doi:{doi}", fetch=fake)
     assert result["status"] == "error"
-    assert "registered outside Crossref" in result["issues"][0]
+    assert "neither Crossref nor doi.org serves its metadata" in result["issues"][0]
 
 
 def test_no_doi_gets_suggestion_from_search():
