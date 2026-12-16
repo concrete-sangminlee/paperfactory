@@ -1,0 +1,134 @@
+{
+  "journal_name": "Journal of the Computational Structural Engineering Institute of Korea (한국전산구조공학회 논문집)",
+  "abbreviation": "J. Comput. Struct. Eng. Inst. Korea",
+  "publisher": "Computational Structural Engineering Institute of Korea (COSEIK)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1229-3059, eISSN 2287-2302; bimonthly, open access (CC BY-NC 4.0). Manuscripts are written in Korean or English. DOIs use the prefix 10.7734 (e.g. 10.7734/COSEIK.2026.39.5.283) and are registered at Crossref. The corresponding author must be a regular member of COSEIK.",
+  "scope": "Computational structural engineering: finite element and numerical methods, structural analysis and design, structural dynamics and earthquake engineering, optimization, reliability, computational mechanics of materials, data-driven and AI methods in structural engineering.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "Notation",
+      "References",
+      "Korean Abstract",
+      "Appendices"
+    ],
+    "sections_note": "Official order (Instructions for Authors): 'title, author, affiliation, abstract in English, keywords, introduction, main body, conclusion, acknowledgement, nomenclature, references, abstract in Korean and appendix'. Published papers use numbered Korean headings ('1. 서 론', '2.2', '2.2.1', '5. 결 론'), the acknowledgement heading '감사의 글', the list heading 'References', and the Korean abstract '요 지' with '핵심용어' after the references.",
+    "abstract_word_limit": 200,
+    "abstract_language": "en",
+    "abstract_note": "'The length of English abstract must not exceed 200 words while that of Korean abstract must not exceed 400 characters.' The gate applies 200 words to the English abstract (abstract_en for a Korean manuscript); the Korean abstract (요지, 400 characters) is placed after the references.",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (normally 8, at most 16).",
+    "length_note": "'Normally no more than eight pages of printed version'; 'no paper can exceed sixteen pages in total'. Publication fee 200,000 KRW plus 60,000 KRW for every two pages beyond eight; express review 150,000 KRW.",
+    "keywords_count": "3-7",
+    "keywords_note": "'Three to seven keywords … placed immediately below both English and Korean abstracts respectively' (Keywords / 핵심용어).",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'References must be written in English'; figure and table titles 'must be written in English and only the first letter must be capitalized'.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1, 1.1.1, 1), (1), ① (Korean headings, e.g. '1. 서 론')"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Not specified (COSEIK template)",
+    "font_size": 10,
+    "line_spacing": "double",
+    "margins": "Not specified",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Word or HWP on one side of A4, double spaced, submitted through submission.jcoseik.or.kr; the review file must not identify the authors",
+    "page_size_note": "'One side of A4-size pages … double spaced'; no font or size is stated (PaperFactory exports 10 pt)."
+  },
+  "references": {
+    "style": "COSEIK author-date (comma-separated, alphabetical)",
+    "renderer": "coseik",
+    "format": "Author-year: (Go and Kim, 2025), (Elkady and Lignos, 2015; Sizemore et al., 2019), OpenSees(McKenna et al., 2010)",
+    "list_format": "Alphabetical by first author's surname, then by second author; earlier year first",
+    "examples": [
+      "ATC (1996) Seismic Evaluation and Retrofit of Concrete Buildings, ATC-40, Applied Technology Council, California, p.630.",
+      "Connor, J.J. (1976) Analysis of Structural Member System, Ronald Press Company, New York, p.342.",
+      "Elkady, A., Lignos, D.G. (2015) Effect of Gravity Framing on the Overstrength and Collapse Capacity of Steel Frame Buildings with Perimeter Special Moment Frames, Earthq. Eng. Struct. Dyn., 44(8), pp.1289~1307.",
+      "Go, H., Kim, H.-J. (2024) Probabilistic Seismic Performance of Pipeline Supporting CBFs According to Seismic Design Parameters and Requirements, J. Korean Soc. Steel Const., 36(4), pp.229~241.",
+      "Go, H., Kim, H.-J. (2025) Seismic Risk Evaluation of Pipeline Supporting Chevron Steel Concentrically Braced Frames Designed According to General Steel Design Requirements, Eng. Struct., 343, p.121200.",
+      "Go, H., Kim, H.-J. (2026) Equivalent Single-Degree-of-Freedom Model for the Seismic Fragility Estimation of Pipeline-Supporting Steel Concentrically Braced Frames, J. Comput. Struct. Eng. Inst. Korea, 39(5), pp.283~291. https://doi.org/10.7734/COSEIK.2026.39.5.283"
+    ],
+    "formatting_rules": "Surname, I.I., Surname, I.I. (Year) Title, Journal Abbreviation, Volume(Issue), pp.a~b. All authors, separated by commas, with no 'and' and no comma after the year; pages with a tilde; an article number or the page count of a book or report as 'p.N'. Official templates: book 'Name of author (Publication year), Title of book (italic font), Publisher, Place of Publication, Number of entire pages'; report 'Title of report, Number of report, Name of publishing institute, Place of publication, Number of entire pages'; conference 'Name of academic conference (italic font), Sponsoring academic society or institute, Volume (issue), Page(s) cited'; thesis 'Title of thesis, Name of university/college which granted the thesis, Number of entire pages'; web 'http://... (accessed Aug., 15, 2012)'. Official example: 'Muspratt, M.A. (1972) Elastic Design of Slabs for Uniformly Distributed Loads, Computers & Structures, 2(6), pp.893~895.' Journal, proceedings and book names are italic. Korean works carry no '(in Korean)'.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of a two-column A4 page.",
+    "text_in_figures_pt": 8,
+    "color_note": "Figure titles 'in the center of the bottom', table titles 'in the center of the top', in English with only the first letter capitalized; published captions read 'Fig. 1 Title' and 'Table 1 Title' (no period after the number). Colour printing is charged per page. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units ('Otherwise, SI units must be parenthesized'); thousands separated by commas",
+    "equations": "Each on its own line, numbered consecutively through the text on the right: (1), (2); similar equations (5a), (5b)",
+    "terminology": "Symbols are listed alphabetically before the references (nomenclature).",
+    "ethical_requirements": "Original work not published or under review elsewhere (COSEIK editorial policies).",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found on the journal's pages (checked 2026-12-16). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper",
+      "Technical Note"
+    ],
+    "review_type": "Blind peer review by three or more reviewers (the review file must not identify the authors)",
+    "open_access": "Open access (CC BY-NC 4.0); publication fee 200,000 KRW plus 60,000 KRW per two pages beyond eight.",
+    "submission_system": "https://submission.jcoseik.or.kr"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.jcoseik.or.kr/journal-information/instructions-for-authors/",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The rule limits the English abstract to 200 words and the Korean abstract to 400 characters (spaces not specified); a 2026 paper (10.7734/COSEIK.2026.39.5.283) has 174 words and 395 characters with spaces. The gate enforces 200 words on the English abstract only.",
+      "reference_examples": "The official template puts a comma after the year ('Name of author (Publication year), Title'); the official image examples and published lists do not. The renderer follows the examples and published lists; the stored examples are quoted from 10.7734/COSEIK.2026.39.5.283 and the instructions.",
+      "journal_abbreviation": "The official example spells out 'Computers & Structures'; published lists use ISO 4 abbreviations ('Earthq. Eng. Struct. Dyn.'). The renderer abbreviates.",
+      "doi_in_references": "Published PDFs print no DOIs (the website lists them); PaperFactory appends the DOI so that verify-refs can check each entry.",
+      "language_note": "Neither the rules nor published lists mark Korean works with '(in Korean)'.",
+      "zero_padded_pages": "Crossref records of some 2025 papers carry zero-padded pages ('085-090').",
+      "competing_interests": "No conflict-of-interest statement is requested in the manuscript, so none is required by the gate.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L729"
+  }
+}

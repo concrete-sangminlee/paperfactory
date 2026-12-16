@@ -100,6 +100,12 @@ JOURNALS: dict[str, str] = {
     "Journal of the Architectural Institute of Korea": "J. Archit. Inst. Korea",
     "Journal of the Earthquake Engineering Society of Korea": "J. Earthq. Eng. Soc. Korea",
     "Journal of the Korea Concrete Institute": "J. Korea Concr. Inst.",
+    "Journal of the Korea Institute for Structural Maintenance and Inspection": (
+        "J. Korea Inst. Struct. Maint. Insp."
+    ),
+    "Journal of the Computational Structural Engineering Institute of Korea": (
+        "J. Comput. Struct. Eng. Inst. Korea"
+    ),
 }
 
 #: Common LTWA word abbreviations (lower-case word -> abbreviation).

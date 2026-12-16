@@ -587,6 +587,12 @@ def _document_layout(guideline: dict) -> dict:
     slots = [i for i, b in enumerate(order) if position(b) is not None]
     for slot, block in zip(slots, sorted(listed, key=position), strict=True):
         order[slot] = block
+    # A journal that lists back matter after the references (KSMI: notation and
+    # appendices) must not push the unlisted statements behind the reference list.
+    for block in [b for b in order if position(b) is None and b not in ("tables", "figures")]:
+        if order.index(block) > order.index("references"):
+            order.remove(block)
+            order.insert(order.index("references"), block)
     for block in floating:
         order.insert(order.index(anchors[block]), block)
 

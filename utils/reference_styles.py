@@ -132,6 +132,16 @@ STYLES: dict[str, StyleSpec] = {
         "jaik", "AIK (J. Archit. Inst. Korea) author-date", family="author_date", label="",
         journal_form="full", italic_journal=True, page_dash="-",
     ),
+    "jksmi": StyleSpec(
+        "jksmi", "KSMI (J. Korea Inst. Struct. Maint. Insp.) author-date",
+        family="author_date", label="", journal_form="full", italic_journal=True,
+        page_dash="\u2013",
+    ),
+    "coseik": StyleSpec(
+        "coseik", "COSEIK (J. Comput. Struct. Eng. Inst. Korea) author-date",
+        family="author_date", label="", journal_form="iso", italic_journal=True,
+        page_dash="~",
+    ),
     "nlm": StyleSpec(
         "nlm", "NLM (Citing Medicine) numbered", label="{n}. ", journal_form="iso_nodots",
         page_dash="-",
@@ -1077,8 +1087,9 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         tail = "; ".join(p for p in (pub, date) if p)
         if tail:
             out.add(f" {_sentence(tail)}")
-        if ref.extent:
-            out.add(f" {_sentence(ref.extent)}")
+        if ref.extent:  # NLM writes a page count as "630 p."
+            count = re.sub(r"(?<=\d) pp\.?$", " p", ref.extent.strip())
+            out.add(f" {_sentence(count)}")
         if ref.pages:
             out.add(f" p. {_pages(ref.pages, spec.page_dash)}.")
         if ref.number and ref.number != head:
@@ -1172,6 +1183,149 @@ def _r_jaik(ref: Reference, spec: StyleSpec) -> list[Run]:
         out.end()
         out.add(f" Retrieved {ref.accessed} from {ref.url}" if ref.accessed else f" {ref.url}")
         return out.runs
+    out.end()
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
+def _jksmi_names(ref: Reference) -> str:
+    names = [_name(a, "family_spaced") for a in ref.authors]
+    if ref.et_al:
+        return ", ".join(names) + ", et al." if names else ""
+    if len(names) >= 2:
+        return ", ".join(names[:-1]) + ", and " + names[-1]
+    return names[0] if names else ""
+
+
+def _r_jksmi(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Korea Inst. Struct. Maint. Insp. (한국구조물진단유지관리공학회 논문집), published lists::
+
+        Barone, G., and Frangopol, D. M. (2014), Title, Structural Safety, Elsevier,
+        48, 40–50.
+        Ministry of Land, Infrastructure and Transport (MOLIT) (2012), Title, MOLIT,
+        Sejong, Korea (in Korean).
+
+    Names with spaced initials and ", and" before the last, a comma after the year,
+    then comma-separated elements: the journal in full (italic) with its society or
+    publisher, ``volume(issue)`` and pages with an en dash.  A Korean-language work
+    ends with "(in Korean)"; a DOI is appended as a doi.org link.
+    """
+    out = _Out()
+    head = _jksmi_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(head)
+    out.add((" " if head else "") + f"({_year_text(ref)}),")
+    if ref.title:
+        out.add(" ").add(ref.title, "i" if ref.type in ("book", "report") else "")
+    bits: list[tuple[str, str]] = []
+    if ref.type in ("article", "conference", "chapter") and ref.container:
+        name = _journal(ref, spec.journal_form) if ref.type == "article" else ref.container
+        bits.append((name, "i"))
+        if ref.type == "chapter" and ref.editors:
+            eds = _jksmi_names(replace(ref, authors=ref.editors, et_al=False))
+            bits.append((f"Edited by {eds}", ""))
+        published = [b for b in (ref.publisher, ref.place) if b]
+        if ref.type != "article":
+            bits += [(b, "") for b in published]
+        elif ref.publisher:
+            bits.append((ref.publisher, ""))
+        # A volume goes right before the pages; a book or proceedings volume only
+        # when no publisher follows (it would read as a journal volume).
+        if ref.volume and (ref.type == "article" or not published):
+            bits.append((ref.volume + (f"({ref.issue})" if ref.issue else ""), ""))
+    elif ref.type == "thesis":
+        bits += [(b, "") for b in (ref.note or "Thesis", ref.publisher, ref.place) if b]
+    else:
+        if ref.edition:
+            bits.append((_edition(ref.edition, "ordinal"), ""))
+        if ref.number and ref.number != head:
+            bits.append((ref.number, ""))
+        bits += [(b, "") for b in (ref.publisher, ref.place) if b and b != head]
+    if ref.pages:
+        bits.append((_pages(ref.pages, spec.page_dash), ""))
+    elif ref.article_number:
+        bits.append((ref.article_number, ""))
+    if ref.extent:
+        bits.append((ref.extent.rstrip("."), ""))
+    if ref.type == "web" and ref.url and not ref.doi:
+        bits.append((ref.url, ""))
+        if ref.accessed:
+            bits.append((f"Accessed {ref.accessed}", ""))
+    for text, style in bits:
+        out.add(", ").add(text, style)
+    if ref.language:
+        out.add(f" (in {ref.language})")
+    out.end()
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
+def _coseik_names(ref: Reference) -> str:
+    names = [_name(a, "family_compact") for a in ref.authors]
+    if ref.et_al:
+        return f"{', '.join(names)} et al." if names else ""
+    return ", ".join(names)
+
+
+def _r_coseik(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Comput. Struct. Eng. Inst. Korea (한국전산구조공학회 논문집), published lists::
+
+        Elkady, A., Lignos, D.G. (2015) Title, Earthq. Eng. Struct. Dyn., 44(8),
+        pp.1289~1307.
+        Go, H., Kim, H.-J. (2025) Title, Eng. Struct., 343, p.121200.
+        Connor, J.J. (1976) Analysis of Structural Member System, Ronald Press Company,
+        New York, p.342.
+
+    All authors without "and", no comma after the year, then comma-separated elements;
+    pages with a tilde ("pp.a~b"), an article number or page count as "p.N".  The
+    journal, proceedings and book names are italic (official rules).  A DOI is
+    appended as a doi.org link after the final period.
+    """
+    out = _Out()
+    head = _coseik_names(ref)
+    if not head and ref.type == "standard":
+        head = ref.publisher or ref.number
+    out.add(head)
+    out.add((" " if head else "") + f"({_year_text(ref)})")
+    if ref.title:
+        out.add(" ").add(ref.title, "i" if ref.type == "book" else "")
+    bits: list[tuple[str, str]] = []
+    if ref.type == "chapter" and ref.container:
+        bits.append((ref.container, "i"))
+        if ref.editors:
+            eds = _coseik_names(replace(ref, authors=ref.editors, et_al=False))
+            bits.append((f"Edited by {eds}", ""))
+        bits += [(b, "") for b in (ref.publisher, ref.place) if b]
+    elif ref.type in ("article", "conference") and ref.container:
+        name = _journal(ref, spec.journal_form) if ref.type == "article" else ref.container
+        bits.append((name, "i" if spec.italic_journal else ""))
+        if ref.volume:
+            bits.append((ref.volume + (f"({ref.issue})" if ref.issue else ""), ""))
+        elif ref.issue:
+            bits.append((f"({ref.issue})", ""))
+    elif ref.type == "thesis":
+        bits += [(b, "") for b in (ref.note, ref.publisher, ref.place) if b]
+    else:
+        if ref.edition:
+            bits.append((_edition(ref.edition, "ordinal"), ""))
+        if ref.number and ref.number != head:
+            bits.append((ref.number, ""))
+        bits += [(b, "") for b in (ref.publisher, ref.place) if b and b != head]
+    if ref.pages:
+        page = _pages(ref.pages, "~")
+        bits.append(((f"pp.{page}" if "~" in page else f"p.{page}"), ""))
+    elif ref.article_number:
+        bits.append((f"p.{ref.article_number}", ""))
+    elif ref.extent:
+        count = re.sub(r"(?i)\s*(?:pp?|pages)\.?$", "", ref.extent.strip()).strip()
+        bits.append((f"p.{count}" if count.isdigit() else count, ""))
+    for text, style in bits:
+        out.add(", ").add(text, style)
+    if ref.type == "web" and ref.url and not ref.doi:
+        out.add(f", {ref.url}")
+        if ref.accessed:
+            out.add(f" (accessed {ref.accessed})")
     out.end()
     _doi(out, ref, final_period=False)
     return out.runs
@@ -1409,6 +1563,8 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "jkssc": lambda r: _r_jkssc(r, spec),
         "nlm": lambda r: _r_nlm(r, spec),
         "jaik": lambda r: _r_jaik(r, spec),
+        "coseik": lambda r: _r_coseik(r, spec),
+        "jksmi": lambda r: _r_jksmi(r, spec),
         "aci": lambda r: _r_aci(r, spec),
         "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
         "wiley": lambda r: _r_wiley(r, spec),

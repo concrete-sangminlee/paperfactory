@@ -51,6 +51,8 @@ JOURNAL_ALIASES = {
     "kjoss": "jkssc",
     "eesk": "jeesk",
     "aik": "jaik",
+    "ksmi": "jksmi",
+    "coseik": "jcoseik",
 }
 
 #: Top-level keys every guideline file must define.

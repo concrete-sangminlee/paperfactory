@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- New journals: 한국구조물진단유지관리공학회 논문집 (*Journal of the Korea Institute for Structural Maintenance and Inspection*, key `jksmi`, alias `ksmi`) and 한국전산구조공학회 논문집 (*Journal of the Computational Structural Engineering Institute of Korea*, key `jcoseik`, alias `coseik`), checked on 2026-12-16 against the official rules and 2026 papers (differences in `guidelines/SOURCES.md`).
+- Reference renderers `jksmi` (`Barone, G., and Frangopol, D. M. (2014), Title, Structural Safety, Elsevier, 48, 40–50.`) and `coseik` (`Elkady, A., Lignos, D.G. (2015) Title, Earthq. Eng. Struct. Dyn., 44(8), pp.1289~1307.`); the parser reads both layouts and "(in Korean, with English abstract)".
+- `ref-from-doi` falls back to the metadata doi.org serves when Crossref does not know a DOI (KISTI-registered Korean journals such as JKSMI, JAIK and KSCE); a lower-case KISTI container title is replaced by the journal's name. NLM page counts are written "630 p.".
 - New journals: 한국지진공학회 논문집 (*Journal of the Earthquake Engineering Society of Korea*, key `jeesk`, alias `eesk`) and 대한건축학회논문집 (*Journal of the Architectural Institute of Korea*, key `jaik`, alias `aik`), checked on 2026-12-11 against the official rules and 2026 papers (differences in `guidelines/SOURCES.md`).
 - Reference renderers `nlm` (NLM/Vancouver: `1. Kim HH, Park JH. Title. J Earthq Eng Soc Korea. 2026 Nov;30(6):241-252.`) and `jaik` (`Kim, H. G., & Kim, J. P. (2024). Title, *Journal*, 36(6), 553-560.`) reproduce the journals' examples; the parser reads both layouts, including books, reports, theses and standards.
 - Crossref records keep the publication month (used by `nlm`), and a nameless affiliation deposited as the first author is dropped. Years written `c2018` are recognised.

@@ -105,6 +105,8 @@ _DOCUMENT_CLASSES = {
     "jkssc": "article",
     "jeesk": "article",
     "jaik": "article",
+    "jksmi": "article",
+    "jcoseik": "article",
     "buildings_mdpi": "article",
 }
 
