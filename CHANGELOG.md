@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- New journals: *Steel and Composite Structures* (key `scs`) and *Structural Engineering and Mechanics* (key `sem`), SCIE journals of Techno-Press, checked on 2026-12-16 against the 2026 Techno-Press guide, template and 2025-2026 papers.
+- Reference renderer `technopress` (2026 guide): `[1] Mojtabaei, S.M., Becque, J., Hajirasouliha, I. (2021). Title. Journal of Structural Engineering, 147(4), 04021013. https://doi.org/....`
+- `verify-refs` explains DOIs that resolve without metadata (Techno-Press after 2017) instead of calling them registered outside Crossref.
 - New journals: *International Journal of Concrete Structures and Materials* (Korea Concrete Institute, Springer Nature, key `ijcsm`) and *International Journal of Steel Structures* (Korean Society of Steel Construction, Springer Nature, key `ijss`), the first SCIE journals of Korean societies, checked on 2026-12-16 against the official submission guidelines and 2025-2026 papers. Both use APA 7; Springer Nature's ban on AI-generated images is gated.
 - APA proceedings and edited books keep their volume: `In Proceedings of ICML (Vol. 119, pp. 1426–1436). PMLR.` and `In W. Frost (Ed.), Handbook of turbulence (Vol. 1, pp. 237–280).` are read and written with the volume and the publisher.
 - New journals: 한국건설관리학회 논문집 (*Korean Journal of Construction Engineering and Management*, key `kjcem`, alias `kicem`) and 한국풍공학회지 (*Journal of the Wind Engineering Institute of Korea*, key `jweik`, alias `weik`), checked on 2026-12-16 against the official rules and 2026 papers (differences in `guidelines/SOURCES.md`).

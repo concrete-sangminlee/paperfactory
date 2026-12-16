@@ -140,6 +140,10 @@ STYLES: dict[str, StyleSpec] = {
         "weik", "WEIK (J. Wind Eng. Inst. Korea) numbered", label="{n}. ", journal_form="full",
         page_dash="-",
     ),
+    "technopress": StyleSpec(
+        "technopress", "Techno-Press (2026) numbered", label="[{n}] ", journal_form="full",
+        page_dash="-",
+    ),
     "jaik": StyleSpec(
         "jaik", "AIK (J. Archit. Inst. Korea) author-date", family="author_date", label="",
         journal_form="full", italic_journal=True, page_dash="-",
@@ -1086,6 +1090,65 @@ def _r_kjcem(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _r_technopress(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Techno-Press journals (Steel Compos. Struct., Struct. Eng. Mech.), 2026 guide::
+
+        [1] Mojtabaei, S.M., Becque, J., Hajirasouliha, I. (2021). Behavior and design of
+        cold-formed steel bolted connections subjected to combined actions. Journal of
+        Structural Engineering, 147(4), 04021013. https://doi.org/10.1061/...
+        [2] EN 1994-1-1 (2004). Eurocode 4 - Design of composite steel and concrete
+        structures. European Committee for Standardization, Brussels, Belgium.
+
+    Authors separated by commas without "and", no quotation marks or italics, the full
+    journal name, volume(issue), pages or article number, and a DOI ending with a period.
+    """
+    out = _Out()
+    names = [_name(a, "family_compact") for a in ref.authors]
+    head = ", ".join(names)
+    if ref.et_al:
+        head = f"{head}, et al." if head else ""
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    if head:
+        out.add(head + " ")
+    out.add(f"({_year_text(ref)}).")
+    if ref.title:
+        out.add(" " + (ref.title if ref.title.endswith(("?", "!", ".")) else ref.title + "."))
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        if loc:
+            out.add(f", {loc}")
+        if ref.pages:
+            out.add(f", {_pages(ref.pages, spec.page_dash)}")
+        elif ref.article_number:
+            out.add(f", {ref.article_number}")
+        out.end()
+    else:
+        bits = []
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(ref.container)
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal").replace(" ed.", " Edition"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.number != head:
+            bits.append(ref.number)
+        if ref.volume:
+            bits.append(f"Vol. {ref.volume}")
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+        if ref.pages:
+            bits.append(_pages(ref.pages, spec.page_dash))
+        if ref.type == "web" and ref.url and not ref.doi:
+            bits.append(ref.url)
+        if bits:
+            out.add(" " + ", ".join(bits))
+            out.end()
+    if ref.doi:
+        out.add(f" https://doi.org/{ref.doi}.")
+    return out.runs
+
+
 def _weik_names(ref: Reference) -> str:
     names = [_name(a, "family_compact") for a in ref.authors]
     if ref.et_al:
@@ -1740,6 +1803,7 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "nlm": lambda r: _r_nlm(r, spec),
         "jkibc": lambda r: _r_nlm(r, spec),
         "weik": lambda r: _r_weik(r, spec),
+        "technopress": lambda r: _r_technopress(r, spec),
         "kjcem": lambda r: _r_kjcem(r, spec),
         "jaik": lambda r: _r_jaik(r, spec),
         "coseik": lambda r: _r_coseik(r, spec),

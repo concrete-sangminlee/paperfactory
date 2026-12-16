@@ -130,7 +130,7 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
 
 
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 28 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 30 bundled journals).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.
@@ -175,6 +175,8 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
         base["abstract"] = "Results show that the model achieved R2 = 0.95. " + " ".join(
             ["word"] * 80
         )
+        base["keywords"] += "; surrogate model"
+    if journal in ("scs", "sem"):  # 5-10 keywords
         base["keywords"] += "; surrogate model"
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."

@@ -116,6 +116,8 @@ class TestGuidelineExamples:
             "jweik": "weik",
             "ijcsm": "apa",
             "ijss": "apa",
+            "scs": "technopress",
+            "sem": "technopress",
             "jeesk": "nlm",
             "jkci": "jkci",
             "jkssc": "jkssc",
