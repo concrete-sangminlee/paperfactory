@@ -4,6 +4,8 @@ import re
 import unicodedata
 from collections import Counter
 
+from utils.quality_checker import text_of
+
 _WORD_RE = re.compile(r"\w+(?:['\u2019]\w+)*")
 
 _SENTENCE_END_RE = re.compile(r"[.!?]+[\"'\u201d\u2019)\]]*(?=\s|$)")
@@ -59,7 +61,7 @@ def analyze_paper(paper_content: dict) -> dict:
     Returns dict with: word_stats, readability, section_balance, vocabulary, summary.
     """
     sections = paper_content.get("sections") or []
-    abstract = paper_content.get("abstract") or ""
+    abstract = text_of(paper_content.get("abstract"))
     all_text = _collect_all_text(sections)
     full_text = abstract + "\n\n" + all_text
 
@@ -98,7 +100,7 @@ def _iter_sections(sections):
 
 def _section_text(section: dict) -> str:
     """Return the text of a section and all nested (sub)subsections."""
-    parts = [section.get("content") or ""]
+    parts = [text_of(section.get("content"))]
     for sub in _iter_sections(section.get("subsections")):
         parts.append(_section_text(sub))
     return "\n\n".join(p for p in parts if p)

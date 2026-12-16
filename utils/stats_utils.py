@@ -1144,6 +1144,8 @@ def format_apa(result: dict, digits: int = 2, *, effect: bool = True, ci: bool =
     interval = result.get("ci")
     if ci and interval:
         level = round(100 * (result.get("confidence") or 0.95))
-        lo, hi = (None if v is None else v for v in interval)
+        lo, hi = interval
+        lo = -math.inf if lo is None and hi is not None else lo
+        hi = math.inf if hi is None and lo is not None and lo != -math.inf else hi
         parts.append(f"{level}% CI [{_fmt_num(lo, digits)}, {_fmt_num(hi, digits)}]")
     return ", ".join(parts)

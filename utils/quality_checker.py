@@ -1260,7 +1260,7 @@ def _category_text(paper_content: dict, categories) -> str:
     return "\n\n".join(_section_text(s) for s in category_sections(paper_content, categories))
 
 
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[])")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[\uac00-\ud7a3])")
 _ABBREV_END_RE = re.compile(r"(?:\bet al|\be\.g|\bi\.e|\bFigs?|\bEqs?|\bRefs?|\bvs|\bNo)\.$")
 
 
@@ -1282,7 +1282,8 @@ _LIMITATION_RE = re.compile(
     r"\bbeyond the scope\b|\bcaveats?\b|\bfuture (?:work|research|stud(?:y|ies))\b|"
     r"\bfurther (?:work|research|stud(?:y|ies)|validation)\b|\brequires? (?:further )?"
     r"validation\b|\bshould be (?:validated|extended|verified|confirmed)\b|\brestricted to\b|"
-    r"\bremains? to be\b|\bshortcomings?\b",
+    r"\bremains? to be\b|\bshortcomings?\b|한계|향후\s*(?:연구|과제)|추가\s*(?:연구|검증)|"
+    r"(?:고려|반영|포함|검증)(?:하지|되지)\s*않|제한적",
     re.IGNORECASE,
 )
 _ENUM_ITEM_RE = re.compile(
@@ -1300,7 +1301,7 @@ _COMPARISON_RE = re.compile(
     r"with|in line with|similar to|(?:higher|lower|smaller|larger|greater|better|worse) than|"
     r"outperform|exceed|than (?:those |that |the values? )?reported|reported (?:by|in)|"
     r"relative to|\bversus\b|\bvs\.?\b|in contrast|contrary to|\bwhereas\b|confirm|corroborat|"
-    r"\bdiffer|\bmatch(?:es|ed)?\b",
+    r"\bdiffer|\bmatch(?:es|ed)?\b|비교|일치|유사|부합|차이|보다\s",
     re.IGNORECASE,
 )
 
@@ -1322,7 +1323,7 @@ def count_limitations(paper_content: dict) -> int:
     stack = list(iter_sections(paper_content.get("sections")))
     while stack:
         sec = stack.pop(0)
-        if re.search(r"limitation", normalize_heading(sec.get("heading"))):
+        if re.search(r"limitation|한계", normalize_heading(sec.get("heading"))):
             text = _section_text(sec)
             items = len(_ENUM_ITEM_RE.findall(text))
             best = max(best, items if items >= 2 else len(split_sentences(text)))

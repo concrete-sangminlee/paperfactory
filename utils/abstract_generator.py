@@ -24,7 +24,7 @@ import re
 import warnings
 
 from utils.paper_analytics import split_sentences
-from utils.quality_checker import classify_heading
+from utils.quality_checker import classify_heading, text_of
 
 DEFAULT_MAX_WORDS = 250
 
@@ -503,7 +503,7 @@ def _find_section(sections: list, keyword):
 
 
 def _get_text(section: dict) -> str:
-    parts = [section.get("content") or ""]
+    parts = [text_of(section.get("content"))]
     for sub in section.get("subsections") or []:
         if isinstance(sub, dict):
             parts.append(_get_text(sub))

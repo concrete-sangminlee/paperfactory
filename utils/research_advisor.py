@@ -580,6 +580,11 @@ def recommend_statistical_tests(
                 )
             keep &= np.isfinite(y)
         n_nonfinite = int((~keep & ~missing).sum())
+        if n_nonfinite and design == "paired" and groups is not None:
+            raise ValueError(
+                f"{n_nonfinite} non-finite value(s) in paired data: drop the incomplete "
+                "units from every condition first, so the pairs stay aligned"
+            )
         if n_nonfinite:
             notes.insert(0, f"{n_nonfinite} non-finite value(s) (NaN/inf) excluded")
         data = data[keep]
