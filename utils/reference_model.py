@@ -648,7 +648,11 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         elif (
             (re.fullmatch(r"[A-Z][A-Z&]{1,7}", tok_nodot) or _kssc_society(tok_nodot))
             and len(out) == 1
-            and re.search(r"\b(?:Vol|No|pp?)\.", tail)
+            and (
+                re.search(r"\b(?:Vol|No|pp?)\.", tail)
+                # KICEM: "Journal of Transportation Engineering, ASCE, 118(6), 820-833"
+                or re.search(r",\s*\d+[A-Za-z]?\s*(?:\([^)]*\))?\s*,\s*[A-Za-z]?\d", tail)
+            )
         ):  # the society after the journal: "Journal of Hydraulic Engineering, ASCE, Vol. 115"
             out["publisher"] = tok_nodot
             out["type"] = "conference" if _CONFERENCE_RE.search(out["container"]) else "article"

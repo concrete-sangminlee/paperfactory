@@ -1,0 +1,133 @@
+{
+  "journal_name": "Korean Journal of Construction Engineering and Management (한국건설관리학회 논문집)",
+  "abbreviation": "Korean J. Constr. Eng. Manag.",
+  "publisher": "Korea Institute of Construction Engineering and Management (KICEM)",
+  "language": "Korean",
+  "publisher_note": "pISSN 2005-6095, eISSN 2465-9703; six issues a year (31 Jan, 31 Mar, 31 May, 31 Jul, 30 Sep, 30 Nov). Manuscripts are written in Korean or English. DOIs use the prefix 10.6106 (e.g. 10.6106/KJCEM.2026.27.5.135); DOIs from 2018 on are registered with KISTI (doi.org), not Crossref. Licence CC BY-NC 4.0.",
+  "scope": "Construction engineering and management: project and construction management, cost and scheduling, contracts and procurement, construction automation and robotics, BIM and digital construction, safety and productivity.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "ORCID",
+      "Acknowledgments",
+      "References",
+      "Notation",
+      "Appendices",
+      "Korean Abstract"
+    ],
+    "sections_note": "부속규정1 1.2: '① 제목(국문) ② 성명(국문) ③ 소속 및 직위(국문) ④ 제목(영문) ⑤ 성명(영문) ⑥ 소속 및 직위(영문) ⑦ Abstract(영문) ⑧ Keywords(영문) ⑨ 본문(서론, 본론, 결론) ⑩ ORCID(영문) ⑪ 감사의 글(필요한 경우) ⑫ References(영문) ⑬ 기호, 부록(필요한 경우) ⑭ 요약(국문) ⑮ 키워드(국문)'. Headings '1. 서론', '1.1', '1.1.1', '1)', '(1)', '①'. ORCID iDs of all authors are required.",
+    "abstract_word_limit": 250,
+    "abstract_language": "en",
+    "abstract_note": "The English rules give '단어수 제한: (영문) 150자 이상, 250자 이내 [필수사항]' and the Korean sample '10줄 이내(250단어 이내), 한 문단'; the 2026 Instructions for Authors ask for '150 to 175 words'. The gate applies 250 words to the English abstract (abstract_en for a Korean manuscript); references are not cited in the abstract.",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (8, at most 12) and to 10,000 words or word equivalents.",
+    "length_note": "'논문 원고분량은 8쪽을 기본으로 한다. 부득이 한 경우 12쪽까지 가능하다.' Instructions: 'limited to 10,000 words or word equivalents, including tables and figures'. Publication fee 150,000 KRW for 8 pages plus 50,000 KRW per two pages.",
+    "word_limit": 10000,
+    "keywords_count": "3-5",
+    "keywords_note": "English rules: '3~5개 핵심 영어 단어 사용', Korean and English keywords matching in meaning and order; the Instructions allow 'Up to ten keywords' and published papers list 3-4.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'그림 및 사진, 표의 제목, 설명(캡션) 및 내용, 참고문헌은 모두 영문으로 작성합니다.'",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1, 1.1.1, 1), (1), ① (Korean headings in Korean papers)"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": 1.5,
+    "margins": "2.5 cm",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Microsoft Word or HWP on ISO A4 paper with 2.5 cm margins; two columns from the body on",
+    "page_size_note": "The Korean sample sets the body in 조선일보명조 10 pt at 150% line spacing, captions 나눔고딕 bold 8.5 pt and references 9.5 pt at 130% with a hanging indent. PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing."
+  },
+  "references": {
+    "style": "KICEM author-date (alphabetical)",
+    "renderer": "kjcem",
+    "format": "Author-year: '(Hong, 2005)', 'Hong & Yang (2005)', '(Choi et al., 2001; Kim, 2005; Yang & Lee, 2010)'; published papers write 'Kim and Peavy (2022)', 'Chen et al. (2024)'; same author and year 1993a",
+    "list_format": "Alphabetical by first author's surname, in English",
+    "examples": [
+      "Beltaos, S. (1974). \"Turbulent impinging jets.\" Ph.D. Dissertation, University of Alberta, Edmonton, Alberta, Canada.",
+      "Ding, L., Jiang, W., Zhou, Y., Zhou, C., and Liu, S. (2020). \"BIM-based task-level planning for robotic brick assembly through image-based 3D modeling.\" Advanced Engineering Informatics, 43, 100993. https://dx.doi.org/10.1016/j.aei.2019.100993",
+      "Fischler, M.A., and Bolles, R.C. (1981). \"Random sample consensus: A paradigm for model fitting with applications to image analysis and automated cartography.\" Communications of the ACM, 24(6), 381-395. https://dx.doi.org/10.1145/358669.358692",
+      "Hong, G.D., and Kim, M.S. (2005). \"A project scheduling method.\" Korean Journal of Construction Engineering and Management, KICEM, 14(3), 71-75.",
+      "Lee, S., Bae, K., Cha, M., Yoon, S., and Kim, T. (2026). \"Development of an RGB-D Camera-based Work Area Recognition Technology for Fireproofing Spray Robot.\" Korean Journal of Construction Engineering and Management, 27(5), 135-145. https://dx.doi.org/10.6106/KJCEM.2026.27.5.135"
+    ],
+    "formatting_rules": "부속규정1 8.1: '저자명 (출판년도). \"논문제목.\" 정기간행물명, 발행기관명, 권수(호수), 인용한 쪽. DOI넘버' with initials without spaces and ', and' before the last author (seven or more: first author et al.), journal names in full and italic, volume(issue) and pages without 'pp.', and a dx.doi.org link. Published lists usually omit the society. Theses: '\"Title.\" Ph.D. Dissertation, University, Place.'; web pages '<URL> (Dec. 15, 2012)'. References are translated into English; no '(in Korean)' tag is used.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "figure_widths": {
+      "single_column": "70 mm",
+      "double_column": "150 mm"
+    },
+    "figure_widths_note": "'7 cm' for one column and '15 cm' across both columns (부속규정1).",
+    "color_note": "'Fig. 3. System architecture' centred below the figure; 'Table 5. Critical success factors' left-aligned above the table; English captions with only the first letter capitalized; panels 'a)', 'b)'; cited '<Fig. 6>', '<Table 8>' in Korean text. The Instructions ask for 360 dpi colour and 600 dpi black-and-white figures, the regulation for 300 dpi output (PaperFactory uses 300 dpi).",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "text_in_figures_pt": 8,
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered (1), (2) at the right (부속규정1; the English Instructions write square brackets flush left, which published papers do not follow)",
+    "terminology": "Korean and English keywords must match in meaning and order; English title of about 20-25 words in title case.",
+    "ethical_requirements": "'All authors should disclose in their manuscript any financial or other substantive conflict of interest … All sources of financial support for the project should be disclosed.' Funding goes in 감사의 글 / Acknowledgements; published 2026 papers print no separate conflict-of-interest section.",
+    "data_availability": "",
+    "ai_policy": "No generative-AI disclosure rule found in the KICEM rules (checked 2026-12-16); the English rules require English proofreading 'Grammarly 또는 chatGPT를 활용하여'. PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Free access, CC BY-NC 4.0; authors keep copyright.",
+    "submission_system": "https://www.kjcem.org"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.kicem.or.kr/pages_publications/submission_info.vm",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The 2026 Instructions ask for 150-175 words; the English rules and the Korean sample set 250 words, and one 2026 abstract has 241. The gate enforces 250.",
+      "keywords": "3-5 in the English rules, 'up to ten' in the Instructions; published papers list 3-4.",
+      "citation_style": "The 2026 English Instructions say 'Every reference must be cited in the text using number(s) in square brackets'; the regulation (부속규정1 5.2) and every 2026 paper use author-year, which PaperFactory follows.",
+      "reference_society": "The regulation example writes the society ('Korean Journal of Construction Engineering and Management, KICEM, 14(3), 71-75'); published lists usually omit it. The renderer writes it only when the record has it.",
+      "language_note": "No '(in Korean)' tag is used; Korean works are cited with translated titles.",
+      "verification": "KJCEM DOIs from 2018 on (10.6106) are registered with KISTI, not Crossref; verify-refs checks them at doi.org.",
+      "competing_interests": "Disclosure is requested in the manuscript but no published paper prints a separate section; no statement is gated.",
+      "ai_declaration": "No generative-AI disclosure rule was found; the requirement comes from PaperFactory's own policy."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L886"
+  }
+}

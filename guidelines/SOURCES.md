@@ -883,6 +883,106 @@ Korean abstracts and keywords on the first page, English captions and English re
   write them in full; no font, page size, figure resolution, data-availability or
   generative-AI policy is written.
 
+## `kjcem` — Korean Journal of Construction Engineering and Management (한국건설관리학회 논문집, pISSN 2005-6095 / eISSN 2465-9703)
+
+Added 2026-12-16. Korean- or English-language papers; Korean papers carry an English
+abstract and keywords after the title and a Korean abstract (요약) and keywords at the end,
+with English captions and English references.
+
+- **Official pages, read 2026-12-16.**
+  - Submission page: https://www.kicem.or.kr/pages_publications/submission_info.vm, with
+    「논문집 규정 및 부속규정」 (2026-01-28; 부속규정1 논문원고 작성규정 revised 2025-01-02):
+    https://www.kicem.or.kr/download/submission_file01_20260128.pdf; Instructions for
+    Authors and Author's Checklist (English, 2026-01-28): …/submission_file03_20260128.pdf;
+    English rules and sample (…/submission_file06_20250530.zip) and the Korean HWP sample
+    (…/submission_file04_20250530.hwp). The journal site www.kjcem.org did not answer.
+  - Quotes: "국문, 영문 논문접수 가능합니다"; "그림 및 사진, 표의 제목, 설명(캡션) 및 내용,
+    참고문헌은 모두 영문으로 작성합니다"; order (부속규정1 1.2) "… ⑦ Abstract(영문) ⑧
+    Keywords(영문) ⑨ 본문(서론, 본론, 결론) ⑩ ORCID(영문) ⑪ 감사의 글(필요한 경우) ⑫
+    References(영문) ⑬ 기호, 부록(필요한 경우) ⑭ 요약(국문) ⑮ 키워드(국문)"; abstract
+    "단어수 제한: (영문) 150자 이상, 250자 이내 [필수사항]" (English rules), "10줄 이내(250단어
+    이내)" (sample), "A concise and factual abstract of 150 to 175 words is required"
+    (Instructions); keywords "3~5개 핵심 영어 단어 사용" (English rules), "Up to ten
+    keywords" (Instructions); "논문 원고분량은 8쪽을 기본으로 한다. 부득이 한 경우 12쪽까지";
+    "limited to 10,000 words or word equivalents"; citations "출전은 (저자명, 연도)의 형태 …
+    (Choi et al., 2001; Kim, 2005; Yang & Lee, 2010)" (부속규정1 5.2) against "Every
+    reference must be cited in the text using number(s) in square brackets"
+    (Instructions); "참고문헌은 가능한 한 모두 영문으로 번역하여 작성하며, 알파벳 순으로
+    정리한다"; format "저자명 (출판년도). "논문제목." 정기간행물명, 발행기관명, 권수(호수),
+    인용한 쪽. DOI넘버"; captions "Fig. 3. System architecture" below, "Table 5. Critical
+    success factors" above; ORCID of all authors "[필수사항]"; conflicts of interest and
+    financial support disclosed; English proofreading with "Grammarly 또는 chatGPT".
+- **Published practice** (Vol. 27 No. 5, September 2026; 10.6106/KJCEM.2026.27.5.135,
+  .014 and .101 read): English abstracts of 152-241 words, 3-4 keywords; author-year
+  citations "(SMG, 2013)", "Kim and Peavy (2022)", "Chen et al. (2024)"; alphabetical
+  lists without the society, with "https://dx.doi.org/" links and no "(in Korean)"; ORCID
+  section; captions "Fig. 1. Fireproofing spray work process", "Table 1. Experimental
+  setup"; figures cited "<Fig. 6>"; no competing-interest, data or AI section.
+- **DOIs.** 10.6106 DOIs from 2018 on are registered with KISTI, not Crossref (Crossref
+  returns 404 and holds only works up to 2017); `verify-refs` and `ref-from-doi` read
+  them from doi.org.
+- **References.** The renderer `kjcem` reproduces the five stored entries verbatim: two
+  articles with dx.doi.org links (Ding 2020, Fischler 1981), a thesis (Beltaos 1974), the
+  regulation's article pattern with the society ("KICEM", Hong 2005) and an entry for
+  10.6106/KJCEM.2026.27.5.135 built from its own metadata. A KAIS entry ("Academia-Industrial
+  cooperation Society", lower case) and a proceedings entry were not stored because they
+  do not convert to the other styles.
+- **Gates.** `abstract_word_limit: 250` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-5, `word_limit: 10000`, `english_elements`. No competing-interest
+  statement is gated.
+- **Open questions:** the 2026 Instructions (numbered citations, 150-175-word abstract,
+  up to ten keywords, equation numbers in square brackets) disagree with the regulation
+  and every 2026 paper (author-year, 250 words, 3-5 keywords, (1) at the right);
+  PaperFactory follows the regulation. Published lists vary in the DOI host, the society
+  and "&"; no generative-AI disclosure rule exists.
+
+## `jweik` — Journal of the Wind Engineering Institute of Korea (한국풍공학회지, pISSN 1226-7872 / eISSN 2713-9514)
+
+Added 2026-12-16. Korean- or English-language papers; English and Korean abstracts and
+keywords precede the body; English captions and English references.
+
+- **Official pages, read 2026-12-16** (the site answers only browser-like requests):
+  - 논문투고규정 (revised 2025-04-18): https://www.weik.or.kr/html/sub3_01.html; review
+    rules …/sub3_02.html; guide and template page …/sub3_03.html with the template
+    https://www.weik.or.kr/down/sample.hwp (text extracted). The 편집지침 the rules refer
+    to is not online.
+  - Quotes: "원고는 국문 또는 영문으로 작성할 수 있다"; "한글 2007이상 또는 MS-Word를
+    사용하여 A4용지로 작성"; order "① 논문제목(국문 및 영문) ② 저자명(국문 및 영문) ③
+    요약(영문 및 국문) ④ 본문 ⑤ 감사의 글(필요한 경우) ⑥ 참고문헌 ⑦ 기호(필요한 경우) ⑧
+    부록(필요한 경우)"; "영문요약은 300단어(word) 이내로써 1문단(paragraph)로 작성한다";
+    "국문요약은 빈칸 포함하여 600자 이내"; "키워드 … (10개이내)"; "논문길이는 8페이지를
+    기본으로 하며, 최대 12면을 초과 할 수 없습니다"; citations "해당 본문내용의 오른쪽
+    상단에 괄호( )를 하고 그 속에 참고문헌 번호를 나열순으로", list "본문에서 인용된 순서에
+    따라"; journal format "저자명, “제목”, 학술지명, 권, 호, 인용한 쪽, 발행년월."; "참고문헌
+    맨끝은 period “.”로 맺음"; "표, 그림 및 사진의 제목 및 내용은 영문으로 표기한다 … 첫
+    글자만을 대문자로"; "Table 1 Format of table", "Fig. 1 Format of figure"; table titles
+    above, figure titles below; membership of all authors.
+- **Published practice** (10.37109/weik.2026.30.3.55, Korean body, and
+  10.37109/weik.2025.29.2.17, English body; PDFs read): running head "한국풍공학회논문집";
+  English abstracts of 167-247 words, Korean abstracts of 554-801 characters, 4-7
+  keywords; chapters "I. 서 론"; citations "(1,2)", "(3-5)", "Ellingwood et al.(15)";
+  numbered lists "Lee, S. and Ham, H.J., “Title”, Journal of the Architectural Institute of
+  Korea, Vol.27, No.1, pp.77-84, 2011." with full journal names, English titles of Korean
+  works and no DOIs or language tags; captions "Fig. 1 Example of exterior cladding
+  damage …", "Table 3 …"; funding in 감사의 글; no competing-interest, data or AI statement.
+- **DOIs.** 10.37109 DOIs are registered with Crossref (doi.org/ra gives "Crossref"), but
+  each record lists the first author's affiliation ("㈜한양풍동실험연구소 사장, 공학박사") as
+  a nameless first author. `verify-refs` drops such Korean affiliation entries when
+  personal names follow.
+- **References.** The renderer `weik` reproduces the seven stored entries verbatim: six
+  taken from the two papers' lists (articles, a dissertation and a book with "1st
+  Edition"; small punctuation slips normalised) and an entry for
+  10.37109/weik.2025.29.2.17 built from its metadata with its DOI after the final period.
+  A report entry (NIST Technical Note) is not stored because the parser reads its number
+  as the publisher.
+- **Gates.** `abstract_word_limit: 300` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords up to ten, `english_elements`.
+- **Open questions:** the 편집지침 is not online; reference spacing varies ("Vol. 18" in
+  the template, "Vol.20" in 2026) and some 2025 papers use ASCE-like entries; Korean
+  abstracts exceed 600 characters; no line spacing, figure resolution, competing-interest,
+  data or AI policy is written; the 2025 English paper runs 15 pages against the 12-page
+  limit.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by
