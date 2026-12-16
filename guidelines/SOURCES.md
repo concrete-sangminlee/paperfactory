@@ -1071,6 +1071,66 @@ Construction, six issues a year; DOIs 10.1007/s13296-*.
   have none); line spacing and margins are not stated; published papers carry 3-7
   keywords.
 
+## `scs` and `sem` — Steel and Composite Structures and Structural Engineering and Mechanics (SCIE; Techno-Press, Daejeon)
+
+Added 2026-12-16. Two English-language SCIE journals of Techno-Press: *Steel and Composite
+Structures* (pISSN 1229-9367 / eISSN 1598-6233, DOIs 10.12989/scs.*) and *Structural
+Engineering and Mechanics* (pISSN 1225-4568 / eISSN 1598-6217, DOIs 10.12989/sem.*). Both
+follow one set of site-wide instructions; no difference between them was found.
+
+### `scs`
+
+Steel and Composite Structures uses the shared Techno-Press record below. Its stored
+references are the 2026 entries listed under References.
+
+### `sem`
+
+Structural Engineering and Mechanics uses the shared Techno-Press record below. Its stored
+references are the 2026 entries and the template's code entry listed under References.
+
+- **Official pages, read 2026-12-16:** Guide to Authors ("Last updated: 26.01.01")
+  https://www.techno-press.com/documents/guide-to-authors, Authors' Guide
+  https://www.techno-press.com/documents/authors-guide and the 2026 Word template
+  (TP_Template(2026).docx).
+  - Quotes: "published in the category of regular technical papers only"; first page "(1)
+    a title … (Arial, 16pt), (2) all the name(s) and affiliations(s) … (3) an abstract of
+    100~250 words …, (4) 5-10 keywords following the abstract"; abstract "approximately 250
+    words (about 15 lines). Do not have References, Equations, Figures, or Tables in the
+    abstract"; keywords "In alphabetical order and in lower case, each keyword should be
+    separated by a semicolon (;)"; length "within the range of 12-24 journal pages";
+    citations "A numeric citation style (e.g., [1], [2, 3], [5-8], Kim et al. [2]) … listed
+    in the order of appearance. 'et al.' should be in regular (non-italic) font"; list "APA
+    style … listed in the order of appearance, use the Word numbering feature … no bold, non
+    italic, DOIs should be activated (hyperlinked) and end with a period"; captions "the
+    full word 'Figure' followed by the figure number and a period (e.g., Figure 1.)";
+    Conclusions "as a coherent narrative in paragraph form, rather than as a list of bullet
+    points"; template example "ACI 318 (2011). Building code requirements for structural
+    concrete and commentary. American Concrete Institute, Farmington Hills, MI, USA."
+- **Published practice** (reference lists read on KoreaScience because the publisher's PDFs
+  are paywalled): 2026 papers (10.12989/scs.2026.60.1.091, scs.2026.60.1.041,
+  sem.2026.99.1.107) follow the new style with commas between authors and full journal
+  names, but vary (no comma after the surname in scs.2026.58.1.053, DOIs without the final
+  period); 2025 papers (sem.2025.96.1.035, scs.2025.55.4.307) still used the old author-year
+  style: alphabetical, "and", quoted titles and abbreviated journal names.
+- **DOIs.** 10.12989 is a Crossref prefix, but Crossref holds no metadata for Techno-Press
+  DOIs deposited after May 2017 and doi.org serves none either, so `verify-refs` reports
+  recent SCS and SEM DOIs as errors to check by hand (the message now says so). From SCS
+  vol. 61 and SEM vol. 100 (about October 2026) DOIs end with an article sequence number
+  (10.12989/scs.2026.61.1.01) instead of the first page.
+- **References.** The new renderer `technopress` reproduces the stored entries verbatim:
+  SCS Mojtabaei 2021 (article number; final period after the DOI added as the guide asks),
+  Hirt 2013 (book) and Xiao 2012 (dissertation); SEM Olmati 2013, Johnson 1985 and the
+  template's ACI 318 entry. The list label "[n]" is PaperFactory's choice for the Word
+  numbering. EN 1994-1-1 and ANSI/AISC 360-16 entries were not stored because they do not
+  convert to every other style.
+- **Gates.** Abstract 100-250 words, keywords 5-10. No competing-interest, data-availability
+  or AI declaration is gated because the instructions ask for none. Body minimum 6,000
+  words (PaperFactory default).
+- **Open questions:** the printed caption form and in-text citations of 2026 papers could
+  not be read; no generative-AI, competing-interest or data policy, APC amount or figure
+  resolution is stated; the guide (Equation 3.0, .jpg only, captions before tables) and
+  the Authors' Guide (equation editor, JPG/PNG, bottom captions) disagree in places.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

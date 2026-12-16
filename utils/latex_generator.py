@@ -113,6 +113,8 @@ _DOCUMENT_CLASSES = {
     "jweik": "article",
     "ijcsm": "article",  # Springer Nature
     "ijss": "article",
+    "scs": "article",  # Techno-Press
+    "sem": "article",
     "buildings_mdpi": "article",
 }
 

@@ -40,6 +40,9 @@ EXAMPLE_DOIS = {
     "10.1016/j.jcsr.2020.106505": "Buckling solutions for compression members",
     "10.1007/978-3-642-36868-4": "Optimum Design of Steel Structures",
     "10.1007/s13296-025-01009-8": "Cold-Formed High-Strength Steel",
+    "10.1061/(ASCE)ST.1943-541X.0002966": "cold-formed steel bolted connections",
+    "10.12989/sem.2013.45.6.803": "structural assessment of steel buildings under explosions",
+    "10.1016/0013-7944(85)90052-9": "Fracture characteristics of three metals",
     "10.1179/174328506X109149": "lead/zinc slag for use in cemented mine backfill",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",

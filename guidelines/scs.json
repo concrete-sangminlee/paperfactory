@@ -1,0 +1,105 @@
+{
+  "journal_name": "Steel and Composite Structures",
+  "abbreviation": "Steel Compos. Struct.",
+  "publisher": "Techno-Press (Daejeon, Korea)",
+  "language": "English",
+  "publisher_note": "SCIE. An international journal published by Techno-Press, pISSN 1229-9367 / eISSN 1598-6233; DOIs 10.12989/scs.* (Crossref holds no metadata after May 2017).",
+  "scope": "Steel, steel-concrete composite and hybrid structures: members, connections and systems, stability, seismic, fire and fatigue behaviour, cold-formed steel, bridges and design methods.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgements",
+      "References"
+    ],
+    "sections_note": "Template order: title, authors, affiliations, received/revised/accepted dates, abstract, keywords, numbered sections (1. Introduction ... Conclusions), Acknowledgements (optional), References. Conclusions are written as a coherent narrative, not bullet points. The Techno-Press instructions ask for no competing-interest, data-availability or author-contribution section.",
+    "abstract_word_limit": 250,
+    "abstract_word_minimum": 100,
+    "abstract_note": "100~250 words (Guide to Authors; the Authors' Guide says approximately 250 words, about 15 lines); no references, equations, figures or tables in the abstract.",
+    "keywords_count": "5-10",
+    "keywords_note": "5-10 keywords after the abstract, in alphabetical order, lower case, separated by semicolons.",
+    "length_note": "Within the range of 12-24 journal pages; no word limit is stated.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the instructions.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the instructions.",
+    "heading_format": {
+      "style": "Numbered sections 1, 3.1, 3.1.1 in sentence case (Arial 11; level 1 bold)."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 11,
+    "line_spacing": "single",
+    "margins": "template: top 5.0 cm, sides 2.8 cm, bottom 4.0 cm",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Word (Techno-Press 2026 template)"
+  },
+  "references": {
+    "style": "Techno-Press (2026): numbered in order of appearance",
+    "renderer": "technopress",
+    "format": "Numeric citations in order of appearance: [1], [2, 3], [5-8], Kim et al. [2] ('et al.' not italic)",
+    "list_format": "Numbered in order of appearance (Word numbering)",
+    "examples": [
+      "[1] Mojtabaei, S.M., Becque, J., Hajirasouliha, I. (2021). Behavior and design of cold-formed steel bolted connections subjected to combined actions. Journal of Structural Engineering, 147(4), 04021013. https://doi.org/10.1061/(ASCE)ST.1943-541X.0002966.",
+      "[2] Hirt, M., Lebet, J.-P. (2013). Steel bridges: conceptual and structural design of steel and steel–concrete composite bridges. EPFL Press, Lausanne, Switzerland.",
+      "[3] Xiao, L. (2012). Study of static and fatigue behavior of PBL shear connectors in steel–concrete composite structure. Ph.D. Dissertation, Southwest Jiaotong University, Chengdu, China."
+    ],
+    "formatting_rules": "Surname, I.I., Surname, I.I. (Year). Title. Journal Name in Full, Volume(Issue), first-last page or article number. https://doi.org/... . Authors separated by commas without 'and'; no bold or italics; DOIs hyperlinked and ending with a period. Codes: 'ACI 318 (2011). Title. Publisher, City, State, Country.'",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "In the text; each subfigure as a separate image file",
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Figure 1.' in full below the figure (Times New Roman 10 pt, centred); cited 'Fig. 1', 'Figs. 2(a)-(d)' in the text. Table captions before the table (Guide, template).",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "80 mm",
+      "double_column": "160 mm"
+    },
+    "file_formats": [
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Word equation editor, centred, numbered (1) at the right; cited 'Eq. (1)', 'Eqs. (2)-(4)'",
+    "ethical_requirements": "COPE standards and the IASEM Code of Ethics (plagiarism, duplicate submission); copyright transfer agreement.",
+    "manuscript_types": [
+      "Regular technical paper"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Hybrid; optional open access (APC after acceptance) and an optional Fast Track + Open Access route.",
+    "submission_system": "Techno-Press online submission (https://www.techno-press.com)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.techno-press.com/documents/guide-to-authors",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "reference_format": "The 2026 guide replaced author-year citations; 2025 papers still use the old style and 2026 papers vary (comma after the surname, final period). Whether the printed list numbers entries as [1] or 1. is not confirmed.",
+      "ai_declaration": "No generative-AI, competing-interest or data-availability policy was found.",
+      "figure_resolution": "No resolution requirement is stated; 300 dpi is PaperFactory's default.",
+      "figure_widths": "Column widths are not stated; derived from the single-column template."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L1081"
+  }
+}

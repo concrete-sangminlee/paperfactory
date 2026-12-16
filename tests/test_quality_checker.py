@@ -182,13 +182,13 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 28 bundled journals (keys from guidelines/)."""
+    """Verify check_paper works with all 30 bundled journals (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
         # Journal-mandatory extras: EESD novelty statement, ACI Research Significance.
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
-        if journal_key == "jkssc":  # "less than 100 words", 5-10 keywords
+        if journal_key in ("jkssc", "scs", "sem"):  # 5-10 keywords (jkssc: "less than 100 words")
             extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
         words = 90 if journal_key == "jkssc" else 100
         paper = _make_paper(abstract=" ".join(["word"] * words), **extra)
