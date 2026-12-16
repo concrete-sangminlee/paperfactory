@@ -52,7 +52,6 @@ def test_every_credit_key_is_rendered_in_word(tmp_path, key):
 
 
 def test_elsevier_ai_declaration_title_and_position(tmp_path):
-    # Elsevier: separate section titled as recommended, immediately before the references.
     path = generate_word(
         _paper(ai_declaration=AI, credit_statement=CREDIT, funding=FUNDING),
         "jweia",
@@ -63,7 +62,6 @@ def test_elsevier_ai_declaration_title_and_position(tmp_path):
     assert heading.lower().endswith(ELSEVIER_AI_TITLE.lower())
     references = next(i for i, p in enumerate(paras) if p.lower().endswith("references"))
     assert paras.index(AI) == references - 1
-    # CRediT and funding come before the acknowledgements.
     assert paras.index(CREDIT) < paras.index("Thanks to the lab.")
     assert paras.index(FUNDING) < paras.index("Thanks to the lab.")
 

@@ -20,7 +20,6 @@ from utils.submission_utils import generate_cover_letter, reformat_paper, submis
 from utils.template_system import generate_skeleton
 from utils.word_generator import generate_word
 
-# Fixture years are relative to today so "recent reference" checks never expire.
 THIS_YEAR = datetime.date.today().year
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
@@ -89,10 +88,8 @@ class TestEndToEndPipeline:
 
     def test_pipeline_to_word(self, tmp_path, figs):
         """Pipeline → paper_content → Word output → quality check."""
-        # Step 1: Create pipeline
         pipeline = PaperPipeline("ML wind pressure", "jweia")
 
-        # Step 2: Complete all steps (real figure files)
         paper = _make_full_paper()
         pipeline.complete_step(references=paper["references"])
         pipeline.complete_step(research_design={"title": "Test"})
@@ -101,13 +98,11 @@ class TestEndToEndPipeline:
         pipeline.complete_step(paper_content=paper)
         assert pipeline.is_complete
 
-        # The saved state resumes with the same manuscript and figures.
         resumed = PaperPipeline.resume(run_id=pipeline.state.run_id)
         assert resumed.is_complete
         assert resumed.state.paper_content == paper
         assert resumed.state.figure_paths == list(figs[:7])
 
-        # Step 3: Generate Word from the resumed state
         state = resumed.state
         word_path = generate_word(
             state.paper_content, "jweia", state.figure_paths, output_dir=str(tmp_path)
@@ -117,7 +112,6 @@ class TestEndToEndPipeline:
         assert all(ref.split("] ", 1)[1] in text for ref in paper["references"])
         assert len(Document(word_path).inline_shapes) == 7
 
-        # Step 4: Quality check
         result = check_paper(paper, "jweia", figures=state.figure_paths)
         assert result["passed"] is True
         assert next(c for c in result["checks"] if c["name"] == "figure_count")["value"] == 7
@@ -136,7 +130,7 @@ class TestEndToEndPipeline:
         assert pdf_path.endswith(".pdf")
         text = _pdf_text(pdf_path)
         assert "Integration Test" in text and "Conclusion with limitations" in text
-        assert "Title of paper 20" in text  # the last reference made it in
+        assert "Title of paper 20" in text
 
     def test_pipeline_to_latex(self, tmp_path):
         paper = _make_full_paper()
@@ -163,34 +157,28 @@ class TestWorkflowIntegration:
     def test_quality_then_review_then_submit(self, figs):
         paper = _make_full_paper()
 
-        # Quality check
         quality = check_paper(paper, "jweia", figures=figs[:7])
         assert quality["passed"]
 
-        # AI review: the decision follows the major issues it reports
         review = review_paper(paper, "jweia", figures=figs[:7])
         assert review["decision"].startswith("Major") is (review["major_issues"] > 0)
         good = passing_paper("jweia")
         accepted = review_paper(good, "jweia", figures=figs[:7])
         assert accepted["decision"].startswith("Accept") and accepted["major_issues"] == 0
 
-        # Submission checklist: every required item passes; offline it is not "ready"
         checklist = submission_checklist(paper, "jweia", figures=figs[:7])
         assert checklist["checks_passed"] is True
         assert checklist["ready"] is False and checklist["reference_verification"] == "not_run"
 
-        # Cover letter
         letter = generate_cover_letter(paper, "jweia")
         assert "Integration Test" in letter
 
     def test_reformat_and_recheck(self, figs):
         paper = _make_full_paper()
 
-        # Reformat from JWEIA to Engineering Structures
         new_paper = reformat_paper(paper, "jweia", "eng_structures")
         assert new_paper["_reformatted"]["to"] == "eng_structures"
 
-        # Check quality for new journal: Elsevier Vancouver entries, still passing
         result = check_paper(new_paper, "eng_structures", figures=figs[:7])
         assert result["passed"] is True
         assert new_paper["references"][0].startswith("[1] Author A. Title of paper 1. J Eng ")
@@ -199,11 +187,9 @@ class TestWorkflowIntegration:
         paper = _make_full_paper()
         refs = paper["references"]
 
-        # Convert to author-date
         ad_refs = convert_style(refs, "author_date")
         assert len(ad_refs) == len(refs)
 
-        # Convert back to numbered
         num_refs = convert_style(ad_refs, "numbered")
         assert len(num_refs) == len(refs)
         assert num_refs[0].startswith("[1]")

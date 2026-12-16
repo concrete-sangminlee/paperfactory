@@ -46,7 +46,6 @@ def _text(path):
 
 
 def test_unknown_journal_raises(tmp_path):
-    # Any key used to be accepted silently (the guideline was never loaded).
     with pytest.raises(UnknownJournalError):
         _pdf(tmp_path, journal="no_such_journal")
 
@@ -82,7 +81,7 @@ def test_journal_specific_blocks(tmp_path):
         ],
     }
     asce = _text(_pdf(tmp_path, content, journal="asce_jse"))
-    assert "HL-ONE" not in asce  # ASCE has no highlights
+    assert "HL-ONE" not in asce
     for marker in ("PRACTICAL-TEXT", "NOTATION-DEF", "SUBSUB-H", "SS"):
         assert marker in asce
     jweia = _text(_pdf(tmp_path / "j", content))
@@ -117,7 +116,6 @@ def test_list_keywords_and_highlight_string(tmp_path):
 
 
 def test_greek_and_math_symbols_are_not_mangled(tmp_path):
-    # Standard Type-1 fonts used to turn "σ ≤ 0.5 μm" into "s £ 0.5 mm".
     content = {**BASE, "abstract": "Stress σ ≤ 0.5 μm and Δ ± 2"}
     assert "Stress σ ≤ 0.5 μm and Δ ± 2" in _text(_pdf(tmp_path, content))
 
@@ -131,7 +129,6 @@ def test_korean_text_is_rendered(tmp_path):
 
 
 def test_figure_aspect_ratio_is_preserved(tmp_path):
-    # Every figure used to be stretched to 6 x 3.5 in.
     path = _pdf(tmp_path, figures=[_png(tmp_path / "square.png", (300, 300))])
     with pdfplumber.open(path) as pdf:
         (img,) = [im for page in pdf.pages for im in page.images]
@@ -157,7 +154,7 @@ def test_missing_figure_keeps_caption(tmp_path):
     content = {**BASE, "figure_captions": ["Fig. 1. MISSING-CAPTION."]}
     text = _text(_pdf(tmp_path, content, figures=[str(tmp_path / "nope.png"), None]))
     assert "MISSING-CAPTION" in text and "nope.png not found" in text
-    assert "Fig. 2." in text  # None entry still numbered
+    assert "Fig. 2." in text
 
 
 def test_default_caption_follows_journal_style(tmp_path):
@@ -224,7 +221,6 @@ def test_full_paper_for_every_journal(tmp_path, journal_key):
     path = _pdf(tmp_path, content, journal=journal_key, figures=[fig])
     text = _text(path)
     assert path.endswith(f"_{journal_key}.pdf")
-    # gen-08: the typed "Table 1." label is rebuilt in the journal's caption style.
     style = load_guideline(journal_key)["figures_tables"]["table_caption_style"]
     caption = word_generator._default_caption(style, 1, "T.")
     assert "Regression Paper" in text and "Results." in text and caption in text

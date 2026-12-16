@@ -58,15 +58,11 @@ def bad_path(tmp_path):
     return write(tmp_path / "bad.json", passing_paper("eng_structures", ai_declaration=""))
 
 
-# ── --strict exit codes ──────────────────────────────────────────────────────
-
-
 class TestStrict:
     def test_check(self, capsys, good_path, bad_path, figs):
         f = ["-f", *figs[:7]]
         assert run(capsys, "check", "-p", good_path, "-j", "eng_structures", *f, "--strict")[0] == 0
         assert run(capsys, "check", "-p", bad_path, "-j", "eng_structures", *f, "--strict")[0] == 1
-        # Without --strict a failing paper is reported, not an error.
         code, out, _ = run(capsys, "check", "-p", bad_path, "-j", "eng_structures", *f)
         assert code == 0 and "FAIL" in out
 
@@ -76,32 +72,26 @@ class TestStrict:
         assert run(capsys, "checklist", "-p", good_path, *args)[0] == 0
         code, out, _ = run(capsys, "checklist", "-p", bad_path, *args)
         assert code == 1 and "Ready to submit: NO" in out
-        # Offline, references are not verified: not ready, so --strict fails ...
         offline = ["-j", "eng_structures", "-f", *figs[:7]]
         assert run(capsys, "checklist", "-p", good_path, *offline, "--strict")[0] == 1
-        # ... and without --strict it never fails.
         assert run(capsys, "checklist", "-p", bad_path, *offline)[0] == 0
 
     def test_validate_refs_errors_fail_warnings_do_not(self, capsys, tmp_path):
         numbered = journal_references("eng_structures", 3)
         asce = journal_references("asce_jse", 3)
-        # ASCE (non-Elsevier): wrong entry format is an error.
         path = write(tmp_path / "n.json", {"references": numbered})
         code, out, _ = run(capsys, "validate-refs", "-p", path, "-j", "asce_jse", "--json")
         data = json.loads(out)
         assert code == 0 and data["errors"] > 0
         assert {i["code"] for i in data["issues"]} >= {"format"}
         assert run(capsys, "validate-refs", "-p", path, "-j", "asce_jse", "--strict")[0] == 1
-        # --no-style skips the format checks entirely.
         code, _, _ = run(
             capsys, "validate-refs", "-p", path, "-j", "asce_jse", "--strict", "--no-style"
         )
         assert code == 0
-        # Correctly formatted ASCE entries pass --strict.
         ok = write(tmp_path / "a.json", {"references": asce})
         code, out, _ = run(capsys, "validate-refs", "-p", ok, "-j", "asce_jse", "--strict")
         assert code == 0 and "No issues found" in out
-        # Elsevier accepts any style at submission: format deviations are warnings.
         code, out, _ = run(capsys, "validate-refs", "-p", ok, "-j", "jweia", "--json")
         data = json.loads(out)
         assert data["errors"] == 0 and data["warnings"] == 3
@@ -117,9 +107,6 @@ class TestStrict:
         assert code == 1 and "Export refused" in err and not out.exists()
         code, _, err = run(capsys, "export", *args)
         assert code == 0 and "placeholders" in err and any(out.glob("*.docx"))
-
-
-# ── --json shapes ────────────────────────────────────────────────────────────
 
 
 class TestJsonShapes:
@@ -168,9 +155,6 @@ class TestJsonShapes:
         assert jcsr["highlights_required"] is True and jcsr["abstract_word_limit"] == 250
 
 
-# ── -r RUN_ID takes the run's paper, figures and journal ─────────────────────
-
-
 class TestRunId:
     @pytest.fixture
     def run_id(self, figs):
@@ -209,9 +193,6 @@ class TestRunId:
     def test_unknown_run_is_a_clean_error(self, capsys):
         code, _, err = run(capsys, "check", "-r", "run_does_not_exist")
         assert code == 1 and err.startswith("Error:") and "Traceback" not in err
-
-
-# ── -f handling ──────────────────────────────────────────────────────────────
 
 
 class TestFiguresFlag:
@@ -264,9 +245,6 @@ class TestFiguresFlag:
         assert check_of(data, "figure_count")["value"] == 1
 
 
-# ── convert-refs / reformat honour their target ──────────────────────────────
-
-
 class TestConversion:
     @pytest.mark.parametrize("style", ["apa", "author_date", "numbered", "asce_jse", "jweia"])
     def test_convert_refs_matches_library(self, capsys, tmp_path, style):
@@ -292,7 +270,6 @@ class TestConversion:
         assert new["_reformatted"]["to"] == "jweia"
         assert new["_reformatted"]["from"] == "eng_structures"
         assert new["references"] == reformat_paper(paper, "eng_structures", "jweia")["references"]
-        # JWEIA is author-date: no "[n]" numbering, alphabetical, cited by name in the text.
         assert not any(r.lstrip().startswith("[") for r in new["references"])
         assert new["references"] == sorted(new["references"])
         assert "(Adams" in new["sections"][0]["content"]
@@ -302,9 +279,6 @@ class TestConversion:
         code, _, err = run(capsys, "reformat", "-p", good_path, "--from", "eng_structures",
                            "--to", "jwiea")  # fmt: skip
         assert code == 1 and "Did you mean: jweia" in err and "Traceback" not in err
-
-
-# ── step complete rejects another step's outputs ─────────────────────────────
 
 
 class TestStepOutputs:
@@ -357,9 +331,6 @@ class TestStepOutputs:
         code, _, _ = run(capsys, "step", "complete", "-r", run_id, "--figures", *figs[:6],
                          "--strict")  # fmt: skip
         assert code == 0
-
-
-# ── failures are clean errors ────────────────────────────────────────────────
 
 
 class TestCleanErrors:

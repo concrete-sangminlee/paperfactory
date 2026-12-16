@@ -5,13 +5,8 @@ suggested content outlines, and recommended figure/table plans.
 """
 
 import copy
-import os
 
 from utils.guidelines import load_guideline, resolve_journal_key
-
-TEMPLATES_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates"
-)
 
 TEMPLATES = {
     "ml_comparison": {
@@ -414,9 +409,6 @@ def generate_skeleton(template_key: str, topic: str = "", journal_key: str = "")
         "_template": canonical_key,
         "_journal": journal_key,
     }
-    # Declarations every PaperFactory manuscript needs (it is AI-assisted) and the
-    # ones the journal makes mandatory.  The "[FILL]" markers fail the critical
-    # ``placeholders`` gate of check_paper until they are replaced.
     skeleton["ai_declaration"] = "[FILL generative-AI declaration]"
     skeleton["conflict_of_interest"] = "[FILL competing-interest declaration]"
     if journal_key:
@@ -515,10 +507,9 @@ def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str)
                 None,
             )
             if discussion is not None and "discussion" in cats:
-                discussion["heading"] = heading  # e.g. "RESULTS AND DISCUSSION"
+                discussion["heading"] = heading
                 continue
             if combined is not None and "discussion" not in cats:
-                # The journal wants separate Results and Discussion sections.
                 combined["heading"] = heading
                 index = sections.index(combined)
                 sections.insert(

@@ -1,8 +1,5 @@
 version: 2
 updates:
-  # Actions are pinned to commit SHAs; Dependabot keeps the pins and their
-  # version comments current. Minor and patch bumps arrive as one grouped PR;
-  # major bumps stay separate so each can be reviewed on its own.
   - package-ecosystem: github-actions
     directory: /
     schedule:

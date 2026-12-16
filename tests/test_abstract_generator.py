@@ -48,7 +48,7 @@ class TestGenerateAbstract:
 
     def test_respects_max_words(self):
         abstract = generate_abstract(_make_paper(), max_words=50)
-        assert len(abstract.split()) <= 55  # small tolerance for sentence boundary
+        assert len(abstract.split()) <= 55
 
     def test_contains_purpose(self):
         abstract = generate_abstract(_make_paper())
@@ -116,10 +116,8 @@ def _long_paper():
 
 class TestGenerateAbstractRegressions:
     def test_trim_does_not_cut_at_decimal_point(self):
-        # Trimming used rfind("."), which found the "." of "0.987" -> "... of 0."
         abstract = generate_abstract(_long_paper(), max_words=46)
         assert not abstract.endswith("0.")
-        # ana-05: the quantitative result now has priority over the method sentence.
         assert abstract.endswith("held-out test set.")
         assert "0.987" in abstract
         assert len(abstract.split()) <= 46
@@ -161,12 +159,10 @@ class TestGenerateAbstractRegressions:
             ]
         }
         abstract = generate_abstract(paper)
-        # The sentence is not split at "Fig." and (ana-05) its figure lead-in is removed.
         assert abstract.startswith("The random forest achieved an R2 of 0.95 on the test set.")
         assert "Fig" not in abstract
 
     def test_purpose_does_not_match_claim(self):
-        # "aim" used to match inside "claim" and picked the wrong sentence.
         paper = {
             "sections": [
                 {
@@ -239,7 +235,6 @@ class TestImproveAbstractRegressions:
         assert result["has_results"] is False
 
     def test_short_threshold_scales_with_journal_limit(self):
-        # A 90-word abstract for a 150-word limit was called "short (aim for 150-150)".
         result = improve_abstract(" ".join(["word"] * 90) + ".", {}, max_words=150)
         assert not any("short" in s for s in result["suggestions"])
         result = improve_abstract("Too short.", {}, max_words=150)

@@ -52,6 +52,13 @@ ruff format .
 
 CI fails on any lint error or unformatted file.
 
+Code carries no `#` comments: say why in names and docstrings. Tool directives
+(`# noqa`, `# type:`, `# pragma`, `# fmt:`) and shebangs are the only exceptions.
+Changes follow the ponytail rules vendored in `.claude/skills/ponytail/SKILL.md`
+(MIT, from DietrichGebert/ponytail): reuse existing helpers and the standard
+library, add no unrequested options or wrappers, and make the smallest complete
+change. Claude Code users can run `/ponytail-audit` and `/ponytail-review`.
+
 ### Continuous Integration
 
 `.github/workflows/tests.yml` runs on every pull request:

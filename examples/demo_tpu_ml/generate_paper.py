@@ -38,7 +38,6 @@ from sklearn.preprocessing import StandardScaler
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# Add project root to path
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
 
@@ -48,7 +47,6 @@ from utils.pdf_generator import generate_pdf
 from utils.quality_checker import check_paper
 from utils.word_generator import generate_word
 
-# ── Setup ────────────────────────────────────────────────────────────────────
 setup_style()
 colors = get_colors()
 np.random.seed(42)
@@ -61,15 +59,14 @@ print("=" * 60)
 print("PaperFactory Demo: TPU Wind Pressure + ML Prediction")
 print("=" * 60)
 
-# ── Record layout and prediction-task definition ─────────────────────────────
 N_TAPS = 144
-N_TIME = 4096  # samples per record
-DT = 0.001  # s (1,000 Hz)
+N_TIME = 4096
+DT = 0.001
 FS = 1 / DT
-N_OBS = 512  # observation window: the first 12.5% of each record (features)
-N_PRED = N_TIME - N_OBS  # prediction window: the remaining samples (target)
-GUARD = 256  # samples skipped before the target window in the guard-gap control
-BURN_IN = 256  # filter start-up samples discarded before each record
+N_OBS = 512
+N_PRED = N_TIME - N_OBS
+GUARD = 256
+BURN_IN = 256
 WELCH_NPERSEG = 128
 N_FOLDS = 10
 WIND_ANGLES = np.arange(0, 360, 10)
@@ -80,20 +77,19 @@ PRED_PCT = 100 * N_PRED / N_TIME
 T_OBS = N_OBS * DT
 T_PRED = N_PRED * DT
 
-# Stochastic model parameters (quoted in the manuscript text)
-RUN_FACTOR = (0.8, 1.2)  # uniform range of the run-level turbulence factor
-TAP_SIGMA = 0.1  # log-std of the tap-level RMS factor
-EVENT_RATE = 10.0  # mean number of suction events per record at separation intensity 1
-EVENT_SIGMA = 0.5  # log-std of the record-level intermittency factor
-PULSE_WIDTH = (8, 40)  # samples (std of the Gaussian pulse shape)
-PULSE_AMP = (1.0, 3.0)  # pulse amplitude in units of the local RMS
-CUTOFF = (0.40, 0.22)  # Butterworth cutoff = CUTOFF[0] - CUTOFF[1] * min(s, 1) (x Nyquist)
+RUN_FACTOR = (0.8, 1.2)
+TAP_SIGMA = 0.1
+EVENT_RATE = 10.0
+EVENT_SIGMA = 0.5
+PULSE_WIDTH = (8, 40)
+PULSE_AMP = (1.0, 3.0)
+CUTOFF = (0.40, 0.22)
 
 tap_x = np.linspace(0, 1, 12)
 tap_y = np.linspace(0, 1, 12)
 tap_xx, tap_yy = np.meshgrid(tap_x, tap_y)
 tap_xx, tap_yy = tap_xx.flatten(), tap_yy.flatten()
-TAP_CORNER, TAP_CENTER = 0, 66  # (x/B, y/D) = (0, 0) and (0.55, 0.45)
+TAP_CORNER, TAP_CENTER = 0, 66
 
 FEATURE_GROUPS = {
     "statistical": [
@@ -109,9 +105,6 @@ FEATURE_GROUPS = {
     "spatial-directional": ["tap_x", "tap_y", "wind_angle_sin", "wind_angle_cos"],
 }
 
-# ══════════════════════════════════════════════════════════════════════════════
-# STEP 2: RESEARCH DESIGN (embedded)
-# ══════════════════════════════════════════════════════════════════════════════
 print("\n[Step 2] Research Design")
 print("-" * 40)
 
@@ -142,14 +135,10 @@ print(
     f"  Planned: {RESEARCH_DESIGN['planned_figures']} figures, {RESEARCH_DESIGN['planned_tables']} tables"
 )
 
-# ══════════════════════════════════════════════════════════════════════════════
-# STEP 3: CODE EXECUTION
-# ══════════════════════════════════════════════════════════════════════════════
 print("\n[Step 3] Code Execution")
 print("-" * 40)
 
 
-# ── Synthetic TPU-style data ─────────────────────────────────────────────────
 def flapping_profile(d):
     """RMS profile behind a windward edge; peaks at d = 0.1 (shear-layer flapping)."""
     u = (d + 0.03) / 0.13
@@ -164,12 +153,12 @@ def aero_fields(angle_deg):
     """
     th = np.radians(angle_deg)
     c, s = np.cos(th), np.sin(th)
-    dx = tap_xx if c >= 0 else 1 - tap_xx  # distance from the windward edge across x
+    dx = tap_xx if c >= 0 else 1 - tap_xx
     dy = tap_yy if s >= 0 else 1 - tap_yy
-    lead = abs(c) * np.exp(-dx / 0.12) + abs(s) * np.exp(-dy / 0.12)  # separation bubble
-    cone = abs(np.sin(2 * th)) * np.exp(-(dx + dy) / 0.2)  # corner (conical) vortices
+    lead = abs(c) * np.exp(-dx / 0.12) + abs(s) * np.exp(-dy / 0.12)
+    cone = abs(np.sin(2 * th)) * np.exp(-(dx + dy) / 0.2)
     side = s**2 * np.exp(-np.minimum(tap_xx, 1 - tap_xx) / 0.08)
-    side = side + c**2 * np.exp(-np.minimum(tap_yy, 1 - tap_yy) / 0.08)  # side edges
+    side = side + c**2 * np.exp(-np.minimum(tap_yy, 1 - tap_yy) / 0.08)
     mean_cp = -0.3 - 0.9 * lead - 1.1 * cone - 0.25 * side
     flap = abs(c) * flapping_profile(dx) + abs(s) * flapping_profile(dy)
     sep = np.clip(0.7 * flap + 0.8 * cone + 0.2 * side, 0, 1.5)
@@ -179,18 +168,18 @@ def aero_fields(angle_deg):
 def generate_cp_timeseries(angle_deg):
     """One synthetic wind tunnel run: Cp records of all taps for one wind direction."""
     mean_cp, sep = aero_fields(angle_deg)
-    run_factor = np.random.uniform(*RUN_FACTOR)  # run-to-run variation of inflow turbulence
+    run_factor = np.random.uniform(*RUN_FACTOR)
     n = np.arange(N_TIME)
     impulse = np.zeros(2048)
     impulse[0] = 1.0
     Cp = np.zeros((N_TAPS, N_TIME))
     for i in range(N_TAPS):
         rms = (0.07 + 0.28 * sep[i]) * run_factor * np.random.lognormal(0.0, TAP_SIGMA)
-        b, a = signal.butter(4, CUTOFF[0] - CUTOFF[1] * min(sep[i], 1.0))  # narrower if separated
-        gain = np.sqrt(np.sum(signal.lfilter(b, a, impulse) ** 2))  # theoretical std
+        b, a = signal.butter(4, CUTOFF[0] - CUTOFF[1] * min(sep[i], 1.0))
+        gain = np.sqrt(np.sum(signal.lfilter(b, a, impulse) ** 2))
         gauss = signal.lfilter(b, a, np.random.randn(N_TIME + BURN_IN))[BURN_IN:] / gain
         fluct = gauss * rms
-        rate = EVENT_RATE * sep[i] * np.random.lognormal(0.0, EVENT_SIGMA)  # suction events
+        rate = EVENT_RATE * sep[i] * np.random.lognormal(0.0, EVENT_SIGMA)
         for _ in range(np.random.poisson(rate)):
             loc = np.random.randint(0, N_TIME)
             width = np.random.uniform(*PULSE_WIDTH)
@@ -239,12 +228,12 @@ def gaussian_peak_estimate(cp_window, duration):
 
 print(f"  Generating synthetic TPU-style records ({N_DIR} wind directions)...")
 frames, targets, targets_guard, groups = [], [], [], []
-frames_full, targets_full = [], []  # leaky reference formulation (control only)
+frames_full, targets_full = [], []
 obs_peak, gauss_estimate, gauss_g = [], [], []
 mean_cp_full, cp_example = {}, None
 for k, angle in enumerate(WIND_ANGLES):
     Cp_angle = generate_cp_timeseries(angle)
-    window = Cp_angle[:, :N_OBS]  # the only samples the features may use
+    window = Cp_angle[:, :N_OBS]
     assert window.shape[1] == N_OBS
     feats = extract_features(window)
     feats["tap_x"] = tap_xx
@@ -252,7 +241,7 @@ for k, angle in enumerate(WIND_ANGLES):
     feats["wind_angle_sin"] = np.sin(np.radians(angle))
     feats["wind_angle_cos"] = np.cos(np.radians(angle))
     frames.append(feats)
-    targets.append(Cp_angle[:, N_OBS:].min(axis=1))  # peak over the disjoint prediction window
+    targets.append(Cp_angle[:, N_OBS:].min(axis=1))
     targets_guard.append(Cp_angle[:, N_OBS + GUARD :].min(axis=1))
     frames_full.append(extract_features(Cp_angle))
     targets_full.append(Cp_angle.min(axis=1))
@@ -285,8 +274,6 @@ print(
 )
 print(f"  Target (peak Cp): min {y.min():.3f}, median {np.median(y):.3f}, max {y.max():.3f}")
 
-# 10-fold CV grouped by wind direction: fold k holds out every tenth direction
-# (theta = 10k, 10k + 100, ... degrees), so all taps of a wind tunnel run share a fold.
 fold_of = groups % N_FOLDS
 cv_splits = [(np.flatnonzero(fold_of != k), np.flatnonzero(fold_of == k)) for k in range(N_FOLDS)]
 fold_angles = [WIND_ANGLES[np.arange(N_DIR) % N_FOLDS == k].tolist() for k in range(N_FOLDS)]
@@ -314,7 +301,6 @@ def cv_predict(estimator, X_in, target):
     return pred
 
 
-# ── ML Training ──────────────────────────────────────────────────────────────
 print("  Training ML models with 10-fold CV (grouped by wind direction)...")
 
 models = {
@@ -354,7 +340,6 @@ for train_idx, test_idx in cv_splits:
             dnn_epochs.append(model[-1].n_iter_)
 perm_imp = np.mean(perm_folds, axis=0)
 
-# Overall (pooled out-of-fold) metrics
 overall = {name: evaluate(y, y_pred_all[name]) for name in models}
 for name in models:
     print(
@@ -362,7 +347,6 @@ for name in models:
         f"MAE={overall[name]['MAE']:.4f}"
     )
 
-# Training-free reference estimators (same samples, no fitting)
 BASELINES = {
     "Observed short-record peak": obs_peak,
     "Gaussian peak-factor estimate": gauss_estimate,
@@ -371,7 +355,6 @@ baseline_metrics = {name: evaluate(y, pred) for name, pred in BASELINES.items()}
 for name, m in baseline_metrics.items():
     print(f"  {name}: R²={m['R2']:.4f}, RMSE={m['RMSE']:.4f}, MAE={m['MAE']:.4f}")
 
-# Per-direction errors, bootstrap confidence intervals and paired tests
 all_preds = {**y_pred_all, **BASELINES}
 mse_dir = {
     name: np.array([np.mean((y[groups == k] - pred[groups == k]) ** 2) for k in range(N_DIR)])
@@ -382,21 +365,14 @@ boot = np.random.default_rng(42).integers(0, N_DIR, size=(2000, N_DIR))
 rmse_boot = {name: np.sqrt(v[boot].mean(axis=1)) for name, v in mse_dir.items()}
 rmse_ci = {name: np.percentile(v, [2.5, 97.5]) for name, v in rmse_boot.items()}
 
-# ── Leakage controls ─────────────────────────────────────────────────────────
 print("  Running leakage controls...")
-# (a) how often the observation-window peak is the more extreme one: with an
-#     overlapping (full-record) target, min_cp would equal the target in these records
 share_window_extreme = float(np.mean(obs_peak <= y))
 r_min_target = float(stats.pearsonr(X["min_cp"], y)[0])
-# (b) guard gap: target measured only after a further GUARD samples
 pred_guard = cv_predict(rf_est, X_arr, y_guard)
 guard_metrics = evaluate(y_guard, pred_guard)
-# (c) negative control: permuted targets must not be predictable
 y_perm = np.random.default_rng(42).permutation(y)
 perm_control_r2 = r2_score(y_perm, cv_predict(rf_est, X_arr, y_perm))
-# (d) leaky reference formulation: features and target from the same full record
 leaky_metrics = evaluate(y_full, cv_predict(rf_est, X_full.to_numpy(), y_full))
-# (e) ablation: spatial-directional inputs only vs. short-record signal features only
 spatial_cols = [FEATURES.index(f) for f in FEATURE_GROUPS["spatial-directional"]]
 signal_cols = [i for i in range(len(FEATURES)) if i not in spatial_cols]
 ablation = {
@@ -417,24 +393,20 @@ print(
     f"signal-only {ablation['signal']['R2']:.4f}, all {ablation['all']['R2']:.4f}"
 )
 
-# Feature importance (RF trained on all samples) and prediction time
 rf_final = make_model(rf_est).fit(X_arr, y)
 t_start = time.perf_counter()
 rf_final.predict(X_arr)
 t_predict = time.perf_counter() - t_start
 importances = rf_final[-1].feature_importances_
 
-# ── Data-driven findings (computed before the figures that depend on them) ────
 ranking = sorted(models, key=lambda n: overall[n]["RMSE"])
 best, second, third = ranking
 best_ab = ABBR[best]
 residuals = y - y_pred_all[best]
 
-# ── Generate Figures ─────────────────────────────────────────────────────────
 print("\n  Generating figures...")
 figure_paths = []
 
-# Fig 1: Mean Cp distribution (full-record mean, three wind directions)
 FIG1_ANGLES = (0, 40, 90)
 fig1_fields = {a: mean_cp_full[a].reshape(12, 12) for a in FIG1_ANGLES}
 levels = np.linspace(
@@ -459,7 +431,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 1: {os.path.basename(p)}")
 
-# Fig 2: Time history (observation / prediction windows) + PSD of the observation window
 t = np.arange(N_TIME) * DT
 fig, axes = plt.subplots(2, 2, figsize=get_figsize("double"))
 for i, tap_name in enumerate(["Corner", "Center"]):
@@ -474,7 +445,7 @@ for i, tap_name in enumerate(["Corner", "Center"]):
     ax.set_ylabel("$C_p$")
     ax.set_title(f"{tap_name} tap, $\\theta$ = 0°")
     lo, hi = cp.min(), cp.max()
-    ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.45 * (hi - lo))  # room for the legend
+    ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.45 * (hi - lo))
     ax.legend(fontsize=6, loc="upper right", ncol=2)
     f_obs, psd_obs = signal.welch(cp[:N_OBS], fs=FS, nperseg=WELCH_NPERSEG)
     f_full, psd_full = signal.welch(cp, fs=FS, nperseg=512)
@@ -491,7 +462,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 2: {os.path.basename(p)}")
 
-# Fig 3: Feature importance (impurity-based and permutation-based)
 fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
 for ax, values, title in [
     (axes[0], importances, "(a) Impurity-based (RF)"),
@@ -510,7 +480,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 3: {os.path.basename(p)}")
 
-# Fig 4: Model comparison scatter (out-of-fold predictions)
 fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
 for idx, name in enumerate(models):
     ax = axes[idx]
@@ -535,7 +504,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 4: {os.path.basename(p)}")
 
-# Fig 5: CV box plot
 fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
 metric_labels = ["$R^2$", "RMSE", "MAE"]
 for ax_idx, metric in enumerate(["R2", "RMSE", "MAE"]):
@@ -555,7 +523,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 5: {os.path.basename(p)}")
 
-# Fig 6: Wind direction polar error (every direction is predicted while held out)
 fig, ax = plt.subplots(figsize=get_figsize("single"), subplot_kw={"projection": "polar"})
 theta = np.radians(WIND_ANGLES)
 theta_c = np.append(theta, theta[0])
@@ -575,7 +542,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 6: {os.path.basename(p)}")
 
-# Fig 7: Residual analysis (best model)
 fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
 axes[0].scatter(y_pred_all[best], residuals, s=2, alpha=0.2, color=colors[0], rasterized=True)
 axes[0].axhline(0, color="black", linewidth=0.8, linestyle="--")
@@ -599,7 +565,6 @@ figure_paths.append(p)
 plt.close()
 print(f"    Fig 7: {os.path.basename(p)}")
 
-# Fig 8: Peak Cp distribution comparison (best model)
 fig, ax = plt.subplots(figsize=get_figsize("single"))
 ax.hist(y, bins=50, alpha=0.6, color=colors[0], label="Measured", density=True, edgecolor="white")
 ax.hist(
@@ -622,16 +587,9 @@ print(f"    Fig 8: {os.path.basename(p)}")
 
 print(f"\n  Total figures generated: {len(figure_paths)}")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# STEP 4: RESULT ANALYSIS
-# ══════════════════════════════════════════════════════════════════════════════
 print("\n[Step 4] Result Analysis")
 print("-" * 40)
 
-# ── Data-driven findings ─────────────────────────────────────────────────────
-# Every comparative or quantitative statement in the manuscript is derived from
-# these values, so the narrative stays consistent with the computed results
-# (which can shift slightly across scikit-learn / NumPy versions).
 TREE_MODELS = {"Random Forest", "Gradient Boosting"}
 FEATURE_LABELS = {
     "mean_cp": "short-record mean Cp",
@@ -674,8 +632,6 @@ def label(feature, value=None):
 GAUSS = "Gaussian peak-factor estimate"
 OBSPK = "Observed short-record peak"
 
-# Model ranking (pooled out-of-fold RMSE; pooled R-squared gives the same order) and
-# paired Wilcoxon signed-rank tests on the 36 per-direction mean squared errors
 r2_lo = min(o["R2"] for o in overall.values())
 r2_hi = max(o["R2"] for o in overall.values())
 pair_p = {
@@ -688,22 +644,19 @@ mae_best = min(models, key=lambda n: overall[n]["MAE"])
 best_tree = min(TREE_MODELS, key=lambda n: overall[n]["RMSE"])
 pair_text = [f"{ABBR[a]} versus {ABBR[b]}, {fmt_p(p)}" for (a, b), p in pair_p.items()]
 
-# Training-free reference estimators
 best_baseline = min(BASELINES, key=lambda n: baseline_metrics[n]["RMSE"])
 gain_vs = {b: 100 * (1 - overall[best]["RMSE"] / baseline_metrics[b]["RMSE"]) for b in BASELINES}
 worst_ml = max(models, key=lambda n: overall[n]["RMSE"])
 all_beat_baselines = overall[worst_ml]["RMSE"] < baseline_metrics[best_baseline]["RMSE"]
 bias = {b: float(np.mean(y - pred)) for b, pred in BASELINES.items()}
-ml_spread = overall[worst_ml]["RMSE"] - overall[best]["RMSE"]  # range of the ML models' RMSE
+ml_spread = overall[worst_ml]["RMSE"] - overall[best]["RMSE"]
 ml_margin = baseline_metrics[best_baseline]["RMSE"] - overall[worst_ml]["RMSE"]
 gauss_g_median = float(np.median(gauss_g))
 
-# Fold-to-fold stability
 cv_std = {n: float(np.std(cv_results[n]["RMSE"])) for n in models}
 by_stability = sorted(models, key=lambda n: cv_std[n])
 fold_r2_min = {n: float(np.min(cv_results[n]["R2"])) for n in models}
 
-# Most severe 5% of measured peaks
 severe = y <= np.percentile(y, 5)
 severe_cut = float(np.percentile(y, 5))
 severe_rmse = {n: float(np.sqrt(np.mean((y[severe] - y_pred_all[n][severe]) ** 2))) for n in models}
@@ -711,7 +664,6 @@ severe_bias = {n: float(np.mean(y[severe] - y_pred_all[n][severe])) for n in mod
 rest_rmse_best = float(np.sqrt(np.mean(residuals[~severe] ** 2)))
 all_underestimate_severe = all(v < 0 for v in severe_bias.values())
 
-# Leakage controls and information content
 guard_delta = overall["Random Forest"]["R2"] - guard_metrics["R2"]
 signal_beats_spatial = ablation["signal"]["R2"] > ablation["spatial"]["R2"]
 spatial_gain_pct = 100 * (1 - ablation["all"]["RMSE"] / ablation["signal"]["RMSE"])
@@ -719,7 +671,6 @@ spatial_adds_little = abs(spatial_gain_pct) < 2.0
 duration_ratio = N_TIME / N_OBS
 n_welch_segments = (N_OBS - WELCH_NPERSEG) // (WELCH_NPERSEG // 2) + 1
 
-# Feature importance
 imp_order = [int(i) for i in np.argsort(-importances)]
 perm_order = [int(i) for i in np.argsort(-perm_imp)]
 top3_imp = [FEATURES[i] for i in imp_order[:3]]
@@ -745,7 +696,6 @@ higher_moment_share = float(
     sum(importances[FEATURES.index(f)] for f in higher_moments) / importances.sum()
 )
 
-# Wind direction dependence (each direction is predicted while held out)
 rb = rmse_dir[best]
 k_min, k_max = int(np.argmin(rb)), int(np.argmax(rb))
 dir_cov = float(np.std(rb) / np.mean(rb))
@@ -755,11 +705,10 @@ sd_dir = np.array([np.std(y[groups == k]) for k in range(N_DIR)])
 rho_sd, p_sd = (float(v) for v in stats.spearmanr(rb, sd_dir))
 rho_nobl, p_nobl = (float(v) for v in stats.spearmanr(rb / sd_dir, obliqueness))
 rho_sd_obl, p_sd_obl = (float(v) for v in stats.spearmanr(sd_dir, obliqueness))
-oblique = obliqueness >= np.sin(np.radians(60))  # within 15 degrees of a diagonal
-near_normal = obliqueness <= np.sin(np.radians(20))  # within 10 degrees of a roof axis
+oblique = obliqueness >= np.sin(np.radians(60))
+near_normal = obliqueness <= np.sin(np.radians(20))
 rmse_oblique, rmse_normal = float(np.mean(rb[oblique])), float(np.mean(rb[near_normal]))
 
-# Residuals of the best model
 res_mean, res_std = float(np.mean(residuals)), float(np.std(residuals))
 res_skew, res_kurt = float(stats.skew(residuals)), float(stats.kurtosis(residuals))
 normal_p = float(stats.normaltest(residuals).pvalue)
@@ -773,7 +722,6 @@ ks_stat, ks_p = float(ks.statistic), float(ks.pvalue)
 std_ratio = float(np.std(y_pred_all[best]) / np.std(y))
 q01_meas, q01_pred = float(np.percentile(y, 1)), float(np.percentile(y_pred_all[best], 1))
 
-# Figures 1-2: where the mean suction is strongest, corner vs. centre statistics
 fig1_min = {}
 for a in FIG1_ANGLES:
     i_min = int(np.argmin(mean_cp_full[a]))
@@ -797,7 +745,6 @@ print(f"    group share (impurity): { {g: round(v, 3) for g, v in group_share.it
 print(f"    direction RMSE CoV {dir_cov:.2f}; rho(obliqueness) = {rho_obl:.2f} ({fmt_p(p_obl)})")
 print(f"    residual skew {res_skew:.2f}, normality {fmt_p(normal_p)}, het rho {het_rho:.2f}")
 
-# ── Conditional narrative blocks ──────────────────────────────────────────────
 best_stats = (
     f"R-squared = {overall[best]['R2']:.4f}, RMSE = {overall[best]['RMSE']:.4f}, "
     f"MAE = {overall[best]['MAE']:.4f}"
@@ -1210,7 +1157,6 @@ dispersion_sentence = (
     "values than the measurements, the predictions here are not less dispersed. "
 )
 
-# ── Highlights (computed, <= 85 characters each) ─────────────────────────────
 if p12 < 0.05 and p13 < 0.05:
     hl_model = (
         f"{best_ab} is the most accurate model (out-of-fold R-squared = {overall[best]['R2']:.3f})"
@@ -1264,7 +1210,7 @@ fig1_sentence = "; ".join(
 full_scale_obs_s = 600 * N_OBS / N_TIME
 full_scale_pred_min = 10 * N_PRED / N_TIME
 fold_sizes = sorted({len(a) for a in fold_angles})
-all_metrics = {**overall, **baseline_metrics}  # Table 1: ML models, then baselines
+all_metrics = {**overall, **baseline_metrics}
 
 abstract_r2 = f"R-squared = {overall[best]['R2']:.3f}, RMSE = {overall[best]['RMSE']:.3f}"
 if p12 < 0.05 and p13 < 0.05:
@@ -1326,7 +1272,6 @@ else:
         f"residual for the most severe 5% of peaks is {severe_bias[best]:.3f}. "
     )
 
-# Build paper_content dict
 paper_content = {
     "title": PAPER_TITLE,
     "authors": "S.M. Lee",
@@ -2282,7 +2227,6 @@ paper_content = {
         "The authors acknowledge the Tokyo Polytechnic University for making the aerodynamic "
         "database publicly available."
     ),
-    # JWEIA (Elsevier) requires a generative-AI declaration before the references.
     "ai_declaration": (
         "This manuscript is a demonstration produced with the PaperFactory AI research-paper "
         "agent. The text, code and figures were generated with AI assistance; all numerical "
@@ -2291,7 +2235,6 @@ paper_content = {
     ),
 }
 
-# ── Number figures and tables in order of first citation (Elsevier) ──────────
 FLOAT_RE = re.compile(r"\b(Figs?\.|Tables?) (\d+)\b")
 
 
@@ -2355,7 +2298,6 @@ for table in paper_content["tables"]:
     table["caption"] = _renumber(table["caption"], fig_map, tab_map)
 print(f"  Figure renumbering: {fig_map}; table renumbering: {tab_map}")
 
-# ── Generate Word document ───────────────────────────────────────────────────
 print("\n[Step 5] Generating Word document...")
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
@@ -2390,13 +2332,11 @@ print(f"  Word: {word_path}")
 pdf_path = generate_pdf(paper_content, "jweia", figures=figure_paths, output_dir=papers_dir)
 print(f"  PDF:  {pdf_path}")
 
-# ── Quality Check ────────────────────────────────────────────────────────────
 print("\n[Quality Check]")
 print("-" * 40)
 result = check_paper(paper_content, "jweia", figures=figure_paths)
 print(result["summary"])
 
-# Save quality report
 report_path = os.path.join(OUTPUT_DIR, "quality_report.json")
 with open(report_path, "w", encoding="utf-8") as f:
     json.dump(result, f, indent=2, ensure_ascii=False, default=str)

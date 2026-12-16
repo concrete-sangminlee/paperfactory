@@ -20,26 +20,17 @@ import datetime
 import re
 from collections.abc import Iterable
 
-# ── Shared helpers ───────────────────────────────────────────────────────────
-
-#: A DOI: "10." + registrant code + "/" + suffix (no whitespace).  Angle brackets
-#: are allowed only in SICI-style suffixes (``...25:12<1395::AID-EQE631>3.0.CO;2-G``).
 DOI_PATTERN = r"10\.\d{4,9}/(?:[^\s\"<>]|<[^\s<>\"]*::[^\s<>\"]*>)+"
 _DOI_RE = re.compile(DOI_PATTERN)
-# A DOI with whatever label/URL precedes it, used to blank DOIs out of a string.
 _DOI_SPAN_RE = re.compile(
     r"(?:https?://(?:dx\.)?doi\.org/|\bdoi\s*:?\s*)?" + DOI_PATTERN, re.IGNORECASE
 )
 _URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
-# Leading list numbering: "[12]", "12.", "(12)", "12)" -- never a bare year.
 _NUMBERING_RE = re.compile(r"^\s*(?:\[\s*\d{1,4}\s*\]|\(\s*\d{1,4}\s*\)|\d{1,4}\s*[.)])\s*")
 
-# A four-digit year 1800-2099 that is not glued to other digits, letters,
-# hyphens/dashes (page ranges, "EN 1993-1-3") or slashes.  Hangul may follow
-# ("2023년").  An optional disambiguation letter ("2023a") is allowed.
 _YEAR_RE = re.compile(
-    r"(?:(?<![A-Za-z0-9\-\u2010-\u2015/])|(?<=[\s;:]c))"  # "c2002": NLM copyright year
+    r"(?:(?<![A-Za-z0-9\-\u2010-\u2015/])|(?<=[\s;:]c))"
     r"((?:18|19|20)\d{2})([a-z])?"
     r"(?![A-Za-z0-9\-\u2010-\u2015/]|\.\d)"
 )
@@ -96,7 +87,6 @@ def extract_doi(ref: str) -> str | None:
     if not match:
         return None
     doi = match.group().rstrip(".,;:")
-    # Drop closing brackets that belong to the surrounding text, not the DOI.
     for open_c, close_c in (("(", ")"), ("[", "]")):
         while doi.endswith(close_c) and doi.count(close_c) > doi.count(open_c):
             doi = doi[:-1].rstrip(".,;:")
@@ -163,13 +153,10 @@ def extract_year(ref: str, current_year: int | None = None) -> int | None:
     if standalone:
         first_year, first_before, first_after = standalone[0]
         if first_after.startswith(".") and first_before.rstrip().endswith("."):
-            return first_year  # author-date: "Name, I. 2019. Title ..."
+            return first_year
         return standalone[-1][0]
 
     return candidates[0][0]
-
-
-# ── Public checks ────────────────────────────────────────────────────────────
 
 
 _LABEL_RE = re.compile(r"^\s*(?:\[\s*(\d{1,4})\s*\]|\(\s*(\d{1,4})\s*\)|(\d{1,4})\s*[.)])\s*")
@@ -249,12 +236,9 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
     from utils.reference_styles import order_references, render, style_for_journal
 
     numbered_entries = sum(1 for _i, text in entries if _LABEL_RE.match(text))
-    # ACI accepts numerical or parenthetical (Harvard) lists: check the one used.
     variant = "parenthetical" if numbered_entries * 2 < len(entries) else None
     spec = style_for_journal(guideline, variant)
     publisher = str(guideline.get("publisher", "")).lower()
-    # Elsevier: "References can be in any style or format as long as the style is
-    # consistent ... Our journal reference style will be applied at proof stage."
     severity = "warning" if "elsevier" in publisher else "error"
     issues = []
     labels = []
@@ -391,8 +375,8 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
 def _normalize_for_compare(ref: str) -> str:
     """Normalise a reference for duplicate detection (numbering, case, punctuation)."""
     clean = strip_numbering(ref).lower()
-    clean = re.sub(r"[\u2010-\u2015]", "-", clean)  # unify dashes
-    clean = re.sub(r"[^\w\s]", " ", clean)  # punctuation is not significant
+    clean = re.sub(r"[\u2010-\u2015]", "-", clean)
+    clean = re.sub(r"[^\w\s]", " ", clean)
     return re.sub(r"\s+", " ", clean).strip()
 
 
@@ -489,7 +473,6 @@ def detect_citation_style(references: list[str]) -> str:
     if not any(votes.values()):
         return "unknown"
     if votes["numbered"] == votes["author-date"]:
-        # Tie: fall back to the first classifiable entry (old behaviour).
         for ref in refs:
             kind = _classify_reference(ref)
             if kind != "unknown":

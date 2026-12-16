@@ -72,7 +72,6 @@ target-version = "py310"
 line-length = 100
 
 [tool.ruff.format]
-# Code blocks in README.md / CLAUDE.md are illustrative snippets; keep them as written.
 exclude = ["*.md"]
 
 [tool.ruff.lint]
@@ -83,12 +82,8 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Demo scripts embed full manuscript prose in string literals and add the repo
-# root to sys.path before importing utils/.
 "examples/**/*.py" = ["E501", "E402"]
-# Tests deliberately construct long fixture strings.
 "tests/**/*.py" = ["E501"]
-# Package facade re-exports the public API.
 "utils/__init__.py" = ["F401"]
 "pipeline/__init__.py" = ["F401"]
 

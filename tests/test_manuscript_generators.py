@@ -91,11 +91,6 @@ def _quiet(func, *args, **kwargs):
         return func(*args, **kwargs)
 
 
-# ---------------------------------------------------------------------------
-# gen-02 / ana-02 / doc-06: equations rendered and numbered, not raw LaTeX
-# ---------------------------------------------------------------------------
-
-
 def test_word_equations_are_native_and_numbered(tmp_path):
     content = {**BASE, "sections": [{"heading": "Intro", "content": EQ_BODY}]}
     path = generate_word(content, "asce_jse", output_dir=str(tmp_path))
@@ -103,12 +98,12 @@ def test_word_equations_are_native_and_numbered(tmp_path):
     for raw in ("$$", "\\sqrt", "\\frac", "\\(", "\\[", "\\eqref", "\\$"):
         assert raw not in text, raw
     xml = _docx_xml(path)
-    assert xml.count("<m:oMathPara") == 2  # two display equations
-    assert "<m:rad>" in xml and "<m:f>" in xml  # real radical and fraction
+    assert xml.count("<m:oMathPara") == 2
+    assert "<m:rad>" in xml and "<m:f>" in xml
     doc = Document(path)
     numbers = [t.rows[0].cells[2].text for t in doc.tables]
-    assert numbers == ["(1)", "(2)"]  # right-aligned equation numbers
-    assert "Eq. (1) is Davenport's." in text  # \eqref resolved to the number
+    assert numbers == ["(1)", "(2)"]
+    assert "Eq. (1) is Davenport's." in text
     assert "Cost is $5." in text
 
 
@@ -118,7 +113,6 @@ def test_word_equation_fallbacks(tmp_path):
         "sections": [{"heading": "I", "content": "$$\\begin{pmatrix} a \\end{pmatrix}$$"}],
     }
     path = generate_word(content, "jweia", output_dir=str(tmp_path))
-    # Unsupported by the OMML converter and by mathtext: readable text, no LaTeX.
     assert "\\begin" not in _docx_text(path)
     image = generate_word(
         {**BASE, "sections": [{"heading": "I", "content": EQ_BODY}]},
@@ -127,7 +121,7 @@ def test_word_equation_fallbacks(tmp_path):
         equations="image",
     )
     assert "<m:oMath" not in _docx_xml(image)
-    assert len(Document(image).inline_shapes) == 2  # display equations as pictures
+    assert len(Document(image).inline_shapes) == 2
     with pytest.raises(ValueError):
         generate_word(BASE, "jweia", output_dir=str(tmp_path), equations="mathml")
 
@@ -141,7 +135,7 @@ def test_pdf_equations_are_rendered_and_numbered(tmp_path):
     assert "(1)" in text and "(2)" in text
     assert "Eq. (1) is Davenport" in text
     with pdfplumber.open(path) as pdf:
-        assert sum(len(p.images) for p in pdf.pages) == 2  # mathtext equation images
+        assert sum(len(p.images) for p in pdf.pages) == 2
 
 
 def test_latex_equations_are_numbered_with_labels(tmp_path):
@@ -152,11 +146,6 @@ def test_latex_equations_are_numbered_with_labels(tmp_path):
     assert "\\eqref{eq:peak}" in tex
     assert "$f_c' = 30$" in tex and "Cost is \\$5." in tex
     assert "\\textbackslash" not in tex
-
-
-# ---------------------------------------------------------------------------
-# gen-05: \[..\], \(..\) and \$ in LaTeX
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -173,10 +162,6 @@ def test_latex_equations_are_numbered_with_labels(tmp_path):
 def test_escape_latex_delimiters(text, expected):
     assert _escape_latex(text) == expected
 
-
-# ---------------------------------------------------------------------------
-# gen-15: lists and inline markup in all three formats
-# ---------------------------------------------------------------------------
 
 MARKUP = (
     "Steps:\n1. Collect *TPU* data\n2. Train the **model**\n\n"
@@ -238,16 +223,11 @@ def test_unlabeled_numbered_references_get_labels(tmp_path):
     assert "[1] A. Author, Title" in pdf
     mdpi = _docx_text(generate_word(content, "buildings_mdpi", output_dir=str(tmp_path)))
     assert "1. A. Author, Title" in mdpi
-    # Author-date styles and already labelled references are left alone.
     harvard = _docx_text(generate_word(content, "jweia", output_dir=str(tmp_path / "j")))
     assert "[1]" not in harvard
     labelled = _docx_text(generate_word(BASE, "eng_structures", output_dir=str(tmp_path / "l")))
     assert "[1] [1]" not in labelled
 
-
-# ---------------------------------------------------------------------------
-# gen-03: Korean PDF fonts are embedded
-# ---------------------------------------------------------------------------
 
 KOREAN = {
     "title": "철근콘크리트 보의 전단강도 평가",
@@ -275,9 +255,9 @@ def test_korean_pdf_uses_embedded_truetype_font(tmp_path):
     with pdfplumber.open(path) as pdf:
         hangul = [c for p in pdf.pages for c in p.chars if "가" <= c["text"] <= "힣"]
         latin = [c for p in pdf.pages for c in p.chars if c["text"] == "T"]
-    assert hangul and all("+" in c["fontname"] for c in hangul)  # embedded subset
+    assert hangul and all("+" in c["fontname"] for c in hangul)
     assert not any("HYSMyeongJo" in c["fontname"] for c in hangul)
-    assert all(c["fontname"].startswith("Times") for c in latin)  # Latin stays Times
+    assert all(c["fontname"].startswith("Times") for c in latin)
     if shutil.which("pdffonts"):
         out = subprocess.run(["pdffonts", path], capture_output=True, text=True).stdout
         assert "CID" not in out
@@ -298,10 +278,6 @@ def test_korean_font_can_be_chosen_by_environment(monkeypatch, tmp_path):
     monkeypatch.setenv("PAPERFACTORY_KOREAN_FONT", regular)
     assert pdf_generator._find_korean_ttf()[0] == regular
 
-
-# ---------------------------------------------------------------------------
-# gen-04: sections nested deeper than three levels
-# ---------------------------------------------------------------------------
 
 DEEP = {
     **BASE,
@@ -344,11 +320,6 @@ def test_deep_sections_are_kept_in_every_format(tmp_path):
     assert "\\setcounter{secnumdepth}{5}" in tex
 
 
-# ---------------------------------------------------------------------------
-# gen-06 / pipe-10: Korean body + English front matter, Korean labels
-# ---------------------------------------------------------------------------
-
-
 def test_front_matter_model():
     front = front_matter(KOREAN)
     assert front["korean"] and front["english"]["abstract"].startswith("This study")
@@ -382,10 +353,6 @@ def test_pdf_and_latex_bilingual_front_matter(tmp_path):
     assert "This study evaluates the shear strength." in tex
     assert "\\abstracttitle{초록}" in tex and "\\def\\refname{참고문헌}" in tex
 
-
-# ---------------------------------------------------------------------------
-# gen-07: affiliations and corresponding author
-# ---------------------------------------------------------------------------
 
 AUTHORS = [
     {
@@ -436,11 +403,6 @@ def test_latex_authors(tmp_path):
     assert "S.M. Lee\\thanks{Seoul National University}" in art
 
 
-# ---------------------------------------------------------------------------
-# gen-08: captions follow the journal style and number by position
-# ---------------------------------------------------------------------------
-
-
 def test_float_caption_rules():
     assert float_caption("figure", "Figure {n}. Description.", 1, "Fig. 1. A.") == "Figure 1. A."
     assert float_caption("figure", "Fig. {n}—Description", 2, "Cracks") == "Fig. 2—Cracks"
@@ -486,12 +448,7 @@ def test_latex_caption_style(tmp_path):
     assert "\\DeclareCaptionLabelSeparator{pffig}{—}" in tex
     assert "\\renewcommand{\\figurename}{Fig.}" in tex
     _, els = _tex(tmp_path / "e", BASE, "jweia")
-    assert "\\captionsetup[table]{labelsep=space}" in els  # "Table {n} Description."
-
-
-# ---------------------------------------------------------------------------
-# gen-10: Word heading styles and metadata
-# ---------------------------------------------------------------------------
+    assert "\\captionsetup[table]{labelsep=space}" in els
 
 
 def test_word_heading_styles_and_core_properties(tmp_path):
@@ -512,11 +469,6 @@ def test_word_heading_styles_and_core_properties(tmp_path):
     assert props.created.year >= 2025 and props.comments == "" and props.keywords == "a; b"
 
 
-# ---------------------------------------------------------------------------
-# gen-11: PDF follows guideline font size, spacing, line numbers, headings
-# ---------------------------------------------------------------------------
-
-
 def test_pdf_layout_follows_guideline(tmp_path):
     content = {
         **BASE,
@@ -534,23 +486,19 @@ def test_pdf_layout_follows_guideline(tmp_path):
     with pdfplumber.open(path) as pdf:
         chars = pdf.pages[0].chars
         body = [c for c in chars if c["text"] == "B" and c["fontname"] == "Times-Roman"]
-        assert body and all(round(c["size"]) == 12 for c in body)  # 12 pt body
+        assert body and all(round(c["size"]) == 12 for c in body)
         tops = sorted({round(c["top"]) for c in body})
         gaps = [b - a for a, b in zip(tops, tops[1:], strict=False) if b - a < 40]
-        assert gaps and min(gaps) >= 26  # double spacing (12 pt x 1.15 x 2)
+        assert gaps and min(gaps) >= 26
         margin_numbers = [w for w in pdf.pages[0].extract_words() if w["x1"] < 72]
-        assert [w["text"] for w in margin_numbers][:3] == ["1", "2", "3"]  # line numbers
+        assert [w["text"] for w in margin_numbers][:3] == ["1", "2", "3"]
         level3 = [c for c in chars if c["text"] == "S" and "Italic" in c["fontname"]]
-        assert level3  # ASCE level 3: italic
+        assert level3
     eng = generate_pdf(BASE, "buildings_mdpi", output_dir=str(tmp_path))
     with pdfplumber.open(eng) as pdf:
         words = pdf.pages[0].extract_words()
-        assert not [w for w in words if w["x1"] < 60]  # MDPI: no line numbers
+        assert not [w for w in words if w["x1"] < 60]
 
-
-# ---------------------------------------------------------------------------
-# gen-12: float placement
-# ---------------------------------------------------------------------------
 
 FLOATS = {
     **BASE,
@@ -580,7 +528,6 @@ def test_each_float_on_its_own_page_and_caption_list(tmp_path):
     figs = [_png(tmp_path / "a.png"), _png(tmp_path / "b.png")]
     path = _quiet(generate_word, FLOATS, "aci_sj", figs, output_dir=str(tmp_path))
     xml = _docx_xml(path)
-    # References, Tables, Figure Captions, Figures + one per extra figure.
     assert xml.count('w:type="page"') == 5
     text = _docx_text(path)
     assert text.index("FIGURE CAPTIONS") < text.index("FIGURES")
@@ -604,11 +551,6 @@ def test_cited_floats_parser():
     assert cited_floats("그림 3과 표 2") == [("figure", 3), ("table", 2)]
 
 
-# ---------------------------------------------------------------------------
-# gen-13: self-contained LaTeX export
-# ---------------------------------------------------------------------------
-
-
 def test_latex_bundle_is_self_contained(tmp_path):
     (tmp_path / "figA").mkdir()
     (tmp_path / "figB").mkdir()
@@ -624,13 +566,13 @@ def test_latex_bundle_is_self_contained(tmp_path):
     assert includes == [
         f"{stem}_figures/fig1_plot.png",
         f"{stem}_figures/fig2_plot.png",
-        f"{stem}_figures/fig3_photo.png",  # TIFF converted for pdfLaTeX
+        f"{stem}_figures/fig3_photo.png",
     ]
     for rel in includes:
         assert os.path.isfile(out / rel)
     with Image.open(out / includes[1]) as copied:
-        assert copied.size == (200, 100)  # no basename collision
-    assert "\\fbox{" in tex and "x.png not found" in tex  # missing file: placeholder
+        assert copied.size == (200, 100)
+    assert "\\fbox{" in tex and "x.png not found" in tex
     assert "\\graphicspath" not in tex and ".." not in "".join(includes)
 
 
@@ -646,11 +588,6 @@ def test_wide_latex_table_wraps(tmp_path):
         tmp_path / "n", {**BASE, "tables": [{"headers": ["a", "b"], "rows": [["1", "2"]]}]}
     )
     assert "\\begin{tabular}{lc}" in narrow
-
-
-# ---------------------------------------------------------------------------
-# gen-14: Word tables use horizontal rules only, in schema order
-# ---------------------------------------------------------------------------
 
 
 def test_word_table_rules(tmp_path):
@@ -672,11 +609,6 @@ def test_word_table_rules(tmp_path):
     assert body_cell.tcPr is None or body_cell.tcPr.find(qn("w:tcBorders")) is None
 
 
-# ---------------------------------------------------------------------------
-# sec-02: exports never overwrite a different paper
-# ---------------------------------------------------------------------------
-
-
 def test_output_names_do_not_collide(tmp_path):
     k1 = {**BASE, "title": "철근콘크리트 보의 전단강도 예측"}
     k2 = {**BASE, "title": "강구조 접합부의 피로 수명 평가"}
@@ -688,14 +620,8 @@ def test_output_names_do_not_collide(tmp_path):
     w1 = generate_word({**BASE, "title": long1}, "jweia", output_dir=str(tmp_path))
     w2 = generate_word({**BASE, "title": long2}, "jweia", output_dir=str(tmp_path))
     assert w1 != w2
-    # Short ASCII titles keep their readable, stable names.
     assert output_stem("Regression Paper", "jweia") == "Regression_Paper_jweia"
     assert output_stem(long1, "jweia") == output_stem(long1, "jweia")
-
-
-# ---------------------------------------------------------------------------
-# ana-06 / gdl-12: figure artwork rules
-# ---------------------------------------------------------------------------
 
 
 def test_figure_spec_and_sizes():
@@ -712,7 +638,6 @@ def test_save_figure_follows_journal(tmp_path):
 
     fig, ax = plt.subplots(figsize=(1, 1))
     ax.plot([0, 1])
-    # ACI accepts TIFF and EPS only: vector EPS for line art, 500-dpi TIFF otherwise.
     assert save_figure(
         fig, "e", output_dir=str(tmp_path), journal_key="aci_sj", close=False
     ).endswith(".eps")
@@ -732,11 +657,6 @@ def test_export_warns_about_figure_rules(tmp_path):
     assert any("below the 1200 dpi" in i for i in issues)
     with pytest.warns(FigureSpecWarning):
         generate_word(BASE, "aci_sj", [fig], output_dir=str(tmp_path))
-
-
-# ---------------------------------------------------------------------------
-# Shared parsers
-# ---------------------------------------------------------------------------
 
 
 def test_parse_blocks_and_inline():

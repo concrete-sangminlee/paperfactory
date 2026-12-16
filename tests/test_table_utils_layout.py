@@ -74,7 +74,7 @@ def test_booktabs_rules_no_shading(monkeypatch, tmp_path):
     for (r, _c), cell in cells.items():
         assert matplotlib.colors.to_hex(cell.get_facecolor()) == "#ffffff"
         edges = cell.visible_edges
-        assert "L" not in edges and "R" not in edges  # no vertical rules
+        assert "L" not in edges and "R" not in edges
         if r == 0:
             assert edges == "TB"
         elif r == 3:
@@ -114,7 +114,7 @@ def test_layout_wraps_long_text_and_grows_rows():
 def test_small_values_never_print_as_zero():
     assert format_mean_std(0.00012, 0.00003) == "0.00012 ± 0.00003"
     assert format_number(3.2e-6, sig_figs=2) == "0.0000032"
-    assert format_number(3.2e-6) == "0.0000"  # default unchanged
+    assert format_number(3.2e-6) == "0.0000"
     assert format_p_value(3e-7) == "p < 0.0001"
     assert format_p_value(0.0123) == "p = 0.012"
     assert format_p_value(0.0004) == "p = 0.0004"

@@ -87,10 +87,10 @@ class TestSuggestSourcesRegressions:
     @pytest.mark.parametrize(
         "topic",
         [
-            "deterministic analysis of window glass",  # "nist" in deterministic, "wind" in window
-            "throughput of output data",  # "tpu" in output/throughput
-            "brainstorm session about shakedown analysis",  # "storm", "shake"
-            "globally optimal winding layout",  # "global" -> globally, "wind" -> winding
+            "deterministic analysis of window glass",
+            "throughput of output data",
+            "brainstorm session about shakedown analysis",
+            "globally optimal winding layout",
         ],
     )
     def test_no_substring_false_positives(self, topic):
@@ -136,9 +136,6 @@ class TestRegistryIsolation:
         assert all("LEAK" not in s["data_types"] for s in list_sources())
 
 
-# ── Catalogue schema ─────────────────────────────────────────────────────────
-
-
 class TestCatalogueSchema:
     @pytest.mark.parametrize("key", sorted(SOURCES))
     def test_required_keys_and_types(self, key):
@@ -150,7 +147,6 @@ class TestCatalogueSchema:
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", s["verified"])
         assert isinstance(s["keywords"], list) and isinstance(s["data_types"], list)
         assert set(s["fields"]) <= set(FIELDS)
-        # Every source belongs to at least one of the five CLAUDE.md fields.
         assert set(s["fields"]) & set(MAIN_FIELDS)
         for doi_key in ("citation_doi", "paper_doi"):
             if s.get(doi_key):
@@ -214,9 +210,6 @@ class TestFields:
         assert {"tpu", "peer_nga", "peer_spd", "sdnet2018"} <= keys
 
 
-# ── Ranking across fields ────────────────────────────────────────────────────
-
-
 class TestRankingAcrossFields:
     @pytest.mark.parametrize(
         "topic, expected_first",
@@ -250,8 +243,8 @@ class TestRankingAcrossFields:
     @pytest.mark.parametrize(
         "topic",
         [
-            "lateral earth pressure on retaining walls",  # bare "pressure"
-            "green roof thermal performance",  # bare "roof"
+            "lateral earth pressure on retaining walls",
+            "green roof thermal performance",
             "pore pressure in saturated soils",
             "traffic flow forecasting on highways",
             "global supply chain of structural steel",
@@ -289,8 +282,6 @@ class TestRankingAcrossFields:
         assert keys[0] == "usgs_hazard"
 
 
-# ── Live link check (opt-in) ─────────────────────────────────────────────────
-
 _ONLINE = os.environ.get("PAPERFACTORY_ONLINE_TESTS") == "1"
 _UA = {"User-Agent": "Mozilla/5.0 (paperfactory link check)"}
 
@@ -311,7 +302,6 @@ def _status(url):
 )
 def test_live_url_answers(url):
     status = _status(url)
-    # 403/429 from bot protection still proves the page exists.
     assert status < 400 or status in (403, 429), f"{url}: HTTP {status}"
 
 

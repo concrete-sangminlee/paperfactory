@@ -34,7 +34,6 @@ _MONTHS = {
     "dec": "December",
 }
 
-# Accent commands -> Unicode combining characters.
 _ACCENTS = {
     "'": 0x0301,
     "`": 0x0300,
@@ -53,7 +52,6 @@ _ACCENTS = {
     "b": 0x0331,
 }
 
-# Letter-like commands (longest names first so "\oe" wins over "\o").
 _SPECIAL_LETTERS = {
     "ss": 0x00DF,
     "aa": 0x00E5,
@@ -154,12 +152,9 @@ def parse_bib_entries(bib_content: str) -> list[dict]:
     return _extract_entries(bib_content or "")
 
 
-# ── Tokenizer ────────────────────────────────────────────────────────────────
-
-
 def _find_closing(text: str, start: int, opener: str) -> int | None:
     """Index of the delimiter closing an entry opened just before *start*."""
-    depth = 0  # brace depth inside the entry
+    depth = 0
     paren = 1
     in_quote = False
     i = start
@@ -319,9 +314,6 @@ def _extract_entries(content: str) -> list:
     return entries
 
 
-# ── LaTeX → text ─────────────────────────────────────────────────────────────
-
-
 def _combine(letter: str, accent: str) -> str:
     if letter in ("\\i", "i"):
         letter = "i"
@@ -335,7 +327,6 @@ def _latex_to_text(value: str) -> str:
     if not value:
         return ""
     text = value
-    # Formatting commands: keep their argument.
     fmt = re.compile(
         r"\\(?:textit|textbf|textrm|textsf|textsc|texttt|textup|emph|mathrm|mathit|"
         r"mbox|text|url|href\{[^{}]*\})\s*\{([^{}]*)\}"
@@ -345,13 +336,11 @@ def _latex_to_text(value: str) -> str:
         if new == text:
             break
         text = new
-    # Symbol accents: \'e, \'{e}, {\'e}, \"{\i}
     text = re.sub(
         r"\\([`'^\"~=.])\s*(?:\{\s*(\\[ij]|[A-Za-z])\s*\}|(\\[ij](?![A-Za-z])|[A-Za-z]))",
         lambda m: _combine(m.group(2) or m.group(3), m.group(1)),
         text,
     )
-    # Letter accents need a brace or a space: \v{c}, \c c, \H{o}
     text = re.sub(
         r"\\([uvHckrdb])(?:\s*\{\s*(\\[ij]|[A-Za-z])\s*\}|\s+([A-Za-z]))",
         lambda m: _combine(m.group(2) or m.group(3), m.group(1)),
@@ -373,13 +362,10 @@ def _latex_to_text(value: str) -> str:
     text = re.sub(r"(?<!\\)~", " ", text)
     text = re.sub(r"\\[,;: ]", " ", text)
     text = text.replace("$", "")
-    text = re.sub(r"\\([A-Za-z]+)\s*", r"\1", text)  # unknown commands: keep the name
+    text = re.sub(r"\\([A-Za-z]+)\s*", r"\1", text)
     text = text.replace("{", "").replace("}", "")
     text = text.replace("\x00", "{").replace("\x01", "}")
     return re.sub(r"\s+", " ", text).strip()
-
-
-# ── Names ────────────────────────────────────────────────────────────────────
 
 
 def _split_top(text: str, separator: str) -> list[str]:
@@ -441,9 +427,6 @@ def _format_authors(author_str: str) -> str:
     return text
 
 
-# ── Structured names ─────────────────────────────────────────────────────────
-
-
 def _scholar_initials(given: str) -> str:
     """Google Scholar / Scopus exports write initials without periods ("KT", "Kenny CS")."""
     out = []
@@ -466,7 +449,7 @@ def _split_name(raw: str):
         return None
     if name.startswith("{") and name.endswith("}"):
         inner, end = _read_braced(name, 0)
-        if end == len(name):  # whole name protected: corporate author
+        if end == len(name):
             return Author(literal=_latex_to_text(inner))
     parts = _split_top(name, r",")
     jr = ""

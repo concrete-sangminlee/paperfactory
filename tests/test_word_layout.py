@@ -41,7 +41,7 @@ def _paper(journal, figures):
     paper.update(STATEMENTS)
     paper["practical_applications"] = PRACTICAL
     for sec in paper["sections"]:
-        sec["heading"] = sec["heading"].title()  # "Introduction": case comes from the journal
+        sec["heading"] = sec["heading"].title()
     method = next(s for s in paper["sections"] if s["heading"] == "Methodology")
     method["subsections"] = [{"heading": "Data Sources", "content": "Subsection text."}]
     discussion = next(s for s in paper["sections"] if s["heading"] == "Discussion")
@@ -86,12 +86,12 @@ def _expected_margin_inches(margins: str) -> float:
     m = re.search(r"(\d+(?:\.\d+)?)\s*(?:inch|in\b)", margins)
     if m:
         return float(m.group(1))
-    return 1.0  # "standard" (publisher template): one inch
+    return 1.0
 
 
 def _expected_spacing(value) -> float:
     if isinstance(value, (int, float)):
-        return float(value)  # "line_spacing": 1.5 (JAIK template: 150%)
+        return float(value)
     return {"single": 1.0, "double": 2.0}[str(value)]
 
 
@@ -103,9 +103,6 @@ def _heading_format(journal):
     upper = "capital" in level1 or "uppercase" in level1
     l2_italic = "italic" in str(hf.get("level_2") or "").lower()
     return numbered, upper, l2_italic
-
-
-# ── page setup ───────────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -136,9 +133,6 @@ def test_page_and_line_numbers(journal, exported):
     assert has_line_numbers is bool(fmt.get("line_numbers"))
 
 
-# ── fonts, spacing, headings ─────────────────────────────────────────────────
-
-
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_font_and_line_spacing(journal, exported):
     paper, doc, _ = exported(journal)
@@ -165,12 +159,8 @@ def test_heading_case_numbering_and_style(journal, exported):
     assert ("2.1. Data Sources" if numbered else "Data Sources") in texts
     sub = doc.paragraphs[texts.index("2.1. Data Sources" if numbered else "Data Sources")]
     assert bool(sub.runs[0].italic) is l2_italic
-    # "a\n\nb" in a section is two paragraphs, not one.
     closing = _index(texts, "A separate closing paragraph of the discussion.")
     assert texts[closing - 1].split()[-1] == "discussion"
-
-
-# ── title page ───────────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -180,7 +170,7 @@ def test_title_authors_affiliations(journal, exported):
     texts = _texts(doc)
     t = _index(texts, paper["title"])
     title = doc.paragraphs[t]
-    assert title.alignment == 1 and title.runs[0].bold is True  # centred
+    assert title.alignment == 1 and title.runs[0].bold is True
     assert title.runs[0].font.size.pt == size + 2
     assert texts[t + 1] == paper["authors"]
     assert texts[t + 2 : t + 4] == AFFILIATIONS
@@ -214,9 +204,6 @@ def test_structured_authors_get_matching_markers(journal, figs, tmp_path):
     assert any("lee@example.ac.kr" in x for x in texts[t + 4 : t + 7])
 
 
-# ── front matter blocks the journal uses ─────────────────────────────────────
-
-
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_highlights_and_practical_applications_only_where_used(journal, exported):
     paper, doc, _ = exported(journal)
@@ -233,11 +220,8 @@ def test_highlights_and_practical_applications_only_where_used(journal, exported
     assert all((h in texts) is uses_highlights for h in paper["highlights"])
     assert any(t.lower() == "highlights" for t in texts) is uses_highlights
     assert (PRACTICAL in texts) is asce
-    if uses_highlights:  # Elsevier: highlights come before the title
+    if uses_highlights:
         assert _index(texts, paper["highlights"][0]) < _index(texts, paper["title"])
-
-
-# ── back matter ──────────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -254,7 +238,6 @@ def test_declarations_present_and_ai_before_references(journal, exported):
     assert _index(texts, paper["ai_declaration"]) < first_ref
     assert _index(texts, paper["conflict_of_interest"]) < first_ref
     if "elsevier" in load_guideline(journal)["publisher"].lower():
-        # Elsevier policy: the generative-AI declaration directly precedes the references.
         between = texts[_index(texts, paper["ai_declaration"]) + 1 : first_ref]
         assert not any(t in between for t in (*STATEMENTS.values(), paper["conflict_of_interest"]))
 
@@ -266,15 +249,12 @@ def test_every_reference_rendered_in_journal_style(journal, exported):
     refs = paper["references"]
     assert len(refs) == 19
     start = _index(texts, refs[0])
-    # Every entry, in order, exactly as formatted for the journal; no markup leaks.
     assert texts[start : start + len(refs)] == refs
     assert not any("*" in t for t in texts)
     label = next(t for t in reversed(texts[:start]) if t.strip())
     assert label.lower() in ("references", "references:", "literature cited", "bibliography")
     assert "Adams" in refs[0]
 
-
-# ── tables and figures ───────────────────────────────────────────────────────
 
 OFF = ("nil", "none")
 
@@ -340,27 +320,24 @@ def test_figures_embedded_with_captions(journal, exported):
     assert len(pictures) == 7
     expected = [_caption_text(ft["figure_caption_style"], n, f"Caption {n}.") for n in range(1, 8)]
     assert not any("not found" in t or "could not be embedded" in t for t in texts)
-    # Every figure has its caption directly below it ("below" in every guideline) ...
     assert "below" in caption_pos
     assert [texts[i + 1] for i in pictures] == expected
     if caption_list:
-        # ... and "listed on a separate page/file" journals also get a caption list
-        # page ahead of the figures.
         start = _index(texts, expected[0])
         assert start < pictures[0]
         assert texts[start : start + 7] == expected
         assert "caption" in texts[start - 1].lower()
     else:
         assert texts.count(expected[0]) == 1
-    if "separate page" in placement:  # ASCE / ACI: one figure per page
+    if "separate page" in placement:
         for prev, nxt in zip(pictures, pictures[1:], strict=False):
             assert any(_has_page_break(p) for p in paragraphs[prev + 1 : nxt + 1])
     first_ref = _index(texts, paper["references"][0])
-    if "near" in placement and "citation" in placement:  # MDPI: in the text
+    if "near" in placement and "citation" in placement:
         assert pictures[-1] < first_ref
         assert pictures[0] < _index(texts, next(t for t in texts if t.endswith("Conclusions")))
     else:
-        assert pictures[0] > first_ref  # figures at the end of the manuscript
+        assert pictures[0] > first_ref
 
 
 @pytest.mark.parametrize("journal", ["eng_structures", "asce_jse", "buildings_mdpi"])

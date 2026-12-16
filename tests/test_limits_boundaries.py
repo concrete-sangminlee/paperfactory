@@ -32,9 +32,6 @@ BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswit
 THIS_YEAR = datetime.date.today().year
 
 
-# ── helpers ──────────────────────────────────────────────────────────────────
-
-
 def _ms(journal):
     return load_guideline(journal)["manuscript_structure"]
 
@@ -108,9 +105,6 @@ def _refs_with_years(journal, years):
     return convert_style(base, journal)
 
 
-# ── abstract word limit ──────────────────────────────────────────────────────
-
-
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_abstract_word_limit_boundary(journal, figs):
     limit = _ms(journal)["abstract_word_limit"]
@@ -120,9 +114,6 @@ def test_abstract_word_limit_boundary(journal, figs):
     assert over["passed"] is False and over["severity"] == "critical"
     empty = _run(journal, figs, abstract="")
     assert "abstract_word_count" in empty["critical_failures"]
-
-
-# ── keywords range ───────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -142,9 +133,6 @@ def test_keywords_range_boundary(journal, figs):
     assert over["severity"] == expected
 
 
-# ── title length ─────────────────────────────────────────────────────────────
-
-
 @pytest.mark.parametrize("journal", [j for j in BUNDLED if _ms(j).get("title_max_characters")])
 def test_title_max_characters_boundary(journal, figs):
     cap = _ms(journal)["title_max_characters"]
@@ -160,12 +148,10 @@ def test_title_max_characters_boundary(journal, figs):
 
 @pytest.mark.parametrize("journal", ["eng_structures", "aci_sj"])
 def test_title_minimum_is_more_than_ten_characters(journal, figs):
-    assert _check(_run(journal, figs, title="Wind Loads!"), "title")["passed"] is True  # 11
-    short = _run(journal, figs, title="Wind Loads")  # 10
+    assert _check(_run(journal, figs, title="Wind Loads!"), "title")["passed"] is True
+    short = _run(journal, figs, title="Wind Loads")
     assert "title" in short["critical_failures"]
 
-
-# ── highlights count and characters ──────────────────────────────────────────
 
 HIGHLIGHT_JOURNALS = [j for j in BUNDLED if _highlight_spec(j)]
 
@@ -197,9 +183,6 @@ def test_highlights_boundaries(journal, figs):
     assert long["passed"] is False and long["over_char_limit"] == [lo]
 
 
-# ── ACI: word-equivalents and Research Significance ──────────────────────────
-
-
 def _aci_words_to(paper, target):
     guideline = load_guideline("aci_sj")
     low, _, _ = word_equivalents(paper, guideline, 7, 3)
@@ -212,7 +195,6 @@ def test_aci_word_equivalents_boundary(figs):
     cap = _ms("aci_sj")["max_word_equivalents"]
     weights = _ms("aci_sj")["word_equivalents"]
     paper = passing_paper("aci_sj")
-    # The estimate is text words + every figure/table at the "small" weight.
     low, _, _ = word_equivalents(paper, load_guideline("aci_sj"), 7, 3)
     assert weights["figure_small"] == 150 and weights["table_small"] == 200
     assert low > 7 * 150 + 3 * 200 + 6000
@@ -224,7 +206,6 @@ def test_aci_word_equivalents_boundary(figs):
     _aci_words_to(over, cap + 1)
     result = check_paper(over, "aci_sj", figures=list(figs[:7]))
     assert "word_equivalents" in result["critical_failures"]
-    # One more figure file adds figure_small word-equivalents.
     more = passing_paper("aci_sj", figure_captions=[f"Fig. {i}." for i in range(1, 9)])
     _aci_words_to(more, cap - weights["figure_small"] + 1)
     assert (
@@ -245,9 +226,6 @@ def test_aci_research_significance_boundary(figs):
     assert "research_significance" in run(cap + 1)["critical_failures"]
 
 
-# ── EESD novelty statement ("less than N words") ─────────────────────────────
-
-
 def test_eesd_novelty_statement_boundary(figs):
     note = _ms("eesd")["novelty_statement_note"]
     m = re.search(r"less than (\d+) words", note)
@@ -263,12 +241,9 @@ def test_eesd_novelty_statement_boundary(figs):
 
     below = _check(run(cap - 1), "novelty_statement")
     assert below["passed"] is True and below["value"] == cap - 1
-    at = run(cap)  # "less than 100 words": exactly 100 is too long
+    at = run(cap)
     assert _check(at, "novelty_statement")["value"] == cap
     assert "novelty_statement" in at["critical_failures"]
-
-
-# ── KSCE word limit ──────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("journal", [j for j in BUNDLED if _ms(j).get("word_limit")])
@@ -284,15 +259,12 @@ def test_word_limit_boundary(journal, figs):
     assert at["passed"] is True and at["value"] == cap and at["limit"] == cap
     over_check = _check(over, "body_word_limit")
     assert over_check["passed"] is False and over_check["severity"] == "warning"
-    assert over["passed"] is True  # extra pages are allowed for a fee
+    assert over["passed"] is True
 
 
 def test_journals_without_word_limit_have_no_check(figs):
     result = _run("eng_structures", figs)
     assert _check(result, "body_word_limit") is None
-
-
-# ── CLAUDE.md minimums (same for every journal) ──────────────────────────────
 
 
 @pytest.mark.parametrize("journal", ["eng_structures", "jweia", "asce_jse"])
@@ -332,9 +304,6 @@ def test_figure_and_table_minimum_boundaries(figs):
     assert "table_count" in fewer["critical_failures"]
 
 
-# ── recent references: window and ratio ──────────────────────────────────────
-
-
 def test_recent_reference_window_boundary(figs):
     """A paper from current_year - RECENT_YEARS still counts as recent; one year older not."""
     n = 20
@@ -366,9 +335,6 @@ def test_recent_reference_window_boundary(figs):
     below_check = _check(below, "recent_references")
     assert below_check["passed"] is False and below_check["severity"] == "warning"
     assert below["passed"] is True
-
-
-# ── figure files vs captions ─────────────────────────────────────────────────
 
 
 def test_figure_files_win_over_captions(figs):

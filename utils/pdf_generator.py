@@ -100,9 +100,6 @@ DEFAULT_PAPERS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
 )
 
-# ---------------------------------------------------------------------------
-# Fonts
-# ---------------------------------------------------------------------------
 
 _BASE_FONTS = {
     "regular": "Times-Roman",
@@ -110,15 +107,12 @@ _BASE_FONTS = {
     "italic": "Times-Italic",
     "bold_italic": "Times-BoldItalic",
 }
-# Adobe Asian fonts built into reportlab (never embedded): last-resort Hangul fonts.
 _KOREAN_CID_FONTS = {
     "regular": "HYSMyeongJo-Medium",
     "bold": "HYGothic-Medium",
     "italic": "HYSMyeongJo-Medium",
     "bold_italic": "HYGothic-Medium",
 }
-_KOREAN_FONTS = _KOREAN_CID_FONTS  # backward-compatible name
-# DejaVu Serif ships with matplotlib (a hard dependency) and covers Greek and math.
 _DEJAVU_FILES = {
     "regular": "DejaVuSerif.ttf",
     "bold": "DejaVuSerif-Bold.ttf",
@@ -126,16 +120,15 @@ _DEJAVU_FILES = {
     "bold_italic": "DejaVuSerif-BoldItalic.ttf",
 }
 _UNICODE_FONTS = {k: f"PF-{os.path.splitext(v)[0]}" for k, v in _DEJAVU_FILES.items()}
-#: Korean TrueType fonts, best first: (regular file, bold file or None).
 _KOREAN_TTF_CANDIDATES = (
     ("NanumMyeongjo.ttf", "NanumMyeongjoBold.ttf"),
     ("NotoSerifKR-Regular.ttf", "NotoSerifKR-Bold.ttf"),
     ("UnBatang.ttf", "UnBatangBold.ttf"),
-    ("batang.ttf", None),  # Baekmuk Batang
+    ("batang.ttf", None),
     ("NanumGothic.ttf", "NanumGothicBold.ttf"),
     ("NotoSansKR-Regular.ttf", "NotoSansKR-Bold.ttf"),
-    ("malgun.ttf", "malgunbd.ttf"),  # Windows
-    ("AppleMyungjo.ttf", None),  # macOS
+    ("malgun.ttf", "malgunbd.ttf"),
+    ("AppleMyungjo.ttf", None),
     ("AppleGothic.ttf", None),
     ("UnDotum.ttf", "UnDotumBold.ttf"),
 )
@@ -242,7 +235,7 @@ def _korean_fonts() -> dict:
                     "italic": _KOREAN_TTF_NAMES["regular"],
                     "bold_italic": bold_name,
                 }
-            except Exception:  # unsupported font file (e.g. CFF-based OpenType)
+            except Exception:
                 fonts = None
         if fonts is None:
             warnings.warn(
@@ -321,7 +314,6 @@ def _fontify(markup: str, base_font: str = "Times-Roman") -> str:
             out.append(part)
             continue
         variant = _VARIANTS[(int(bold0 or depth["b"] > 0), int(italic0 or depth["i"] > 0))]
-        # Spaces join the preceding run so that runs are not split at every word.
         classes, previous = [], ""
         for char in part:
             cls = previous if char.isspace() else _char_class(char)
@@ -348,11 +340,6 @@ class _FontParagraph(Paragraph):
         if isinstance(text, str):
             text = _fontify(text, getattr(style, "fontName", None) or "Times-Roman")
         super().__init__(text, style, *args, **kwargs)
-
-
-# ---------------------------------------------------------------------------
-# Styles and small builders
-# ---------------------------------------------------------------------------
 
 
 def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = None):
@@ -641,19 +628,10 @@ def _markup_xml(text, numbers=None) -> str:
     return _inline_xml(parse_inline(_as_text(text)), numbers)
 
 
-def _paragraphs(text, style) -> list:
-    """One Paragraph per blank-line separated chunk of *text* (inline markup applied)."""
-    return [
-        _FontParagraph(_markup_xml(" ".join(chunk.split())), style)
-        for chunk in re.split(r"\n\s*\n", _as_text(text, "\n\n"))
-        if chunk.strip()
-    ]
-
-
 def _column_widths(data, style, available: float) -> list[float]:
     """Natural column widths, shrunk proportionally to fit *available* points."""
     n_cols = len(data[0])
-    padding = 14  # Table's default 6 pt left + right cell padding, plus slack
+    padding = 14
     natural = [
         max(
             pdfmetrics.stringWidth(plain_text(row[j]), style.fontName, style.fontSize)
@@ -709,7 +687,11 @@ def _figure_flowable(path: str, max_w: float, max_h: float):
     """
     from PIL import Image as PILImage
 
-    with PILImage.open(path) as probe:  # closes the file (ImageReader(path) keeps it open)
+    from utils.figure_utils import raster_twin
+
+    path = raster_twin(path)
+    with PILImage.open(path) as probe:
+        probe.load()
         width, height = probe.size
     if not width or not height:
         raise ValueError(f"Image has no size: {path}")
@@ -796,11 +778,6 @@ def _line_numbered_paragraph_class(counter: dict, font: str):
             canvas.restoreState()
 
     return LineNumberedParagraph
-
-
-# ---------------------------------------------------------------------------
-# Main public API
-# ---------------------------------------------------------------------------
 
 
 def generate_pdf(
@@ -921,7 +898,6 @@ def generate_pdf(
 
     story = []
 
-    # Title page: title, authors, affiliations, corresponding author
     story.append(Para(xml(title), styles["PaperTitle"]))
     if authors.structured:
         parts = []
@@ -946,7 +922,6 @@ def generate_pdf(
     story.append(HRFlowable(width="100%", thickness=0.5, color=colors.grey))
     story.append(Spacer(1, 6))
 
-    # Abstract and keywords (in the manuscript language)
     abstract_flowables = blocks(front["abstract"], numbered=False, style=styles["AbstractBody"])
     if abstract_flowables:
         story.append(Para(_safe_xml(heading(labels["abstract"])), styles["AbstractHeading"]))
@@ -959,7 +934,6 @@ def generate_pdf(
             )
         )
 
-    # English front matter of a Korean manuscript
     english = front["english"]
     if english:
         if _as_text(english["title"]).strip():
@@ -978,7 +952,6 @@ def generate_pdf(
         if en_keywords:
             story.append(Para(f"<b>Keywords:</b> {xml(en_keywords)}", styles["Keywords"]))
 
-    # Highlights (only for journals that use them)
     highlights = _highlight_items(paper_content.get("highlights"))
     if features["highlights"] and highlights:
         story.append(Para(_safe_xml(heading(labels["highlights"])), styles["SectionHeading"]))
@@ -986,7 +959,6 @@ def generate_pdf(
             story.append(Para(xml(hl), styles["HighlightBullet"], bulletText="•"))
         story.append(Spacer(1, 8))
 
-    # Practical Applications (ASCE)
     practical = blocks(paper_content.get("practical_applications"), numbered=False)
     if features["practical_applications"] and practical:
         story.append(
@@ -1011,7 +983,6 @@ def generate_pdf(
     if layout["front_notation"] and notation:
         add_notation()
 
-    # Floats and their placement
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, journal_key)
@@ -1070,7 +1041,6 @@ def generate_pdf(
                 out += figure_flowables(n)
         return out
 
-    # Sections (any nesting depth)
     heading_styles = {
         1: "SectionHeading",
         2: "SubsectionHeading",
@@ -1085,7 +1055,6 @@ def generate_pdf(
             story.append(Para(xml(text), style))
         story.extend(blocks(content, after_block=place_cited))
 
-    # Back matter and floats, in the order the journal guideline lists them
     at_end = layout["floats_at_end"]
     statements = _statements(paper_content)
 

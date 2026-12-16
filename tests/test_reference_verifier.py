@@ -46,7 +46,6 @@ BRE_REF_NO_DOI = (
     "[1] F. Bre, J.M. Gimenez, V.D. Fachinotti, Prediction of wind pressure coefficients on "
     "building surfaces using artificial neural networks, Energy Build. 158 (2018) 1429-1441."
 )
-# Seismic demo reference [1]: the DOI belongs to an unrelated paper (Song et al.).
 XIE_REF = (
     "[1] Y. Xie, J. Zhang, R. DesRoches, Damage detection using deep learning in seismic "
     "response data, Earthquake Eng. Struct. Dyn. 48 (14) (2019) 1736-1752. "
@@ -137,9 +136,6 @@ def _isolated_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("PAPERFACTORY_CACHE_DIR", str(tmp_path / "default-cache"))
 
 
-# ── crossref_lookup / crossref_search ────────────────────────────────────────
-
-
 def test_lookup_normalises_record():
     fake = FakeCrossref()
     record = crossref_lookup(BRE_DOI, fetch=fake)
@@ -157,8 +153,8 @@ def test_lookup_normalises_record():
 def test_lookup_decodes_entities_and_prefers_print_year():
     record = crossref_lookup("10.1002/eqe.141", fetch=FakeCrossref())
     assert record["journal"] == "Earthquake Engineering & Structural Dynamics"
-    assert record["year"] == 2002  # the issue year, as the paper is cited
-    assert sorted(record["years"]) == [2001, 2002]  # online year kept for matching
+    assert record["year"] == 2002
+    assert sorted(record["years"]) == [2001, 2002]
 
 
 def test_lookup_prefers_journal_issue_year_and_plain_hyphens():
@@ -228,7 +224,7 @@ def test_lookup_404_returns_none():
         FakeCrossref(works={BRE_DOI: 403}),
         FakeCrossref(fail=urllib.error.URLError("proxy refused the connection")),
         FakeCrossref(fail=TimeoutError("timed out")),
-        FakeCrossref(works={BRE_DOI: {"status": "ok"}}),  # 200 without a message
+        FakeCrossref(works={BRE_DOI: {"status": "ok"}}),
     ],
 )
 def test_lookup_unavailable_raises(fake):
@@ -254,9 +250,6 @@ def test_search_empty_query_makes_no_request():
 def test_search_error_raises_unavailable():
     with pytest.raises(CrossrefUnavailable):
         crossref_search("anything", fetch=FakeCrossref(search=500))
-
-
-# ── verify_reference: statuses ───────────────────────────────────────────────
 
 
 def test_verified_match():
@@ -330,7 +323,7 @@ def test_subtitle_prefix_is_accepted():
     result = verify_reference(ref, fetch=FakeCrossref(works={doi: _work(message)}))
     assert result["status"] == "verified"
     assert result["issues"] == []
-    assert result["score"] < 0.85  # accepted by the prefix rule, not the ratio
+    assert result["score"] < 0.85
 
 
 def test_first_author_mismatch():
@@ -369,7 +362,6 @@ def test_year_within_one_is_warning():
 
 
 def test_print_year_matches_without_warning():
-    # Issued (online) 2001, printed 2002: citing the issue year is fine.
     result = verify_reference(IDA_REF, fetch=FakeCrossref())
     assert result["status"] == "verified"
     assert result["issues"] == []
@@ -517,8 +509,8 @@ def test_no_doi_without_good_match_has_no_suggestion():
     ("authors", "year", "expected"),
     [
         ("F. Bre, J.M. Gimenez", 2022, "10.1007/s12273-021-0881-9"),
-        ("F. Bre, J.M. Gimenez", 2010, None),  # similar title, same author, other year
-        ("K. Smith, J.M. Gimenez", 2022, None),  # similar title, other first author
+        ("F. Bre, J.M. Gimenez", 2010, None),
+        ("K. Smith, J.M. Gimenez", 2022, None),
     ],
 )
 def test_partial_title_suggestion_needs_author_and_year(authors, year, expected):
@@ -561,9 +553,6 @@ def test_offline_verifies_from_cache(tmp_path):
     assert result["record"]["title"] == BRE_TITLE
 
 
-# ── Names ────────────────────────────────────────────────────────────────────
-
-
 def _one_author_record(doi, family, given, title="Shear strength of deep beams", year=2020):
     return _work(
         {
@@ -578,13 +567,13 @@ def _one_author_record(doi, family, given, title="Shear strength of deep beams",
 @pytest.mark.parametrize(
     ("ref_author", "family", "given"),
     [
-        ("J.A. Nunez", "Núñez", "José A."),  # accents in the record only
-        ("J.A. Núñez", "Nunez", "Jose A."),  # accents in the reference only
-        ("M. Mueller", "Müller", "Max"),  # umlaut transliteration
+        ("J.A. Nunez", "Núñez", "José A."),
+        ("J.A. Núñez", "Nunez", "Jose A."),
+        ("M. Mueller", "Müller", "Max"),
         ("S. Sørensen", "Sorensen", "Søren"),
-        ("W. Ben Chaabene", "Chaabene", "Wassim Ben"),  # compound surname shortened
+        ("W. Ben Chaabene", "Chaabene", "Wassim Ben"),
         ("J. van der Meer", "Van der Meer", "Jan"),
-        ("J.-S. Jeon", "Jeon", "Jong-Su"),  # Korean, romanised
+        ("J.-S. Jeon", "Jeon", "Jong-Su"),
     ],
 )
 def test_first_author_variants_match(ref_author, family, given):
@@ -643,7 +632,6 @@ def test_mangalathu_reference_verifies():
 
 
 def test_unparsed_reference_falls_back_to_text_search():
-    # No recognisable layout: the title and author are looked up in the raw text.
     ref = f"Bre F et al 2018 {BRE_TITLE} Energy and Buildings vol 158 doi {BRE_DOI}"
     result = verify_reference(ref, fetch=FakeCrossref())
     assert result["status"] == "verified", result["issues"]
@@ -660,9 +648,6 @@ def test_title_similarity_normalises_markup_and_accents():
     assert title_similarity("", "anything") == 0.0
 
 
-# ── Cache ────────────────────────────────────────────────────────────────────
-
-
 def test_cache_hit_avoids_fetch(tmp_path):
     cache = CrossrefCache(tmp_path)
     fake = FakeCrossref()
@@ -671,7 +656,6 @@ def test_cache_hit_avoids_fetch(tmp_path):
     assert list((tmp_path / "crossref").glob("*.json"))
     again = crossref_lookup(f"https://doi.org/{BRE_DOI.upper()}", fetch=_no_network, cache=cache)
     assert again == first
-    # A new cache object on the same directory sees the stored entry.
     assert crossref_lookup(BRE_DOI, fetch=_no_network, cache=CrossrefCache(tmp_path)) == first
 
 
@@ -684,13 +668,11 @@ def test_negative_cache(tmp_path, monkeypatch):
     entry = cache.get(CrossrefCache.doi_key(FAKE_DOI))
     assert entry["found"] is False and entry["data"] is None
 
-    # Once expired, a negative entry is fetched again online ...
     later = rv.time.time() + 7200
     monkeypatch.setattr(rv.time, "time", lambda: later)
     assert cache.get(CrossrefCache.doi_key(FAKE_DOI)) is None
     assert crossref_lookup(FAKE_DOI, fetch=fake, cache=cache) is None
     assert len(fake.calls) == 2
-    # ... but still used offline.
     assert cache.get(CrossrefCache.doi_key(FAKE_DOI), allow_stale=True)["found"] is False
 
 
@@ -700,7 +682,7 @@ def test_not_found_is_cached_including_doi_org(tmp_path):
     assert verify_reference(ref, fetch=FakeCrossref(), cache=cache)["status"] == "not_found"
     again = verify_reference(ref, fetch=_no_network, cache=cache)
     assert again["status"] == "not_found"
-    assert again["suggestion"]["doi"] == BRE_DOI  # the search is cached too
+    assert again["suggestion"]["doi"] == BRE_DOI
     offline = verify_reference(ref, online=False, cache=cache)
     assert offline["status"] == "not_found"
 
@@ -735,9 +717,6 @@ def test_default_cache_dir_from_env(tmp_path, monkeypatch):
     assert CrossrefCache().path == tmp_path / "x"
     monkeypatch.delenv("PAPERFACTORY_CACHE_DIR")
     assert CrossrefCache().path == Path.home() / ".cache" / "paperfactory"
-
-
-# ── verify_references ────────────────────────────────────────────────────────
 
 
 def test_verify_references_counts_and_index_alignment():
@@ -818,9 +797,6 @@ def test_verify_references_delay_between_requests(monkeypatch):
     assert sleeps == [0.5]
 
 
-# ── reference_from_doi ───────────────────────────────────────────────────────
-
-
 def test_reference_from_doi_numbered_exact():
     ref = reference_from_doi(BRE_DOI, style="numbered", index=7, fetch=FakeCrossref())
     assert ref == (
@@ -839,7 +815,6 @@ def test_reference_from_doi_styles(style, doi):
     assert record["title"] in ref
     assert str(record["year"]) in ref
     assert f"https://doi.org/{doi}" in ref
-    # The generated reference verifies against its own record.
     assert verify_reference(ref, fetch=fake)["status"] == "verified"
 
 
@@ -906,9 +881,6 @@ def test_format_record_book_chapter_and_hangul():
     )
 
 
-# ── Default fetcher (urllib), without network ────────────────────────────────
-
-
 class _Response(io.BytesIO):
     def __init__(self, status, payload):
         super().__init__(json.dumps(payload).encode("utf-8"))
@@ -962,7 +934,6 @@ def test_default_fetch_success_and_headers(urlopen):
     assert timeout == rv.TIMEOUT
     agent = request.get_header("User-agent")
     assert agent.startswith("PaperFactory/")
-    # No URL, e-mail or other identifying data unless the user opts in via the env var.
     assert "http" not in agent and "@" not in agent and " " not in agent
     assert request.get_header("Accept") == "application/json"
 
@@ -1031,9 +1002,6 @@ def test_default_fetch_timeout_not_retried(urlopen):
     with pytest.raises(CrossrefUnavailable):
         rv._default_fetch("https://api.crossref.org/works/10.5555%2Fx")
     assert len(urlopen.requests) == 1
-
-
-# ── Live check (opt-in) ──────────────────────────────────────────────────────
 
 
 @pytest.mark.skipif(

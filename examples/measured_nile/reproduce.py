@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 
 try:
     from utils.figure_utils import save_figure, setup_style
-except ModuleNotFoundError:  # run from a clone without `pip install -e .`
+except ModuleNotFoundError:
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -38,13 +38,13 @@ def reproduce(out):
     with source.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     years = [int(r["year"]) for r in rows]
-    flow = [int(r["volume"]) / 10 for r in rows]  # 10^8 m³ to km³
+    flow = [int(r["volume"]) / 10 for r in rows]
     if years != list(range(1871, 1971)):
         raise ValueError("Expected one observation per year from 1871 through 1970")
     first_test = years.index(1951)
     test = flow[first_test:]
     train_mean = statistics.mean(flow[:first_test])
-    split = years.index(1898)  # Date reported in the dataset documentation.
+    split = years.index(1898)
     period_means = {
         "1871-1897": statistics.mean(flow[:split]),
         "1898-1970": statistics.mean(flow[split:]),

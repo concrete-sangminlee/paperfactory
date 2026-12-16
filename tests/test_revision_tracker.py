@@ -63,7 +63,7 @@ class TestCreateRevision:
         with open(path, encoding="utf-8") as f:
             loaded = json.load(f)
         assert loaded["summary"]["total"] == 4
-        assert loaded == rev  # the saved record is the returned record
+        assert loaded == rev
 
     def test_empty_comments(self):
         rev = create_revision(_make_paper(), [])
@@ -102,7 +102,7 @@ class TestGenerateResponseLetter:
         assert "Reviewer 1" in letter
         assert "Reviewer 2" in letter
         assert "Added refs." in letter
-        assert "PENDING" in letter  # comment 2 not addressed
+        assert "PENDING" in letter
 
     def test_all_addressed(self):
         rev = create_revision(_make_paper(), _make_comments())
@@ -174,7 +174,6 @@ class TestRevisionRegressions:
 
 class TestTrackChangesRegressions:
     def test_repeated_words_are_counted(self):
-        # A set-based diff saw no change when existing words were repeated.
         result = track_changes("a b c", "a b c a b c")
         assert (result["added_words"], result["removed_words"], result["net_change"]) == (3, 0, 3)
 

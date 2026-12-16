@@ -22,7 +22,7 @@ PAPER = {"title": "풍압 예측 — σ 분포", "references": ["[1] A. Kim, Win
         ("utf-8", "utf-8"),
         ("utf-8-sig", "utf-8"),
         ("utf-16", "utf-16"),
-        ("utf-16-le", None),  # no BOM: not detectable, must not be mis-read silently
+        ("utf-16-le", None),
     ],
 )
 def test_encodings(encoding, expected):

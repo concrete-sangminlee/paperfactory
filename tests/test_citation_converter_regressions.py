@@ -47,7 +47,6 @@ class TestRoundTrips:
 
 class TestParsing:
     def test_two_single_initial_authors(self):
-        # Engineering Structures' own guideline example used to put "J. Lee" in the title.
         p = _parse_ref(ROUND_TRIP_REFS[1])
         assert [a["family"] for a in p["authors_list"]] == ["Kim", "Lee"]
         assert p["title"].startswith("Convolutional neural network")
@@ -68,8 +67,6 @@ class TestParsing:
             "Evans, G. M., and J. C. Furlong. 2003. Environmental biotechnology. Chichester, UK: Wiley."
         )
         assert [a["family"] for a in p["authors_list"]] == ["Evans", "Furlong"]
-        # The publisher block is now structured (it used to be kept verbatim), so it
-        # renders in the target style's order: Elsevier "Publisher, Place".
         assert p["rest"] == "Wiley, Chichester, UK"
         ref = parse_reference(
             "Evans, G. M., and J. C. Furlong. 2003. Environmental biotechnology. Chichester, UK: Wiley."
@@ -141,8 +138,6 @@ class TestRendering:
 
 
 def test_elsevier_harvard_volume_and_article_number():
-    # JWEIA guideline example layout: "Journal Vol, ArticleNo." -- the volume was
-    # parsed as part of the journal name and the article number as the volume.
     from utils.citation_converter import _parse_ref
 
     ref = (

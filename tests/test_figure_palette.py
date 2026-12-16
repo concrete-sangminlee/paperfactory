@@ -14,7 +14,6 @@ from utils.figure_utils import get_colors, get_styles, luminance
 def test_luminance_reference_values():
     assert luminance("#000000") == 0
     assert luminance("#ffffff") == pytest.approx(255)
-    # The old tab10 pair that collapsed to the same grey (100 vs 92).
     assert abs(luminance("#1f77b4") - luminance("#d62728")) < 10
 
 
@@ -26,7 +25,6 @@ def test_first_four_default_colors_far_apart_in_grayscale():
 def test_all_default_colors_distinct_in_grayscale():
     levels = [luminance(c) for c in get_colors()]
     assert min(abs(a - b) for a, b in itertools.combinations(levels, 2)) >= 18
-    # Consecutive series (the usual 2-3 line plot) are clearly separated.
     assert all(abs(a - b) >= 40 for a, b in itertools.pairwise(levels))
 
 

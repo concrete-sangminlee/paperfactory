@@ -80,7 +80,7 @@ def test_abstract_minimum(figs):
     paper = passing_paper("sem")
     paper["abstract"] = " ".join(["word"] * 99)
     result = check_paper(paper, "sem", figures=figs[:7])
-    assert result["passed"]  # the 100-word minimum is a warning
+    assert result["passed"]
     check = next(c for c in result["checks"] if c["name"] == "abstract_word_minimum")
     assert not check["passed"]
 

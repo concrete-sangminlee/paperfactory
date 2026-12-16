@@ -53,14 +53,14 @@ class TestRegistry:
     def test_aliases(self):
         assert resolve_journal_key("jksce") == "ksce_kr"
         assert resolve_journal_key("KSCE_KR") == "ksce_kr"
-        assert resolve_journal_key("ksce") == "ksce_jce"  # the English journal
+        assert resolve_journal_key("ksce") == "ksce_jce"
 
     def test_guideline_values(self):
         g = load_guideline("ksce_kr")
         ms = g["manuscript_structure"]
         assert ms["abstract_language"] == "en" and ms["abstract_word_limit"] == 250
         assert ms["keywords_count"] == "up to 5" and min_body_words(g) == 2500
-        assert "word_limit" not in ms  # the stated 2,500-word cap is not followed
+        assert "word_limit" not in ms
         assert g["rule_sources"]["guide_url"].startswith("https://kscejournal.or.kr/")
         assert min_body_words(load_guideline("jweia")) == 6000
 
@@ -179,7 +179,6 @@ class TestGates:
     ],
 )
 def test_letter_spaced_korean_headings_are_recognised(heading, category):
-    # Published KSCE papers letter-space short headings: '1. 서 론', '4. 결 론'.
     assert category in classify_heading(heading)
 
 
@@ -214,8 +213,6 @@ def test_cover_letter_uses_the_english_front_matter():
 
 
 def test_bundled_korean_demo_passes_the_gates():
-    # examples/demo_ksce_kr writes a full Korean manuscript; it must pass every
-    # critical gate offline (Crossref verification is run by `finalize --online`).
     import json
     from pathlib import Path
 

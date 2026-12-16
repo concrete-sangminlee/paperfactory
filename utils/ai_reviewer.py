@@ -44,7 +44,6 @@ from utils.quality_checker import (
 )
 from utils.reference_utils import extract_year, normalize_references
 
-#: Sections every research paper needs: (category, label used in comments).
 _CORE_SECTIONS = (
     ("introduction", "INTRODUCTION"),
     ("methodology", "METHODOLOGY"),
@@ -77,7 +76,6 @@ _METRIC_TERMS = (
     "f1",
     "auc",
     "error",
-    # Korean
     "결정계수",
     "정확도",
     "정밀도",
@@ -85,8 +83,6 @@ _METRIC_TERMS = (
     "오차",
 )
 
-# Content cue words.  English and Korean (KCI-style manuscripts) are both listed
-# so that a Korean paper is not given false "missing gap/validation/..." comments.
 _HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
 _OBJECTIVE_TERMS = (
     "this study", "this paper", "this work", "the present", "this review",
@@ -160,7 +156,6 @@ _MODEL_VALIDATION_RE = re.compile(
     re.IGNORECASE,
 )
 
-#: Warning checks of check_paper that are not content issues for a reviewer.
 _NON_REVIEW_WARNINGS = {"figure_files", "journal_sections", "page_estimate"}
 
 
@@ -215,7 +210,7 @@ def review_paper(
     try:
         guideline = load_guideline(journal_key)
     except UnknownJournalError:
-        guideline = None  # generic review without journal-specific rules
+        guideline = None
     journal_name = (guideline or {}).get("journal_name", "the journal")
     if guideline is not None and quality is None:
         quality = check_paper(paper_content, journal_key, figures=figures)
@@ -230,7 +225,6 @@ def review_paper(
     abstract = text_of(paper_content.get("abstract"))
     refs = normalize_references(paper_content.get("references"))
 
-    # 0. Quality gate: critical failures are major, warnings minor.
     for check in critical_failures(quality):
         comments.append(_comment("major", "Quality gate", check["message"]))
     for check in (quality or {}).get("checks", []):
@@ -245,7 +239,6 @@ def review_paper(
             severity = "major"
         comments.append(_comment(severity, "Quality gate", check["message"]))
 
-    # 1. Structural completeness (synonyms, numbered and Korean headings understood)
     generic = analyze_sections(paper_content, None, figures=figures)
     found = generic["found"]
     gate_reported_sections = "required_sections" in qc and not qc["required_sections"]["passed"]
@@ -267,7 +260,7 @@ def review_paper(
         for name in journal_analysis["missing"]:
             categories = classify_heading(name)
             if name.lower() == "main body" or {"methodology", "results"} & set(categories):
-                continue  # already reported as a core section above
+                continue
             comments.append(
                 _comment(
                     "minor",
@@ -276,7 +269,6 @@ def review_paper(
                 )
             )
 
-    # 2. Introduction quality
     intro_text = _category_full_text(paper_content, ["introduction", "literature_review"])
     if _category_sections(paper_content, ["introduction"]):
         intro_words = len(intro_text.split())
@@ -308,7 +300,6 @@ def review_paper(
                 )
             )
 
-    # 3. Methodology (every methods section / subsection read together)
     method_text = _category_full_text(paper_content, ["methodology", "theory"])
     if _category_sections(paper_content, ["methodology"]) and not is_review:
         if _has_any(method_text, _RANDOM_TERMS) and not _has_any(method_text, _SEED_TERMS):
@@ -356,7 +347,6 @@ def review_paper(
                 )
             )
 
-    # 4. Results quality (Results and Discussion sections read together)
     results_text = _category_full_text(paper_content, ["results", "discussion"]).lower()
     if results_text and not is_review:
         if not _FIG_TABLE_RE.search(results_text):
@@ -387,7 +377,6 @@ def review_paper(
                 _comment("minor", "Results", "Report quantitative results (values, errors).")
             )
 
-    # 5. Conclusions
     conc_text = _category_full_text(paper_content, ["conclusions"])
     if _category_sections(paper_content, ["conclusions"]):
         if "limitations" not in qc and not _has_any(conc_text, _FUTURE_TERMS):
@@ -408,7 +397,6 @@ def review_paper(
                 )
             )
 
-    # 6-8. Without a journal (no quality gate): the same thresholds as check_paper.
     if quality is None:
         comments.extend(_generic_gate_comments(paper_content, refs, abstract, figures))
 
@@ -417,7 +405,6 @@ def review_paper(
             _comment("minor", "Abstract", "Abstract should include specific quantitative results.")
         )
 
-    # 9. Novelty
     all_text = " ".join(_get_full_text(s) for s in sections)
     if not _has_any(all_text, _NOVELTY_TERMS):
         comments.append(
@@ -429,7 +416,6 @@ def review_paper(
             )
         )
 
-    # Decision
     major_count = sum(1 for c in comments if c["severity"] == "major")
     minor_count = sum(1 for c in comments if c["severity"] == "minor")
 
@@ -541,14 +527,6 @@ def _generic_gate_comments(paper_content: dict, refs: list, abstract: str, figur
 
 def _comment(severity: str, section: str, comment: str) -> dict:
     return {"severity": severity, "section": section, "comment": comment}
-
-
-def _find_section(sections: list, keyword: str) -> dict:
-    """Return the first section whose heading contains *keyword* (case-insensitive)."""
-    for s in iter_sections(sections):
-        if keyword.upper() in text_of(s.get("heading")).upper():
-            return s
-    return None
 
 
 def _section_for(sections: list, heading: str | None) -> dict | None:

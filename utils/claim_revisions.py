@@ -52,7 +52,6 @@ def _matched_positions(before, after, before_ids, after_ids):
             if before_ids[old - 1] is None or after_ids[new - 1] is None:
                 pairs[new - 1] = old
         else:
-            # Only untagged occurrences can be paired by order when the text is ambiguous.
             old_untagged = (n for n in old_group if before_ids[n - 1] is None)
             new_untagged = (n for n in new_group if after_ids[n - 1] is None)
             for old, new in zip(old_untagged, new_untagged, strict=False):

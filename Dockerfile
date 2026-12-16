@@ -7,7 +7,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install dependencies first for better layer caching.
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

@@ -15,12 +15,11 @@ TABLES_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "data"
 )
 
-# Leading number of a table cell: "0.95", "-1,234.5", "1e-3", "95%", "0.91 ± 0.02".
 _NUMBER_RE = re.compile(r"[-+]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
 
 _LINE_SPACING = 1.25
-_PAD_PT = 8.0  # horizontal padding per cell (both sides together), points
-_VPAD_PT = 5.0  # vertical padding per row (both sides together), points
+_PAD_PT = 8.0
+_VPAD_PT = 5.0
 _RULE_WIDTH = 0.8
 _MIN_FONT = 7.0
 _MARGIN_PT = 4.0
@@ -114,7 +113,7 @@ def create_table_figure(
     fs = layout["font_size"]
     widths_pt, heights_pt = layout["col_widths"], layout["row_heights"]
     if not n_rows:
-        heights_pt = heights_pt[:1]  # header-only table: one row
+        heights_pt = heights_pt[:1]
     table_w, table_h = sum(widths_pt), sum(heights_pt)
 
     caption_lines = _wrap_text(str(caption), table_w, fs) if caption else []
@@ -122,8 +121,6 @@ def create_table_figure(
     fig_w_pt = table_w + 2 * _MARGIN_PT
     fig_h_pt = table_h + caption_h + 2 * _MARGIN_PT
 
-    # An explicit Figure (not pyplot) is never registered globally, so nothing can
-    # leak even if rendering fails, and it is safe to use from worker threads.
     fig = Figure(figsize=(fig_w_pt / 72.0, fig_h_pt / 72.0))
     table_bottom = _MARGIN_PT + (caption_h if caption_position == "below" else 0.0)
     ax = fig.add_axes(
@@ -145,7 +142,6 @@ def create_table_figure(
             bbox=[0, 0, 1, 1],
         )
     else:
-        # Header-only table (matplotlib cannot render colLabels without cellText).
         table = ax.table(
             cellText=[layout["headers"]],
             colWidths=[w / table_w for w in widths_pt],
@@ -162,7 +158,6 @@ def create_table_figure(
         cell.set_facecolor("white")
         cell.set_edgecolor("black")
         cell.PAD = (_PAD_PT / 2) / widths_pt[c]
-        # booktabs: top rule, rule below the header, bottom rule; nothing else.
         edges = ("T" if r == 0 else "") + ("B" if (r == 0 and n_rows) or r == last else "")
         cell.visible_edges = edges or "open"
         cell.set_linewidth(_RULE_WIDTH)
@@ -170,11 +165,9 @@ def create_table_figure(
         if r == 0 and n_rows:
             cell.set_text_props(fontweight="bold")
         if not numeric_cols[c]:
-            # Text columns read left-aligned (headers included); numbers stay centred.
             cell._loc = "left"
             cell.set_text_props(horizontalalignment="left", multialignment="left")
 
-    # Highlight best value(s): non-numeric/NaN cells are ignored, ties all highlighted
     if mode:
         for i in _best_row_indices(rows, highlight_col, mode):
             table[i + 1, highlight_col].set_text_props(fontweight="bold")
@@ -330,7 +323,6 @@ def _fill_widths(natural: list, minimum: list, limit: float) -> list:
         total = sum(natural[c] for c in open_cols) or 1.0
         for c in open_cols:
             widths[c] = remaining * natural[c] / total
-        # A column below its longest word borrows from the widest columns.
         short = sum(max(minimum[c] - widths[c], 0.0) for c in open_cols)
         if short:
             for c in open_cols:
@@ -423,7 +415,7 @@ def _format_value(value, decimals: int, thousands: bool) -> str:
         return "∞" if value > 0 else "-∞"
     text = f"{value:,.{decimals}f}" if thousands else f"{value:.{decimals}f}"
     if text.startswith("-") and float(text[1:].replace(",", "")) == 0:
-        text = text[1:]  # values that round to zero print as "0.0000", not "-0.0000"
+        text = text[1:]
     return text
 
 
@@ -481,4 +473,9 @@ def format_p_value(p: float, threshold: float = 0.0001, decimals: int = 3) -> st
         return "p = N/A"
     if p < threshold:
         return f"p < {_format_value(threshold, _decimals_for(threshold, 0, 1), False)}"
-    return f"p = {_format_value(p, _decimals_for(p, decimals, 1), False)}"
+    digits = _decimals_for(p, decimals, 1)
+    text = _format_value(p, digits, False)
+    while p < 0.05 <= float(text) and digits < 8:
+        digits += 1
+        text = _format_value(p, digits, False)
+    return f"p = {text}"

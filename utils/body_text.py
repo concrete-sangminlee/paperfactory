@@ -51,7 +51,7 @@ class Inline:
 
     kind: str
     text: str
-    style: frozenset = frozenset()  # subset of {"b", "i", "sup", "sub"}
+    style: frozenset = frozenset()
 
 
 @dataclass
@@ -59,14 +59,14 @@ class Block:
     """``kind`` is "para", "list" or "equation"."""
 
     kind: str
-    inlines: list = field(default_factory=list)  # para
-    items: list = field(default_factory=list)  # list: list of inline lists
+    inlines: list = field(default_factory=list)
+    items: list = field(default_factory=list)
     ordered: bool = False
     start: int = 1
-    latex: str = ""  # equation
+    latex: str = ""
     number: int | None = None
     label: str | None = None
-    continuation: bool = False  # para directly after an equation (no indent)
+    continuation: bool = False
 
 
 class EquationNumbers:
@@ -103,7 +103,7 @@ _BULLET_RE = re.compile(r"^[ \t]*[-*•][ \t]+(\S.*)$")
 _NUMBERED_RE = re.compile(r"^[ \t]*(\d{1,3})[.)][ \t]+(\S.*)$")
 _EQREF_RE = re.compile(r"\\(eq)?ref\s*\{([^{}]*)\}")
 _SCRIPT_RE = re.compile(r"(?<!\\)\^\{([^{}]*)\}|(?<!\\)_\{([^{}]*)\}")
-_PH_BASE = 0xF0000  # supplementary private-use plane: never in real text
+_PH_BASE = 0xF0000
 
 
 def _protect(text: str):
@@ -124,7 +124,6 @@ def _protect(text: str):
     )
     text = text.replace("\\$", keep(Inline("text", "$")))
     text = text.replace("\\^", keep(Inline("text", "^"))).replace("\\_", keep(Inline("text", "_")))
-    # Scripts become placeholders too, so that "*C*_{p}" still closes the italics.
     text = _SCRIPT_RE.sub(
         lambda m: keep(
             Inline("sup", m.group(1)) if m.group(1) is not None else Inline("sub", m.group(2))
@@ -219,7 +218,7 @@ def _paragraph_blocks(chunk: str) -> list[Block]:
                 blocks.append(current)
             item_lines.append(numbered.group(2) if numbered else bullet.group(1))
         elif current is not None and line[:1] in (" ", "\t") and line.strip():
-            item_lines.append(line)  # indented continuation of a list item
+            item_lines.append(line)
         else:
             flush_item()
             current = None
@@ -257,8 +256,6 @@ def parse_blocks(text, numbers: EquationNumbers | None = None) -> list[Block]:
 
 def _text_blocks(text: str, after_equation: bool) -> list[Block]:
     blocks: list[Block] = []
-    # Text that continues the sentence of a preceding equation ("where ...")
-    # is a continuation paragraph unless separated by a blank line.
     continuing = after_equation and not re.match(r"[ \t]*\n[ \t]*\n", text)
     for i, chunk in enumerate(re.split(r"\n[ \t]*\n", text)):
         new = _paragraph_blocks(chunk)

@@ -42,7 +42,6 @@ class MathParseError(ValueError):
 
 # fmt: off
 _SYMBOLS = {
-    # Greek
     "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ϵ",
     "varepsilon": "ε", "zeta": "ζ", "eta": "η", "theta": "θ", "vartheta": "ϑ",
     "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ",
@@ -50,7 +49,6 @@ _SYMBOLS = {
     "tau": "τ", "upsilon": "υ", "phi": "ϕ", "varphi": "φ", "chi": "χ", "psi": "ψ",
     "omega": "ω", "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ",
     "Pi": "Π", "Sigma": "Σ", "Upsilon": "Υ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
-    # Relations and operators
     "cdot": "·", "times": "×", "div": "÷", "pm": "±", "mp": "∓", "leq": "≤", "le": "≤",
     "geq": "≥", "ge": "≥", "neq": "≠", "ne": "≠", "approx": "≈", "sim": "∼",
     "simeq": "≃", "cong": "≅", "equiv": "≡", "propto": "∝", "ll": "≪", "gg": "≫",
@@ -121,15 +119,6 @@ def split_label(latex: str) -> tuple[str, str | None]:
     return (latex[: match.start()] + latex[match.end() :]).strip(), match.group(1).strip()
 
 
-# ---------------------------------------------------------------------------
-# Parser -> tree of tuples
-#   ("row", [nodes])            ("chr", text, kind)  kind: var|num|op|text|b|bi|space
-#   ("frac", num, den)          ("sqrt", degree|None, body)
-#   ("script", base, sub, sup)  ("delim", open, close, body)
-#   ("nary", symbol, sub, sup)  ("acc", combining_char, body)   ("bar", body)
-# ---------------------------------------------------------------------------
-
-
 class _Parser:
     def __init__(self, latex: str):
         self.tokens = [t for t in _TOKEN_RE.findall(latex)]
@@ -172,7 +161,7 @@ class _Parser:
         if tok == "{":
             self.next()
             row = self.row(stop=("}",))
-            self.next()  # "}"
+            self.next()
             return row
         nodes = self.atom()
         return nodes[0] if len(nodes) == 1 else ("row", nodes)
@@ -222,7 +211,6 @@ class _Parser:
     def atom(self) -> list:
         tok = self.next()
         if tok in ("^", "_"):
-            # A script without a base (e.g. "^{2}H"): attach to an empty base.
             self.pos -= 1
             return [("row", [])]
         if tok == "{":
@@ -288,13 +276,13 @@ class _Parser:
             char = _SYMBOLS[name]
             kind = "var" if char.isalpha() and len(char) == 1 and name[0].islower() else "op"
             if char.isalpha() and name[0].isupper():
-                kind = "text"  # upright capital Greek (ISO 80000-2)
+                kind = "text"
             return [("chr", char, kind)]
         if name in _SPACES:
             return [("chr", _SPACES[name], "space")] if _SPACES[name] else []
         if name in _IGNORED:
             return []
-        if len(name) == 1 and not name.isalpha():  # \{ \} \% \$ \& \# \_ \|
+        if len(name) == 1 and not name.isalpha():
             return [("chr", "‖" if name == "|" else name, "op")]
         if name == "label":
             self.raw_group()
@@ -356,10 +344,6 @@ def parse_math(latex: str):
     latex, _label = split_label(_TAG_RE.sub("", latex or ""))
     return _Parser(latex).parse()
 
-
-# ---------------------------------------------------------------------------
-# OMML
-# ---------------------------------------------------------------------------
 
 _M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 _W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -461,11 +445,6 @@ def latex_to_omml(latex: str, display: bool = False) -> str:
     return f"<m:oMath {ns}>{body}</m:oMath>"
 
 
-# ---------------------------------------------------------------------------
-# reportlab paragraph markup (inline math in PDF text)
-# ---------------------------------------------------------------------------
-
-
 def _is_simple(node) -> bool:
     """True when *node* needs no parentheses as a fraction part ("a", "0.57", "x_i")."""
     if node[0] == "chr":
@@ -544,10 +523,6 @@ def latex_to_markup(latex: str) -> str:
     """reportlab ``Paragraph`` markup for LaTeX math; raises :class:`MathParseError`."""
     return re.sub(r" {2,}", " ", _markup(parse_math(latex))).strip()
 
-
-# ---------------------------------------------------------------------------
-# matplotlib mathtext
-# ---------------------------------------------------------------------------
 
 _MATHTEXT_REPLACEMENTS = (
     (re.compile(r"\\[dtc]frac(?![a-zA-Z])"), r"\\frac"),
