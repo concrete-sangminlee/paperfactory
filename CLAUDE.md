@@ -758,7 +758,7 @@ for j in list_journals():              # key, name, publisher, reference_style,
 issues = validate_guideline(g)         # [] if the JSON schema is valid
 ```
 
-사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 폴더에 `<key>.json`으로 둔다. 이 폴더를 먼저 찾고 번들 저널 22종도 그대로 쓸 수 있다 (같은 키면 사용자 파일이 우선). 읽을 수 없는 파일은 `GuidelineError`로 파일명을 알려 주고 `list_journals()`/`paperfactory journals`에서는 경고와 함께 건너뛴다. 스키마가 맞지 않는 사용자 파일은 로드 시 `GuidelineWarning`이 난다.
+사용자 정의 저널은 `PAPERFACTORY_GUIDELINES_DIR` 폴더에 `<key>.json`으로 둔다. 이 폴더를 먼저 찾고 번들 저널 30종도 그대로 쓸 수 있다 (같은 키면 사용자 파일이 우선). 읽을 수 없는 파일은 `GuidelineError`로 파일명을 알려 주고 `list_journals()`/`paperfactory journals`에서는 경고와 함께 건너뛴다. 스키마가 맞지 않는 사용자 파일은 로드 시 `GuidelineWarning`이 난다.
 
 ### Equation Utils (`utils/equation_utils.py`)
 
@@ -819,6 +819,7 @@ paperfactory abstract -p paper.json -j aci_sj           # 저널 초록 단어 �
 paperfactory revision init -p paper.json -c comments.json   # 리뷰 대응 (아래 Revision Tracker)
 paperfactory sources -t "<topic>" [--field building_materials] [--all] [--list-fields]   # 공개 데이터셋 카탈로그
 paperfactory journals --json                            # 지원 저널 메타데이터
+paperfactory journals --q1 [--index SCI+SCIE|ESCI|KCI]  # SJR Q1 저널 (가이드라인 indexing 블록: SJR 연도·사분위수·카테고리, 출처)
 ```
 
 전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `assign-claim-ids`, `record-source-review`, `verify-bundle`, `compare-bundles`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.

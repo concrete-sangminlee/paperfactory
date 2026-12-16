@@ -181,6 +181,12 @@ def test_list_journals_fields_match_raw_json(key):
         "highlights_recommended": ms.get("highlights_recommended", False) is True,
         "graphical_abstract_required": ms.get("graphical_abstract_required", False) is True,
         "word_limit": ms.get("word_limit"),
+        "wos_index": raw.get("indexing", {}).get("wos_index"),
+        "kci": raw.get("indexing", {}).get("kci"),
+        "kci_level": raw.get("indexing", {}).get("kci_level"),
+        "sjr_year": raw.get("indexing", {}).get("sjr", {}).get("year"),
+        "sjr_quartile": raw.get("indexing", {}).get("sjr", {}).get("best_quartile"),
+        "sjr_categories": raw.get("indexing", {}).get("sjr", {}).get("categories", {}),
     }
 
 

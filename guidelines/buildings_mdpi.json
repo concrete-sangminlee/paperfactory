@@ -88,5 +88,22 @@
     "guide_url": "https://www.mdpi.com/journal/buildings/instructions",
     "checked_on": "2026-12-02",
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L301"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://mdpi.com/journal/buildings/history",
+    "sjr": {
+      "year": 2025,
+      "value": 0.686,
+      "best_quartile": "Q1",
+      "categories": {
+        "Architecture": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Building and Construction": "Q2"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=26980&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

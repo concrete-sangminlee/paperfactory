@@ -259,6 +259,7 @@ def list_journals(skipped: list | None = None) -> list[dict]:
                 "highlights_recommended": bool(ms.get("highlights_recommended")),
                 "graphical_abstract_required": bool(ms.get("graphical_abstract_required")),
                 "word_limit": ms.get("word_limit"),
+                **journal_indexing(g),
             }
         )
     return journals
@@ -336,4 +337,60 @@ def validate_guideline(guideline: dict) -> list[str]:
         if key in guideline and not isinstance(guideline[key], dict):
             issues.append(f"{key} must be an object")
 
+    if "indexing" in guideline:
+        issues.extend(_indexing_issues(guideline["indexing"]))
+
     return issues
+
+
+WOS_INDEXES = ("SCI", "SCIE", "ESCI", "none")
+SJR_QUARTILES = ("Q1", "Q2", "Q3", "Q4")
+KCI_LEVELS = ("우수등재", "등재", "등재후보")
+
+
+def _indexing_issues(ix) -> list[str]:
+    """Schema problems of the optional ``indexing`` block."""
+    if not isinstance(ix, dict):
+        return ["indexing must be an object"]
+    issues = []
+    if ix.get("wos_index") is not None and ix["wos_index"] not in WOS_INDEXES:
+        issues.append(f"indexing.wos_index must be one of {', '.join(WOS_INDEXES)}")
+    if ix.get("kci") is not None and not isinstance(ix["kci"], bool):
+        issues.append("indexing.kci must be true or false")
+    sjr = ix.get("sjr")
+    if sjr is not None:
+        if not isinstance(sjr, dict):
+            return [*issues, "indexing.sjr must be an object"]
+        year = sjr.get("year")
+        if not isinstance(year, int) or isinstance(year, bool) or not 1999 <= year <= 2100:
+            issues.append("indexing.sjr.year must be a year")
+        if sjr.get("best_quartile") not in SJR_QUARTILES:
+            issues.append("indexing.sjr.best_quartile must be Q1-Q4")
+        cats = sjr.get("categories", {})
+        if not isinstance(cats, dict) or not all(q in SJR_QUARTILES for q in cats.values()):
+            issues.append("indexing.sjr.categories must map category names to Q1-Q4")
+        elif cats and sjr.get("best_quartile") != min(cats.values()):
+            issues.append("indexing.sjr.best_quartile must be the best category quartile")
+    if ix.get("kci_level") is not None and ix["kci_level"] not in KCI_LEVELS:
+        issues.append(f"indexing.kci_level must be one of {', '.join(KCI_LEVELS)}")
+    for key in ("source", "wos_source", "kci_source", "checked_on", "note"):
+        if key in ix and not isinstance(ix[key], str):
+            issues.append(f"indexing.{key} must be a string")
+    return issues
+
+
+def journal_indexing(guideline: dict) -> dict:
+    """Indexing summary of a guideline: Web of Science index, KCI, SJR year and quartile.
+
+    Missing data stays ``None``; nothing is inferred from the journal name.
+    """
+    ix = guideline.get("indexing") or {}
+    sjr = ix.get("sjr") or {}
+    return {
+        "wos_index": ix.get("wos_index"),
+        "kci": ix.get("kci"),
+        "kci_level": ix.get("kci_level"),
+        "sjr_year": sjr.get("year"),
+        "sjr_quartile": sjr.get("best_quartile"),
+        "sjr_categories": dict(sjr.get("categories") or {}),
+    }

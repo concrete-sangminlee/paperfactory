@@ -1136,3 +1136,25 @@ references are the 2026 entries and the template's code entry listed under Refer
 Line-art resolution, file formats and figure widths are still not enforced by
 `figure_utils`. This change corrected only values with a source: MDPI (600 dpi;
 PNG/JPEG/TIFF) and ASCE (BMP/EPS/PDF/PS/TIFF).
+
+## Indexing: Web of Science, KCI and SJR (all journals)
+
+Added 2026-12-16. Each guideline's optional `indexing` block records where the journal is
+indexed, with a source link per field; `paperfactory journals --q1 --index SCI+SCIE` lists
+the journals that meet an "SCI(E) and SJR Q1" requirement.
+
+- **SJR.** scimagojr.com refuses automated requests (HTTP 403), so the SJR 2025 values
+  (Scopus data as of March 2026) were read from the SCImago journal pages as served by a
+  search engine. Only the categories shown were recorded; `best_quartile` is the best of
+  them. Fifteen English journals are Q1; KSCE J. Civ. Eng., Steel Compos. Struct. and
+  Struct. Eng. Mech. are Q2 and Int. J. Steel Struct. is Q3. Of the Korean-language
+  journals only 한국콘크리트학회 논문집 (Q4) and 대한건축학회논문집 (Q3; Q4 in Civil and Building)
+  have an SJR entry.
+- **Web of Science.** The Clarivate Master Journal List needs a login, so SCIE coverage
+  comes from the publisher's indexing page (Springer: IJCSM, IJSS, KSCE JCE before 2025;
+  MDPI: Buildings since 2020) or from sites that copy Web of Science data (wos-journal.info,
+  Peeref). No source used the legacy label "SCI".
+- **KCI.** Read from each journal's kci.go.kr citation page: 대한토목학회논문집 and
+  대한건축학회논문집 우수등재, the other nine 등재.
+- **Open questions:** the SJR values are second-hand; re-check them on scimagojr.com, and
+  the SCIE status on the Master Journal List, before relying on them for funding rules.

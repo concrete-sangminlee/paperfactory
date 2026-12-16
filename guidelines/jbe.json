@@ -98,5 +98,24 @@
       "graphical_abstract"
     ],
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L199"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/2641",
+    "sjr": {
+      "year": 2025,
+      "value": 1.703,
+      "best_quartile": "Q1",
+      "categories": {
+        "Architecture": "Q1",
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Mechanics of Materials": "Q1",
+        "Safety, Risk, Reliability and Quality": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=21100389518&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

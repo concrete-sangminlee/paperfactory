@@ -666,7 +666,8 @@ output. Output is UTF-8 even when piped on Windows code pages, and paper JSON ma
 (with or without BOM), UTF-16 or CP949.
 
 ```bash
-paperfactory journals                                   # 22 supported journals
+paperfactory journals                                   # 30 supported journals
+paperfactory journals --q1 --index SCI+SCIE            # SJR Q1 journals in SCI/SCIE
 paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
 paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
 paperfactory runs                                       # all saved runs
