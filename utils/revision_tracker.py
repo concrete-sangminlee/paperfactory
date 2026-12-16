@@ -168,8 +168,10 @@ def address_comment(
     path = save_to or revision.get("record_path")
     if path:
         save_revision(revision, path)
-        latest = os.path.join(os.path.dirname(path), RECORD_NAME)
-        if not save_to and os.path.exists(latest):
+        folder = os.path.dirname(path)
+        latest = os.path.join(folder, RECORD_NAME)
+        newest = revision.get("round") == next_round(folder) - 1
+        if not save_to and newest and os.path.exists(latest):
             save_revision(revision, latest)
 
     return revision
@@ -339,10 +341,11 @@ def track_changes(original_text, revised_text) -> dict:
 
 
 _TEXT_FIELDS = (
-    ("title", ("title",)),
-    ("authors", ("authors", "affiliations")),
-    ("abstract", ("abstract",)),
-    ("keywords", ("keywords",)),
+    ("title", ("title", "title_en", "title_ko")),
+    ("authors", ("authors", "affiliations", "authors_en")),
+    ("abstract", ("abstract", "abstract_en", "abstract_ko")),
+    ("keywords", ("keywords", "keywords_en", "keywords_ko")),
+    ("english", ("english",)),
     ("highlights", ("highlights",)),
     ("practical_applications", ("practical_applications",)),
     ("research_significance", ("research_significance",)),
@@ -468,13 +471,13 @@ def _section_texts(paper_content: dict) -> dict:
         if not isinstance(sec, dict):
             continue
         heading = str(sec.get("heading") or f"Section {i}")
-        parts = [sec.get("content") or ""]
-        for sub in sec.get("subsections") or []:
+        parts = [_flatten(sec.get("content"))]
+        stack = list(sec.get("subsections") or [])
+        while stack:
+            sub = stack.pop(0)
             if isinstance(sub, dict):
-                parts.append(sub.get("content") or "")
-                for subsub in sub.get("subsections") or []:
-                    if isinstance(subsub, dict):
-                        parts.append(subsub.get("content") or "")
+                parts.append(_flatten(sub.get("content")))
+                stack[:0] = list(sub.get("subsections") or [])
         key, n = heading, 2
         while key in texts:
             key, n = f"{heading} ({n})", n + 1

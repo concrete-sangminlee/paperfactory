@@ -949,7 +949,7 @@ def _finalize_markdown(report: dict) -> str:
         "|---|---|---|---|---|",
     ]
     for c in quality["checks"]:
-        message = str(c["message"]).replace("|", "/")
+        message = " ".join(str(c["message"]).replace("|", "/").split())
         result = "pass" if c["passed"] else "FAIL"
         source = source_note(c.get("rule_source"), markdown=True)
         lines.append(f"| {c['name']} | {c['severity']} | {result} | {message} | {source} |")
@@ -1201,7 +1201,9 @@ def cmd_abstract(args) -> int:
         if args.output:
             print(f"\nPaper with the new abstract saved to: {args.output}")
         return EXIT_OK
-    existing = paper.get("abstract", "")
+    from utils.quality_checker import abstract_for_limit
+
+    existing = abstract_for_limit(paper, load_guideline(journal) if journal else None)[0]
     if not existing:
         raise CLIError("No abstract found. Use --generate to create one.")
     result = improve_abstract(existing, paper, max_words=max_words, journal_key=journal)

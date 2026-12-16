@@ -43,11 +43,13 @@ def claim_passage(paper, claim):
         raise ValueError("claim text missing from its manuscript passage")
     if claim["passage"].split("/")[1] not in {
         "abstract",
+        "abstract_en",
         "sections",
         "tables",
         "figure_captions",
         "highlights",
         "title",
+        "title_en",
     }:
         raise ValueError("passage must identify manuscript content")
     return passage

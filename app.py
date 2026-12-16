@@ -56,7 +56,7 @@ from utils.paper_io import (  # noqa: E402
     parse_json_bytes,
     parse_paper_json,
 )
-from utils.quality_checker import check_paper  # noqa: E402
+from utils.quality_checker import abstract_for_limit, check_paper  # noqa: E402
 from utils.rule_sources import source_note  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
 
@@ -682,7 +682,7 @@ with tabs[4]:
                 "abstract_word_limit"
             ) or 250
             st.subheader("Abstract")
-            abstract = paper.get("abstract") or ""
+            abstract = abstract_for_limit(paper, load_guideline(an_journal))[0]
             if not abstract:
                 st.info("The paper has no abstract yet.")
             else:
@@ -863,13 +863,20 @@ with tabs[8]:
                     "Changes made", key=f"rev_chg_{c['id']}", value=c.get("changes_made", "")
                 )
         if st.button("Generate response letter", key="rev_letter"):
-            from utils.revision_tracker import address_comment, generate_response_letter
+            from utils.revision_tracker import (
+                _refresh_summary,
+                address_comment,
+                generate_response_letter,
+            )
 
             for c in revision["comments"]:
                 response = st.session_state.get(f"rev_resp_{c['id']}", "").strip()
                 changes = st.session_state.get(f"rev_chg_{c['id']}", "").strip()
                 if response:
                     address_comment(revision, c["id"], response, changes)
+                else:
+                    c.update(status="pending", response="", changes_made="")
+            _refresh_summary(revision)
             letter = generate_response_letter(revision)
             pending = revision["summary"]["total"] - revision["summary"]["addressed"]
             if pending:

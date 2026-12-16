@@ -594,19 +594,14 @@ def _gate_design(pipeline: PaperPipeline, values: dict) -> list[str]:
     return issues
 
 
-def _figure_exists(path) -> bool:
-    path = str(path)
-    return os.path.exists(path) or os.path.exists(os.path.join(PROJECT_ROOT, path))
-
-
 def _gate_code(pipeline: PaperPipeline, values: dict) -> list[str]:
-    from utils.quality_checker import MIN_FIGURES
+    from utils.quality_checker import MIN_FIGURES, file_exists
 
     figures = values["figure_paths"]
     issues = []
     if len(figures) < MIN_FIGURES:
         issues.append(f"{len(figures)} figure_paths (Step 3 needs at least {MIN_FIGURES})")
-    missing = [str(p) for p in figures if not _figure_exists(p)]
+    missing = [str(p) for p in figures if not file_exists(p)]
     if missing:
         issues.append(f"figure file(s) not found: {', '.join(missing)}")
     return issues

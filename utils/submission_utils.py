@@ -524,7 +524,7 @@ def reformat_paper(
             f"Unknown source journal '{from_journal}'; reference style detected from the list."
         )
 
-    abstract_words = text_of(new_content.get("abstract")).split()
+    abstract_words = text_of(abstract_for_limit(new_content, to_guideline)[0]).split()
     to_limit = to_ms.get("abstract_word_limit") or 300
     if len(abstract_words) > to_limit:
         warnings.append(
