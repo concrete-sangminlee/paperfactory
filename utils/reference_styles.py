@@ -2,16 +2,18 @@
 
 Each journal guideline maps to one renderer (see :func:`style_for_journal`):
 
-* ``elsevier_with_titles`` (autom_constr, cem_con_comp, const_build_mat, jbe,
-  steel_comp_struct, thin_walled) --
+* ``elsevier_with_titles`` (autom_constr, cem_con_comp, cem_con_res, const_build_mat, jbe,
+  steel_comp_struct, thin_walled, energy_build, build_environ) --
   ``[1] R. Volk, J. Stengel, Title, Autom. Constr. 38 (2014) 109–127.``
-* ``elsevier_vancouver`` (eng_structures, struct_safety, comput_struct) --
+* ``elsevier_vancouver`` (eng_structures, struct_safety, comput_struct, compos_struct,
+  structures, soil_dyn_earthq) --
   ``[1] Mangalathu S, Jeon J-S. Title. Eng Struct 2018;160:85–94.``
 * ``elsevier_harvard`` (jweia) --
   ``Davenport, A.G., 1961. Title. Proc. Inst. Civ. Eng. 19, 449–472.``
 * ``apa`` (ksce_jce) --
   ``Lee, J., & Kim, D.-G. (2026). Title. Journal, 30(6), Article 100503.``
-* ``asce`` (asce_jse) -- ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``
+* ``asce`` (asce_jse, asce_jbe, asce_jmce, asce_jcem, asce_jcce) --
+  ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``
 * ``aci`` / ``aci_parenthetical`` (aci_sj) --
   ``1. Bentz, E. C.; Vecchio, F. J.; and Collins, M. P., “Title,” ACI Structural
   Journal, V. 103, No. 4, July-Aug. 2006, pp. 614-624. doi: 10.14359/16438``

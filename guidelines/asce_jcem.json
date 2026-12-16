@@ -1,0 +1,137 @@
+{
+  "journal_name": "ASCE Journal of Construction Engineering and Management",
+  "abbreviation": "ASCE_JCEM",
+  "publisher": "American Society of Civil Engineers",
+  "scope": "Advancing the science of construction engineering, harmonizing construction practices with design theories, and furthering education and research in construction engineering and management. Topics include construction material handling, equipment, production planning, specifications, scheduling, estimating, cost control, quality control, labor productivity, inspection, contract administration, construction management, computer applications, and environmental concerns.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Abstract",
+      "Practical Applications",
+      "Introduction",
+      "Main Body",
+      "Conclusion",
+      "Appendix",
+      "Data Availability Statement",
+      "Acknowledgments",
+      "Notation",
+      "Supplemental Materials",
+      "References"
+    ],
+    "abstract_word_limit": 300,
+    "abstract_word_recommended_minimum": 250,
+    "abstract_note": "Single paragraph in plain language, no mathematics or references; state the purpose, scope, procedures and major findings. Must not exceed 300 words; the ASCE Word template asks for 250-300 words.",
+    "max_manuscript_pages": 30,
+    "max_review_pages": 45,
+    "max_technical_note_pages": 7,
+    "title_max_characters": 100,
+    "title_note": "Should not begin with articles (A, The) or phrases like Analysis of, Theory of",
+    "keywords_count": "3-10",
+    "keywords_note": "Optional author keywords (3 to 10), per the shared ASCE Word template",
+    "practical_applications": "Optional, 150-200 words plain-language summary for non-academic/practitioner readers, placed after the abstract",
+    "practical_applications_required": false,
+    "heading_format": {
+      "level_1": "ALL CAPITALS, bold, left-aligned",
+      "level_2": "Title Case, bold, left-aligned",
+      "level_3": "Sentence case, italicized, left-aligned",
+      "numbering": "Unnumbered (word headings only)"
+    }
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "1 inch all sides",
+    "page_size": "US Letter",
+    "page_numbers": true,
+    "line_numbers": true,
+    "paragraph_indent": "0.5 inch first line",
+    "text_alignment": "justified",
+    "footnotes": "Not permitted (except Journal of Legal Affairs)"
+  },
+  "references": {
+    "style": "ASCE Author-Date",
+    "format": "Author (Year) in text, no comma between name and year",
+    "list_format": "Alphabetical by first author surname",
+    "in_text_examples": {
+      "one_author": "(Smith 2004)",
+      "two_authors": "(Smith and Jones 2004)",
+      "three_plus": "(Fwa et al. 2004)"
+    },
+    "examples": [
+      "Liu, H., S. Han, and Z. Zhu. 2023. \"Blockchain Technology toward Smart Construction: Review and Future Directions.\" J. Constr. Eng. Manag., 149 (3), 03123002. https://doi.org/10.1061/jcemd4.coeng-11929.",
+      "Shehadeh, A., and O. Alshboul. 2025. \"Game Theory Integration in Construction Management: A Comprehensive Approach to Cost, Risk, and Coordination under Uncertainty.\" J. Constr. Eng. Manag., 151 (5), 04025039. https://doi.org/10.1061/jcemd4.coeng-15109.",
+      "Wang, J., S. Zhang, P. Fenn, X. Luo, Y. Liu, and L. Zhao. 2023. \"Adopting BIM to Facilitate Dispute Management in the Construction Industry: A Conceptual Framework Development.\" J. Constr. Eng. Manag., 149 (1), 03122010. https://doi.org/10.1061/(asce)co.1943-7862.0002419."
+    ],
+    "doi_required": true,
+    "journal_abbreviation_note": "Journal and conference titles abbreviated, Title Case. Article titles in quotation marks, sentence case. Book titles in italics."
+  },
+  "figures_tables": {
+    "placement": "Submitted as separate files, each on separate page",
+    "figure_caption_style": "Fig. {n}. Caption text in sentence case.",
+    "table_caption_style": "Table {n}. Title text in sentence case.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_dpi": 300,
+    "figure_font_size": 12,
+    "table_rules": "No vertical rules. Horizontal rules only at top, below headings, and at bottom.",
+    "color_note": "Color free online; color in print costs a flat USD 800 fee. Color figures must be readable in black and white.",
+    "file_formats": [
+      "BMP",
+      "EPS",
+      "PDF",
+      "PS",
+      "TIFF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units mandatory as primary. US customary may follow in parentheses.",
+    "equations": "Numbered sequentially, placed in body text only (never in figures or tables)",
+    "math_notation": "Italic for variables, bold for vectors/matrices. All symbols in Notation section.",
+    "notation_section": "Alphabetical: capitals before lowercase, Greek after English, non-alphabetical last. Definitions end with semicolons.",
+    "ethical_requirements": "Original unpublished work, not under review elsewhere. Gender-neutral language required. Authors should disclose potential conflicts of interest, including their appearance (ASCE Publication Policies and Ethics); no manuscript section for it is prescribed.",
+    "data_availability": "Mandatory section titled 'Data Availability Statement' before the Acknowledgments (or before the References when there are no Acknowledgments), using ASCE's standard statements",
+    "manuscript_types": [
+      "Technical Paper",
+      "Case Study",
+      "State-of-the-Art Review",
+      "Technical Note",
+      "Discussion"
+    ],
+    "file_format": "Microsoft Word or LaTeX",
+    "ai_policy": "ASCE Author Center AI Policy: AI tools cannot be listed as authors; authors are required to disclose whether AI tools were used in the creation and preparation of their manuscripts, and ASCE may ask for details of how they were used. Where the disclosure goes (manuscript section, acknowledgments or submission form) is not stated.",
+    "sustainable_development_goals": "Authors are encouraged to categorize their research using at least one UN Sustainable Development Goal."
+  },
+  "rule_sources": {
+    "guide_url": "https://ascelibrary.org/author-center/preparing-manuscript",
+    "journal_url": "https://ascelibrary.org/page/jcemd4/editorialboard",
+    "ai_policy_url": "https://ascelibrary.org/author-center/ai-policy",
+    "checked_on": "2026-12-16",
+    "open_questions": {
+      "competing_interests": "ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.",
+      "ai_disclosure_location": "The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.",
+      "page_limits": "The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.",
+      "manuscript_types": "The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.",
+      "practical_applications": "No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).",
+      "sjr_categories": "Building and Construction, Industrial Relations and Strategy and Management quartiles (all Q1 on journalindexes.com) were not seen on SCImago.",
+      "human_subjects": "No JCEM rule on ethics/IRB approval for survey or interview studies was found.",
+      "data_paper": "Whether JCEM accepts Data Papers was not confirmed.",
+      "reference_examples": "Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case (e.g. https://doi.org/10.1061/JBENF2.BEENG-5763); the renderer keeps Crossref's title case and lower-case DOI. ASCE abbreviates JCEM as 'J. Constr. Eng. Manage.', the renderer gives 'J. Constr. Eng. Manag.'. Not edited by hand."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://www.peeref.com/journals/4378/journal-of-construction-engineering-and-management",
+    "sjr": {
+      "year": 2025,
+      "value": 1.108,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=16273&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025, best quartile Q1, and Civil and Structural Engineering Q1 (#54 of 445, 2025) from search-result excerpts of the SCImago journal page (direct fetch is Cloudflare-blocked). Other categories (Building and Construction, Industrial Relations, Strategy and Management) were seen only on journalindexes.com and are left out. scijournal.org also lists SJR 2025 = 1.108 (SCImago data)."
+  }
+}

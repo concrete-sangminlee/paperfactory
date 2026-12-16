@@ -1,0 +1,138 @@
+{
+  "journal_name": "ASCE Journal of Bridge Engineering",
+  "abbreviation": "ASCE_JBE",
+  "publisher": "American Society of Civil Engineers",
+  "scope": "All aspects of the art and science of bridge engineering: research that advances the practice and profession of bridge engineering, covering issues, projects, materials, design, fabrication, construction, inspection, evaluation, safety, performance, management, retrofitting, rehabilitation, repair, and demolition of all types of bridges.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Abstract",
+      "Practical Applications",
+      "Introduction",
+      "Main Body",
+      "Conclusion",
+      "Appendix",
+      "Data Availability Statement",
+      "Acknowledgments",
+      "Notation",
+      "Supplemental Materials",
+      "References"
+    ],
+    "abstract_word_limit": 300,
+    "abstract_word_recommended_minimum": 250,
+    "abstract_note": "Single paragraph in plain language, no mathematics or references; state the purpose, scope, procedures and major findings. Must not exceed 300 words; the ASCE Word template asks for 250-300 words.",
+    "max_manuscript_pages": 30,
+    "max_review_pages": 45,
+    "max_technical_note_pages": 7,
+    "title_max_characters": 100,
+    "title_note": "Should not begin with articles (A, The) or phrases like Analysis of, Theory of",
+    "keywords_count": "3-10",
+    "keywords_note": "Optional author keywords (3 to 10), per the shared ASCE Word template",
+    "practical_applications": "Optional, 150-200 words plain-language summary for non-academic/practitioner readers, placed after the abstract",
+    "practical_applications_required": false,
+    "heading_format": {
+      "level_1": "ALL CAPITALS, bold, left-aligned",
+      "level_2": "Title Case, bold, left-aligned",
+      "level_3": "Sentence case, italicized, left-aligned",
+      "numbering": "Unnumbered (word headings only)"
+    }
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "1 inch all sides",
+    "page_size": "US Letter",
+    "page_numbers": true,
+    "line_numbers": true,
+    "paragraph_indent": "0.5 inch first line",
+    "text_alignment": "justified",
+    "footnotes": "Not permitted (except Journal of Legal Affairs)"
+  },
+  "references": {
+    "style": "ASCE Author-Date",
+    "format": "Author (Year) in text, no comma between name and year",
+    "list_format": "Alphabetical by first author surname",
+    "in_text_examples": {
+      "one_author": "(Smith 2004)",
+      "two_authors": "(Smith and Jones 2004)",
+      "three_plus": "(Fwa et al. 2004)"
+    },
+    "examples": [
+      "Lei, X., Y. Dong, and D. M. Frangopol. 2023. \"Sustainable Life-Cycle Maintenance Policymaking for Network-Level Deteriorating Bridges with a Convolutional Autoencoder–Structured Reinforcement Learning Agent.\" J. Bridge Eng., 28 (9), 04023063. https://doi.org/10.1061/jbenf2.beeng-6159.",
+      "Li, J., and L. Xu. 2023. \"Seismic Responses and Damage Control of Long-Span Continuous Rigid-Frame Bridges Considering the Longitudinal Pounding Effect under Strong Ground Motions.\" J. Bridge Eng., 28 (2), 04022140. https://doi.org/10.1061/jbenf2.beeng-5871.",
+      "Xiong, W., C. S. Cai, R. Zhang, H. Shi, and C. Xu. 2023. \"Review of Hydraulic Bridge Failures: Historical Statistic Analysis, Failure Modes, and Prediction Methods.\" J. Bridge Eng., 28 (4), 03123001. https://doi.org/10.1061/jbenf2.beeng-5763."
+    ],
+    "doi_required": true,
+    "journal_abbreviation_note": "Journal and conference titles abbreviated, Title Case. Article titles in quotation marks, sentence case. Book titles in italics."
+  },
+  "figures_tables": {
+    "placement": "Submitted as separate files, each on separate page",
+    "figure_caption_style": "Fig. {n}. Caption text in sentence case.",
+    "table_caption_style": "Table {n}. Title text in sentence case.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_dpi": 300,
+    "figure_font_size": 12,
+    "table_rules": "No vertical rules. Horizontal rules only at top, below headings, and at bottom.",
+    "color_note": "Color free online; color in print costs a flat USD 800 fee. Color figures must be readable in black and white.",
+    "file_formats": [
+      "BMP",
+      "EPS",
+      "PDF",
+      "PS",
+      "TIFF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units mandatory as primary. US customary may follow in parentheses.",
+    "equations": "Numbered sequentially, placed in body text only (never in figures or tables)",
+    "math_notation": "Italic for variables, bold for vectors/matrices. All symbols in Notation section.",
+    "notation_section": "Alphabetical: capitals before lowercase, Greek after English, non-alphabetical last. Definitions end with semicolons.",
+    "ethical_requirements": "Original unpublished work, not under review elsewhere. Gender-neutral language required. Authors should disclose potential conflicts of interest, including their appearance (ASCE Publication Policies and Ethics); no manuscript section for it is prescribed.",
+    "data_availability": "Mandatory section titled 'Data Availability Statement' before the Acknowledgments (or before the References when there are no Acknowledgments), using ASCE's standard statements",
+    "manuscript_types": [
+      "Technical Paper",
+      "Case Study",
+      "State-of-the-Art Review",
+      "Technical Note",
+      "Data Paper",
+      "Discussion"
+    ],
+    "file_format": "Microsoft Word or LaTeX",
+    "data_paper": "Data Papers: at most 30 double-spaced pages; must link to the complete data set archived in a publicly accessible repository (ASCE Journals Overview).",
+    "ai_policy": "ASCE Author Center AI Policy: AI tools cannot be listed as authors; authors are required to disclose whether AI tools were used in the creation and preparation of their manuscripts, and ASCE may ask for details of how they were used. Where the disclosure goes (manuscript section, acknowledgments or submission form) is not stated.",
+    "sustainable_development_goals": "Authors are encouraged to categorize their research using at least one UN Sustainable Development Goal."
+  },
+  "rule_sources": {
+    "guide_url": "https://ascelibrary.org/author-center/preparing-manuscript",
+    "journal_url": "https://ascelibrary.org/page/jbenf2/editorialboard",
+    "ai_policy_url": "https://ascelibrary.org/author-center/ai-policy",
+    "checked_on": "2026-12-16",
+    "open_questions": {
+      "competing_interests": "ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.",
+      "ai_disclosure_location": "The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.",
+      "page_limits": "The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.",
+      "manuscript_types": "The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.",
+      "practical_applications": "No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).",
+      "data_paper": "JBE publishes Data Papers (e.g., 10.1061/JBENF2.BEENG-6336, BEENG-7318, BEENG-8162), but no JBE-specific data-paper guidance was seen; the 30-page limit and repository link come from the general ASCE Journals Overview.",
+      "reference_examples": "Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case; the renderer keeps Crossref's title case and lower-case DOI. Not edited by hand."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://www.peeref.com/journals/4238/journal-of-bridge-engineering",
+    "sjr": {
+      "year": 2025,
+      "value": 1.087,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Building and Construction": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=16521&tip=sid&clean=0",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 and best quartile Q1 from search-result excerpts of the SCImago journal page (direct fetch is Cloudflare-blocked); Building and Construction Q1 (2025) from the same page, Civil and Structural Engineering Q1 (2025) from SCImago's Northern America category ranking excerpt. scijournal.org also lists SJR 2025 = 1.087 and says its SJR data comes from SCImago."
+  }
+}

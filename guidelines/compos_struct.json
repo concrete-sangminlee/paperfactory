@@ -1,0 +1,143 @@
+{
+  "journal_name": "Composite Structures",
+  "abbreviation": "COMPOS_STRUCT",
+  "publisher": "Elsevier",
+  "scope": "Use of composite materials in engineering structures, for users, manufacturers, designers and researchers working with structures made from composites. Design, research and development, experimental work, theoretical analysis and fabrication of load-bearing composite components, from individual plates and shells to complete structures.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; does not exceed 250 words. State purpose, principal results, major conclusions.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not described in the guide excerpts; generative-AI artwork (including graphical abstracts) is not permitted.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Vancouver (numbered)",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] Hosseini S-A, Nematzadeh M, Chastre C. Prediction of shear behavior of steel fiber-reinforced rubberized concrete beams reinforced with glass fiber-reinforced polymer (GFRP) bars. Compos Struct 2021;256:113010. https://doi.org/10.1016/j.compstruct.2020.113010.",
+      "[2] Ji S-W, Yeon Y-M, Hong K-N. Predicting shear behavior of reinforced-concrete beams shear-strengthened using near-surface mounted fiber-reinforced polymer method. Compos Struct 2023;311:116842. https://doi.org/10.1016/j.compstruct.2023.116842.",
+      "[3] Chou J, Liu Y, Guo H, Zhang J, Peng H. Fatigue behavior of reinforced concrete beams strengthened with prestressed near-surface-mounted carbon-fiber-reinforced polymer strips. Compos Struct 2023;308:116689. https://doi.org/10.1016/j.compstruct.2023.116689."
+    ],
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods; up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Compos Struct, Eng Struct); Year;Volume:first–last page with the last page shortened (51–9) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Compos Struct"
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ],
+    "ai_artwork_note": "Use of generative AI or AI-assisted tools in the production of artwork such as graphical abstracts is not permitted."
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review Article",
+      "Case Study",
+      "Technical Note",
+      "Book Review",
+      "Conference Report",
+      "Letter to the Editor"
+    ],
+    "review_type": "Single-anonymized peer review",
+    "web_references": "Web references: full URL and the date the reference was last accessed, at minimum."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/composite-structures/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/composite-structures.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "citation_format",
+      "journal_abbreviation"
+    ],
+    "open_questions": {
+      "graphical_abstract": "No graphical abstract section was visible in the guide excerpts; optional status not confirmed.",
+      "reference_style": "Vancouver rests on the CSL mapping and on Crossref strings (85 Vancouver vs 43 initials-first in 100 articles since 2025-06); the guide's own reference-style section was not visible.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=composite+structures",
+    "sjr": {
+      "year": 2025,
+      "value": 1.66,
+      "best_quartile": "Q1",
+      "categories": {
+        "Ceramics and Composites": "Q1",
+        "Civil and Structural Engineering": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=composite+structures",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value (Scopus data as of March 2026) from the SCImago journal ranking table (search-engine excerpt, '1.660 Q1') and scijournal.org; per-category quartiles from journalsearches.com (which credits Scopus and Clarivate but states no year), also the Web of Science (SCIE) source. scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

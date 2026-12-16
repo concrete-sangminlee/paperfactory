@@ -1,0 +1,139 @@
+{
+  "journal_name": "Structures",
+  "abbreviation": "STRUCTURES",
+  "publisher": "Elsevier",
+  "scope": "Internationally-leading research across the full breadth of structural engineering, for academics and practitioners, with a clear route to industrial impact: structural materials, mechanics, design and behaviour, new construction methods, innovation and optimization, response to extreme events, sustainability and performance-based design. Excludes civil infrastructure such as roads, railways, tunnels and dams, and structural analysis of objects outside the built environment (e.g., aircraft, medical implants). Journal of the Institution of Structural Engineers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; stand-alone. State purpose, principal results, major conclusions. Avoid references and uncommon abbreviations. The 250-word limit is the Elsevier default, not confirmed for this journal.",
+    "keywords_count": "1-10",
+    "keywords_note": "Maximum of 10 keywords immediately after the abstract, American spelling, avoiding general and plural terms and multiple concepts; only firmly established abbreviations.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged. Min 531 x 1328 pixels (h x w); readable at 5 x 13 cm at 96 dpi. TIFF, EPS, PDF or MS Office files.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "Original research papers preferably no more than 30 double-spaced manuscript pages, review articles no more than 50, short communications no more than 10, all including tables and figures."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Vancouver (numbered)",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] Zhou Y, Du K, Luo H. A maximum entropy-driven support vector classification model for seismic collapse fragility curves estimation of reinforced concrete frame structures. Structures 2024;65:106726. https://doi.org/10.1016/j.istruc.2024.106726.",
+      "[2] Wang S, Xu J, Wang Y, Pan C. Machine learning-based prediction of shear strength of steel reinforced concrete columns subjected to axial compressive load and seismic lateral load. Structures 2023;56:104968. https://doi.org/10.1016/j.istruc.2023.104968.",
+      "[3] Xiong Q, Xiong H, Kong Q, Ni X, Li Y, Yuan C. Machine learning-driven seismic failure mode identification of reinforced concrete shear walls based on PCA feature extraction. Structures 2022;44:1429–42. https://doi.org/10.1016/j.istruc.2022.08.089."
+    ],
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods; up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Structures, Eng Struct); Year;Volume:first–last page with the last page shortened (51–9) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Structures"
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Original Research Paper",
+      "Review Article",
+      "Short Communication"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/structures/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/structures.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "keywords",
+      "highlights",
+      "graphical_abstract",
+      "citation_format"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The guide excerpts give no abstract word limit; 250 is the Elsevier default used as a placeholder.",
+      "reference_style": "Vancouver rests on the CSL mapping only; Crossref strings were inconclusive (27 Vancouver vs 20 initials-first vs 16 Harvard-like in 100 articles since 2025-06).",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=structures",
+    "sjr": {
+      "year": 2025,
+      "value": 1.108,
+      "best_quartile": "Q1",
+      "categories": {
+        "Architecture": "Q1",
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Safety, Risk, Reliability and Quality": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=structures",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value (Scopus data as of March 2026) from the TU Dresden research portal ('Scopus rating (2025): ... SJR 1.108', search-engine excerpt); the SCImago 2024 table shows 1.085 Q1; per-category quartiles from journalsearches.com (which credits Scopus and Clarivate but states no year), also the Web of Science (SCIE) source. scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

@@ -1131,6 +1131,530 @@ references are the 2026 entries and the template's code entry listed under Refer
   resolution is stated; the guide (Equation 3.0, .jpg only, captions before tables) and
   the Authors' Guide (equation editor, JPG/PNG, bottom captions) disagree in places.
 
+## `asce_jbe` — ASCE Journal of Bridge Engineering
+
+Checked 2026-12-16. ascelibrary.org pages return 403 to direct fetches, so the
+journal-page quotes below are from search-result excerpts of those pages.
+
+- **Scope.** https://ascelibrary.org/page/jbenf2/editorialboard (search excerpt):
+  "publishes papers about all aspects of the art and science of bridge
+  engineering ... research that advances the practice and profession of bridge
+  engineering", covering "issues, projects, materials, design, fabrication,
+  construction, inspection, evaluation, safety, performance, management,
+  retrofitting, rehabilitation, repair, and demolition".
+- **Data Papers.** JBE publishes Data Papers, e.g. "A Benchmark Data Set for
+  Vision-Based Traffic Load Monitoring in a Cable-Stayed Bridge"
+  (10.1061/JBENF2.BEENG-6336), 10.1061/JBENF2.BEENG-7318, 10.1061/JBENF2.BEENG-8162.
+  ASCE Journals Overview (https://ascelibrary.org/author-center/journals-overview):
+  a data paper "must include a link to the complete data set archived at a
+  publicly accessible repository", 30 pages.
+- **Indexing.** Peeref (https://www.peeref.com/journals/4238/journal-of-bridge-engineering):
+  "Science Citation Index Expanded (SCIE)" Indexed. SCImago
+  (https://www.scimagojr.com/journalsearch.php?q=16521&tip=sid&clean=0, search
+  excerpt): "SJR 2025: 1.087", best quartile Q1, Building and Construction Q1 (2025);
+  Civil and Structural Engineering 1.087 Q1 in SCImago's Northern America category
+  ranking excerpt. scijournal.org/j-bridge-eng: "SJR Score 1.087", "SJR and H-Index
+  data comes from SCImago".
+- **Shared ASCE author guide.** Abstract (300 words max, template asks 250-300),
+  optional Practical Applications (150-200 words, "include ... whenever possible"),
+  optional author keywords (3-10), Data Availability Statement before the
+  Acknowledgments, figure formats, author-date references, and the 30-page limit
+  (technical papers and case studies, "including references, figures, tables,
+  and captions") are copied from `asce_jse`; all ASCE journals use the same Author
+  Center (https://ascelibrary.org/author-center/preparing-manuscript). No
+  journal-specific override was found for any of these.
+- **AI policy (new, not in `asce_jse`).** https://ascelibrary.org/author-center/ai-policy
+  (search excerpt): AI software "cannot be listed as an author"; "Authors are
+  required to disclose whether AI tools were used in the creation and preparation
+  of their manuscripts. ASCE reserves the right to ask for and receive detailed
+  information on how LLMs and AI were used." Recorded as `submission_notes.ai_policy`,
+  which makes the `ai_declaration` gate critical.
+- **Conflicts of interest.** https://ascelibrary.org/author-center/journals-policies-ethics
+  (search excerpt): authors should disclose potential conflicts of interest,
+  "including their appearance". No manuscript section is prescribed, so it is
+  written into `ethical_requirements` without triggering the competing-interests gate.
+- **SDGs.** The journal pages ask authors "to categorize their research using at
+  least one of the Sustainable Development Goals" (search excerpt).
+- **Reference examples.** Three papers from this journal, rendered by
+  `python cli.py ref-from-doi <DOI> -j asce_jbe` (Crossref, `asce` renderer):
+  - `Lei, X., Y. Dong, and D. M. Frangopol. 2023. "Sustainable Life-Cycle Maintenance Policymaking for Network-Level Deteriorating Bridges with a Convolutional Autoencoder–Structured Reinforcement Learning Agent." J. Bridge Eng., 28 (9), 04023063. https://doi.org/10.1061/jbenf2.beeng-6159.`
+  - `Li, J., and L. Xu. 2023. "Seismic Responses and Damage Control of Long-Span Continuous Rigid-Frame Bridges Considering the Longitudinal Pounding Effect under Strong Ground Motions." J. Bridge Eng., 28 (2), 04022140. https://doi.org/10.1061/jbenf2.beeng-5871.`
+  - `Xiong, W., C. S. Cai, R. Zhang, H. Shi, and C. Xu. 2023. "Review of Hydraulic Bridge Failures: Historical Statistic Analysis, Failure Modes, and Prediction Methods." J. Bridge Eng., 28 (4), 03123001. https://doi.org/10.1061/jbenf2.beeng-5763.`
+- **Open questions:**
+  - `competing_interests`: ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.
+  - `ai_disclosure_location`: The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.
+  - `page_limits`: The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.
+  - `manuscript_types`: The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.
+  - `practical_applications`: No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).
+  - `data_paper`: JBE publishes Data Papers (e.g., 10.1061/JBENF2.BEENG-6336, BEENG-7318, BEENG-8162), but no JBE-specific data-paper guidance was seen; the 30-page limit and repository link come from the general ASCE Journals Overview.
+  - `reference_examples`: Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case; the renderer keeps Crossref's title case and lower-case DOI. Not edited by hand.
+
+## `asce_jmce` — ASCE Journal of Materials in Civil Engineering
+
+Checked 2026-12-16. ascelibrary.org pages return 403 to direct fetches, so the
+journal-page quotes below are from search-result excerpts of those pages.
+
+- **Scope.** https://ascelibrary.org/page/jmcee7/editorialboard (search excerpt):
+  "development, processing, evaluation, applications, and performance of
+  construction materials in civil engineering", in four sections: Section A
+  cements and concretes ("processing-microstructure-performance relationships of
+  cementitious binders and concretes"), Section B bituminous/flexible pavements,
+  Section C geo-materials ("soils located in and around civil infrastructure
+  systems"), Section D hybrid, masonry/metals/timber ("fiber-reinforced polymers,
+  steel, wood and timber, masonry and historic materials, and non-destructive
+  testing"). Section A editors: "Papers dealing with pure chemistry are not of
+  primary interest ..." and discourage reports of "just the results from a large
+  set of experiments without delving into the fundamental aspects of materials
+  science or mechanics" (Status Report: Section A, 10.1061/(ASCE)MT.1943-5533.0003835).
+  Recorded as `submission_notes.journal_sections`.
+- **Indexing.** Peeref (https://www.peeref.com/journals/4770): "Science Citation
+  Index Expanded (SCIE)" Indexed. SCImago
+  (https://www.scimagojr.com/journalsearch.php?q=16299&tip=sid&clean=0, search
+  excerpt): "SJR 2025: 0.878", best quartile Q1, "#44 of 261 in Building and
+  Construction (Q1, 2025)". scijournal.org/j-mater-civil-eng: 0.878 (2025) vs
+  0.861 (2024), SCImago data.
+- **Shared ASCE author guide.** Abstract (300 words max, template asks 250-300),
+  optional Practical Applications (150-200 words, "include ... whenever possible"),
+  optional author keywords (3-10), Data Availability Statement before the
+  Acknowledgments, figure formats, author-date references, and the 30-page limit
+  (technical papers and case studies, "including references, figures, tables,
+  and captions") are copied from `asce_jse`; all ASCE journals use the same Author
+  Center (https://ascelibrary.org/author-center/preparing-manuscript). No
+  journal-specific override was found for any of these.
+- **AI policy (new, not in `asce_jse`).** https://ascelibrary.org/author-center/ai-policy
+  (search excerpt): AI software "cannot be listed as an author"; "Authors are
+  required to disclose whether AI tools were used in the creation and preparation
+  of their manuscripts. ASCE reserves the right to ask for and receive detailed
+  information on how LLMs and AI were used." Recorded as `submission_notes.ai_policy`,
+  which makes the `ai_declaration` gate critical.
+- **Conflicts of interest.** https://ascelibrary.org/author-center/journals-policies-ethics
+  (search excerpt): authors should disclose potential conflicts of interest,
+  "including their appearance". No manuscript section is prescribed, so it is
+  written into `ethical_requirements` without triggering the competing-interests gate.
+- **SDGs.** The journal pages ask authors "to categorize their research using at
+  least one of the Sustainable Development Goals" (search excerpt).
+- **Reference examples.** Three papers from this journal, rendered by
+  `python cli.py ref-from-doi <DOI> -j asce_jmce` (Crossref, `asce` renderer):
+  - `Gopalakrishna, B., and D. Pasla. 2024. "Durability Performance of Recycled Aggregate Geopolymer Concrete Incorporating Fly Ash and Ground Granulated Blast Furnace Slag." J. Mater. Civ. Eng., 36 (4), 04024037. https://doi.org/10.1061/jmcee7.mteng-17067.`
+  - `Liu, M., J. Hu, J. Sun, Y. Li, and S. Luo. 2023. "Characterization of Roadway Epoxy Asphalt Binder with Different Epoxy Contents." J. Mater. Civ. Eng., 35 (6), 04023144. https://doi.org/10.1061/jmcee7.mteng-15332.`
+  - `Zamani, A. A., M. Ahmadi, A. Dalvand, and F. Aslani. 2023. "Effect of Single and Hybrid Fibers on Mechanical Properties of High-Strength Self-Compacting Concrete Incorporating 100% Waste Aggregate." J. Mater. Civ. Eng., 35 (1), 04022365. https://doi.org/10.1061/(asce)mt.1943-5533.0004528.`
+- **Open questions:**
+  - `competing_interests`: ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.
+  - `ai_disclosure_location`: The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.
+  - `page_limits`: The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.
+  - `manuscript_types`: The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.
+  - `practical_applications`: No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).
+  - `sjr_categories`: 2025 quartiles for Civil and Structural Engineering and Mechanics of Materials were not visible in the SCImago excerpts.
+  - `data_paper`: Whether JMCE accepts Data Papers was not confirmed.
+  - `reference_examples`: Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case; the renderer keeps Crossref's title case and lower-case DOI. Not edited by hand.
+
+## `asce_jcem` — ASCE Journal of Construction Engineering and Management
+
+Checked 2026-12-16. ascelibrary.org pages return 403 to direct fetches, so the
+journal-page quotes below are from search-result excerpts of those pages.
+
+- **Scope.** https://ascelibrary.org/page/jcemd4/editorialboard (search excerpt):
+  "advance the science of construction engineering, harmonize construction
+  practices with design theories, and further education and research in
+  construction engineering and management. Topics include, but are not limited to
+  ... construction material handling, equipment, production planning,
+  specifications, scheduling, estimating, cost control, quality control, labor
+  productivity, inspection, contract administration, construction management,
+  computer applications, and environmental concerns."
+- **Data availability.** JCEM ran an early Data Availability Policy (editorial
+  10.1061/(ASCE)CO.1943-7862.0001263); the current shared Author Center rule
+  (mandatory statement) supersedes it.
+- **Indexing.** Peeref (https://www.peeref.com/journals/4378/journal-of-construction-engineering-and-management):
+  "Science Citation Index Expanded (SCIE)" Indexed. SCImago
+  (https://www.scimagojr.com/journalsearch.php?q=16273&tip=sid, search excerpt):
+  SJR 2025 1.108, best quartile Q1, "#54 of 445" Civil and Structural Engineering
+  (Q1, 2025). scijournal.org/j-constr-eng-m-asce: 1.108 (2025) vs 1.113 (2024).
+- **Shared ASCE author guide.** Abstract (300 words max, template asks 250-300),
+  optional Practical Applications (150-200 words, "include ... whenever possible"),
+  optional author keywords (3-10), Data Availability Statement before the
+  Acknowledgments, figure formats, author-date references, and the 30-page limit
+  (technical papers and case studies, "including references, figures, tables,
+  and captions") are copied from `asce_jse`; all ASCE journals use the same Author
+  Center (https://ascelibrary.org/author-center/preparing-manuscript). No
+  journal-specific override was found for any of these.
+- **AI policy (new, not in `asce_jse`).** https://ascelibrary.org/author-center/ai-policy
+  (search excerpt): AI software "cannot be listed as an author"; "Authors are
+  required to disclose whether AI tools were used in the creation and preparation
+  of their manuscripts. ASCE reserves the right to ask for and receive detailed
+  information on how LLMs and AI were used." Recorded as `submission_notes.ai_policy`,
+  which makes the `ai_declaration` gate critical.
+- **Conflicts of interest.** https://ascelibrary.org/author-center/journals-policies-ethics
+  (search excerpt): authors should disclose potential conflicts of interest,
+  "including their appearance". No manuscript section is prescribed, so it is
+  written into `ethical_requirements` without triggering the competing-interests gate.
+- **SDGs.** The journal pages ask authors "to categorize their research using at
+  least one of the Sustainable Development Goals" (search excerpt).
+- **Reference examples.** Three papers from this journal, rendered by
+  `python cli.py ref-from-doi <DOI> -j asce_jcem` (Crossref, `asce` renderer):
+  - `Liu, H., S. Han, and Z. Zhu. 2023. "Blockchain Technology toward Smart Construction: Review and Future Directions." J. Constr. Eng. Manag., 149 (3), 03123002. https://doi.org/10.1061/jcemd4.coeng-11929.`
+  - `Shehadeh, A., and O. Alshboul. 2025. "Game Theory Integration in Construction Management: A Comprehensive Approach to Cost, Risk, and Coordination under Uncertainty." J. Constr. Eng. Manag., 151 (5), 04025039. https://doi.org/10.1061/jcemd4.coeng-15109.`
+  - `Wang, J., S. Zhang, P. Fenn, X. Luo, Y. Liu, and L. Zhao. 2023. "Adopting BIM to Facilitate Dispute Management in the Construction Industry: A Conceptual Framework Development." J. Constr. Eng. Manag., 149 (1), 03122010. https://doi.org/10.1061/(asce)co.1943-7862.0002419.`
+- **Open questions:**
+  - `competing_interests`: ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.
+  - `ai_disclosure_location`: The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.
+  - `page_limits`: The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.
+  - `manuscript_types`: The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.
+  - `practical_applications`: No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).
+  - `sjr_categories`: Building and Construction, Industrial Relations and Strategy and Management quartiles (all Q1 on journalindexes.com) were not seen on SCImago.
+  - `human_subjects`: No JCEM rule on ethics/IRB approval for survey or interview studies was found.
+  - `data_paper`: Whether JCEM accepts Data Papers was not confirmed.
+  - `reference_examples`: Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case (e.g. https://doi.org/10.1061/JBENF2.BEENG-5763); the renderer keeps Crossref's title case and lower-case DOI. ASCE abbreviates JCEM as 'J. Constr. Eng. Manage.', the renderer gives 'J. Constr. Eng. Manag.'. Not edited by hand.
+
+## `asce_jcce` — ASCE Journal of Computing in Civil Engineering
+
+Checked 2026-12-16. ascelibrary.org pages return 403 to direct fetches, so the
+journal-page quotes below are from search-result excerpts of those pages.
+
+- **Scope.** https://ascelibrary.org/page/jccee5/editorialboard (search excerpt):
+  a resource for "researchers, practitioners, and students" on "advances and
+  innovative ideas in computing as applicable to the civil engineering
+  profession"; emerging areas "big data analytics, artificial intelligence,
+  building information modeling, sensors and sensing systems, automation,
+  robotics", across structures, materials, water resources, geotechnical,
+  construction, transportation and infrastructure systems; editors also invite
+  work on climate change impacts and sustainable development.
+- **Data Papers (journal-specific).** Editor's Note "Introducing Data Papers: A New
+  Article Type in the Journal of Computing in Civil Engineering"
+  (10.1061/JCCEE5.CPENG-7616, Vol. 40, Issue 3, May 2026; search excerpt):
+  "Manuscripts for data papers must not exceed 30 pages"; "The data set must be
+  deposited in a trusted, publicly accessible, and persistent repository that
+  assigns a digital object identifier (DOI)", openly available without
+  restrictions; sections on data set description, methodology, validation and
+  quality control, usage notes. Recorded as `submission_notes.data_paper`.
+- **Indexing.** Peeref (https://www.peeref.com/journals/4376/journal-of-computing-in-civil-engineering):
+  "Science Citation Index Expanded (SCIE)" Indexed. SCImago
+  (https://www.scimagojr.com/journalsearch.php?q=18643&tip=sid, search excerpt):
+  "SJR 2025: 1.095, best quartile Q1", "Civil and Structural Engineering | 2025 |
+  Q1". scijournal.org/j-comput-civil-eng: 1.095 (2025) vs 1.244 (2024).
+- **Shared ASCE author guide.** Abstract (300 words max, template asks 250-300),
+  optional Practical Applications (150-200 words, "include ... whenever possible"),
+  optional author keywords (3-10), Data Availability Statement before the
+  Acknowledgments, figure formats, author-date references, and the 30-page limit
+  (technical papers and case studies, "including references, figures, tables,
+  and captions") are copied from `asce_jse`; all ASCE journals use the same Author
+  Center (https://ascelibrary.org/author-center/preparing-manuscript). No
+  journal-specific override was found for any of these.
+- **AI policy (new, not in `asce_jse`).** https://ascelibrary.org/author-center/ai-policy
+  (search excerpt): AI software "cannot be listed as an author"; "Authors are
+  required to disclose whether AI tools were used in the creation and preparation
+  of their manuscripts. ASCE reserves the right to ask for and receive detailed
+  information on how LLMs and AI were used." Recorded as `submission_notes.ai_policy`,
+  which makes the `ai_declaration` gate critical.
+- **Conflicts of interest.** https://ascelibrary.org/author-center/journals-policies-ethics
+  (search excerpt): authors should disclose potential conflicts of interest,
+  "including their appearance". No manuscript section is prescribed, so it is
+  written into `ethical_requirements` without triggering the competing-interests gate.
+- **SDGs.** The journal pages ask authors "to categorize their research using at
+  least one of the Sustainable Development Goals" (search excerpt).
+- **Reference examples.** Three papers from this journal, rendered by
+  `python cli.py ref-from-doi <DOI> -j asce_jcce` (Crossref, `asce` renderer):
+  - `Bolourian, N., M. Nasrollahi, F. Bahreini, and A. Hammad. 2023. "Point Cloud–Based Concrete Surface Defect Semantic Segmentation." J. Comput. Civ. Eng., 37 (2), 04022056. https://doi.org/10.1061/jccee5.cpeng-5009.`
+  - `Cai, J., A. Du, X. Liang, and S. Li. 2023. "Prediction-Based Path Planning for Safe and Efficient Human–Robot Collaboration in Construction via Deep Reinforcement Learning." J. Comput. Civ. Eng., 37 (1), 04022046. https://doi.org/10.1061/(asce)cp.1943-5487.0001056.`
+  - `Madubuike, O. C., and C. J. Anumba. 2023. "Digital Twin–Based Health Care Facilities Management." J. Comput. Civ. Eng., 37 (2), 04022057. https://doi.org/10.1061/jccee5.cpeng-4842.`
+- **Open questions:**
+  - `competing_interests`: ASCE asks authors to disclose potential conflicts of interest but no manuscript section or wording was found.
+  - `ai_disclosure_location`: The AI Policy requires disclosure of AI use but does not say where; `ai_policy` therefore makes the ai_declaration gate critical with a generic location.
+  - `page_limits`: The 30/45/7-page limits are the shared ASCE limits (Author Center); no journal-specific limit was found, and the 45-page review and 7-page technical note limits were not re-checked on a fetched page.
+  - `manuscript_types`: The journal page (ascelibrary.org) is Cloudflare-blocked; paper types are the shared ASCE types plus those seen in this journal's content listings.
+  - `practical_applications`: No journal-specific rule seen; the shared Author Center says to include it whenever possible (optional).
+  - `sjr_categories`: Computer Science Applications 2025 quartile not seen on SCImago (a secondary source says Q1).
+  - `reference_examples`: Rendered by the project's asce renderer from Crossref. Published ASCE reference lists put article titles in sentence case and DOIs in upper case; the renderer keeps Crossref's title case and lower-case DOI. Not edited by hand.
+
+## `cem_con_res` — Cement and Concrete Research (ISSN 0008-8846)
+
+New guideline, checked 2026-12-16. The ScienceDirect guide returns HTTP 403 to automated
+fetches, so it was read through search-engine excerpts of
+https://www.sciencedirect.com/journal/cement-and-concrete-research/publish/guide-for-authors
+and https://www.elsevier.com/journals/cement-and-concrete-research/0008-8846/guide-for-authors.
+The Elsevier-wide policies (AI declaration, competing interests, CRediT) are those in
+"Policies shared by all Elsevier journals".
+
+- **Scope.** Elsevier journal page (https://shop.elsevier.com/journals/cement-and-concrete-research/0008-8846):
+  "The aim of Cement and Concrete Research is to publish the best research on the materials
+  science and engineering of cement, cement composites, mortars, concrete and other allied
+  materials that incorporate cement or other mineral binders."
+- **Abstract: 250 words.** "You are required to provide a concise and factual abstract
+  that does not exceed 250 words."
+- **Keywords: 1 to 7.** "You are required to provide 1 to 7 keywords for indexing
+  purposes. Keywords should be written in English. Avoid keywords consisting of multiple
+  words (using "and" or "of")." (An Author Information Pack from 2011 asked for up to five
+  from a list; that is superseded.)
+- **Highlights: encouraged.** "You are encouraged to provide article highlights at
+  submission." 3 to 5 bullets, "each a maximum of 85 characters, including spaces", in a
+  separate file with "highlights" in the file name.
+- **Graphical abstract.** No section was visible in the guide excerpts (the table of
+  contents shows Highlights but no Graphical abstract). Recorded as not required.
+- **Article types and length.** "Research Papers, Reviews, Communications (maximum 6
+  manuscript pages), and Discussions (maximum 4 manuscript pages, including tables and
+  figures)". Word files in single-column layout; tables as editable text; SI units.
+- **Reference style: Elsevier Numbered with Titles.**
+  - Guide: "Indicate references by ... a number within square brackets"; "Number
+    references in the order they appear"; journal names abbreviated per LTWA.
+  - CSL: `dependent/cement-and-concrete-research.csl` → `elsevier-with-titles`, numeric.
+    The parent prints no issue number and no italics.
+  - Crossref (100 articles since 2025-06-01): 51 initials-first strings, 0 Vancouver, 3
+    Harvard-like. Example in final form: 10.1016/j.cemconres.2025.107867 → "I.H. Shah,
+    S.A. Miller, D. Jiang, R.J. Myers, Cement substitution with secondary materials ...".
+- **Examples** (rendered by `ref-from-doi -j cem_con_res`, Crossref metadata):
+  - Asteris et al. 2021, 10.1016/j.cemconres.2021.106449;
+  - Canbek et al. 2022, 10.1016/j.cemconres.2022.106925;
+  - Sheiati et al. 2023, 10.1016/j.cemconres.2023.107231.
+  Differences from print: titles keep Crossref's capitalisation ("... through Machine
+  Learning"); the journal prints titles in sentence case.
+- **Indexing.** SJR 2025 6.233, Q1 (SCImago Building and Construction table as served by a
+  search engine, rank 1 of 261, "Metrics based on Scopus® data as of March 2026"; same value
+  on https://www.scijournal.org/cement-concrete-res). Category quartiles and "Web of Science
+  (SCIE)" from https://journalsearches.com/journal.php?title=cement+and+concrete+research:
+  Building and Construction Q1, Materials Science (miscellaneous) Q1 (no year stated).
+- **Open questions:**
+  - Whether a graphical abstract is accepted.
+  - The journal's research-data option and data-statement wording.
+  - Artwork rules (resolution, widths) follow Elsevier's general artwork guide, not this
+    journal's guide.
+  - Category quartiles are from an aggregator without a year; re-check on scimagojr.com.
+
+## `compos_struct` — Composite Structures (ISSN 0263-8223)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/composite-structures/publish/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/composite-structures/0263-8223: "The
+  journal publishes papers which contribute to knowledge in the use of composite materials
+  in engineering structures."
+- **Abstract: 250 words.** "a concise and factual abstract which does not exceed 250
+  words"; purpose, principal results, major conclusions.
+- **Keywords: 1 to 7.** "1 to 7 keywords for indexing purposes", English, avoid
+  multi-word keywords with "and"/"of".
+- **Highlights: encouraged.** "You are encouraged to provide article highlights at
+  submission"; 3 to 5 bullets, max 85 characters each including spaces.
+- **Graphical abstract.** Not described in the excerpts. The guide says "the use of
+  generative AI or AI-assisted tools in the production of artwork such as for graphical
+  abstracts is not permitted" → `figures_tables.ai_artwork_note` (critical `ai_artwork`
+  gate, as for JBE).
+- **Article types.** Research papers, review articles, case studies, technical notes,
+  book reviews, reports of conferences and meetings, letters to the Editor. No length
+  limits seen.
+- **Reference style: Elsevier Vancouver (numbered).**
+  - Guide: "Indicate references by adding a number within square brackets in the text.
+    Number references in the order they appear in your article. Abbreviate journal names
+    according to the List of Title Word Abbreviations (LTWA)." Web references need the
+    full URL and the last-accessed date.
+  - CSL: `dependent/composite-structures.csl` → `elsevier-vancouver`, numeric.
+  - Crossref (100 articles since 2025-06-01): 85 Vancouver-like strings, 43 initials-first,
+    21 Harvard-like. Example: 10.1016/j.compstruct.2025.119835 → "Hoai L, Trai VK, Tran VK,
+    Nguyen Thi Thu H. Static and dynamic response of ...".
+- **Examples** (rendered by `ref-from-doi -j compos_struct`):
+  - Hosseini, Nematzadeh & Chastre 2021, 10.1016/j.compstruct.2020.113010;
+  - Ji, Yeon & Hong 2023, 10.1016/j.compstruct.2023.116842;
+  - Chou et al. 2023, 10.1016/j.compstruct.2023.116689.
+  No differences from the Vancouver layout were found.
+- **Indexing.** SJR 2025 1.660, Q1 (SCImago ranking table excerpt "1.660 Q1", Scopus data
+  as of March 2026; scijournal.org "2025 ... vs 1.761 in 2024"). Categories and SCIE from
+  https://journalsearches.com/journal.php?title=composite+structures: Ceramics and
+  Composites Q1, Civil and Structural Engineering Q1.
+- **Open questions:**
+  - Graphical abstract status (optional/encouraged) not seen.
+  - The guide's own reference-format section; Vancouver rests on CSL + Crossref counts.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - Category quartiles without a year.
+
+## `structures` — Structures (ISSN 2352-0124)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/structures/publish/guide-for-authors and
+https://www.elsevier.com/journals/structures/2352-0124/guide-for-authors (HTTP 403 to
+automated fetches). Journal of the Institution of Structural Engineers. Elsevier-wide
+policies as in "Policies shared by all Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/structures/2352-0124: "Structures aims to
+  publish internationally-leading research across the full breadth of structural
+  engineering." Excludes roads, railways, tunnels, dams and non-built-environment objects.
+- **Abstract: no limit seen; 250 kept as a placeholder.** "A concise and factual abstract
+  is required ... The abstract should state briefly the purpose of the research, the
+  principal results and major conclusions." Two searches found no word count.
+- **Keywords: up to 10.** "Immediately after the abstract, provide a maximum of 10
+  keywords, using American spelling and avoiding general and plural terms and multiple
+  concepts."
+- **Highlights: optional, encouraged.** 3 to 5 bullets, max 85 characters, separate file.
+- **Graphical abstract: optional, encouraged.** Elsevier page: minimum 531 x 1328 pixels
+  (h x w); ScienceDirect page: readable at 5 x 13 cm at 96 dpi; TIFF, EPS, PDF or MS Office.
+- **Article types and length.** "Original research papers (preferably no more than 30
+  double line spaced manuscript pages including tables and figures), review articles (no
+  more than 50 ...), short communications (no more than 10 ...)".
+- **Reference style: Elsevier Vancouver (numbered).**
+  - Guide: "Indicate references by number(s) in square brackets in line with the text ...
+    Number the references (numbers in square brackets) in the list in the order in which
+    they appear in the text." Any consistent style at submission.
+  - CSL: `dependent/structures.csl` → `elsevier-vancouver`, numeric.
+  - Crossref (100 articles since 2025-06-01) was inconclusive: 27 Vancouver-like, 20
+    initials-first, 16 Harvard-like, 210 other. Example: 10.1016/j.istruc.2026.112301 →
+    "Park R. State of the art report: ductility evaluation from laboratory ...".
+- **Examples** (rendered by `ref-from-doi -j structures`):
+  - Zhou, Du & Luo 2024, 10.1016/j.istruc.2024.106726;
+  - Wang et al. 2023, 10.1016/j.istruc.2023.104968;
+  - Xiong et al. 2022, 10.1016/j.istruc.2022.08.089 (pages 1429–42).
+  Todorov & Muntasir Billah 2022 (10.1016/j.istruc.2022.05.067) was replaced: Crossref
+  stores the second author as family "Muntasir Billah", which renders "Muntasir Billah AHM".
+- **Indexing.** SJR 2025 1.108 from the TU Dresden research portal ("Scopus rating (2025):
+  CiteScore 7.1 SJR 1.108", search excerpt); SCImago's 2024 table shows 1.085 Q1. Categories
+  and SCIE from https://journalsearches.com/journal.php?title=structures: Architecture,
+  Building and Construction, Civil and Structural Engineering, Safety, Risk, Reliability
+  and Quality — all Q1.
+- **Open questions:**
+  - Abstract word limit (250 is the Elsevier default, not confirmed).
+  - Reference style rests on the CSL mapping only.
+  - Research-data option; artwork rules are Elsevier defaults.
+  - The 2025 SJR is second-hand (university portal); quartiles without a year.
+
+## `soil_dyn_earthq` — Soil Dynamics and Earthquake Engineering (ISSN 0267-7261)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/soil-dynamics-and-earthquake-engineering/publish/guide-for-authors
+and https://www.elsevier.com/journals/soil-dynamics-and-earthquake-engineering/02677261/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/soil-dynamics-and-earthquake-engineering/0267-7261:
+  "The journal aims to encourage and enhance the role of mechanics and other disciplines"
+  in earthquake and geotechnical earthquake engineering; "Emphasis is placed on new
+  concepts and techniques".
+- **Abstract: 250 words.** Concise and factual, not exceeding 250 words. "Abstracts must be
+  able to stand alone ... Avoid references. If any are essential to include, ensure that
+  you cite the author(s) and year(s)."
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords.
+- **Highlights: required.** "You are required to provide article highlights at
+  submission." 3 to 5 bullets, max 85 characters each.
+- **Graphical abstract: optional, encouraged.** TIFF, EPS, PDF or MS Office.
+- **Article types.** "Technical Notes: These are very short papers with a length of only
+  four journal pages including everything." Discussions are emailed to the Editor within
+  three months of online publication. Special-issue article type for special issues.
+- **AI in figures.** The guide allows AI tools for explanatory diagrams, and for data plots
+  when derived from the data by reproducible methods → recorded as `ai_tools_note` (no
+  `ai_artwork_note` ban).
+- **Reference style: Elsevier Vancouver (numbered).**
+  - Guide: references "by number(s) in square brackets in line with the text", numbered by
+    first appearance; "Please note the shortened form for last page number. e.g., 51-9, and
+    that for more than 6 authors the first 6 should be listed followed by 'et al.'" — this
+    is the Vancouver page and author rule.
+  - CSL: `dependent/soil-dynamics-and-earthquake-engineering.csl` → `elsevier-vancouver`.
+  - Crossref (100 articles since 2025-06-01): 17 Vancouver-like strings, 1 initials-first.
+- **Examples** (rendered by `ref-from-doi -j soil_dyn_earthq`):
+  - Kazemi, Asgarkhani & Jankowski 2023, 10.1016/j.soildyn.2023.107761;
+  - Iervolino 2022, 10.1016/j.soildyn.2021.107068 (online 2021, volume 152 is 2022);
+  - Stefanidou & Kappos 2023, 10.1016/j.soildyn.2022.107627.
+- **Indexing.** SJR 2025 1.258 (https://www.scijournal.org/soil-dyn-earthq-eng, "2025 · vs
+  1.324 in 2024", "SJR and H-Index data comes from SCImago"). Categories and SCIE from
+  https://journalsearches.com/journal.php?title=soil+dynamics+and+earthquake+engineering:
+  Civil and Structural Engineering Q1, Geotechnical Engineering and Engineering Geology Q1,
+  Soil Science Q1.
+- **Open questions:**
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - SJR value only from an aggregator citing SCImago; quartiles without a year.
+
+## `energy_build` — Energy and Buildings (ISSN 0378-7788)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/energy-and-buildings/publish/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/energy-and-buildings/0378-7788: "Energy and
+  Buildings is an international journal publishing articles with explicit links to energy
+  use in buildings." Simulation studies need validation against experimental or
+  well-recognised data.
+- **Abstract: 250 words**, stand-alone, no references.
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords.
+- **Highlights: required.** "You are required to provide article highlights at
+  submission"; 3 to 5 bullets, max 85 characters each including spaces.
+- **Graphical abstract: required.** "You are required to provide a graphical abstract at
+  submission"; "the image is at least 1328 pixels wide, with the longest side horizontal,
+  and is readable at a width of 13 cm"; TIFF, EPS, PDF or MS Office. → critical gate.
+- **Article types and length.** Original papers "preferably no more than 20 double line
+  spaced manuscript pages including tables and illustrations"; reviews and short
+  communications about 10 pages (as the excerpt shows).
+- **Data.** Research data "Option C": deposit and link the data, or state why it cannot be
+  shared; data availability is stated at submission.
+- **Reference style: Elsevier Numbered with Titles.**
+  - Guide: no strict formatting at submission; "a number within square brackets"; order of
+    first appearance; LTWA abbreviations.
+  - CSL: `dependent/energy-and-buildings.csl` → `elsevier-with-titles`, numeric.
+  - Crossref (100 articles since 2025-06-01): 214 initials-first, 13 Vancouver-like, 20
+    Harvard-like. Example: 10.1016/j.enbuild.2026.117220 → "Y. Komatsu, Some theoretical
+    studies on making a life table of buildings, J. Archit. Plann. Environ. Eng. (Trans.
+    AIJ) 439 (1992) 91–99. https://doi.org/10.3130/aijax.439.0_91."
+- **Examples** (rendered by `ref-from-doi -j energy_build`):
+  - Ahn & Kim 2022, 10.1016/j.enbuild.2021.111717;
+  - Cui, Lee, Koo & Hong 2024, 10.1016/j.enbuild.2024.113997;
+  - Bouyakhsaine, Brakez & Draou 2024, 10.1016/j.enbuild.2024.114519.
+  Differences from print: Crossref title capitalisation is kept ("Machine learning ...
+  survey Data"). 10.1016/j.enbuild.2025.115308 was dropped because its author record
+  renders as "L. (Leon) Wang".
+- **Indexing.** SJR 2025 1.622, Q1 (SCImago ranking table excerpt; scijournal.org "1.622 ...
+  1.631 in 2024"). Categories and SCIE from
+  https://journalsearches.com/journal.php?title=energy+and+buildings: Building and
+  Construction, Civil and Structural Engineering, Electrical and Electronic Engineering,
+  Mechanical Engineering — all Q1.
+- **Open questions:**
+  - Minimum graphical-abstract height (only the 1328 px width was seen).
+  - Page limits for reviews vs short communications (excerpt grouped them).
+  - Artwork resolution and widths are Elsevier defaults; quartiles without a year.
+
+## `build_environ` — Building and Environment (ISSN 0360-1323)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/building-and-environment/publish/guide-for-authors
+and https://www.elsevier.com/journals/building-and-environment/0360-1323/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/building-and-environment/0360-1323: the
+  journal "publishes original research papers, comprehensive review articles, editorials,
+  and short communications" on building science, urban physics and human interaction with
+  the built environment.
+- **Abstract: 250 words.** "You are required to provide a concise and factual abstract
+  that does not exceed 250 words."
+- **Keywords: 1 to 7.** "You are required to provide 1 to 7 keywords for indexing
+  purposes."
+- **Highlights: required** at submission; 3 to 5 bullets, max 85 characters each.
+- **Graphical abstract: optional, encouraged.**
+- **Length.** Research papers "under 10,000 words including tables and figures, but
+  excluding references" → `word_limit` 10000 (warning gate; the body count excludes tables
+  and figures, so it is lenient). "Comprehensive review papers (maximum length should not
+  exceed 12,000 words, not including references)"; "Ten Questions" reviews by invitation;
+  Letters 350–1,000 words, at most 10 references; Comments and Opinion 800–2,500 words with
+  an abstract of up to 100 words and no Conclusion.
+- **Cover letter.** The excerpt says the letter should explain the paper's significance and
+  that papers stating fewer than three major contributions risk rejection at technical
+  screening (garbled excerpt; see open questions).
+- **Reference style: Elsevier Numbered with Titles.**
+  - Guide: "Indicate references by adding a number within square brackets in the text";
+    order of appearance; LTWA; any consistent style at submission.
+  - CSL: `dependent/building-and-environment.csl` → `elsevier-with-titles`, numeric.
+  - Crossref (100 articles since 2025-06-01): 90 initials-first, 4 Vancouver-like, 3
+    Harvard-like. Example: 10.1016/j.buildenv.2025.114086 → "Q. Yang, H. Peng, Q. Li, Study
+    on urban heatwave characteristics ..., Urban Clim. 55 (2024) 101957. https://doi.org/...".
+- **Examples** (rendered by `ref-from-doi -j build_environ`):
+  - Haghirad, Heidari & Hosseini 2024, 10.1016/j.buildenv.2024.111799;
+  - Liu & Gou 2024, 10.1016/j.buildenv.2024.111197;
+  - Brik et al. 2021, 10.1016/j.buildenv.2021.108056.
+  No differences from the deposited layout were found.
+- **Indexing.** SJR 2025 1.906, Q1 (SCImago subject tables as served by a search engine,
+  "Metrics based on Scopus® data as of March 2026"; scijournal.org 1.906 vs 1.858 in 2024).
+  Categories and SCIE from https://journalsearches.com/journal.php?title=building+and+environment:
+  Building and Construction, Civil and Structural Engineering, Environmental Engineering,
+  Geography, Planning and Development — all Q1.
+- **Open questions:**
+  - Exact article-type names and the 10,000/12,000-word limits (excerpt partly garbled).
+  - The "three major contributions" screening rule.
+  - Research-data option; artwork rules are Elsevier defaults; quartiles without a year.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by
@@ -1146,7 +1670,8 @@ the journals that meet an "SCI(E) and SJR Q1" requirement.
 - **SJR.** scimagojr.com refuses automated requests (HTTP 403), so the SJR 2025 values
   (Scopus data as of March 2026) were read from the SCImago journal pages as served by a
   search engine. Only the categories shown were recorded; `best_quartile` is the best of
-  them. Fifteen English journals are Q1; KSCE J. Civ. Eng., Steel Compos. Struct. and
+  them. Fifteen of the original English journals are Q1, and so are the ten journals
+  added on 2026-12-16 (four ASCE, six Elsevier; values in their sections above); KSCE J. Civ. Eng., Steel Compos. Struct. and
   Struct. Eng. Mech. are Q2 and Int. J. Steel Struct. is Q3. Of the Korean-language
   journals only 한국콘크리트학회 논문집 (Q4) and 대한건축학회논문집 (Q3; Q4 in Civil and Building)
   have an SJR entry.
