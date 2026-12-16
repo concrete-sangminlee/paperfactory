@@ -1,0 +1,145 @@
+{
+  "journal_name": "Building and Environment",
+  "abbreviation": "BAE",
+  "publisher": "Elsevier",
+  "scope": "Original research, comprehensive reviews, editorials and short communications on building science, urban physics and human interaction with the indoor and outdoor built environment.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; does not exceed 250 words. Stand-alone; avoid references (if essential, cite author and year); define non-standard abbreviations at first mention.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": true,
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged; summarizes the article in pictorial form for an interdisciplinary audience.",
+    "word_limit": 10000,
+    "word_limit_note": "Research papers under 10,000 words including tables and figures, excluding references; the body-word gate does not count tables and figures.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "Comprehensive review papers: at most 12,000 words excluding references ('Ten Questions' reviews by invitation). Letters: 350-1,000 words excluding references, at most 10 references and 2 figures/tables. Comments and Opinion: 800-2,500 words, abstract up to 100 words, no Conclusion."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Numbered with Titles",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] M. Haghirad, S. Heidari, H. Hosseini, Advancing personal thermal comfort prediction: A data-driven framework integrating environmental and occupant dynamics using machine learning, Build. Environ. 262 (2024) 111799. https://doi.org/10.1016/j.buildenv.2024.111799.",
+      "[2] X. Liu, Z. Gou, Occupant-centric HVAC and window control: A reinforcement learning model for enhancing indoor thermal comfort and energy efficiency, Build. Environ. 250 (2024) 111197. https://doi.org/10.1016/j.buildenv.2024.111197.",
+      "[3] B. Brik, M. Esseghir, L. Merghem-Boulahia, H. Snoussi, An IoT-based deep learning approach to analyse indoor thermal comfort of disabled people, Build. Environ. 203 (2021) 108056. https://doi.org/10.1016/j.buildenv.2021.108056."
+    ],
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4 / LTWA) Volume (Year) first–last page or article number. https://doi.org/... . All authors are listed. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Build. Environ."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Comprehensive Review",
+      "Ten Questions (invited)",
+      "Letter",
+      "Comments and Opinion",
+      "Editorial"
+    ],
+    "review_type": "Single-anonymized peer review",
+    "cover_letter": "Explain the significance of the paper; the guide excerpt warns that papers stating fewer than three major contributions risk rejection at technical screening."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/building-and-environment/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/building-and-environment.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "graphical_abstract",
+      "citation_format",
+      "body_word_limit"
+    ],
+    "open_questions": {
+      "body_word_limit": "The search excerpt of the article-type section was partly garbled; re-check the 10,000 / 12,000 word limits on the live guide.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=building+and+environment",
+    "sjr": {
+      "year": 2025,
+      "value": 1.906,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Environmental Engineering": "Q1",
+        "Geography, Planning and Development": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=building+and+environment",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value (Scopus data as of March 2026) from SCImago subject ranking tables (search-engine excerpts, '1.906 Q1', Scopus data as of March 2026) and scijournal.org; per-category quartiles from journalsearches.com (which credits Scopus and Clarivate but states no year), also the Web of Science (SCIE) source. scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

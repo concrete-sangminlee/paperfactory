@@ -124,8 +124,29 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
     return paper
 
 
+def ga_required(journal: str) -> bool:
+    from utils.guidelines import load_guideline
+
+    return bool(load_guideline(journal)["manuscript_structure"].get("graphical_abstract_required"))
+
+
+def graphical_abstract_file(journal: str) -> str:
+    """A blank PNG at the journal's minimum graphical-abstract size, written once."""
+    import tempfile
+
+    from PIL import Image
+
+    from utils.graphical_abstract import minimum_size
+
+    width, height = minimum_size(journal) or (1328, 531)
+    path = os.path.join(tempfile.gettempdir(), f"paperfactory_ga_{width}x{height}.png")
+    if not os.path.exists(path):
+        Image.new("RGB", (width, height), "white").save(path)
+    return path
+
+
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 30 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 40 bundled journals).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.
@@ -173,6 +194,8 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
         base["keywords"] += "; surrogate model"
     if journal in ("scs", "sem"):
         base["keywords"] += "; surrogate model"
+    if ga_required(journal):
+        base["graphical_abstract"] = graphical_abstract_file(journal)
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."
     base.update(overrides)

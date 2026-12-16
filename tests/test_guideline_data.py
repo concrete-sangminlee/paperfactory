@@ -20,6 +20,36 @@ ELSEVIER = [
 AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process"
 
 EXAMPLE_DOIS = {
+    "10.1061/jbenf2.beeng-6159": "Life-Cycle Maintenance Policymaking for Network-Level",
+    "10.1061/jbenf2.beeng-5871": "Responses and Damage Control of",
+    "10.1061/jbenf2.beeng-5763": "of Hydraulic Bridge Failures: Historical",
+    "10.1061/jmcee7.mteng-17067": "Performance of Recycled Aggregate Geopolymer",
+    "10.1061/jmcee7.mteng-15332": "of Roadway Epoxy Asphalt Binder",
+    "10.1061/(asce)mt.1943-5533.0004528": "of Single and Hybrid Fibers",
+    "10.1061/jcemd4.coeng-11929": "Technology toward Smart Construction: Review",
+    "10.1061/jcemd4.coeng-15109": "Theory Integration in Construction Management:",
+    "10.1061/(asce)co.1943-7862.0002419": "BIM to Facilitate Dispute Management",
+    "10.1061/jccee5.cpeng-5009": "Cloud–Based Concrete Surface Defect Semantic",
+    "10.1061/(asce)cp.1943-5487.0001056": "Path Planning for Safe and",
+    "10.1061/jccee5.cpeng-4842": "Digital Twin–Based Health Care Facilities Management",
+    "10.1016/j.cemconres.2021.106449": "concrete compressive strength using hybrid",
+    "10.1016/j.cemconres.2022.106925": "the rheology of limestone calcined",
+    "10.1016/j.cemconres.2023.107231": "Cementitious phase quantification using deep learning",
+    "10.1016/j.compstruct.2020.113010": "of shear behavior of steel",
+    "10.1016/j.compstruct.2023.116842": "shear behavior of reinforced-concrete beams",
+    "10.1016/j.compstruct.2023.116689": "behavior of reinforced concrete beams",
+    "10.1016/j.istruc.2024.106726": "maximum entropy-driven support vector classification",
+    "10.1016/j.istruc.2023.104968": "learning-based prediction of shear strength",
+    "10.1016/j.istruc.2022.08.089": "learning-driven seismic failure mode identification",
+    "10.1016/j.soildyn.2023.107761": "learning-based seismic fragility and seismic",
+    "10.1016/j.soildyn.2021.107068": "uncertainty for some common seismic",
+    "10.1016/j.soildyn.2022.107627": "the foundation component into seismic",
+    "10.1016/j.enbuild.2021.111717": "of building power consumption using",
+    "10.1016/j.enbuild.2024.113997": "consumption prediction and household feature",
+    "10.1016/j.enbuild.2024.114519": "of residential building occupancy using",
+    "10.1016/j.buildenv.2024.111799": "personal thermal comfort prediction: A",
+    "10.1016/j.buildenv.2024.111197": "HVAC and window control: A",
+    "10.1016/j.buildenv.2021.108056": "IoT-based deep learning approach to",
     "10.4334/JKCI.2026.38.5.583": "Point Cloud-Based Method for Flatness and Levelness Evaluation",
     "10.7781/kjoss.2026.38.5.261": "Fire-Resistance Behavior of Steel Beams under Battery Fire",
     "10.5000/EESK.2026.30.6.241": "Seismic Response Analysis of a Battery Rack",
@@ -196,8 +226,8 @@ class TestDeclarations:
         assert "Declaration of Competing Interest" in sections
         assert sections[sections.index("References") - 1] == AI_SECTION
 
-    def test_eleven_elsevier_journals(self):
-        assert len(ELSEVIER) == 11 and "ksce_jce" in ELSEVIER
+    def test_seventeen_elsevier_journals(self):
+        assert len(ELSEVIER) == 17 and "ksce_jce" in ELSEVIER
 
 
 class TestExampleReferences:

@@ -1,0 +1,140 @@
+{
+  "journal_name": "Energy and Buildings",
+  "abbreviation": "ENB",
+  "publisher": "Elsevier",
+  "scope": "International journal publishing articles with explicit links to energy use in buildings: new research results and proven practice that reduce the energy needs of buildings and improve indoor environmental quality. Practical and experimental work with clear innovation is favoured; simulation and theoretical studies are accepted when validated against experimental or well-recognised data.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Graphical Abstract",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; not exceeding 250 words. Stand-alone; avoid references; define essential abbreviations at first mention.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": true,
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": true,
+    "graphical_abstract_note": "Required at submission. Image at least 1328 pixels wide, longest side horizontal, readable at a width of 13 cm. TIFF, EPS, PDF or MS Office files.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "Original papers preferably no more than 20 double-spaced manuscript pages including tables and illustrations; reviews and short communications about 10 pages (as shown in the guide excerpt)."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Numbered with Titles",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] Y. Ahn, B.S. Kim, Prediction of building power consumption using transfer learning-based reference building and simulation dataset, Energy Build. 258 (2022) 111717. https://doi.org/10.1016/j.enbuild.2021.111717.",
+      "[2] X. Cui, M. Lee, C. Koo, T. Hong, Energy consumption prediction and household feature analysis for different residential building types using machine learning and SHAP: Toward energy-efficient buildings, Energy Build. 309 (2024) 113997. https://doi.org/10.1016/j.enbuild.2024.113997.",
+      "[3] K. Bouyakhsaine, A. Brakez, M. Draou, Prediction of residential building occupancy using Machine learning with integrated sensor and survey Data: Insights from a living lab in Morocco, Energy Build. 319 (2024) 114519. https://doi.org/10.1016/j.enbuild.2024.114519."
+    ],
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4 / LTWA) Volume (Year) first–last page or article number. https://doi.org/... . All authors are listed. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Energy Build."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Research data Option C: deposit data in a relevant repository and cite and link it in the article, or state why the data cannot be shared; data availability is stated at submission.",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Original Paper",
+      "Review Article",
+      "Short Communication"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/energy-and-buildings/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/energy-and-buildings.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "graphical_abstract",
+      "citation_format",
+      "data_availability"
+    ],
+    "open_questions": {
+      "graphical_abstract": "The excerpt gives only the minimum width (1328 px); the minimum height (531 px in other Elsevier guides) was not shown.",
+      "reference_format": "Crossref strings favour initials-first (214 vs 13 Vancouver in 100 articles since 2025-06); the guide's list format was not visible beyond numbering.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=energy+and+buildings",
+    "sjr": {
+      "year": 2025,
+      "value": 1.622,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Electrical and Electronic Engineering": "Q1",
+        "Mechanical Engineering": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=energy+and+buildings",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value (Scopus data as of March 2026) from a SCImago ranking table (search-engine excerpt, '1.622 Q1') and scijournal.org; per-category quartiles from journalsearches.com (which credits Scopus and Clarivate but states no year), also the Web of Science (SCIE) source. scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

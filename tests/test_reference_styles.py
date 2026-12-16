@@ -121,6 +121,16 @@ class TestGuidelineExamples:
             "steel_comp_struct": "elsevier_with_titles",
             "struct_safety": "elsevier_vancouver",
             "thin_walled": "elsevier_with_titles",
+            "asce_jbe": "asce",
+            "asce_jmce": "asce",
+            "asce_jcem": "asce",
+            "asce_jcce": "asce",
+            "cem_con_res": "elsevier_with_titles",
+            "compos_struct": "elsevier_vancouver",
+            "structures": "elsevier_vancouver",
+            "soil_dyn_earthq": "elsevier_vancouver",
+            "energy_build": "elsevier_with_titles",
+            "build_environ": "elsevier_with_titles",
         }
         assert {k: style_for_journal(k).renderer for k in expected} == expected
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"

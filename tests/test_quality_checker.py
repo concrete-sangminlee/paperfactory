@@ -2,7 +2,7 @@ import datetime
 import os
 
 import pytest
-from _paper_fixtures import GATE_FIELDS, add_citations
+from _paper_fixtures import GATE_FIELDS, add_citations, ga_required, graphical_abstract_file
 
 from utils.guidelines import DEFAULT_GUIDELINES_DIR
 from utils.quality_checker import _count_body_words, check_paper, load_guideline
@@ -180,13 +180,15 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 30 bundled journals (keys from guidelines/)."""
+    """Verify check_paper works with all 40 bundled journals (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
         if journal_key in ("jkssc", "scs", "sem"):
             extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
+        if ga_required(journal_key):
+            extra["graphical_abstract"] = graphical_abstract_file(journal_key)
         words = 90 if journal_key == "jkssc" else 100
         paper = _make_paper(abstract=" ".join(["word"] * words), **extra)
         paper["sections"].insert(
