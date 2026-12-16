@@ -807,13 +807,18 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
         text = re.sub(r"^In\s+Proc\.,\s*", "in: ", text)
         out["type"] = "conference"
     text = re.sub(r"^In\s+(?=[A-Z])(?!Press\b)", "in: ", text)
-    # APA proceedings without editors: "In Proceedings name (pp. 222-232). Publisher"
+    # APA proceedings without editors: "In Proceedings name (pp. 222-232). Publisher",
+    # also with a volume: "In Proceedings of ICML (Vol. 119, pp. 1426-1436). PMLR"
     m = re.match(
-        r"^in:\s+(?P<book>[^()]+?)\s*\(pp?\.\s*(?P<pages>[^)]+)\)\.?\s*(?P<rest>.*)$", text
+        r"^in:\s+(?P<book>[^()]+?)\s*\((?:Vol\.\s*(?P<vol>[^,()]+),\s*)?pp?\.\s*"
+        r"(?P<pages>[^)]+)\)\.?\s*(?P<rest>.*)$",
+        text,
     )
     if m:
         out["container"] = m.group("book").strip()
         out["pages"] = m.group("pages").strip()
+        if m.group("vol"):
+            out["volume"] = m.group("vol").strip()
         out["type"] = "conference" if _CONFERENCE_RE.search(m.group("book")) else "chapter"
         text = m.group("rest").strip().rstrip(".")
         if not text:
@@ -843,7 +848,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
         names = parse_authors(m.group("names"))
         rest = m.group("rest") or ""
         book = re.match(
-            r"(?P<book>.+?)(?:\s*\(pp?\.\s*(?P<pages>[^)]+)\))?"
+            r"(?P<book>.+?)(?:\s*\((?:Vol\.\s*(?P<vol>[^,()]+),\s*)?pp?\.\s*(?P<pages>[^)]+)\))?"
             r"(?:(?<!\b[A-Z])[.,]\s+(?P<rest>.*)|\.?$)",
             rest,
         )
@@ -852,6 +857,8 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
             out["container"] = book.group("book").strip()
             if book.group("pages"):  # APA "Book (pp. 237-280). Publisher."
                 out["pages"] = book.group("pages").strip()
+            if book.group("vol"):  # APA "Book (Vol. 1, pp. 237-280)."
+                out["volume"] = book.group("vol").strip()
             out["type"] = "chapter"
             text = book.group("rest") or ""
             if not text:

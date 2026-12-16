@@ -111,6 +111,8 @@ _DOCUMENT_CLASSES = {
     "jkosham": "article",
     "kjcem": "article",
     "jweik": "article",
+    "ijcsm": "article",  # Springer Nature
+    "ijss": "article",
     "buildings_mdpi": "article",
 }
 

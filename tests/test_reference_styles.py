@@ -114,6 +114,8 @@ class TestGuidelineExamples:
             "jkosham": "kosham",
             "kjcem": "kjcem",
             "jweik": "weik",
+            "ijcsm": "apa",
+            "ijss": "apa",
             "jeesk": "nlm",
             "jkci": "jkci",
             "jkssc": "jkssc",

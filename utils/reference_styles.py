@@ -697,8 +697,12 @@ def _r_apa(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
                 label = "Eds." if len(names) > 1 else "Ed."
                 eds = f"{_join(names, ', ', ', & ' if len(names) > 2 else ' & ')} ({label}), "
             out.add(f" In {eds}").add(ref.container, "i")
+            vol = f"Vol. {ref.volume}" if ref.volume else ""
             if ref.pages:
-                out.add(f" (pp. {_pages(ref.pages, spec.page_dash)})")
+                pp = f"pp. {_pages(ref.pages, spec.page_dash)}"
+                out.add(f" ({vol}, {pp})" if vol else f" ({pp})")
+            elif vol:
+                out.add(f" ({vol})")
             out.add(".")
         if ref.publisher and ref.type != "thesis":
             out.add(" " + _sentence(ref.publisher))

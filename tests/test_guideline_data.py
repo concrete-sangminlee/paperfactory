@@ -34,6 +34,12 @@ EXAMPLE_DOIS = {
     "10.1016/j.aei.2019.100993": "BIM-based task-level planning for robotic brick assembly",
     "10.1145/358669.358692": "Random sample consensus",
     "10.37109/weik.2025.29.2.17": "Moment-Based Aerodynamic Force Balance Method",
+    "10.1016/j.cemconres.2006.05.027": "Failure mechanisms and tensile relaxation of bonded concrete",
+    "10.1186/s40069-026-00950-0": "Structured Prompt and Agent AI Framework",
+    "10.1016/j.cemconcomp.2020.103602": "shrinkage-induced restrained stresses in UHPC",
+    "10.1016/j.jcsr.2020.106505": "Buckling solutions for compression members",
+    "10.1007/978-3-642-36868-4": "Optimum Design of Steel Structures",
+    "10.1007/s13296-025-01009-8": "Cold-Formed High-Strength Steel",
     "10.1179/174328506X109149": "lead/zinc slag for use in cemented mine backfill",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",
