@@ -1,0 +1,125 @@
+{
+  "journal_name": "International Journal of Concrete Structures and Materials",
+  "abbreviation": "Int. J. Concr. Struct. Mater.",
+  "publisher": "Springer Nature (SpringerOpen, on behalf of the Korea Concrete Institute)",
+  "language": "English",
+  "publisher_note": "SCIE. Open access, published under the auspices of the Korea Concrete Institute; articles carry 10.1186/s40069-* DOIs and article numbers (Int J Concr Struct Mater 20, 76 (2026)).",
+  "scope": "Concrete structures and materials: structural behaviour and design of reinforced, prestressed and composite concrete members, seismic and fire performance, durability, cementitious and alternative binders, high-performance and fibre-reinforced concrete, construction and maintenance of concrete infrastructure.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Research Significance",
+      "Methodology",
+      "Results and Discussion",
+      "Summary and Conclusions",
+      "Declarations",
+      "Availability of Data and Materials",
+      "Competing Interests",
+      "Funding",
+      "Authors' Contributions",
+      "Acknowledgements",
+      "Authors' Information",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Guide body order: Introduction; literature review / research background / research significance; experimental or analytical investigation; comparison of predictions and experimental results / discussion of results; summary and conclusions (paragraphs marked (1), (2), (3) ...); acknowledgements; appendices. All manuscripts carry a 'Declarations' heading with Availability of data and materials, Competing interests, Funding, Authors' contributions, Acknowledgements and Authors' information ('Not applicable' where a section does not apply).",
+    "abstract_word_limit": 250,
+    "abstract_note": "250 words maximum, unstructured; do not cite references in the abstract.",
+    "keywords_count": "up to 9",
+    "keywords_note": "9 keywords maximum.",
+    "length_note": "No length limit for research and review articles; short communications and discussions preferably no more than 8 manuscript pages.",
+    "title_note": "The guide asks for titles of at most 50 characters including spaces, but its own example and every 2026 paper read are longer (e.g. 96 characters), so the limit is not gated. Capitalize principal words.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the guidelines; some 2026 papers print highlights. Optional.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the guidelines; some 2026 papers print a graphical abstract. Optional.",
+    "heading_format": {
+      "style": "Numbered sections: 1. Heading, 1.1 Subheading (lower levels unnumbered), centred."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "approximately 25 mm (1 in.)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "file_format": "Word (.doc/.docx), RTF or LaTeX; no headers or footers"
+  },
+  "references": {
+    "style": "APA 7th edition (author-date)",
+    "renderer": "apa",
+    "format": "(Author, Year) in text: (Beushausen & Alexander, 2006); (Chen et al., 2019); Yoo et al. (2014b)",
+    "list_format": "Alphabetical by first author surname, then chronological (2014a, 2014b)",
+    "examples": [
+      "Beushausen, H., & Alexander, M. G. (2006). Failure mechanisms and tensile relaxation of bonded concrete overlays subjected to differential shrinkage. Cement and Concrete Research, 36(10), 1908–1914. https://doi.org/10.1016/j.cemconres.2006.05.027",
+      "Graybeal, B. A. (2006). Material property characterization of ultra-high performance concrete. Federal Highway Administration.",
+      "Heo, S., Choi, W., & Lee, S. (2026). Structured Prompt and Agent AI Framework for Reliable LLM-Based RC Beam Design. International Journal of Concrete Structures and Materials, 20(1), Article 89. https://doi.org/10.1186/s40069-026-00950-0",
+      "Zhu, Y., Zhang, Y., Hussein, H. H., Liu, J., & Chen, G. (2020). Experimental study and theoretical prediction on shrinkage-induced restrained stresses in UHPC-RC composites under normal curing and steam curing. Cement and Concrete Composites, 110, Article 103602. https://doi.org/10.1016/j.cemconcomp.2020.103602"
+    ],
+    "formatting_rules": "APA style as printed in 2026 papers: Surname, A. B., & Surname, C. D. (Year). Title. Journal Name in Full, Volume(Issue), first–last page or Article number. https://doi.org/... . Full journal names (the guide's MEDLINE abbreviation rule is not followed in print). Dataset identifiers as full URLs.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Figures as separate files; tables in the manuscript",
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "The guide writes 'Figure 1. Title' (title max 15 words, legend max 300 words) and labels parts (a), (b), (c); the published HTML prints 'Fig. 1 Title' and 'Table 1 Title'. Tables without colour or shading.",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "85 mm",
+      "double_column": "170 mm"
+    },
+    "file_formats": [
+      "EPS",
+      "PDF",
+      "TIFF",
+      "JPEG",
+      "PNG"
+    ],
+    "ai_artwork_note": "Springer Nature policy: AI-generated images and visual content not derived from independently verifiable data are not permitted."
+  },
+  "submission_notes": {
+    "units": "SI units encouraged; other units in parentheses",
+    "equations": "Numbered sequentially",
+    "ethical_requirements": "Member of COPE; single-anonymous peer review; competing interest policy. All manuscripts contain the Declarations sections; a competing interests statement is required ('The authors declare that they have no competing interests').",
+    "data_availability": "Required: all manuscripts must include an 'Availability of data and materials' statement.",
+    "competing_interests": "Required under Declarations, also when there is nothing to declare.",
+    "ai_policy": "Springer Nature policy: LLMs and AI tools cannot be authors; language polishing is permitted; extensive writing support or drafting with AI is permitted with human oversight, verification and disclosure (state the use in the manuscript, e.g. in the Methods or an AI declaration); fabricating data, citations or results is not permitted.",
+    "manuscript_types": [
+      "Research",
+      "Review",
+      "Discussion",
+      "Short communication"
+    ],
+    "review_type": "Single anonymous peer review",
+    "open_access": "Open access; APC GBP 1690 / USD 2390 / EUR 2090.",
+    "submission_system": "Springer Nature submission system (https://link.springer.com/journal/40069)"
+  },
+  "rule_sources": {
+    "guide_url": "https://link.springer.com/journal/40069/submission-guidelines/research",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "data_availability",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "title_length": "The 50-character title limit contradicts the guide's example and published titles; not gated.",
+      "reference_format": "The guide shows APA with 'doi:' links and MEDLINE abbreviations; 2026 papers print full journal names and https://doi.org/ links.",
+      "ai_declaration": "The journal names no specific section for an AI-use statement."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L986"
+  }
+}

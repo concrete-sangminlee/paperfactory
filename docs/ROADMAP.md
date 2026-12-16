@@ -35,13 +35,13 @@ files the editorial office accepts without reformatting.
 | #34 | Korean-language journals 한국구조물진단유지관리공학회 논문집 (`jksmi`) and 한국전산구조공학회 논문집 (`jcoseik`): guidelines checked against the official rules and 2026 papers, `jksmi` and `coseik` reference renderers, `ref-from-doi` for KISTI-registered DOIs |
 | #35 | Korean-language journals 한국건축시공학회지 (`jkibc`) and 한국방재학회논문집 (`jkosham`): guidelines checked against the official rules and 2026 papers, `jkibc` (NLM with full journal names) and `kosham` reference renderers, Korean standard numbers (KS F 2527) in NLM lists |
 | #36 | Korean-language journals 한국건설관리학회 논문집 (`kjcem`) and 한국풍공학회지 (`jweik`): guidelines checked against the official rules and 2026 papers, `kjcem` (author-date with dx.doi.org links) and `weik` (numbered, year last) reference renderers, Korean affiliations dropped from Crossref author lists |
+| #37 | SCIE journals of Korean societies: *International Journal of Concrete Structures and Materials* (`ijcsm`) and *International Journal of Steel Structures* (`ijss`), checked against the Springer Nature guidelines and 2025-2026 papers; APA proceedings with a volume |
 
 ## Next
 
 1. **GitHub releases v1.8.0 and v1.9.0**: the tags and releases are created by a
    maintainer (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
-2. **SCIE journals from Korean publishers** first: International Journal of Concrete
-   Structures and Materials and International Journal of Steel Structures, then the
+2. **SCIE journals from Korean publishers**: after `ijcsm` and `ijss`, the
    Techno-Press journals (Steel and Composite Structures, Structural Engineering and
    Mechanics, Wind and Structures, Computers and Concrete), each with a guideline checked
    against the official instructions and recent issues.
