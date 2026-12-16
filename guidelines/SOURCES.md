@@ -983,6 +983,94 @@ keywords precede the body; English captions and English references.
   data or AI policy is written; the 2025 English paper runs 15 pages against the 12-page
   limit.
 
+## `ijcsm` — International Journal of Concrete Structures and Materials (SCIE; Korea Concrete Institute, Springer Nature; pISSN 1976-0485 / eISSN 2234-1315)
+
+Added 2026-12-16. English-language open-access journal published under the auspices of the
+Korea Concrete Institute; DOIs 10.1186/s40069-*, article numbers ("Int J Concr Struct Mater
+20, 76 (2026)").
+
+- **Official pages, read 2026-12-16** (the former ijcsm.springeropen.com pages redirect to
+  Springer Nature Link): submission guidelines
+  https://link.springer.com/journal/40069/submission-guidelines, research-article page
+  https://link.springer.com/journal/40069/submission-guidelines/research, ethics
+  https://link.springer.com/journal/40069/ethics-and-disclosures and the Springer Nature AI
+  policy https://www.springernature.com/gp/policies/editorial-policies/ai-manuscript-preparation.
+  - Quotes: abstract "250 words maximum… do not cite references in the abstract"; "9
+    keywords maximum"; "There is no limit on the manuscript length for research articles
+    and review articles"; title "Maximum 50 characters, including spaces between words";
+    body "Introduction / Literature review/Research background/Research significance /
+    Experimental investigation or procedure/Analytical investigation or procedure /
+    Comparison of predictions and experimental results/Discussion of results / Summary and
+    conclusions (… Use letter (1), (2), (3) …)"; "All manuscripts must contain the following
+    sections under the heading 'Declarations': Availability of data and materials, Competing
+    interests, Funding, Authors' contributions, Acknowledgements, Authors' information… write
+    'Not applicable'"; "The authors declare that they have no competing interests";
+    "Examples of the American Psychological Association (APA) reference style are shown
+    below"; "Figure 1. Title of figure or photograph (below the figure)", "Table 1. Title of
+    table (above the table)", "Figure titles (max 15 words)"; "width of 85 mm for half page
+    width figure / width of 170 mm for full page width figure… approximately 300 dpi";
+    "double-spaced… 12-point font size and Times New Roman… Include line and page
+    numbering"; headings "1. Heading / 1.1 Subheading", "aligned center"; SI units
+    encouraged; AI images "not derived from independently verifiable data… is not
+    permitted".
+- **Published practice** (Vol. 20, 2026: 10.1186/s40069-026-00960-y, -00950-0 and
+  -00940-2): author-date citations "(Beushausen & Alexander, 2006)", "(Chen et al., 2019)",
+  "Yoo et al. (2014b)"; alphabetical APA 7 lists with full journal names, "Article 103602"
+  and https://doi.org/ links; captions printed "Fig. 1 …" and "Table 1 …"; titles of 96+
+  characters; one paper prints highlights and a graphical abstract; end matter "Data
+  availability", "Funding", "Contributions", "Competing interests".
+- **References.** The guideline uses the `apa` renderer. Stored entries (verbatim): two
+  articles (Beushausen 2006, Zhu 2020) and a report (Graybeal 2006) from
+  10.1186/s40069-026-00960-y, and 10.1186/s40069-026-00950-0 rendered from its Crossref
+  metadata.
+- **Gates.** `abstract_word_limit: 250`, keywords up to 9, data availability and competing
+  interests required (Declarations), AI artwork forbidden, AI use disclosed (Springer
+  Nature). Body minimum 6,000 words (PaperFactory default).
+- **Open questions:** the 50-character title limit contradicts the guide's own example and
+  every 2026 title, so it is not gated; the guide's APA examples use "doi:" and MEDLINE
+  abbreviations while print uses full names and https://doi.org/; the guide's caption form
+  "Figure 1." differs from print "Fig. 1"; no section is named for an AI-use statement.
+
+## `ijss` — International Journal of Steel Structures (SCIE; Korean Society of Steel Construction, Springer Nature; pISSN 1598-2351 / eISSN 2093-6311)
+
+Added 2026-12-16. English-language official journal of the Korean Society of Steel
+Construction, six issues a year; DOIs 10.1007/s13296-*.
+
+- **Official pages, read 2026-12-16:** submission guidelines
+  https://link.springer.com/journal/13296/submission-guidelines and aims and scope
+  https://link.springer.com/journal/13296/aims-and-scope (read through a summarising
+  fetcher, so quotes are short).
+  - Quotes: "Please provide an abstract of 150 to 250 words"; "Please provide 4 to 6
+    keywords"; "The length of the manuscript is strongly recommended to be less than 10,000
+    words or word-equivalents"; "Please provide the length of the manuscript at the bottom
+    of the title page"; "Cite references in the text by name and year in parentheses";
+    "Reference list entries should be alphabetized by the last names of the first author";
+    "If available, please always include DOIs as full DOI links"; declarations "placed in a
+    'Declarations' section before the reference list" under "Statements and Declarations";
+    "Figure captions begin with the term Fig. in bold type, followed by the figure number";
+    line art 1200 dpi, combination 600 dpi, halftones 300 dpi; widths 84 and 174 mm;
+    "Use a normal, plain font (e.g., 10-point Times Roman)"; "decimal system of headings
+    with no more than three levels"; "Large Language Models (LLMs), such as ChatGPT, do not
+    currently satisfy our authorship criteria… Use of an LLM should be properly documented
+    in the Methods section".
+- **Published practice** (10.1007/s13296-026-01119-x, -026-01131-1, -025-01009-8, reference
+  texts from the Crossref deposits): APA 7 lists ("Article 106505", https://doi.org/ links,
+  2005a/2005b), citations "(Keeler et al., 2017)", "(Ban & Shi, 2018)"; captions "Fig. 1 …",
+  "Table 1 …"; headings "2.1 Eurocode (EN 1993-1-3)"; 3-7 keywords; no data availability
+  statement printed.
+- **References.** The guideline uses the `apa` renderer. Stored entries (verbatim): Alenezi
+  2021 (article number) and Farkas 2013 (book with DOI), and 10.1007/s13296-025-01009-8
+  rendered from its Crossref metadata. A conference entry with "(Vol. 119, pp. ...)" taught
+  the APA parser to keep the volume of proceedings and edited books; it and the standard
+  (CEN 2005) and a "2005b" entry are not stored because they do not convert to every other
+  style.
+- **Gates.** Abstract 150-250 words, keywords 4-6, 10,000 word-equivalents (warning),
+  competing interests required, data availability encouraged, AI artwork forbidden, AI use
+  documented. Body minimum 6,000 words (PaperFactory default).
+- **Open questions:** whether a data availability statement is mandatory (published papers
+  have none); line spacing and margins are not stated; published papers carry 3-7
+  keywords.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

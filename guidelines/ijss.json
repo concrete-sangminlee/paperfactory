@@ -1,0 +1,120 @@
+{
+  "journal_name": "International Journal of Steel Structures",
+  "abbreviation": "Int. J. Steel Struct.",
+  "publisher": "Springer Nature (on behalf of the Korean Society of Steel Construction)",
+  "language": "English",
+  "publisher_note": "SCIE. Official journal of the Korean Society of Steel Construction (pISSN 1598-2351, eISSN 2093-6311), six issues a year; articles carry 10.1007/s13296-* DOIs.",
+  "scope": "Steel and steel-composite structures: analysis, design and behaviour of members, connections and systems, stability, seismic, fire and fatigue performance, cold-formed and high-strength steel, bridges and offshore structures, fabrication and construction; contributions suitable for practical applications are especially welcome.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgements",
+      "Statements and Declarations",
+      "Funding",
+      "Competing Interests",
+      "Author Contributions",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Title page: title, author names, affiliations, corresponding author's e-mail, ORCID (recommended) and the length of the manuscript at the bottom. Declarations (funding, competing interests, ethics, consent, data/material/code availability, author contributions) go under 'Statements and Declarations' before the reference list. Body headings are PaperFactory's default research-paper layout; published papers run '1 Introduction' to 'Conclusions'.",
+    "abstract_word_limit": 250,
+    "abstract_word_minimum": 150,
+    "abstract_note": "An abstract of 150 to 250 words.",
+    "keywords_count": "4-6",
+    "keywords_note": "4 to 6 keywords for indexing purposes.",
+    "word_limit": 10000,
+    "length_note": "The manuscript is strongly recommended to be less than 10,000 words or word-equivalents (a figure or table counts as about 400 words).",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the guidelines.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the guidelines.",
+    "heading_format": {
+      "style": "Decimal headings, at most three levels: 1 Introduction, 2.1 Subheading."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": "double",
+    "margins": "25 mm all sides",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Word or LaTeX"
+  },
+  "references": {
+    "style": "APA 7th edition (author-date)",
+    "renderer": "apa",
+    "format": "Name and year in parentheses: (Thompson, 1990); (Ban & Shi, 2018); (Keeler et al., 2017); narrative Trahair and Rasmussen (2005b); several citations separated by semicolons",
+    "list_format": "Alphabetical by first author surname, then chronological (2005a, 2005b)",
+    "examples": [
+      "Alenezi, A. M., & Mohareb, M. (2021). Buckling solutions for compression members with end restraints defined along non-principal directions. Journal of Constructional Steel Research, 181, Article 106505. https://doi.org/10.1016/j.jcsr.2020.106505",
+      "Farkas, J., & Jármai, K. (2013). Optimum design of steel structures. Springer. https://doi.org/10.1007/978-3-642-36868-4",
+      "Tan, C. S., Ling, P. C. H., & Moy, J. J. (2025). Incorporating New Generation Cold-Formed High-Strength Steel (CFHSS) to the Conformity of Present Product Standards. International Journal of Steel Structures, 25(6), 1304–1314. https://doi.org/10.1007/s13296-025-01009-8"
+    ],
+    "formatting_rules": "APA 7: Surname, A. B., & Surname, C. D. (Year). Title. Journal Name in Full, Volume(Issue), first–last page or Article number. https://doi.org/... . Journal names and book titles in italics; DOIs as full https://doi.org/ links whenever available; an author group shortened with et al. is retained.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Figures as separate files; tables numbered with Arabic numerals",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Figure captions begin with 'Fig.' and the number in bold, without punctuation after the number.",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 600,
+    "resolution_line_art_dpi": 1200,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "text_in_figures_pt": 8,
+    "file_formats": [
+      "EPS",
+      "TIFF",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ],
+    "ai_artwork_note": "Springer Nature policy: AI-generated images and visual content not derived from independently verifiable data are not permitted."
+  },
+  "submission_notes": {
+    "units": "SI units (published practice)",
+    "equations": "Equation editor or MathType; numbered (1), (2) at the right",
+    "ethical_requirements": "Springer Nature policies; a competing interests statement is required ('The authors have no relevant financial or non-financial interests to disclose.').",
+    "data_availability": "Listed among the declarations (data, material and/or code availability); the journal's own policy is not stated and 2025-2026 papers print no such statement.",
+    "competing_interests": "Required under Statements and Declarations.",
+    "ai_policy": "Springer Nature policy: LLMs such as ChatGPT do not satisfy authorship criteria; use of an LLM should be properly documented in the Methods section; AI-assisted copy editing need not be declared.",
+    "manuscript_types": [
+      "Original article",
+      "Technical paper"
+    ],
+    "review_type": "Peer review (Springer)",
+    "submission_system": "Springer Nature submission system (https://link.springer.com/journal/13296)"
+  },
+  "rule_sources": {
+    "guide_url": "https://link.springer.com/journal/13296/submission-guidelines",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "body_word_limit",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "data_availability": "Whether a data availability statement is mandatory is not stated; published papers have none.",
+      "line_spacing": "Line spacing and margins are not stated; PaperFactory uses double spacing and 25 mm margins.",
+      "keywords": "Published papers carry 3-7 keywords against the 4-6 asked for."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L1034"
+  }
+}
