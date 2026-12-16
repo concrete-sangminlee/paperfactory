@@ -1,0 +1,140 @@
+{
+  "journal_name": "Sustainable Cities and Society",
+  "abbreviation": "SCS",
+  "publisher": "Elsevier",
+  "scope": "International journal focusing on fundamental and applied research aimed at designing, understanding, and promoting environmentally sustainable and socially resilient cities. Encourages cross-cutting, multi-disciplinary research and a wide range of methodological approaches (experimental, observational, modelling, monitoring and management studies, policy analysis). Review articles on important developments are considered in addition to fundamental and applied papers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; must not exceed 250 words. Avoid references; if essential, cite author(s) and year(s).",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "No graphical abstract section was visible in the guide excerpts.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "Short communications: less than 2,500 words, typically up to 15 references (search excerpt of the journal guide). Limits for research and review papers were not confirmed."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "APA 7th edition (author-date)",
+    "format": "(Author, Year) in text, APA style: one author (Kim, 2020); two authors (Tian & Ooka, 2025); three or more authors (First Author et al., Year)",
+    "list_format": "Alphabetical by first author surname, then chronological",
+    "examples": [
+      "Bansal, P., & Quan, S. J. (2026). A machine learning-based mediation analysis of urban form influences on building energy use: evidence from Seoul, South Korea. Sustainable Cities and Society, 144, Article 107353. https://doi.org/10.1016/j.scs.2026.107353",
+      "Tian, J., & Ooka, R. (2025). Prediction of building-scale solar energy potential in urban environment based on parametric modelling and machine learning algorithms. Sustainable Cities and Society, 119, Article 106057. https://doi.org/10.1016/j.scs.2024.106057",
+      "Wan, H., & Meyer, R. (2025). A machine learning method of modern urban building energy modeling: A case study of Chicago. Sustainable Cities and Society, 134, Article 106886. https://doi.org/10.1016/j.scs.2025.106886"
+    ],
+    "formatting_rules": "APA 7th edition: Surname, A. B., Surname, C. D., & Surname, E. (Year). Title in sentence case. Journal Name in Full, Volume(Issue), first–last page or Article number. https://doi.org/... . List alphabetically, then chronologically. Every reference must be cited in the text and vice versa. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration. Journal guide (2026): AI tools may support explanatory images (flow charts, conceptual diagrams, schematics) if the use is disclosed in each image caption and in the AI declaration; creating or manipulating primary research images with AI tools is forbidden.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review Article",
+      "Short Communication"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/sustainable-cities-and-society/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/sustainable-cities-and-society.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "citation_format",
+      "list_order"
+    ],
+    "open_questions": {
+      "graphical_abstract": "No graphical abstract section was visible; the sister journal SCS: Advances bans generative-AI graphical abstracts, but that rule was not seen for SCS itself.",
+      "article_length": "Only the short-communication limit (under 2,500 words) was seen; third-party sites claim 10,000 or 12,000 words for other types, not adopted.",
+      "reference_format": "The guide says in-text citations follow APA and the list is alphabetical then chronological; third-party sites (SciSpace, a metadata site) wrongly list a numbered style.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=sustainable+cities+and+society",
+    "sjr": {
+      "year": 2025,
+      "value": 2.982,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Geography, Planning and Development": "Q1",
+        "Renewable Energy, Sustainability and the Environment": "Q1",
+        "Transportation": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=sustainable+cities+and+society",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 2.982 and Civil and Structural Engineering Q1 (#2 of 445, 2025) from a search-engine excerpt of the SCImago journal page (https://www.scimagojr.com/journalsearch.php?q=19700194105&tip=sid); other category quartiles and 'Web of Science (SCIE)' from journalsearches.com (no year stated). scimagojr.com was not fetched directly."
+  }
+}

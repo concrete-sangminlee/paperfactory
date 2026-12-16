@@ -177,3 +177,28 @@ def test_step3_gate_rejects_folders(tmp_path):
     pipeline = PaperPipeline("t", "jweia", persist=False)
     issues = _gate_code(pipeline, {"figure_paths": [str(tmp_path)] * 6})
     assert any("not found" in i for i in issues)
+
+
+def test_journal_name_with_colon_survives_every_layout():
+    from utils.reference_model import parse_reference
+
+    for text in (
+        "Lin, G., & Teng, J. G. (2020). Advanced model. Composites Part B: Engineering, 197, "
+        "Article 108149. https://doi.org/10.1016/j.compositesb.2020.108149",
+        "Lin, G., and Teng, J. G. (2020) Advanced model. Composites Part B: Engineering 197, "
+        "108149. https://doi.org/10.1016/j.compositesb.2020.108149",
+    ):
+        ref = parse_reference(text)
+        assert (ref.type, ref.container, ref.volume) == (
+            "article",
+            "Composites Part B: Engineering",
+            "197",
+        )
+
+
+def test_tunnelling_journal_abbreviation():
+    from utils.journal_abbrev import abbreviate
+
+    assert (
+        abbreviate("Tunnelling and Underground Space Technology") == "Tunn. Undergr. Space Technol."
+    )

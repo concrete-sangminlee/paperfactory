@@ -1,0 +1,143 @@
+{
+  "journal_name": "Probabilistic Engineering Mechanics",
+  "abbreviation": "PEM",
+  "publisher": "Elsevier",
+  "scope": "Forum for scholarly work dealing primarily with probabilistic and statistical approaches to contemporary solid/structural and fluid mechanics problems encountered in diverse technical disciplines such as aerospace, civil, marine, mechanical and nuclear engineering. Aims at a healthy balance between general solution techniques and problem-specific results, encouraging exchange of ideas among engineering specialities. Topics include Monte Carlo simulation, random fields, stochastic finite elements, stochastic optimization and system reliability.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; must not exceed 250 words. State the purpose, procedures, main findings and conclusions. Avoid references; if essential, cite them in full.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Optional but encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "No graphical abstract section was visible in the guide excerpts.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "No length limit was visible in the guide excerpts."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Numbered with Titles",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] S. Ghosh, S. Chakraborty, Seismic fragility analysis of structures based on Bayesian linear regression demand models, Probab. Eng. Mech. 61 (2020) 103081. https://doi.org/10.1016/j.probengmech.2020.103081.",
+      "[2] X. Zhu, M. Broccardo, B. Sudret, Seismic fragility analysis using stochastic polynomial chaos expansions, Probab. Eng. Mech. 72 (2023) 103413. https://doi.org/10.1016/j.probengmech.2023.103413.",
+      "[3] A.P. Sberna, A. Deb, F. Di Trapani, J.P. Conte, Reliability-based seismic retrofitting design methodology for non-ductile reinforced concrete frame structures, Probab. Eng. Mech. 82 (2025) 103818. https://doi.org/10.1016/j.probengmech.2025.103818."
+    ],
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4 / LTWA) Volume (Year) first–last page or article number. https://doi.org/... . All authors are listed. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Probab. Eng. Mech."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration. Journal guide (2026): AI tools may support explanatory images (flow charts, conceptual diagrams, schematics) if the use is disclosed in each image caption and in the AI declaration; creating or manipulating primary research images with AI tools is forbidden.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review",
+      "Tutorial Paper"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/probabilistic-engineering-mechanics/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/probabilistic-engineering-mechanics.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "citation_format"
+    ],
+    "open_questions": {
+      "graphical_abstract": "The guide excerpts showed no graphical abstract section; whether one is accepted was not confirmed.",
+      "manuscript_types": "Article types beyond research papers, reviews and the tutorial-style papers named on the journal page were not seen.",
+      "reference_format": "Crossref strings were mostly deposited structured; the 24 initials-first strings among 100 recent articles match the CSL parent elsevier-with-titles.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=probabilistic+engineering+mechanics",
+    "sjr": {
+      "year": 2025,
+      "value": 0.892,
+      "best_quartile": "Q1",
+      "categories": {
+        "Aerospace Engineering": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Condensed Matter Physics": "Q1",
+        "Mechanical Engineering": "Q1",
+        "Nuclear Energy and Engineering": "Q1",
+        "Ocean Engineering": "Q1",
+        "Statistical and Nonlinear Physics": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=probabilistic+engineering+mechanics",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 0.892 and the seven category quartiles (all Q1, 2025) from a search-engine excerpt of the SCImago journal page (https://www.scimagojr.com/journalsearch.php?q=21643&tip=sid); the same value and categories, and 'Web of Science (SCIE)', on journalsearches.com. scimagojr.com was not fetched directly."
+  }
+}

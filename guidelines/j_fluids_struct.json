@@ -1,0 +1,137 @@
+{
+  "journal_name": "Journal of Fluids and Structures",
+  "abbreviation": "JFS",
+  "publisher": "Elsevier",
+  "scope": "Original papers on all aspects of the interaction between fluids and solids, regardless of scale; theoretical, computational and experimental studies that provide new insight. Single-physics fluid or solid mechanics studies are welcome if motivated by and directly contributing to the understanding of fluid-structure interaction; engineering applications must address clearly posed questions of wider interest. Numerical studies must assess errors (mesh and time-step convergence) and experimental studies their uncertainties; authors must clearly identify the novelty of their work.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; must not exceed 250 words. State the purpose, principal results and major conclusions; avoid references.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": true,
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged at submission, as a separate file (TIFF, EPS, PDF or MS Office). Size requirements were not visible in the excerpts.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "No hard page limit for regular papers, but manuscripts near or above 25 pages (including figures and tables, in a readable layout) need a justification. JFS Instants (JFSi): short high-impact papers of at most 6 pages."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Harvard (author-date)",
+    "format": "(Author, Year) in text: one author (Blevins, 1977); two authors (Wu and Laima, 2021); three or more authors (Gao et al., 2021); groups listed alphabetically then chronologically, or vice versa",
+    "list_format": "Alphabetical by first author surname, then chronological; 'a', 'b' after the year for the same author and year",
+    "examples": [
+      "Gao, D., Deng, Z., Yang, W., Chen, W., 2021. Review of the excitation mechanism and aerodynamic flow control of vortex-induced vibration of the main girder for long-span bridges: A vortex-dynamics approach. J. Fluids Struct. 105, 103348. https://doi.org/10.1016/j.jfluidstructs.2021.103348.",
+      "Wu, B., Laima, S., 2021. Experimental study on characteristics of vortex-induced vibration of a twin-box girder and damping effects. J. Fluids Struct. 103, 103282. https://doi.org/10.1016/j.jfluidstructs.2021.103282.",
+      "Zhang, H., Zhang, H., Xin, D., Zhan, J., Wang, R., Zhou, L., 2022. Vortex-induced vibration control of a streamline box girder using the wake perturbation of horizontal axis micro-wind turbines. J. Fluids Struct. 108, 103444. https://doi.org/10.1016/j.jfluidstructs.2021.103444."
+    ],
+    "formatting_rules": "Elsevier Harvard: Surname, Initials., Surname, Initials., Year. Title (sentence case). Abbreviated journal name (ISO 4) Volume, first–last page or article number. https://doi.org/... . All authors are listed in the reference list. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "J. Fluids Struct."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration. Journal guide (2026): if generative AI tools were used to create images, disclose this in each image caption as well as in the AI declaration; AI use in a graphical abstract must align with Elsevier's GenAI Policies for Journals.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review Article",
+      "JFS Instants (JFSi)"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/journal-of-fluids-and-structures/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/journal-of-fluids-and-structures.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "graphical_abstract",
+      "citation_format",
+      "list_order"
+    ],
+    "open_questions": {
+      "manuscript_types": "Only regular papers and JFS Instants were named on the journal page; the guide's full article-type list was not seen.",
+      "reference_format": "The guide excerpt gives author-date citation rules and an alphabetical list; the Harvard list layout rests on the CSL parent elsevier-harvard and Crossref strings.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=journal+of+fluids+and+structures",
+    "sjr": {
+      "year": 2025,
+      "value": 0.89,
+      "best_quartile": "Q1",
+      "categories": {
+        "Mechanical Engineering": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=journal+of+fluids+and+structures",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 0.890 and Mechanical Engineering Q1 (#112 of 752, 2025) from a search-engine excerpt of the SCImago journal page (https://www.scimagojr.com/journalsearch.php?q=12490&tip=sid); journalsearches.com gives the same value and category and 'Web of Science (SCIE)'. Only one category was seen. scimagojr.com was not fetched directly."
+  }
+}

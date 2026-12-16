@@ -1,0 +1,144 @@
+{
+  "journal_name": "Reliability Engineering & System Safety",
+  "abbreviation": "RESS",
+  "publisher": "Elsevier",
+  "scope": "International journal devoted to the development and application of methods for the enhancement of the safety and reliability of complex technological systems, like nuclear power plants, chemical plants and hazardous waste facilities. Publishes only articles that involve the analysis of substantive problems; aims at a balance between academic material and practical applications. Topics include methods for reliability and probabilistic safety assessment, and model and parameter uncertainties. Articles on fuzzy sets and related non-probabilistic methods are not normally published.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 200,
+    "abstract_note": "Concise and factual; must not exceed 200 words. State the purpose, outline the procedures, report main findings and emphasise what is new. Stand-alone; avoid references and uncommon abbreviations (define essential ones at first mention).",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": true,
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged at submission: a concise, pictorial summary in a separate file; permission is needed for third-party material. Size requirements were not visible in the excerpts.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true,
+    "article_length_note": "No length limit was visible in the official guide excerpts."
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Vancouver (numbered)",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] Roy A, Chakraborty S. Support vector machine in structural reliability analysis: A review. Reliab Eng Syst Saf 2023;233:109126. https://doi.org/10.1016/j.ress.2023.109126.",
+      "[2] Subramanian A, Mahadevan S. Probabilistic physics-informed machine learning for dynamic systems. Reliab Eng Syst Saf 2023;230:108899. https://doi.org/10.1016/j.ress.2022.108899.",
+      "[3] Qin X, Kaewunruen S. Machine learning and traditional approaches in shear reliability of steel fiber reinforced concrete beams. Reliab Eng Syst Saf 2024;251:110339. https://doi.org/10.1016/j.ress.2024.110339."
+    ],
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods; up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Reliab Eng Syst Saf, Struct Saf); Year;Volume:first–last page with the last page shortened (51–9) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Reliab Eng Syst Saf"
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration. Journal guide (2026): if generative AI tools were used to create images, disclose this in each image caption as well as in the AI declaration; AI use in a graphical abstract must align with Elsevier's GenAI Policies for Journals.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Original Research Paper",
+      "Review Article",
+      "Case Study",
+      "Short Communication",
+      "Letter to the Editors",
+      "Book Review",
+      "Conference Report"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/reliability-engineering-and-system-safety/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/reliability-engineering-and-system-safety.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "graphical_abstract",
+      "citation_format"
+    ],
+    "open_questions": {
+      "abstract_word_limit": "The 200-word cap is from search excerpts of the ScienceDirect guide and a Studocu copy of it; the 2021 Author Information Pack said 'about 100-200 words'.",
+      "keywords": "The current guide excerpt says 1 to 7 keywords; the 2021 Author Information Pack said at most 6.",
+      "reference_format": "The guide excerpt gives only numbered square-bracket citations; the Vancouver list layout rests on the CSL parent and Crossref strings.",
+      "article_length": "No official length limit was seen; a third-party page (casrai.org) claims about 13,000 words for full papers, not adopted.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalindexes.com/reliability-engineering-and-system-safety-09518320/",
+    "sjr": {
+      "year": 2025,
+      "value": 2.838,
+      "best_quartile": "Q1",
+      "categories": {
+        "Applied Mathematics": "Q1",
+        "Industrial and Manufacturing Engineering": "Q1",
+        "Safety, Risk, Reliability and Quality": "Q1"
+      }
+    },
+    "source": "https://journalindexes.com/reliability-engineering-and-system-safety-09518320/",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value and best quartile from a search-engine excerpt of the SCImago journal page (https://www.scimagojr.com/journalsearch.php?q=13853&tip=sid, 'SJR 2025: 2.838', #2 of 281 in Safety, Risk, Reliability and Quality); category quartiles from journalindexes.com (SCImago 2025) and journalsearches.com; SCIE ('Collections SCIE') from journalindexes.com. scimagojr.com was not fetched directly. Categories list only those seen."
+  }
+}

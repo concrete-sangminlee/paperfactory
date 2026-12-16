@@ -20,6 +20,30 @@ ELSEVIER = [
 AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process"
 
 EXAMPLE_DOIS = {
+    "10.1016/j.compositesb.2020.108149": "stress-strain model for FRP-confined concrete",
+    "10.1016/j.compositesb.2021.109180": "assessment of FRP-concrete bond after",
+    "10.1016/j.compositesb.2026.114023": "of reinforced concrete columns retrofitted",
+    "10.1016/j.ymssp.2021.108380": "of vibration-based structural health monitoring",
+    "10.1016/j.ymssp.2023.110899": "diagnosis framework for bridge health",
+    "10.1016/j.ymssp.2021.107879": "Bayesian dynamic linear model for",
+    "10.1016/j.aei.2020.101104": "learning-based classification of work-related physical",
+    "10.1016/j.aei.2023.101907": "detection for construction vibration signals",
+    "10.1016/j.aei.2022.101710": "twin-driven deep reinforcement learning for",
+    "10.1016/j.tust.2024.105853": "model for evaluating ground settlement",
+    "10.1016/j.tust.2024.106149": "the longitudinal performance of shield",
+    "10.1016/j.tust.2022.104452": "learning-based forecasting of soil settlement",
+    "10.1016/j.ress.2023.109126": "vector machine in structural reliability",
+    "10.1016/j.ress.2022.108899": "physics-informed machine learning for dynamic",
+    "10.1016/j.ress.2024.110339": "learning and traditional approaches in",
+    "10.1016/j.probengmech.2020.103081": "fragility analysis of structures based",
+    "10.1016/j.probengmech.2023.103413": "fragility analysis using stochastic polynomial",
+    "10.1016/j.probengmech.2025.103818": "seismic retrofitting design methodology for",
+    "10.1016/j.scs.2026.107353": "machine learning-based mediation analysis of",
+    "10.1016/j.scs.2024.106057": "of building-scale solar energy potential",
+    "10.1016/j.scs.2025.106886": "machine learning method of modern",
+    "10.1016/j.jfluidstructs.2021.103348": "of the excitation mechanism and",
+    "10.1016/j.jfluidstructs.2021.103282": "study on characteristics of vortex-induced",
+    "10.1016/j.jfluidstructs.2021.103444": "vibration control of a streamline",
     "10.1061/jbenf2.beeng-6159": "Life-Cycle Maintenance Policymaking for Network-Level",
     "10.1061/jbenf2.beeng-5871": "Responses and Damage Control of",
     "10.1061/jbenf2.beeng-5763": "of Hydraulic Bridge Failures: Historical",
@@ -226,8 +250,8 @@ class TestDeclarations:
         assert "Declaration of Competing Interest" in sections
         assert sections[sections.index("References") - 1] == AI_SECTION
 
-    def test_seventeen_elsevier_journals(self):
-        assert len(ELSEVIER) == 17 and "ksce_jce" in ELSEVIER
+    def test_twenty_five_elsevier_journals(self):
+        assert len(ELSEVIER) == 25 and "ksce_jce" in ELSEVIER
 
 
 class TestExampleReferences:

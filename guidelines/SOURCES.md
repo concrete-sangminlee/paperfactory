@@ -1655,6 +1655,438 @@ Elsevier journals".
   - The "three major contributions" screening rule.
   - Research-data option; artwork rules are Elsevier defaults; quartiles without a year.
 
+## `compos_part_b` — Composites Part B: Engineering (ISSN 1359-8368)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/composites-part-b-engineering/publish/guide-for-authors
+and https://www.elsevier.com/journals/composites-part-b-engineering/1359-8368/guide-for-authors
+(HTTP 403 to automated fetches; the elsevier.com URL redirects to ScienceDirect).
+Elsevier-wide policies as in "Policies shared by all Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/composites-part-b-engineering/1359-8368
+  (fetched): the journal "publishes impactful research of high quality on composite
+  materials, supported by fundamental mechanics and materials science and engineering
+  approaches", "with a focus on Engineering embracing high performance applications";
+  "A key consideration is that composite engineering pathways must be addressed".
+  "Contributions that are overwhelmingly focused on stand-alone chemistry and/or materials
+  science" are out of scope. Civil-engineering relevance is through FRP reinforcement,
+  strengthening, confinement and fibre-reinforced cementitious composites.
+- **Abstract: 250 words.** "You are required to provide a concise and factual abstract
+  which does not exceed 250 words." Review proposals need a structured abstract of 250–300
+  words (proposal stage only).
+- **Keywords: 1 to 7.** "You are required to provide 1 to 7 keywords for indexing
+  purposes", English, avoid multi-word keywords with "and"/"of". (A third-party page,
+  casrai.org, says 4–6; the publisher's figure is used.)
+- **Highlights: encouraged.** 3 to 5 bullets, "each a maximum of 85 characters, including
+  spaces", in a separate file with "highlights" in the file name.
+- **Graphical abstract.** Not seen in the excerpts; recorded as not required. (The sister
+  journal Composites Science and Technology makes it mandatory; not transferred.)
+- **AI in figures.** The guide's "Generative AI and figures, images and other artwork"
+  section refers to Elsevier's GenAI policy: AI tools must not create or manipulate primary
+  research images; generated images are disclosed in each caption. Elsevier's policy page
+  (https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals,
+  fetched, "Policy updated December 2026") allows AI support for explanatory images and
+  data-derived visualizations, and says "General-purpose generative AI image tools should
+  not be used to create graphical abstracts". Recorded as `figures_tables.ai_tools_note`;
+  no `ai_artwork_note` ban (unlike `compos_struct`, whose guide text still bans AI artwork).
+- **Article types.** Journal page: "Fundamental and applied research papers are welcomed as
+  well as proposals for review articles"; a review proposal must be discussed and approved
+  by an Editor-in-Chief before the full manuscript is submitted. No length limits seen.
+- **Reference style: Elsevier Vancouver (numbered).**
+  - CSL: `dependent/composites-part-b.csl` (not `composites-part-b-engineering.csl`) →
+    `elsevier-vancouver`, numeric.
+  - Crossref (100 articles since 2025-06-01; few unmatched strings deposited): 16
+    Vancouver-like, 1 initials-first, 0 Harvard-like, 12 other. Example:
+    10.1016/j.compositesb.2025.112409 → "Dung DV, Song ND, Palar PS, Zuhal LR. On The Choice
+    of Activation Functions ...".
+- **Examples** (rendered by `ref-from-doi -j compos_part_b`):
+  - Lin & Teng 2020, 10.1016/j.compositesb.2020.108149;
+  - Lee, Kim, Bakis & Boothby 2021, 10.1016/j.compositesb.2021.109180;
+  - Teoh et al. 2026, 10.1016/j.compositesb.2026.114023.
+  The renderer abbreviates the journal "Compos Part B Eng" (ISO 4 without periods).
+- **Indexing.** SJR 2025 2.592, Q1 (SCImago ranking table excerpt "2.592 Q1", Scopus data as
+  of March 2026; scijournal.org "2025 SJR 2.592", data from SCImago). Category quartiles from
+  https://journalsearches.com/journal.php?title=composites%20part%20b:%20engineering (Scopus
+  record): Ceramics and Composites, Industrial and Manufacturing Engineering, Mechanical
+  Engineering, Mechanics of Materials — all Q1. SCIE from
+  https://journalsearches.com/journal.php?title=composites%20part%20b-engineering (Web of
+  Science record: Engineering, Multidisciplinary; Materials Science, Composites).
+- **Open questions:**
+  - Graphical abstract status.
+  - The guide's own reference section; Vancouver rests on CSL + a small Crossref sample.
+  - Short communications and length limits.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - Category quartiles without a year.
+
+## `mech_syst_signal_pr` — Mechanical Systems and Signal Processing (ISSN 0888-3270)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/mechanical-systems-and-signal-processing/publish/guide-for-authors
+and https://www.elsevier.com/journals/mechanical-systems-and-signal-processing/0888-3270/guide-for-authors
+(HTTP 403 to automated fetches), and the 2017 Author Information Pack (PDF mirror,
+https://dl.icdst.org/pdfs/files1/4007decba871fd7007837b337f3c2b17.pdf, "AUTHOR INFORMATION
+PACK 22 Feb 2017", read in full; used only where the current excerpts are silent).
+Elsevier-wide policies as in "Policies shared by all Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/mechanical-systems-and-signal-processing/0888-3270
+  (fetched): "an interdisciplinary journal in Mechanical, Aerospace, and Civil Engineering",
+  "reporting scientific advancements of the highest quality arising from novel concepts and
+  techniques in signal and information processing and related topics in engineering
+  dynamics and dynamical systems"; "MSSP papers are expected to make a demonstrable original
+  contribution to engineering knowledge". 14 subject areas (A–N); "Prospective authors must
+  select the single best fitting subject area during manuscript submission." The guide
+  strongly encourages experimental verification and demonstration; the 2017 signal-processing
+  guideline recommends showing a method's benefit on at least one other data set.
+- **Abstract: 250 words.** Current guide: concise and factual, "does not exceed 250 words".
+  (The 2017 pack gave no number.)
+- **Keywords: 1 to 7.** Current guide: "1 to 7 keywords for indexing purposes", English, no
+  multi-word "and"/"of" keywords. (2017 pack: maximum 6 — superseded.)
+- **Highlights: required.** "You are required to provide article highlights at submission";
+  3 to 5 bullets, max 85 characters each including spaces, separate editable file. (2017
+  pack: "Highlights are mandatory for this journal.")
+- **Graphical abstract: optional, encouraged.** Current excerpt: authors are encouraged to
+  provide one; TIFF, EPS, PDF or MS Office. Size 531 x 1328 px (h x w), readable at 5 x 13 cm
+  at 96 dpi from the 2017 pack.
+- **AI in figures.** Not seen in the MSSP excerpts; Elsevier's policy page
+  (https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals,
+  "Policy updated December 2026") recorded as `ai_tools_note`; no ban.
+- **Article types.** Not seen in the current guide. 2017 pack: "Original research papers,
+  state-of-the-art reviews, short communications, letters for quick publication (maximum
+  length two pages), letters to the editor, news items, 'work in progress' (maximum length
+  two pages), calendar inserts". Third-party guides (manusights.com) mention invitation-only
+  reviews and tutorials. Recorded: Research Paper, Review Article, Short Communication.
+- **Reference style: Elsevier Numbered with Titles.**
+  - 2017 pack: "Indicate references by number(s) in square brackets in line with the text";
+    list numbered in order of appearance; example "[1] J. van der Geer, J.A.J. Hanraads, R.A.
+    Lupton, The art of writing a scientific article, J. Sci. Commun. 163 (2010) 51–59." (no
+    issue number).
+  - CSL: `dependent/mechanical-systems-and-signal-processing.csl` → `elsevier-with-titles`,
+    numeric (no issue, no italics).
+  - Crossref (100 articles since 2025-06-01): 160 initials-first, 18 Vancouver-like, 12
+    Harvard-like, 78 other; of initials-first strings with a volume, 15 without and 6 with an
+    issue number. Example: 10.1016/j.ymssp.2025.112894 → "P. Vincent, H. Larochelle, Y.
+    Bengio, P.-A. Manzagol, Extracting and composing robust features ...".
+- **Examples** (rendered by `ref-from-doi -j mech_syst_signal_pr`):
+  - Maes et al. 2022, 10.1016/j.ymssp.2021.108380 (online 2021, volume 165 is 2022);
+  - Lan, Li & Lin 2024, 10.1016/j.ymssp.2023.110899;
+  - Zhang et al. 2021, 10.1016/j.ymssp.2021.107879.
+- **Indexing.** SJR 2025 2.342, Q1 (SCImago Mechanical Engineering table excerpt, rank 20,
+  Scopus data as of March 2026; scijournal.org "2025 ... 2.342, vs 2.636 in 2024"). Categories
+  and SCIE from https://journalsearches.com/journal.php?title=mechanical%20systems%20and%20signal%20processing:
+  Aerospace Engineering, Civil and Structural Engineering, Computer Science Applications,
+  Control and Systems Engineering, Mechanical Engineering, Signal Processing — all Q1.
+- **Open questions:**
+  - Current article-type list and length limits.
+  - Graphical-abstract size (from the 2017 pack).
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - Category quartiles without a year.
+
+## `adv_eng_inform` — Advanced Engineering Informatics (ISSN 1474-0346)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/advanced-engineering-informatics/publish/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/advanced-engineering-informatics/1474-0346
+  (fetched): "The science of supporting knowledge-intensive activities" is "a new philosophy
+  and body of knowledge called Engineering Informatics"; the journal "solicits research papers
+  with particular emphases both on 'knowledge' and 'engineering applications'". "Papers
+  missing explicit representation and use of knowledge, such as those describing soft
+  computing techniques, do not normally qualify for publication in the Journal." This
+  matters for PaperFactory ML papers: a pure model comparison is likely out of scope.
+- **Abstract: 250 words.** "a concise and factual abstract that does not exceed 250 words".
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords, only firmly established
+  abbreviations.
+- **Highlights: encouraged.** 3 to 5 bullets, max 85 characters each including spaces,
+  separate editable file with "highlights" in the file name.
+- **Graphical abstract: optional, encouraged.** Min 531 x 1328 px (h x w), readable at
+  5 x 13 cm at 96 dpi; TIFF, EPS, PDF or MS Office.
+- **AI in figures.** The guide has a "Generative AI and figures, images and other artwork"
+  section (seen in its table of contents, text not seen). Elsevier's policy page
+  (https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals,
+  "Policy updated December 2026") recorded as `ai_tools_note`; no ban.
+- **Article types.** Journal page: original research papers, "high quality review articles
+  that summarise, compare, and evaluate methodologies and representations", and "summaries
+  and comparisons of full-scale applications". No length limits seen.
+- **Reference style: Elsevier Numbered with Titles.**
+  - CSL: `dependent/advanced-engineering-informatics.csl` → `elsevier-with-titles`, numeric.
+  - Crossref (100 articles since 2025-06-01): 388 initials-first, 91 Harvard-like, 63
+    Vancouver-like, 158 other; of initials-first strings with a volume, 10 without and 3 with
+    an issue number. Example: 10.1016/j.aei.2025.103367 → "S. Johari, K.N. Jha, Impact of work
+    motivation on construction labor productivity, J. Manag. Eng. 36 (5) (2020) 04020052 ...".
+- **Examples** (rendered by `ref-from-doi -j adv_eng_inform`):
+  - Yang, Ahn & Kim 2020, 10.1016/j.aei.2020.101104;
+  - Meng & Zhu 2023, 10.1016/j.aei.2023.101907;
+  - Lee et al. 2022, 10.1016/j.aei.2022.101710.
+- **Indexing.** SJR 2025 2.021 (scijournal.org "2025 ... 2.021", "vs 1.993 in 2024", SJR data
+  from SCImago; same value on journalsearches.com); the SCImago page itself was not seen.
+  Categories and SCIE from https://journalsearches.com/journal.php?title=advanced%20engineering%20informatics:
+  Artificial Intelligence Q1, Information Systems Q1 (no year; only computer-science
+  categories listed there).
+- **Open questions:**
+  - Article-type section and length limits of the guide.
+  - Text of the guide's generative-AI artwork section.
+  - Reference style rests on CSL + Crossref counts; the guide's reference section was not seen.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - SJR value only from aggregators; quartiles without a year.
+
+## `tunn_undergr_space` — Tunnelling and Underground Space Technology (ISSN 0886-7798)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/tunnelling-and-underground-space-technology/publish/guide-for-authors
+and https://www.elsevier.com/journals/tunnelling-and-underground-space-technology/0886-7798/guide-for-authors
+(HTTP 403 to automated fetches). Full title "Tunnelling and Underground Space Technology
+incorporating Trenchless Technology Research". Elsevier-wide policies as in "Policies shared
+by all Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/tunnelling-and-underground-space-technology/0886-7798
+  (fetched): "publishes authoritative articles encompassing original research and case
+  studies on the development of tunnelling technology, the use of underground space,
+  underground construction, and trenchless technology"; geo-investigation, geomechanics
+  analysis, design and modelling, construction and monitoring, maintenance and rehabilitation
+  of tunnels and large underground and earth-sheltered structures; planning and operation of
+  underground space; pipe jacking, microtunnelling and other trenchless technologies.
+- **Abstract: 250 words.** "a concise and factual abstract which does not exceed 250 words".
+- **Keywords: 1 to 6**, English, no multi-word "and"/"of" keywords, only firmly established
+  abbreviations.
+- **Highlights: required.** Required at submission; 3 to 5 bullets, max 85 characters each
+  including spaces, separate editable file with "highlights" in the file name.
+- **Graphical abstract: optional, encouraged.** TIFF, EPS, PDF or MS Office; pixel size not
+  seen.
+- **AI in figures.** Not seen in the excerpts; Elsevier's policy page
+  (https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals,
+  "Policy updated December 2026") recorded as `ai_tools_note`; no ban.
+- **Article types.** Not listed in the excerpts; recorded from the description (original
+  research, case studies) plus reviews. No length limits seen.
+- **Reference style: Elsevier Harvard (author-date).**
+  - Guide excerpts: any consistent style at submission, journal style applied at proof;
+    in-text citations by author and year — two authors both names and the year, three or
+    more the first author "et al." and the year. One excerpt of the elsevier.com page shows a
+    numbered example ("[4] G.R. Mettam ..."), which appears to be generic template text.
+  - CSL: `dependent/tunnelling-and-underground-space-technology-incorporating-trenchless-technology-research.csl`
+    → `elsevier-harvard`, author-date. EndNote and Paperpile list it as author-year
+    ("(Kurtz and Franz, 2003)").
+  - Crossref (100 articles since 2025-06-01): 369 Harvard-like, 20 Vancouver-like, 7
+    initials-first, 253 other. Example: 10.1016/j.tust.2025.106804 → "Wu, B.R., C.J. Lee, 2003.
+    Ground movements and collapse mechanisms induced by tunneling in clayey soil ...".
+- **Examples** (rendered by `ref-from-doi -j tunn_undergr_space`, listed alphabetically):
+  - Chen, Shen, Zhou & Zeng 2024, 10.1016/j.tust.2024.105853;
+  - Hua, Zhang & Huang 2025, 10.1016/j.tust.2024.106149 (online 2024, volume 155 is 2025);
+  - Ye, Jin & Chen 2022, 10.1016/j.tust.2022.104452.
+  The LTWA word table gave "Tunnelling Underground Space Technol."; the journal now has an
+  explicit ISO 4 entry in `utils/journal_abbrev.py` ("Tunn. Undergr. Space Technol."), and
+  the examples were rendered with it.
+- **Indexing.** SJR 2025 2.041, Q1 (SCImago table excerpt "Tunnelling and Underground Space
+  Technology | journal | 2.041 Q1"; scijournal.org "2025 | 2.041", "2024 | 2.269"). Categories
+  and SCIE from https://journalsearches.com/journal.php?title=tunnelling%20and%20underground%20space%20technology:
+  Building and Construction Q1, Geotechnical Engineering and Engineering Geology Q1.
+- **Open questions:**
+  - Article types and length limits.
+  - Graphical-abstract size.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+  - Category quartiles without a year.
+
+## `reliab_eng_syst_saf` — Reliability Engineering & System Safety (ISSN 0951-8320)
+
+New guideline, checked 2026-12-16. The ScienceDirect guide returns HTTP 403 to automated
+fetches, so it was read through search-engine excerpts of
+https://www.sciencedirect.com/journal/reliability-engineering-and-system-safety/publish/guide-for-authors
+(and a Studocu copy of it). The Elsevier-wide policies (AI declaration, competing
+interests, CRediT) are those in "Policies shared by all Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/reliability-engineering-and-system-safety/0951-8320:
+  "an international journal devoted to the development and application of methods for the
+  enhancement of the safety and reliability of complex technological systems, like nuclear
+  power plants, chemical plants ..."; "normally publishes only articles that involve the
+  analysis of substantive problems"; "does not normally publish articles that involve fuzzy
+  sets and related non-probabilistic methods".
+- **Abstract: 200 words.** "a concise and factual abstract that does not exceed 200
+  words"; purpose, procedures, main findings, what is new; stand-alone, no references.
+  The 2021 Author Information Pack said "about 100-200 words"; the 200 cap is kept.
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords. (The 2021 pack said at
+  most 6; superseded.)
+- **Highlights: required.** "You are required to provide article highlights at
+  submission"; 3 to 5 bullets, max 85 characters each including spaces.
+- **Graphical abstract: encouraged**, not required; separate file, permission for
+  third-party material. Size rules not seen.
+- **Generative AI in images.** AI-created images are disclosed in each caption and in the
+  AI declaration; AI use in graphical abstracts "must align with Elsevier's GenAI Policies
+  for Journals". No outright artwork ban, so no `ai_artwork_note` (the `ai_artwork` gate
+  stays off); the rule is in `submission_notes.ai_declaration`.
+- **Article types.** Original papers, review articles, case studies, short communications,
+  conference reports, book reviews, letters to the Editors (journal page also names
+  industrial case studies and safety recommendations). No length limit seen.
+- **Reference style: Elsevier Vancouver (numbered).**
+  - Guide: citations "as numbers in square brackets", in order of appearance.
+  - CSL: `dependent/reliability-engineering-and-system-safety.csl` → `elsevier-vancouver`,
+    numeric.
+  - Crossref (100 articles since 2025-06-01; most references deposited structured): 54
+    Vancouver-like strings, 17 initials-first, 11 APA-like, 5 Harvard-like. Example:
+    10.1016/j.ress.2025.111404 → "Winterstein SR, Ude TC, Cornell CA, Bjerager P, Haver S.
+    Environmental parameters for extreme response ...".
+- **Examples** (rendered by `ref-from-doi -j reliab_eng_syst_saf`, Crossref metadata):
+  - Roy & Chakraborty 2023, 10.1016/j.ress.2023.109126;
+  - Subramanian & Mahadevan 2023, 10.1016/j.ress.2022.108899;
+  - Qin & Kaewunruen 2024, 10.1016/j.ress.2024.110339.
+  No differences from the Vancouver layout were found.
+- **Indexing.** SJR 2025 2.838, Q1 (search excerpt of
+  https://www.scimagojr.com/journalsearch.php?q=13853&tip=sid: "#2 of 281 in Safety, Risk,
+  Reliability and Quality (Q1, 2025)"). Categories (Applied Mathematics, Industrial and
+  Manufacturing Engineering, Safety, Risk, Reliability and Quality — all Q1) and "Collections
+  SCIE" from https://journalindexes.com/reliability-engineering-and-system-safety-09518320/;
+  journalsearches.com lists Web of Science without naming the collection.
+- **Open questions:**
+  - The 200-word cap rests on search excerpts and a Studocu copy of the guide.
+  - Reference-list layout: the guide excerpt shows only numbering; Vancouver rests on CSL +
+    Crossref.
+  - Graphical-abstract size; length limits (a third-party 13,000-word figure was not
+    adopted); research-data option; artwork resolution and widths are Elsevier defaults.
+
+## `probab_eng_mech` — Probabilistic Engineering Mechanics (ISSN 0266-8920)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/probabilistic-engineering-mechanics/publish/guide-for-authors
+and https://www.elsevier.com/journals/probabilistic-engineering-mechanics/0266-8920/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/probabilistic-engineering-mechanics/0266-8920:
+  "a forum for scholarly work dealing primarily with probabilistic and statistical
+  approaches" to solid/structural and fluid mechanics problems; "a healthy balance between
+  general solution techniques and problem-specific results". Occasional tutorial-style papers.
+- **Abstract: 250 words**; purpose, procedures, main findings; avoid references, or cite them
+  in full. (Also on scraiber.com and SciSpace.)
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords.
+- **Highlights: encouraged.** 3 to 5 bullets, max 85 characters each including spaces,
+  separate "highlights" file.
+- **Graphical abstract.** No section was visible in the excerpts. Recorded as not required.
+- **Generative AI in images.** "Use of AI tools to create or manipulate primary research
+  images is not permitted"; AI-made (explanatory) images are disclosed in each caption and
+  in the AI declaration. Kept in `submission_notes.ai_declaration`, not as an
+  `ai_artwork_note`, because PaperBanana diagrams are explanatory and data figures are drawn
+  with `figure_utils`.
+- **Article types.** Research papers, reviews, tutorial-style papers (journal page). No
+  length limit seen.
+- **Reference style: Elsevier Numbered with Titles.**
+  - Guide: "a number in square brackets", numbered in order of first appearance.
+  - CSL: `dependent/probabilistic-engineering-mechanics.csl` → `elsevier-with-titles`,
+    numeric (no issue number, no italics).
+  - Crossref (100 articles since 2025-06-01; almost all references deposited structured): 24
+    initials-first strings, 9 APA-like, 1 Harvard-like, 0 Vancouver. Example:
+    10.1016/j.probengmech.2025.103816 → "H. Zhou, S. Zhang, J. Peng, S. Zhang, J. Li, H. Xiong,
+    W. Zhang, Informer: Beyond efficient transformer ...".
+- **Examples** (rendered by `ref-from-doi -j probab_eng_mech`):
+  - Ghosh & Chakraborty 2020, 10.1016/j.probengmech.2020.103081;
+  - Zhu, Broccardo & Sudret 2023, 10.1016/j.probengmech.2023.103413;
+  - Sberna, Deb, Di Trapani & Conte 2025, 10.1016/j.probengmech.2025.103818.
+- **Indexing.** SJR 2025 0.892, Q1 in all seven categories (Aerospace Engineering, Civil and
+  Structural Engineering, Condensed Matter Physics, Mechanical Engineering, Nuclear Energy and
+  Engineering, Ocean Engineering, Statistical and Nonlinear Physics), from a search excerpt of
+  https://www.scimagojr.com/journalsearch.php?q=21643&tip=sid; same values and "Web of Science
+  (SCIE)" on https://journalsearches.com/journal.php?title=probabilistic+engineering+mechanics.
+  Note: SJR 0.892 is low for a Q1 label but is Q1 in every listed category per SCImago.
+- **Open questions:**
+  - Whether a graphical abstract is accepted.
+  - Full article-type list; length limits.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+
+## `sustain_cities_soc` — Sustainable Cities and Society (ISSN 2210-6707)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/sustainable-cities-and-society/publish/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals". **This Elsevier journal uses APA, not an Elsevier reference style**:
+`references.style` is "APA 7th edition (author-date)" (renderer `apa`, as for `ksce_jce`);
+the word "Elsevier" must not appear in it, or the renderer would switch to
+`elsevier_with_titles`.
+
+- **Scope.** https://shop.elsevier.com/journals/sustainable-cities-and-society/2210-6707:
+  "an international journal focusing on fundamental and applied research aimed at designing,
+  understanding, and promoting environmentally sustainable and socially resilient cities";
+  review articles considered.
+- **Abstract: 250 words**, "concise and factual"; "Avoid references. If any are essential to
+  include, ensure that you cite the author(s) and year(s)."
+- **Keywords: 1 to 7**, English, no multi-word "and"/"of" keywords.
+- **Highlights: encouraged** ("optional but encouraged"); 3 to 5 bullets, max 85 characters.
+- **Graphical abstract.** Not seen in the excerpts. The sister journal SCS: Advances
+  (ISSN 3051-052X) bans generative-AI graphical abstracts; that rule was not seen for SCS.
+- **Generative AI in images.** "Use of AI tools to create or manipulate primary research
+  images is not permitted"; AI tools may support explanatory images (flow charts, conceptual
+  diagrams, schematics) with disclosure in each caption and in the AI declaration. Kept in
+  `submission_notes.ai_declaration`; no `ai_artwork_note`.
+- **Article types and length.** Short communications "less than 2,500 words", typically up to
+  15 references. Other limits (10,000 / 12,000 words on third-party sites) not confirmed.
+- **Reference style: APA (author-date).**
+  - Guide: in-text citations "should follow the referencing style used by the American
+    Psychological Association"; list "sorted alphabetically and then chronologically".
+    SciSpace and a metadata site claim a numbered style; they contradict the guide.
+  - CSL: `dependent/sustainable-cities-and-society.csl` → `apa`, author-date.
+  - Crossref (100 articles since 2025-06-01): 63 APA-like strings, 27 Harvard-like, 12
+    initials-first, 6 Vancouver-like; most of the 210 "other" strings are organisation-author
+    entries in APA layout ("Arcadis (2024). ..."). Example: 10.1016/j.scs.2026.107755 →
+    "Ashoori, M., & Weisz, J. (2019). In AI we trust? ...".
+- **Examples** (rendered by `ref-from-doi -j sustain_cities_soc`, alphabetical):
+  - Bansal & Quan 2026, 10.1016/j.scs.2026.107353;
+  - Tian & Ooka 2025, 10.1016/j.scs.2024.106057;
+  - Wan & Meyer 2025, 10.1016/j.scs.2025.106886.
+  Differences from print: Crossref title capitalisation is kept ("...: evidence from Seoul";
+  APA capitalises the word after a colon).
+- **Indexing.** SJR 2025 2.982, Civil and Structural Engineering Q1 (#2 of 445, 2025), from a
+  search excerpt of https://www.scimagojr.com/journalsearch.php?q=19700194105&tip=sid. Other
+  categories (Geography, Planning and Development; Renewable Energy, Sustainability and the
+  Environment; Transportation — all Q1) and "Web of Science (SCIE)" from
+  https://journalsearches.com/journal.php?title=sustainable+cities+and+society (no year).
+- **Open questions:**
+  - Graphical-abstract status and AI-artwork rule for graphical abstracts.
+  - Length limits for research and review papers.
+  - Research-data option; artwork resolution and widths are Elsevier defaults.
+
+## `j_fluids_struct` — Journal of Fluids and Structures (ISSN 0889-9746)
+
+New guideline, checked 2026-12-16, from search-engine excerpts of
+https://www.sciencedirect.com/journal/journal-of-fluids-and-structures/publish/guide-for-authors
+(HTTP 403 to automated fetches). Elsevier-wide policies as in "Policies shared by all
+Elsevier journals".
+
+- **Scope.** https://shop.elsevier.com/journals/journal-of-fluids-and-structures/0889-9746:
+  "publishes original papers on all aspects of the interaction between fluids and solids";
+  single-physics studies only if they "directly contribute to the understanding" of FSI;
+  "Authors must clearly identify the novelty of their work"; numerical studies need mesh and
+  time-step convergence, experiments need uncertainty assessment.
+- **Abstract: 250 words**; purpose, principal results, major conclusions.
+- **Keywords: 1 to 7** ("You are required to provide 1 to 7 keywords for indexing
+  purposes"), English, no multi-word "and"/"of" keywords.
+- **Highlights: required.** 3 to 5 bullets, max 85 characters each including spaces.
+- **Graphical abstract: encouraged**, separate file, TIFF, EPS, PDF or MS Office. Size not seen.
+- **Generative AI in images.** AI-made images disclosed in each caption and in the AI
+  declaration; graphical-abstract AI use "must align with Elsevier's GenAI Policies for
+  Journals". No outright ban → no `ai_artwork_note`.
+- **Length.** "The journal has no hard page limits except for JFS Instants (JFSi)"; papers near
+  or above 25 pages need a justification; JFSi short papers at most 6 pages.
+- **Reference style: Elsevier Harvard (author-date).**
+  - Guide: three or more authors → first author "et al." and year; groups alphabetical then
+    chronological or vice versa; list "arranged alphabetically and then chronologically".
+    Any consistent style at submission.
+  - CSL: `dependent/journal-of-fluids-and-structures.csl` → `elsevier-harvard`, author-date.
+    (An old SciSpace page lists elsarticle-num; contradicted by guide, CSL and Crossref.)
+  - Crossref (100 articles since 2025-06-01): 80 Harvard-like strings, 6 initials-first, 5
+    Vancouver-like, 4 APA-like. Example: 10.1016/j.jfluidstructs.2026.104522 → "Guan, X.,
+    Sun, P., Li, J., Sun, L., 2024. Numerical simulation of the water entry ...".
+- **Examples** (rendered by `ref-from-doi -j j_fluids_struct`, alphabetical):
+  - Gao, Deng, Yang & Chen 2021, 10.1016/j.jfluidstructs.2021.103348;
+  - Wu & Laima 2021, 10.1016/j.jfluidstructs.2021.103282;
+  - Zhang et al. 2022, 10.1016/j.jfluidstructs.2021.103444.
+- **Indexing.** SJR 2025 0.890, Mechanical Engineering Q1 (#112 of 752, 2025), from a search
+  excerpt of https://www.scimagojr.com/journalsearch.php?q=12490&tip=sid; same value and
+  "Web of Science (SCIE)" on
+  https://journalsearches.com/journal.php?title=journal+of+fluids+and+structures. Only one
+  category was seen.
+- **Open questions:**
+  - Full article-type list (only regular papers and JFSi seen).
+  - Other SJR categories; graphical-abstract size; research-data option; artwork resolution
+    and widths are Elsevier defaults.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by
@@ -1670,8 +2102,8 @@ the journals that meet an "SCI(E) and SJR Q1" requirement.
 - **SJR.** scimagojr.com refuses automated requests (HTTP 403), so the SJR 2025 values
   (Scopus data as of March 2026) were read from the SCImago journal pages as served by a
   search engine. Only the categories shown were recorded; `best_quartile` is the best of
-  them. Fifteen of the original English journals are Q1, and so are the ten journals
-  added on 2026-12-16 (four ASCE, six Elsevier; values in their sections above); KSCE J. Civ. Eng., Steel Compos. Struct. and
+  them. Fifteen of the original English journals are Q1, and so are the eighteen journals
+  added on 2026-12-16 (four ASCE, fourteen Elsevier; values in their sections above); KSCE J. Civ. Eng., Steel Compos. Struct. and
   Struct. Eng. Mech. are Q2 and Int. J. Steel Struct. is Q3. Of the Korean-language
   journals only 한국콘크리트학회 논문집 (Q4) and 대한건축학회논문집 (Q3; Q4 in Civil and Building)
   have an SJR entry.

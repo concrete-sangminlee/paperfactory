@@ -1,0 +1,138 @@
+{
+  "journal_name": "Advanced Engineering Informatics",
+  "abbreviation": "AEI",
+  "publisher": "Elsevier",
+  "scope": "Engineering informatics: the science of supporting knowledge-intensive activities in engineering. Research papers with particular emphases both on 'knowledge' and 'engineering applications' that report progress in applying methods of engineering informatics, high-quality reviews that summarise, compare and evaluate methodologies and representations, and summaries and comparisons of full-scale applications. Papers missing explicit representation and use of knowledge, such as those describing soft computing techniques only, do not normally qualify. Covers construction informatics (BIM, digital twins, construction automation and monitoring).",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; does not exceed 250 words. State purpose, principal results, major conclusions.",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged at submission (separate file). Min 531 x 1328 pixels (h x w); readable at 5 x 13 cm at 96 dpi. TIFF, EPS, PDF or MS Office files.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Numbered with Titles",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] K. Yang, C.R. Ahn, H. Kim, Deep learning-based classification of work-related physical load levels in construction, Adv. Eng. Inform. 45 (2020) 101104. https://doi.org/10.1016/j.aei.2020.101104.",
+      "[2] Q. Meng, S. Zhu, Anomaly detection for construction vibration signals using unsupervised deep learning and cloud computing, Adv. Eng. Inform. 55 (2023) 101907. https://doi.org/10.1016/j.aei.2023.101907.",
+      "[3] D. Lee, S. Lee, N. Masoud, M.S. Krishnan, V.C. Li, Digital twin-driven deep reinforcement learning for adaptive task allocation in robotic construction, Adv. Eng. Inform. 53 (2022) 101710. https://doi.org/10.1016/j.aei.2022.101710."
+    ],
+    "formatting_rules": "Elsevier numbered with titles: Initials. Surname, Initials. Surname, Title (sentence case), abbreviated journal name (ISO 4 / LTWA) Volume (Year) first–last page or article number. https://doi.org/... . All authors are listed. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Adv. Eng. Inform."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ],
+    "ai_tools_note": "Elsevier generative-AI policy for figures (updated December 2026, applied through the journal guide's 'Generative AI and figures, images and other artwork' section): AI tools may support explanatory images (disclose the tool in each caption) and data visualizations only when directly derived from the underlying data; AI tools must not create or alter primary research images; general-purpose generative AI image tools should not be used to create graphical abstracts (name the tool used in the caption)."
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review Article",
+      "Full-scale Application Summary"
+    ],
+    "review_type": "Single-anonymized peer review",
+    "knowledge_emphasis": "Papers must show explicit representation and use of knowledge; soft-computing-only papers do not normally qualify."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/advanced-engineering-informatics/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/advanced-engineering-informatics.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "graphical_abstract"
+    ],
+    "open_questions": {
+      "manuscript_types": "Article types come from the Elsevier journal page description; the guide's article-type section and any length limits were not seen.",
+      "reference_style": "Numbered with titles rests on the CSL mapping (advanced-engineering-informatics.csl -> elsevier-with-titles) and Crossref strings (388 initials-first vs 91 Harvard-like vs 63 Vancouver-like in 100 articles since 2025-06); the guide's reference section was not visible.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=advanced%20engineering%20informatics",
+    "sjr": {
+      "year": 2025,
+      "value": 2.021,
+      "best_quartile": "Q1",
+      "categories": {
+        "Artificial Intelligence": "Q1",
+        "Information Systems": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=advanced%20engineering%20informatics",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 2.021 from scijournal.org ('2025 SJR 2.021, vs 1.993 in 2024', data from SCImago, search-engine excerpt) and journalsearches.com; per-category quartiles and Web of Science (SCIE) from journalsearches.com (no year stated for quartiles). The SCImago page itself was not seen, and journalsearches lists only computer-science categories. scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}
