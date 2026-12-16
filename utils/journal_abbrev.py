@@ -29,7 +29,6 @@ import re
 
 __all__ = ["JOURNALS", "abbreviate", "expand", "is_abbreviated", "same_journal"]
 
-#: Full journal name -> ISO 4 abbreviation (with periods).
 JOURNALS: dict[str, str] = {
     "ACI Materials Journal": "ACI Mater. J.",
     "ACI Structural Journal": "ACI Struct. J.",
@@ -113,7 +112,6 @@ JOURNALS: dict[str, str] = {
     "Structural Engineering and Mechanics": "Struct. Eng. Mech.",
 }
 
-#: Common LTWA word abbreviations (lower-case word -> abbreviation).
 LTWA: dict[str, str] = {
     "advanced": "Adv.",
     "advances": "Adv.",
@@ -211,7 +209,6 @@ LTWA: dict[str, str] = {
     "vibration": "Vib.",
 }
 
-# Articles, conjunctions and prepositions omitted by ISO 4.
 _OMIT = {"a", "an", "the", "and", "&", "of", "in", "on", "for", "to", "at", "by", "with"}
 
 
@@ -247,7 +244,7 @@ def _rule_based(name: str) -> str:
         low = bare.lower()
         if low in _OMIT and i > 0:
             continue
-        if "-" in bare:  # "Thin-Walled", "Computer-Aided"
+        if "-" in bare:
             pieces = bare.split("-")
             out.append("-".join(LTWA.get(p.lower(), p) for p in pieces))
             continue
@@ -265,8 +262,6 @@ def abbreviate(name: str, dots: bool = True) -> str:
     if not name:
         return ""
     hit = _lookup(name)
-    # Words that are already abbreviated are kept, so a partly abbreviated title
-    # ("Earthquake Eng. Struct. Dyn.") is completed rather than left as is.
     abbr = hit[1] if hit else _rule_based(name)
     return abbr if dots else _strip_dots(abbr)
 
@@ -289,7 +284,6 @@ def is_abbreviated(name: str) -> bool:
     words = [w for w in re.split(r"[\s\-]+", name) if w]
     if any(re.fullmatch(r"[A-Z][a-z]{0,10}\.", w) for w in words):
         return True
-    # "Eng Struct": every word is a known period-free LTWA abbreviation.
     stripped = {_strip_dots(v).lower() for v in LTWA.values()} - set(LTWA)
     alpha = [w for w in words if w.isalpha()]
     return len(alpha) > 1 and all(w.lower() in stripped for w in alpha)

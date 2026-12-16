@@ -54,7 +54,6 @@ def create_revision(
             "reviewer": str(comment.get("reviewer") or "Reviewer").strip() or "Reviewer",
             "comment": str(comment.get("comment") or ""),
             "section": str(comment.get("section") or "General").strip() or "General",
-            # "Major", " MAJOR " and "major" are the same type; anything else is minor.
             "type": "major" if _normalize_type(comment.get("type")) == "major" else "minor",
             "status": "pending",
             "response": "",
@@ -67,8 +66,6 @@ def create_revision(
             revision["summary"]["minor"] += 1
 
     if output_dir:
-        # Each round gets its own file (revision_r1.json, revision_r2.json, ...)
-        # that is never overwritten; revision_record.json is the latest round.
         n = next_round(output_dir)
         revision["round"] = n
         revision["record_path"] = os.path.join(output_dir, f"revision_r{n}.json")
@@ -230,7 +227,6 @@ def generate_response_letter(revision: dict, strict: bool = False) -> str:
         )
     lines.append("")
 
-    # Group by reviewer
     reviewers = {}
     for comment in revision["comments"]:
         r = comment["reviewer"]
@@ -342,7 +338,6 @@ def track_changes(original_text, revised_text) -> dict:
     return result
 
 
-#: Non-body paper_content fields compared by ``track_changes`` (label, keys).
 _TEXT_FIELDS = (
     ("title", ("title",)),
     ("authors", ("authors", "affiliations")),

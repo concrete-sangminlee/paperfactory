@@ -38,7 +38,7 @@ class TestIjcsm:
     def test_gates(self):
         ms = load_guideline("ijcsm")["manuscript_structure"]
         assert (ms["abstract_word_limit"], ms["keywords_count"]) == (250, "up to 9")
-        assert "title_max_characters" not in ms  # contradicted by published titles
+        assert "title_max_characters" not in ms
         assert journal_requirements(load_guideline("ijcsm"))["data_availability"] == "required"
 
     def test_abstract_limit(self, figs):

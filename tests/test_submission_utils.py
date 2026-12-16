@@ -4,7 +4,6 @@ from _paper_fixtures import GATE_FIELDS, add_citations, author_date_references
 
 from utils.submission_utils import generate_cover_letter, reformat_paper, submission_checklist
 
-# Fixture years are relative to today so "recent reference" checks never expire.
 THIS_YEAR = datetime.date.today().year
 
 
@@ -41,14 +40,10 @@ class TestSubmissionChecklist:
         assert result["checks_passed"] is True
 
     def test_jweia_ready_without_graphical_abstract(self, figs):
-        # JWEIA encourages (does not require) a graphical abstract, and its references
-        # are Elsevier Harvard (author-date).
         paper = add_citations({**_paper_base(), "references": author_date_references()})
         result = submission_checklist(paper, "jweia", figures=figs[:7])
         assert not any("Graphical abstract" in i["description"] for i in result["items"])
         assert result["checks_passed"] is True
-        # A numbered list in an author-date journal is flagged, as advisory: Elsevier
-        # accepts any consistent style at first submission ("Your Paper Your Way").
         numbered = submission_checklist(_make_paper(), "jweia", figures=figs[:7])
         style = next(i for i in numbered["items"] if "Reference list style" in i["description"])
         assert style["passed"] is False and style["required"] is False
@@ -123,8 +118,6 @@ class TestGenerateCoverLetter:
         assert str(datetime.date.today().year) in letter
 
     def test_date_follows_the_clock(self, monkeypatch):
-        # Regression (tst-05): the year used to be hard-coded as "2026" in this test,
-        # which would have failed every run from 2027-01-01.
         import utils.submission_utils as su
 
         class FrozenClock(su.datetime):
@@ -152,7 +145,7 @@ class TestReformatPaper:
 
     def test_warns_on_abstract_too_long(self):
         paper = _make_paper()
-        paper["abstract"] = " ".join(["word"] * 300)  # Over 250 limit for jweia
+        paper["abstract"] = " ".join(["word"] * 300)
         new = reformat_paper(paper, "eng_structures", "jweia")
         assert any("abstract" in w.lower() for w in new.get("_warnings", []))
 

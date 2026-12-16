@@ -136,17 +136,15 @@ MIXED_REFERENCES = [
 
 @pytest.mark.parametrize("journal", ["aci_sj", "jbe", "jweia", "asce_jse"])
 def test_structured_bibliography_compiles_with_dois(tmp_path, journal):
-    # ref-06: the .bib comes from the structured reference model (books, chapters,
-    # proceedings, theses, SICI DOIs) and article-class journals keep their DOIs.
     paper = {"title": "Bibliography test", "sections": [], "references": MIXED_REFERENCES}
     tex, bib = generate_latex(paper, journal, output_dir=str(tmp_path))
     with open(bib, encoding="utf-8") as f:
         source = f.read()
-    assert source.count("@misc") == 2  # the standard and the unparseable entry only
+    assert source.count("@misc") == 2
     log = _compile(tex)
     assert not _tex_errors(log), _tex_errors(log)
     if journal == "asce_jse":
-        return  # ascelike.bst (v2.3 in TeX Live 2023) prints no DOI field
+        return
     stem = os.path.splitext(os.path.basename(tex))[0]
     with open(os.path.join(os.path.dirname(tex), stem + ".bbl"), encoding="utf-8") as f:
         assert "10.1002/eqe.3228" in f.read()
@@ -228,8 +226,6 @@ def _rich_paper(korean=False):
 
 @pytest.mark.parametrize("journal", available_journal_keys())
 def test_rich_markup_compiles(tmp_path, journal, figure_path):
-    # Equations (labels, \eqref, align), lists, inline markup, structured authors,
-    # deep sections, wide tables, bundled and missing figures (gen-02/05/07/13/15).
     missing = str(tmp_path / "missing.png")
     tex, _ = generate_latex(
         _rich_paper(), journal, [figure_path, missing], output_dir=str(tmp_path)
@@ -241,7 +237,6 @@ def test_rich_markup_compiles(tmp_path, journal, figure_path):
 
 @pytest.mark.parametrize("journal", ["ksce_jce", "buildings_mdpi", "asce_jse"])
 def test_korean_bilingual_paper_compiles(tmp_path, journal, figure_path):
-    # gen-06: Korean body with English title/abstract/keywords and Korean labels.
     paper = _rich_paper(korean=True)
     tex, _ = generate_latex(paper, journal, [figure_path], output_dir=str(tmp_path))
     log = _compile(tex)

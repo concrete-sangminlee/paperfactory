@@ -52,11 +52,6 @@ def _body_paragraph(doc, text):
     return next(p for p in doc.paragraphs if p.text == text)
 
 
-# ---------------------------------------------------------------------------
-# Crashes and mis-rendering on plausible input
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     "override",
     [
@@ -85,7 +80,7 @@ def _body_paragraph(doc, text):
 def test_plausible_inputs_do_not_crash(tmp_path, override):
     path = generate_word({**BASE, **override}, "jweia", output_dir=str(tmp_path))
     assert os.path.exists(path)
-    Document(path)  # still a valid .docx
+    Document(path)
 
 
 def test_figure_list_with_none_entry_does_not_crash(tmp_path):
@@ -94,7 +89,6 @@ def test_figure_list_with_none_entry_does_not_crash(tmp_path):
 
 
 def test_list_keywords_and_authors_are_joined_with_separators(tmp_path):
-    # Previously rendered as "windML" / "A. AuthorB. Author".
     content = {**BASE, "keywords": ["wind", "ML"], "authors": ["A. Author", "B. Author"]}
     texts = _texts(generate_word(content, "jweia", output_dir=str(tmp_path)))
     assert "Keywords: wind; ML" in texts
@@ -120,26 +114,18 @@ def test_table_without_headers_is_still_rendered(tmp_path):
     assert [c.text for c in doc.tables[0].rows[0].cells] == ["r1", "r2"]
 
 
-# ---------------------------------------------------------------------------
-# Guideline rules that were ignored or misapplied
-# ---------------------------------------------------------------------------
-
-
 def test_single_line_spacing_is_honoured(tmp_path):
-    # buildings_mdpi specifies "single"; it used to fall through to double.
     doc = Document(generate_word(BASE, "buildings_mdpi", output_dir=str(tmp_path)))
     assert _body_paragraph(doc, "Body text.").paragraph_format.line_spacing == 1.0
 
 
 def test_font_alternatives_use_first_font(tmp_path):
-    # jweia: "Times New Roman or Arial" was written verbatim as the font name.
     doc = Document(generate_word(BASE, "jweia", output_dir=str(tmp_path)))
     fonts = {r.font.name for p in doc.paragraphs for r in p.runs if r.text}
     assert fonts == {"Times New Roman"}
 
 
 def test_title_is_larger_than_body_text(tmp_path):
-    # The +2 pt title size used to be overwritten by _apply_font.
     doc = Document(generate_word(BASE, "asce_jse", output_dir=str(tmp_path)))
     title_run = _body_paragraph(doc, "Regression Paper").runs[0]
     assert title_run.font.size == Pt(14)
@@ -155,7 +141,6 @@ def test_title_is_larger_than_body_text(tmp_path):
     ],
 )
 def test_default_caption_does_not_leak_guideline_placeholder(tmp_path, journal, expected):
-    # Used to produce "Fig. 1. Caption text in sentence case." / "Fig. 1—Description".
     fig = _png(tmp_path / "fig_1_model_comparison.png")
     texts = _texts(generate_word(BASE, journal, figures=[fig], output_dir=str(tmp_path)))
     assert expected in texts
@@ -189,18 +174,15 @@ def test_unreadable_figure_gets_placeholder(tmp_path):
 
 
 def test_tall_figure_fits_on_the_page(tmp_path):
-    # Width was fixed at 5.5 in, so a portrait figure ran off the page.
     fig = _png(tmp_path / "tall.png", size=(300, 1200))
     doc = Document(generate_word(BASE, "asce_jse", figures=[fig], output_dir=str(tmp_path)))
     shape = doc.inline_shapes[0]
     usable_height = doc.sections[0].page_height - 2 * doc.sections[0].top_margin
     assert shape.height <= usable_height
-    assert abs(shape.height / shape.width - 4.0) < 0.01  # aspect ratio preserved
+    assert abs(shape.height / shape.width - 4.0) < 0.01
 
 
 def test_tables_and_figures_follow_references_when_guideline_says_end(tmp_path):
-    # ACI Author Guidelines: Acknowledgments, List of Notations, References, Appendixes,
-    # List of Tables, List of Figures, in that order.
     content = {
         **BASE,
         "tables": [{"caption": "Table 1—X", "headers": ["a"], "rows": [["1"]]}],
@@ -227,10 +209,8 @@ def test_embedded_placement_keeps_floats_before_back_matter(tmp_path):
 
 def test_back_matter_order_and_spelling_follow_guideline(tmp_path):
     content = {**BASE, "data_availability": "On request.", "acknowledgments": "Thanks."}
-    # eng_structures lists Acknowledgements before Data Availability Statement.
     texts = _texts(generate_word(content, "eng_structures", output_dir=str(tmp_path)))
     assert _index(texts, "Acknowledgements") < _index(texts, "Data Availability Statement")
-    # ASCE puts the Data Availability Statement before Acknowledgments.
     texts = _texts(generate_word(content, "asce_jse", output_dir=str(tmp_path / "asce")))
     assert _index(texts, "DATA AVAILABILITY STATEMENT") < _index(texts, "ACKNOWLEDGMENTS")
 
@@ -264,9 +244,9 @@ def test_numbered_journals_get_numbered_headings(tmp_path):
     texts = _texts(generate_word(content, "eng_structures", output_dir=str(tmp_path)))
     for heading in ("1. Introduction", "1.1. Background", "1.1.1. Details", "2. Conclusions"):
         assert heading in texts
-    assert "Acknowledgements" in texts and "Sub" in texts  # back matter stays unnumbered
+    assert "Acknowledgements" in texts and "Sub" in texts
     texts = _texts(generate_word(content, "asce_jse", output_dir=str(tmp_path / "asce")))
-    assert "INTRODUCTION" in texts and "Background" in texts  # ASCE: unnumbered
+    assert "INTRODUCTION" in texts and "Background" in texts
 
 
 def test_existing_manual_numbers_are_not_doubled(tmp_path):
@@ -292,13 +272,13 @@ def test_line_and_page_numbers_follow_guideline(tmp_path):
     footer_xml = asce.sections[0].footer._element.xml
     assert "PAGE" in footer_xml and "fldChar" in footer_xml
     ksce = Document(generate_word(BASE, "ksce_jce", output_dir=str(tmp_path / "k")))
-    assert ksce.sections[0]._sectPr.find(qn("w:lnNumType")) is None  # line_numbers: false
+    assert ksce.sections[0]._sectPr.find(qn("w:lnNumType")) is None
 
 
 def test_asce_body_is_justified_with_first_line_indent(tmp_path):
     doc = Document(generate_word(BASE, "asce_jse", output_dir=str(tmp_path)))
     body = _body_paragraph(doc, "Body text.")
-    assert body.alignment == 3  # WD_ALIGN_PARAGRAPH.JUSTIFY
+    assert body.alignment == 3
     assert body.paragraph_format.first_line_indent.inches == pytest.approx(0.5)
 
 
@@ -314,14 +294,8 @@ def test_korean_text_gets_east_asian_font(tmp_path):
 
 @pytest.mark.parametrize("journal,expected", [("jweia", "Table 1"), ("asce_jse", "Table 1.")])
 def test_missing_table_caption_gets_journal_style_default(tmp_path, journal, expected):
-    # Used to be an empty bold paragraph.  JWEIA style is "Table {n} Description."
     content = {**BASE, "tables": [{"headers": ["a"], "rows": [["1"]]}]}
     assert expected in _texts(generate_word(content, journal, output_dir=str(tmp_path)))
-
-
-# ---------------------------------------------------------------------------
-# Output paths
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("title", ["???", "", None, "   "])
@@ -342,8 +316,6 @@ def test_long_unsafe_title_is_sanitised(tmp_path):
     path = generate_word({**BASE, "title": title}, "jweia", output_dir=str(tmp_path))
     name = os.path.basename(path)
     stem = name[: -len("_jweia.docx")]
-    # The readable part is cut at 50 characters; a hash of the full title keeps
-    # truncated titles from colliding (sec-02).
     readable, digest = stem.rsplit("_", 1)
     assert len(readable) <= 50 and re.fullmatch(r"[0-9a-f]{6}", digest)
     assert not set('/\\:*?"<>|') & set(name)

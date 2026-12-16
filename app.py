@@ -448,7 +448,6 @@ def _show_claim_results(report):
                 st.text(issue)
 
 
-# ── Sidebar: shared paper and figures ────────────────────────────────────────
 with st.sidebar:
     st.header("Shared inputs")
     st.caption("Used by every tab whose own paper input is empty.")
@@ -489,7 +488,6 @@ tabs = st.tabs(
     ]
 )
 
-# ── Tab 1: Pipeline ──────────────────────────────────────────────────────────
 with tabs[0]:
     st.header("Paper Generation Pipeline")
     st.markdown(
@@ -518,7 +516,7 @@ with tabs[0]:
     skipped_runs = []
     try:
         runs = list_runs(skipped=skipped_runs)
-    except OSError as e:  # e.g. the runs folder is unreadable
+    except OSError as e:
         runs = []
         st.warning(f"Could not list pipeline runs: {e}")
     for item in skipped_runs:
@@ -537,7 +535,6 @@ with tabs[0]:
     else:
         st.caption("No saved runs yet. Create one with `paperfactory new`.")
 
-# ── Tab 2: Quality Check ────────────────────────────────────────────────────
 with tabs[1]:
     st.header("Paper Quality Check")
     paper = paper_input("qc", height=300)
@@ -559,7 +556,6 @@ with tabs[1]:
 
     show_claim_evidence(paper)
 
-# ── Tab 3: AI Review ────────────────────────────────────────────────────────
 with tabs[2]:
     st.header("AI Reviewer Simulation")
     st.markdown("Pre-submission peer review simulation.")
@@ -579,7 +575,6 @@ with tabs[2]:
                 severity_color = "🔴" if c["severity"] == "major" else "🟡"
                 st.markdown(f"{severity_color} **[{c['section']}]** {c['comment']}")
 
-# ── Tab 4: References ───────────────────────────────────────────────────────
 with tabs[3]:
     st.header("References & Citations")
     paper = paper_input("refs", height=200)
@@ -655,7 +650,6 @@ with tabs[3]:
             if not report["online"]:
                 st.caption("Offline mode: only cached Crossref records were used.")
 
-# ── Tab 5: Analytics ────────────────────────────────────────────────────────
 with tabs[4]:
     st.header("Analytics & Abstract")
     paper = paper_input("an", height=200)
@@ -701,7 +695,6 @@ with tabs[4]:
                 if feedback.get("improved"):
                     st.text_area("Suggested abstract", feedback["improved"], key="an_improved")
 
-# ── Tab 6: Data Sources ─────────────────────────────────────────────────────
 with tabs[5]:
     st.header("Research Data Sources")
     all_sources = list_sources()
@@ -721,7 +714,6 @@ with tabs[5]:
                 doi = s["citation_doi"]
                 st.markdown(f"**Cite:** [doi:{doi}](https://doi.org/{doi})")
 
-# ── Tab 7: Submission ────────────────────────────────────────────────────────
 with tabs[6]:
     st.header("Submission Preparation")
     sub_tab1, sub_tab2 = st.tabs(["Checklist", "Cover Letter"])
@@ -780,7 +772,6 @@ def _latex_zip(paper: dict, journal: str, figures: list, tmp: str) -> tuple[str,
     return os.path.splitext(os.path.basename(tex))[0] + ".zip", buffer.getvalue()
 
 
-# ── Tab 8: Export ────────────────────────────────────────────────────────────
 with tabs[7]:
     st.header("Export Manuscript")
     paper = paper_input("export", height=200)
@@ -825,7 +816,6 @@ with tabs[7]:
             except (KeyError, TypeError, ValueError, OSError) as e:
                 st.error(f"Export failed: {type(e).__name__}: {e}")
 
-# ── Tab 9: Revision ──────────────────────────────────────────────────────────
 with tabs[8]:
     st.header("Response to Reviewers")
     st.markdown(
@@ -895,7 +885,6 @@ with tabs[8]:
                 key="rev_record_download",
             )
 
-# ── Tab 10: Journals ─────────────────────────────────────────────────────────
 with tabs[9]:
     st.header("Supported Journals")
     st.dataframe(

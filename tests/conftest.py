@@ -6,12 +6,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-# Headless backend for every test (CI runners have no display).
 matplotlib.use("Agg")
 
 
-#: Opt-in switches for the test suite itself (live Crossref tests, mandatory TeX);
-#: every other ``PAPERFACTORY_*`` variable is product configuration and is removed.
 TEST_SWITCHES = ("PAPERFACTORY_ONLINE_TESTS", "PAPERFACTORY_REQUIRE_TEX")
 
 
@@ -28,9 +25,7 @@ def _isolate_runs_dir(tmp_path_factory, monkeypatch):
     for name in [n for n in os.environ if n.upper().startswith("PAPERFACTORY_")]:
         if name not in TEST_SWITCHES:
             monkeypatch.delenv(name, raising=False)
-    # Keep pipeline runs created by tests out of the repository's outputs/ folder.
     monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(tmp_path_factory.mktemp("runs")))
-    # Crossref lookups made by tests must not touch the user's ~/.cache.
     monkeypatch.setenv("PAPERFACTORY_CACHE_DIR", str(tmp_path_factory.mktemp("crossref-cache")))
 
 

@@ -146,14 +146,13 @@ class TestHighlightRegressions:
         rows = [
             ["A", format_number(1234.5, 1)],
             ["B", "999.0"],
-            ["C", "\u22122,000.0"],  # typographic minus
+            ["C", "\u22122,000.0"],
             ["D", format_mean_std(0.5, 0.1, 2)],
         ]
         assert _highlighted(monkeypatch, tmp_path, rows, "max") == ["1,234.5"]
         assert _highlighted(monkeypatch, tmp_path, rows, "min") == ["\u22122,000.0"]
 
     def test_mode_is_case_insensitive(self, monkeypatch, tmp_path):
-        # Anything but exactly "max" used to be treated as "min".
         assert _highlighted(monkeypatch, tmp_path, [["A", "0.1"], ["B", "0.9"]], "Max") == ["0.9"]
 
     def test_negative_column_index(self, monkeypatch, tmp_path):
@@ -217,7 +216,6 @@ class TestCreateTableFigureRobustness:
 
 class TestFormatRegressions:
     def test_mean_std_uses_plus_minus_sign(self):
-        # The f-string contained a literal "\\u00b1" instead of the ± character.
         assert format_mean_std(0.99, 0.01, 4) == "0.9900 \u00b1 0.0100"
 
     def test_negative_zero(self):
@@ -251,8 +249,8 @@ class TestJournalLayout:
             [f"Model {i}", "0.91", "Gradient boosting with spatial features " * 3] for i in range(5)
         ]
         layout = layout_table(["Model", "R2", "Description"], rows)
-        assert all("\n" not in r[0] for r in layout["rows"])  # "Model 3" stays on one line
-        assert any("\n" in r[2] for r in layout["rows"])  # the long text wraps instead
+        assert all("\n" not in r[0] for r in layout["rows"])
+        assert any("\n" in r[2] for r in layout["rows"])
         assert sum(layout["col_widths"]) <= 7.0 * 72 + 1e-6
 
     def test_text_columns_left_numbers_centred_highlight_black(self, monkeypatch, tmp_path):

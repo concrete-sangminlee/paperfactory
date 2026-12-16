@@ -25,19 +25,15 @@ def luminance(color: str) -> float:
 
 
 _PALETTES = {
-    # B&W print safe: distinct hues *and* distinct grey levels.  In grayscale the
-    # first four colours are >= 50/255 apart and all eight >= 20/255 apart
-    # (tested); pair them with ``get_styles()`` linestyles/markers when more than
-    # four series share one plot.
     "default": [
-        "#0b3d91",  # dark blue   (L =  56)
-        "#e69f00",  # orange      (L = 162)
-        "#2ca02c",  # green       (L = 112)
-        "#000000",  # black       (L =   0)
-        "#7b3294",  # purple      (L =  83)
-        "#4f9fd9",  # sky blue    (L = 142)
-        "#f09bc0",  # pink        (L = 185)
-        "#67000d",  # dark red    (L =  32)
+        "#0b3d91",
+        "#e69f00",
+        "#2ca02c",
+        "#000000",
+        "#7b3294",
+        "#4f9fd9",
+        "#f09bc0",
+        "#67000d",
     ],
     "muted": [
         "#4878d0",
@@ -137,7 +133,6 @@ _KIND_DPI_KEYS = {
         "resolution_dpi",
     ),
 }
-#: matplotlib-writable formats, best first, for each guideline format name.
 _FORMAT_EXT = {"TIFF": "tiff", "EPS": "eps", "PDF": "pdf", "PNG": "png", "JPEG": "jpg"}
 _VECTOR = {"pdf", "eps", "ps", "svg"}
 
@@ -329,7 +324,6 @@ def save_figure(
     fmt = str(fmt or "png").strip().lstrip(".").lower() or "png"
     dpi = int(dpi or 300)
     filename = name if name.lower().endswith(f".{fmt}") else f"{name}.{fmt}"
-    # normpath: names like "sub/dir/fig" must not yield mixed separators on Windows
     path = os.path.normpath(os.path.join(output_dir, filename))
     parent = os.path.dirname(path)
     if parent:

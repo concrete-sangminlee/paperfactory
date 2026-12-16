@@ -78,28 +78,24 @@ from utils.reference_utils import (
 )
 from utils.rule_sources import rule_source, source_note
 
-# Minimum thresholds from CLAUDE.md pipeline requirements
 MIN_BODY_WORDS = 6000
 MIN_FIGURES = 6
 MIN_TABLES = 3
 MIN_REFERENCES = 15
-MIN_RECENT_RATIO = 0.5  # 50% of references within 5 years
+MIN_RECENT_RATIO = 0.5
 MIN_COMPARISONS = 3
 MIN_LIMITATIONS = 3
 RECENT_YEARS = 5
 
-#: Highlights rule used when a guideline's ``highlights_note`` does not say otherwise.
 DEFAULT_HIGHLIGHT_RULES = {"min": 3, "max": 5, "max_chars": 85}
 
 SEVERITY_CRITICAL = "critical"
 SEVERITY_WARNING = "warning"
 SEVERITY_INFO = "info"
-#: Fixed score penalty of a failed check per severity (see the module docstring).
 SEVERITY_WEIGHTS = {SEVERITY_CRITICAL: 20, SEVERITY_WARNING: 5, SEVERITY_INFO: 1}
 FAIL_SCORE_CAP = 59
 PASS_SCORE_FLOOR = 60
 
-#: Image types accepted as figure / graphical-abstract files.
 IMAGE_EXTENSIONS = (
     ".png",
     ".jpg",
@@ -113,20 +109,17 @@ IMAGE_EXTENSIONS = (
     ".bmp",
 )
 
-#: Template placeholders ("[FILL ...]", "[PLAN] ...", "[OUTLINE]", "TODO", ...).
 PLACEHOLDER_RE = re.compile(
     r"\[\s*(?:FILL|PLAN|OUTLINE|TODO|TBD|PLACEHOLDER|INSERT|CITATION NEEDED)\b[^\]]*\]"
     r"|lorem ipsum",
     re.IGNORECASE,
 )
-_BARE_PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|XXX+)\b")  # case-sensitive bare markers
+_BARE_PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|XXX+)\b")
 
-#: Text in an acknowledgment that declares competing interests.
 COI_RE = re.compile(
     r"competing (?:financial )?interests?|conflicts? of interests?|nothing to declare",
     re.IGNORECASE,
 )
-#: Text that discloses the use of generative AI.
 AI_USE_RE = re.compile(
     r"generative ai|\bai[- ]assisted|artificial intelligence|large language model|\bllms?\b|"
     r"chatgpt|\bclaude\b|\bgpt-?\d|\bpaperfactory\b|\bai (?:tool|model|agent|system)s?\b",
@@ -200,7 +193,6 @@ def check_paper(
         checks.append(check)
         return check
 
-    # 0. Template placeholders and empty tables must never reach an export.
     placeholders = find_placeholders(paper_content)
     add(
         "placeholders",
@@ -213,8 +205,6 @@ def check_paper(
         value=placeholders,
     )
 
-    # 1. Abstract word count (on the English abstract when the journal's limit is for
-    #    it, e.g. a Korean-language journal whose papers carry an English abstract)
     abstract_text, abstract_label = abstract_for_limit(paper_content, guideline)
     abstract_words = len(abstract_text.split())
     abstract_limit = ms.get("abstract_word_limit") or 300
@@ -244,8 +234,6 @@ def check_paper(
             shortfall=_under(abstract_words, abstract_min),
         )
 
-    # 2. Body word count (a guideline's min_body_words, e.g. eojeol for a
-    #    Korean-language journal, replaces the 6,000-word English minimum)
     body_words = _count_body_words(paper_content)
     min_body = min_body_words(guideline)
     add(
@@ -257,8 +245,6 @@ def check_paper(
         limit=min_body,
         shortfall=_under(body_words, min_body),
     )
-    # Journal length cap (e.g. KSCE J. Civ. Eng.: about 8,000 words; extra pages are
-    # allowed for a fee, so this is a warning).
     word_limit = ms.get("word_limit")
     if isinstance(word_limit, int) and word_limit > 0:
         add(
@@ -272,8 +258,6 @@ def check_paper(
             shortfall=_over(body_words, word_limit),
         )
 
-    # Parts the journal publishes in English (e.g. references and captions of a
-    # Korean-language journal).
     if ms.get("english_elements"):
         korean_parts = non_english_elements(paper_content, guideline)
         add(
@@ -286,8 +270,6 @@ def check_paper(
             value=korean_parts,
         )
 
-    # 3. Required sections: Introduction and Conclusions are critical; the other
-    #    core body sections of the journal's structure are a separate warning.
     analysis = analyze_sections(paper_content, guideline, figures=figures)
     paper_sections = analysis["headings"]
     missing = analysis["critical_missing"]
@@ -318,7 +300,6 @@ def check_paper(
         front_back_matter=analysis["matter"],
     )
 
-    # 4. References count (unique entries: duplicates do not count)
     refs = normalize_references(paper_content.get("references"))
     duplicates = check_duplicates(refs)
     duplicate_idx = {d["index_b"] for d in duplicates}
@@ -345,7 +326,6 @@ def check_paper(
         value=len(duplicates),
     )
 
-    # 5. Recent references ratio (publication year, not DOI/page digits)
     current_year = datetime.date.today().year
     years = [extract_year(ref, current_year) for ref in unique_refs]
     recent_count = sum(1 for y in years if y is not None and y >= current_year - RECENT_YEARS)
@@ -360,8 +340,6 @@ def check_paper(
         shortfall=_under(recent_ratio, MIN_RECENT_RATIO),
     )
 
-    # Reference list style family and DOI coverage (Elsevier "Your Paper Your Way"
-    # accepts any consistent style at first submission, so these are warnings).
     journal_style = (guideline.get("references", {}) or {}).get("style", "")
     family = reference_style_family(journal_style)
     detected = {"numbered": "numbered", "author-date": "author_date"}.get(
@@ -377,10 +355,6 @@ def check_paper(
             limit=family,
         )
     if refs and (not family or not detected or detected == family):
-        # Entry-level format (author format, element order, journal abbreviation,
-        # numbering, list order) from utils.reference_utils.validate_references.
-        # Elsevier applies its own style at proof stage and accepts any consistent
-        # style at submission, so it is a warning there and critical elsewhere.
         from utils.reference_styles import style_for_journal
         from utils.reference_utils import validate_references
 
@@ -420,7 +394,6 @@ def check_paper(
             shortfall=_under(n_doi, 0.5 * n_refs),
         )
 
-    # 6. Figures: existing files (or, without files, the non-placeholder captions)
     fig = resolve_figures(paper_content, figures)
     n_figures = fig["count"]
     message = f"Figures: {n_figures} (min: {MIN_FIGURES})"
@@ -478,7 +451,6 @@ def check_paper(
             missing=[],
         )
 
-    # 7. Tables count (a table needs headers or rows with content)
     tables = list_of(paper_content.get("tables"))
     n_tables = sum(1 for t in tables if table_is_filled(t))
     add(
@@ -496,8 +468,6 @@ def check_paper(
         shortfall=_under(n_tables, MIN_TABLES),
     )
 
-    # 8. Keywords (count range from the guideline, e.g. "1-7", "up to 9"); critical
-    #    when the journal's structure lists Keywords.
     kw_list = parse_keywords(paper_content.get("keywords"))
     kw_min, kw_max = parse_range(ms.get("keywords_count"))
     kw_min = kw_min or 1
@@ -512,8 +482,6 @@ def check_paper(
         limit=kw_limit,
     )
 
-    # 9. Highlights: count and character limit (critical when required, a warning
-    #    when merely encouraged but provided)
     highlights = parse_highlights(paper_content.get("highlights"))
     if req["highlights"] == "required" or (req["highlights"] == "recommended" and highlights):
         rules = highlight_rules(guideline)
@@ -539,7 +507,6 @@ def check_paper(
             over_char_limit=over,
         )
 
-    # 10. Title present; journal title rules
     title = text_of(paper_content.get("title")).strip()
     add("title", len(title) > 10, SEVERITY_CRITICAL, f"Title: {len(title)} chars", value=len(title))
     authors = authors_text(paper_content.get("authors"))
@@ -573,8 +540,6 @@ def check_paper(
             value=title[:40],
         )
 
-    # 11. Practical Applications (ASCE journals; when the section is optional it is
-    #     only checked if provided)
     pa_words = len(text_of(paper_content.get("practical_applications")).split())
     pa_required = bool(ms.get("practical_applications_required", True))
     if ms.get("practical_applications") and (pa_required or pa_words):
@@ -592,7 +557,6 @@ def check_paper(
             limit=f"{pa_min}-{pa_max}" if pa_min and pa_max else None,
         )
 
-    # 12. Data availability statement (critical where the guideline requires it)
     headings_all = _all_headings(paper_content)
     data_avail = bool(text_of(paper_content.get("data_availability")).strip()) or any(
         "data availability" in normalize_heading(h) for h in headings_all
@@ -609,7 +573,6 @@ def check_paper(
         value=data_avail,
     )
 
-    # 13. Declarations the journal makes mandatory
     if req["competing_interests"]:
         coi = has_coi_statement(paper_content)
         add(
@@ -669,7 +632,6 @@ def check_paper(
             value=ai_figs,
         )
 
-    # 14. Graphical abstract: an existing image file when required or provided
     ga = paper_content.get("graphical_abstract")
     if req["graphical_abstract"] == "required" or _has_value(ga):
         ga_ok, ga_msg = graphical_abstract_status(paper_content, guideline)
@@ -681,12 +643,10 @@ def check_paper(
             value=text_of(ga) if isinstance(ga, str) else bool(ga),
         )
 
-    # 15. Journal-specific hard items
     nov = req["novelty_statement"]
     if nov["required"]:
         nov_words = len(text_of(paper_content.get("novelty_statement")).split())
         cap = nov["max_words"]
-        # "less than 100 words" excludes 100 itself; "max 100 words" includes it.
         within = cap is None or (nov_words < cap if nov.get("exclusive") else nov_words <= cap)
         nov_ok = nov_words > 0 and within
         add(
@@ -753,7 +713,6 @@ def check_paper(
             limit=cap,
         )
 
-    # 16. Step 4 criteria: comparisons with prior studies and stated limitations
     n_cmp = count_prior_comparisons(paper_content)
     add(
         "prior_comparisons",
@@ -775,7 +734,6 @@ def check_paper(
         shortfall=_under(n_lim, MIN_LIMITATIONS),
     )
 
-    # 17-18. In-text citations vs reference list; Fig./Table references
     from utils.citation_check import check_citations
 
     citations = check_citations(paper_content, journal_key, figures=figures)
@@ -802,7 +760,6 @@ def check_paper(
         value=[i["code"] for i in cite_warnings],
     )
 
-    # 19. Optional online verification of every reference (Crossref)
     if verify_references:
         from utils.reference_verifier import verify_references as _verify_online
 
@@ -828,7 +785,6 @@ def check_paper(
     score = compute_score(checks)
     all_critical_pass = all(c["passed"] for c in checks if c["severity"] == SEVERITY_CRITICAL)
 
-    # Summary
     failed = [c for c in checks if not c["passed"]]
     lines = [f"Quality Score: {score}/100"]
     lines.append(f"Status: {'PASS' if all_critical_pass else 'FAIL'}")
@@ -850,9 +806,6 @@ def check_paper(
         "journal": guideline.get("journal_name", journal_key),
         "critical_failures": [c["name"] for c in failed if c["severity"] == SEVERITY_CRITICAL],
     }
-
-
-# ── Scoring ──────────────────────────────────────────────────────────────────
 
 
 def _under(value, minimum) -> float:
@@ -901,9 +854,6 @@ def critical_failures(result: dict) -> list[dict]:
         for c in (result or {}).get("checks", [])
         if c.get("severity") == SEVERITY_CRITICAL and not c.get("passed")
     ]
-
-
-# ── Journal requirements (from the guideline data) ──────────────────────────
 
 
 def min_body_words(guideline: dict | None) -> int:
@@ -996,7 +946,6 @@ def journal_requirements(guideline: dict) -> dict:
                 return str(raw)
         return ""
 
-    # Data availability
     da_note = text_of(notes.get("data_availability")).lower()
     if re.search(r"mandatory|required|must|expected", da_note) or listed(r"data availability"):
         data_availability = "required"
@@ -1005,7 +954,6 @@ def journal_requirements(guideline: dict) -> dict:
     else:
         data_availability = None
 
-    # Competing interests
     coi_section = listed(r"competing interest|conflicts? of interest")
     ethics = text_of(notes.get("ethical_requirements"))
     if not coi_section and (
@@ -1014,7 +962,6 @@ def journal_requirements(guideline: dict) -> dict:
     ):
         coi_section = "Declaration of Competing Interest"
 
-    # Generative AI
     ai_text = " ".join(
         text_of(notes.get(k)) for k in ("ai_declaration", "ai_disclosure", "ai_policy")
     ).strip()
@@ -1040,7 +987,6 @@ def journal_requirements(guideline: dict) -> dict:
         or ("Generative AI for artwork not permitted." if artwork_forbidden else ""),
     }
 
-    # Novelty statement (EESD) and Research Significance (ACI)
     nov_note = text_of(ms.get("novelty_statement_note"))
     m = re.search(
         r"(less than|fewer than|max(?:imum)?|up to|at most)\s*(\d+)\s*words", nov_note, re.I
@@ -1083,9 +1029,6 @@ def journal_requirements(guideline: dict) -> dict:
         "author_agreement": text_of(ms.get("author_agreement")),
         "data_driven_policy": text_of(ms.get("data_driven_policy")),
     }
-
-
-# ── Shared gate helpers ──────────────────────────────────────────────────────
 
 
 def authors_text(authors) -> str:
@@ -1529,9 +1472,6 @@ def _count_body_words(paper_content: dict) -> int:
     return sum(count(sec) for sec in iter_sections((paper_content or {}).get("sections")))
 
 
-# ── paper_content accessors ──────────────────────────────────────────────────
-
-
 def text_of(value) -> str:
     """Return *value* as text: ``None`` -> ``""``, a list of paragraphs is joined."""
     if value is None:
@@ -1650,9 +1590,6 @@ def highlight_rules(guideline: dict) -> dict:
     return rules
 
 
-# ── Section analysis ─────────────────────────────────────────────────────────
-
-#: Unambiguous heading synonyms per body-section category (normalised, lower case).
 _STRONG_PATTERNS = {
     "introduction": r"\bintroduction\b|서론|머리말",
     "conclusions": r"\bconclu(?:sion|sions|ding)\b|\b(?:closing|final) remarks\b|^summary$|"
@@ -1670,7 +1607,6 @@ _STRONG_PATTERNS = {
     "research_significance": r"\bsignificance\b|의의",
 }
 
-#: Weaker hints, used (in this priority order) only when no strong pattern matches.
 _WEAK_PATTERNS = (
     (
         "methodology",
@@ -1687,8 +1623,6 @@ _WEAK_PATTERNS = (
     ("literature_review", r"\breview\b"),
 )
 
-#: Front/back matter: (regex on the guideline section name, paper_content fields,
-#: regex on a body heading that also satisfies it).
 _MATTER = (
     (r"^title( page)?$", ("title",), None),
     (r"author names|affiliation", ("authors", "affiliations"), None),
@@ -1737,7 +1671,6 @@ _MATTER = (
 
 _CRITICAL_LABELS = {"introduction": "INTRODUCTION", "conclusions": "CONCLUSION"}
 
-#: Structure assumed when no guideline is available.
 DEFAULT_SECTIONS = ["Introduction", "Methodology", "Results", "Conclusions"]
 
 _HEADING_NUMBER_RE = re.compile(
@@ -1751,7 +1684,6 @@ def normalize_heading(heading) -> str:
     text = text_of(heading).strip()
     text = re.sub(r"^\s*제?\s*\d+\s*장\s*", "", text)
     text = _HEADING_NUMBER_RE.sub("", text, count=1)
-    # Korean journals letter-space short headings ("서 론", "결 론", "결 론 및 제 언").
     tokens = text.split()
     if len(tokens) > 1 and all(len(t) == 1 and "\uac00" <= t <= "\ud7a3" for t in tokens):
         text = "".join(tokens)
@@ -1845,7 +1777,6 @@ def analyze_sections(paper_content: dict, guideline: dict | None = None, figures
 
     found = {cat: find(cat, cat not in _CRITICAL_LABELS) for cat in _STRONG_PATTERNS}
 
-    # Positional inference for unrecognised top-level headings.
     inferred_cats: dict[str, str] = {}
     unclassified = [
         i for i, (h, cats) in enumerate(zip(headings, top_cats, strict=True)) if h and not cats
@@ -1921,8 +1852,6 @@ def analyze_sections(paper_content: dict, guideline: dict | None = None, figures
             if found.get(cat):
                 matched[name] = found[cat]
             continue
-        # "Results and Discussion" is satisfied by a results section; a separately
-        # listed "Discussion" needs a discussion heading (or a combined one).
         needed = ["results"] if "results" in categories else categories[:1] or [low]
         heading = next((found.get(c) for c in needed if found.get(c)), None)
         if requirement == "core":

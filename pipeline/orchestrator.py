@@ -52,7 +52,6 @@ STEP_ORDER = [
     PipelineStep.COMPLETE,
 ]
 
-#: The five working steps (everything except the terminal COMPLETE marker).
 WORK_STEPS = STEP_ORDER[:-1]
 
 STEP_DESCRIPTIONS = {
@@ -63,7 +62,6 @@ STEP_DESCRIPTIONS = {
     PipelineStep.PAPER_WRITING: "Assemble manuscript, validate references, export",
 }
 
-# State fields populated by each step; cleared when the pipeline is reverted past it.
 _STEP_FIELDS = {
     PipelineStep.LITERATURE_REVIEW: {"references": list},
     PipelineStep.RESEARCH_DESIGN: {"research_design": dict},
@@ -72,7 +70,6 @@ _STEP_FIELDS = {
     PipelineStep.PAPER_WRITING: {"paper_content": dict},
 }
 
-#: Output keyword names accepted by ``complete_step()`` / ``update_outputs()`` per step.
 STEP_OUTPUTS = {step.value: tuple(fields) for step, fields in _STEP_FIELDS.items()}
 
 _LIST_FIELDS = ("references", "figure_paths", "steps_completed")
@@ -186,7 +183,6 @@ class PipelineState:
     run_id: str = ""
     output_dir: str = ""
 
-    # Step outputs
     references: list = field(default_factory=list)
     research_design: dict = field(default_factory=dict)
     code_outputs: dict = field(default_factory=dict)
@@ -194,7 +190,6 @@ class PipelineState:
     paper_content: dict = field(default_factory=dict)
     figure_paths: list = field(default_factory=list)
 
-    # Step status
     steps_completed: list = field(default_factory=list)
     step_notes: dict = field(default_factory=dict)
 
@@ -389,8 +384,6 @@ class PaperPipeline:
                     summary[name] = len(value)
         return summary
 
-    # ── Step outputs and gates ───────────────────────────────────────────────
-
     def _validated_outputs(self, step: PipelineStep, outputs: dict) -> dict:
         """Check *outputs* against the fields *step* may set; return coerced values."""
         allowed = _STEP_FIELDS[step]
@@ -552,9 +545,6 @@ class PaperPipeline:
         return STEP_DESCRIPTIONS.get(self.state.current_step, "Complete")
 
 
-# ── Quality gates (warnings; complete_step(strict=True) turns them into errors) ──
-
-
 def _items(value, *keys) -> list:
     """First list found under one of *keys* in a dict (``[]`` if none)."""
     if not isinstance(value, dict):
@@ -670,9 +660,6 @@ _GATES = {
 }
 
 
-# ── Run discovery ────────────────────────────────────────────────────────────
-
-
 def find_state(run_id: str = None, runs_dir: str = None) -> str | None:
     """Return the state file for *run_id*, or the most recent run when omitted."""
     runs_dir = runs_dir or get_runs_dir()
@@ -687,14 +674,13 @@ def find_state(run_id: str = None, runs_dir: str = None) -> str | None:
         if name.startswith("run_") and os.path.exists(path):
             try:
                 candidates.append((os.path.getmtime(path), name, path))
-            except OSError:  # removed while scanning
+            except OSError:
                 continue
     if not candidates:
         return None
     return max(candidates)[2]
 
 
-#: Errors that make a single run unreadable (corrupt JSON, wrong types, I/O).
 _RUN_ERRORS = (ValueError, TypeError, AttributeError, KeyError, OSError)
 
 
@@ -739,7 +725,6 @@ def list_runs(runs_dir: str = None, skipped: list | None = None) -> list[dict]:
                 "_mtime": mtime,
             }
         )
-    # Timestamps can tie (coarse clocks on Windows); break ties the same way find_state does.
     runs.sort(key=lambda r: (r["updated_at"], r["_mtime"], r["run_id"]), reverse=True)
     for r in runs:
         del r["_mtime"]

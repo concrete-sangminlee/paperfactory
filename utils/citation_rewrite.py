@@ -216,7 +216,6 @@ def _rewrite_text(text, old_refs, source_family, new_pos, new_refs, spec, stats)
                 body = "(" + (f"{lead} " if lead else "") + "; ".join(cites) + ")"
             if text[start:end] != body:
                 edits.append((start, end, body))
-    # Overlapping matches (a narrative "(2020)" inside a parenthetical) keep the first.
     edits.sort()
     kept, last_end = [], -1
     for start, end, repl in edits:

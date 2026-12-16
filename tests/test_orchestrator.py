@@ -403,7 +403,7 @@ class TestCompleteStepOutputs:
         p = PaperPipeline("Topic", "jweia")
         p.complete_step(references=["r"], note="n1")
         p.complete_step(research_design={"t": 1}, note="n2")
-        p.revert_to(PipelineStep.RESEARCH_DESIGN)  # reverting to the current step is allowed
+        p.revert_to(PipelineStep.RESEARCH_DESIGN)
         assert p.state.current_step == PipelineStep.RESEARCH_DESIGN
         p.revert_to(PipelineStep.LITERATURE_REVIEW)
         assert p.state.step_notes == {} and p.state.references == []

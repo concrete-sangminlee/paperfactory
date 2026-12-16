@@ -128,7 +128,6 @@ class TestMissingOrOddlyTypedFields:
 
 class TestRecentReferenceYears:
     def test_asce_doi_digits_are_not_the_year(self):
-        # ASCE DOIs contain "1943-541X"; the old code took the *last* 4-digit number.
         refs = [
             f'Smith, J. {THIS_YEAR - 1}. "Title {i}." J. Struct. Eng., 149 (2), 04022{i:03d}. '
             f"https://doi.org/10.1061/(ASCE)ST.1943-541X.000{i:04d}."
@@ -170,7 +169,6 @@ class TestRequiredSectionsUseGuideline:
         ],
     )
     def test_synonyms_and_numbering_satisfy_jweia_structure(self, headings, figs):
-        # JWEIA uses Elsevier Harvard (author-date) references.
         paper = _paper(sections=_sections(*headings), references=author_date_references())
         result = check_paper(paper, "jweia", figures=figs[:7])
         assert _check(result, "required_sections")["passed"] is True
@@ -185,7 +183,7 @@ class TestRequiredSectionsUseGuideline:
 
     def test_missing_discussion_is_a_warning_not_critical(self):
         paper = _paper(sections=_sections("INTRODUCTION", "METHODOLOGY", "RESULTS", "CONCLUSIONS"))
-        result = check_paper(paper, "jweia")  # JWEIA lists Results and Discussion separately
+        result = check_paper(paper, "jweia")
         check = _check(result, "journal_sections")
         assert check["severity"] == "warning"
         assert check["passed"] is False
@@ -193,7 +191,6 @@ class TestRequiredSectionsUseGuideline:
         assert result["passed"] is True
 
     def test_combined_guideline_entry_satisfied_by_results(self):
-        # KSCE lists a combined "Results and Discussion".
         paper = _paper(sections=_sections("INTRODUCTION", "METHODOLOGY", "RESULTS", "CONCLUSIONS"))
         assert _check(check_paper(paper, "ksce_jce"), "journal_sections")["passed"] is True
 
@@ -228,7 +225,7 @@ class TestRequiredSectionsUseGuideline:
         assert _check(check_paper(paper, "asce_jse"), "journal_sections")["passed"] is True
 
     def test_optional_sections_do_not_fail(self):
-        result = check_paper(_paper(), "eng_structures")  # lists Theory/Background
+        result = check_paper(_paper(), "eng_structures")
         check = _check(result, "journal_sections")
         assert check["passed"] is True
         assert "Theory/Background" in check["optional_missing"]
@@ -238,7 +235,7 @@ class TestRequiredSectionsUseGuideline:
         for name in ("Title Page", "Highlights", "Abstract", "Keywords", "References"):
             assert a["matter"][name] is True
             assert name not in a["missing"] and name not in a["optional_missing"]
-        assert a["matter"]["Graphical Abstract"] is False  # reported, never a failure
+        assert a["matter"]["Graphical Abstract"] is False
         assert a["missing"] == []
 
     def test_back_matter_heading_is_not_a_body_section(self):
@@ -252,7 +249,6 @@ class TestRequiredSectionsUseGuideline:
 
     @pytest.mark.parametrize("journal", ["jweia", "eng_structures"])
     def test_demo_structure_scores_100(self, journal, figs):
-        # Mirrors examples/demo_*/generate_paper.py (same headings and front matter).
         extra = {"references": journal_references(journal)}
         paper = _paper(
             keywords="a; b; c; d; e; f; g",
@@ -266,8 +262,6 @@ class TestRequiredSectionsUseGuideline:
         assert result["passed"] is True
 
     def test_numbered_citations_in_harvard_journal_are_flagged(self):
-        # JWEIA references are Elsevier Harvard (author-date); a numbered paper is
-        # reported as a citation-format warning (not a critical failure).
         result = check_paper(_paper(), "jweia")
         check = _check(result, "citation_format")
         assert check["passed"] is False and check["severity"] == "warning"
@@ -277,14 +271,12 @@ class TestRequiredSectionsUseGuideline:
 
 class TestJournalAwareLimits:
     def test_keyword_range_from_guideline(self):
-        # Structural Safety: 1 to 7 keywords (guide for authors)
         check = _check(
             check_paper(_paper(keywords="; ".join("abcdefgh")), "struct_safety"), "keywords"
         )
         assert check["passed"] is False
         assert check["limit"] == "1-7"
         assert _check(check_paper(_paper(keywords="a; b"), "struct_safety"), "keywords")["passed"]
-        # EESD: "up to seven" keywords, no minimum
         check = _check(check_paper(_paper(keywords="wind; pressure"), "eesd"), "keywords")
         assert check["passed"] is True and check["limit"] == "1-7"
         bad = _check(check_paper(_paper(keywords="; ".join("abcdefgh")), "eesd"), "keywords")
@@ -301,7 +293,6 @@ class TestJournalAwareLimits:
         assert check["over_char_limit"] == [1]
 
     def test_asce_has_no_abstract_minimum(self):
-        # ASCE states only a 300-word maximum; the former 150-word minimum was unsourced.
         result = check_paper(_paper(abstract=" ".join(["w"] * 100)), "asce_jse")
         assert _check(result, "abstract_word_minimum") is None
         assert _check(result, "abstract_word_count")["passed"] is True
@@ -317,7 +308,6 @@ class TestJournalAwareLimits:
         assert check is not None and check["passed"] is False and check["limit"] == 150
 
     def test_asce_practical_applications(self):
-        # Optional in ASCE journals: not checked when absent, range-checked when given.
         assert _check(check_paper(_paper(), "asce_jse"), "practical_applications") is None
         paper = _paper(practical_applications=" ".join(["w"] * 170))
         assert _check(check_paper(paper, "asce_jse"), "practical_applications")["passed"]
@@ -325,7 +315,6 @@ class TestJournalAwareLimits:
         assert not _check(check_paper(paper, "asce_jse"), "practical_applications")["passed"]
 
     def test_word_limit_from_guideline(self):
-        # KSCE J. Civ. Eng.: research papers about 8,000 words
         long_paper = _paper(
             sections=_sections("INTRODUCTION", "METHODS", "CONCLUSIONS", words=3000)
         )

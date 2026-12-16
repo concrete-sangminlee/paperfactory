@@ -55,9 +55,6 @@ __all__ = [
     "match_author_date",
 ]
 
-#: Every issue code :func:`check_citations` can emit, with its severity.
-#: ``uncited_reference`` is critical; ``citations_not_detected`` replaces it
-#: (as a warning) for superscript-citation journals when no citation is found.
 ISSUE_CODES = {
     "cited_missing": "critical",
     "uncited_reference": "critical",
@@ -74,22 +71,15 @@ ISSUE_CODES = {
     "citations_not_detected": "warning",
 }
 
-#: Largest citation / float number considered (bigger numbers are not citations).
 MAX_NUMBER = 999
-#: Longest numeric range expanded (``[1-500]`` is not a citation range).
 MAX_RANGE = 100
-#: How many items an issue message lists before summarising the rest.
 _MESSAGE_ITEMS = 15
 
-# ── Shared character classes ─────────────────────────────────────────────────
 
-_DASH = "\\-\u2010\u2011\u2012\u2013\u2014\u2212"  # hyphen, en/em dash, minus
+_DASH = "\\-\u2010\u2011\u2012\u2013\u2014\u2212"
 _HANGUL = "\uac00-\ud7a3"
-# Upper-case Latin letters, including Latin-1 and Latin Extended-A/B capitals.
 _UPPER = "A-Z" + "".join(c for c in map(chr, range(0xC0, 0x250)) if c.isupper())
 
-# LaTeX math ($...$, $$...$$, \(...\), \[...\]) -- same rules as equation_utils
-# (Pandoc-style "$" delimiters, so "costs $5 and $10" is not math).
 _MATH_RE = re.compile(
     r"(?<!\\)\$\$(?:[^$\\]|\\.)+?\$\$"
     r"|(?<!\\)\\\[.+?\\\]"
@@ -98,38 +88,30 @@ _MATH_RE = re.compile(
     re.DOTALL,
 )
 
-# ── Numeric citations ────────────────────────────────────────────────────────
 
 _NUM_ITEM = rf"\d+(?:\s*[{_DASH}]\s*\d+)?"
 _NUM_BODY_RE = re.compile(rf"\s*{_NUM_ITEM}(?:\s*[,;]\s*{_NUM_ITEM})*\s*")
 _NUM_CITE_RE = re.compile(
-    rf"\[\s*(?P<a>\d+)\s*\]\s*[{_DASH}]\s*\[\s*(?P<b>\d+)\s*\]"  # [3]–[6]
+    rf"\[\s*(?P<a>\d+)\s*\]\s*[{_DASH}]\s*\[\s*(?P<b>\d+)\s*\]"
     r"|\[(?P<body>[^\[\]\n]{1,120})\]"
 )
 _NUM_PART_RE = re.compile(rf"(\d+)(?:\s*[{_DASH}]\s*(\d+))?")
-# Brackets after "=", "∈", "range", "interval" ... are intervals, not citations.
 _INTERVAL_BEFORE_RE = re.compile(
     r"(?:[=\u2208\u2264\u2265<>]|\\in|\b(?:range|ranges|interval|intervals|domain|bounds?)"
     r"(?:\s+of)?)\s*$",
     re.IGNORECASE,
 )
-# "x[1]", "a_i[2]": an index on a one-letter identifier, not a citation.
 _INDEX_BEFORE_RE = re.compile(r"(?:(?<![^\W\d_])[^\W\d_]|_)$")
-# What follows a reference-list label: initials ("F. Bre"), "Surname, I.",
-# Vancouver "Boore DM,", an upper-case corporate author or a Korean name.
 _REF_LABEL_AFTER_RE = re.compile(
     rf"\s+(?:[{_UPPER}]\.|[{_UPPER}][^\W\d_'\u2019\-]*(?:['\u2019\-][^\W\d_]+)*,\s*[{_UPPER}]\."
     rf"|[{_UPPER}][^\W\d_]+\s+[A-Z]{{1,3}}[,.]|[A-Z]{{2,}}[,.]|[{_HANGUL}]{{2,4}}\s*,)"
 )
 
-# ── Author-date citations ────────────────────────────────────────────────────
 
 _PARTICLE_WORDS = frozenset(
     "van von der den de del della di da du la le dos das ter ten bin ibn al el ben abu".split()
 )
 _PARTICLE = "(?i:" + "|".join(sorted(sorted(_PARTICLE_WORDS), key=len, reverse=True)) + ")"
-# A surname: capitalised, letters only, internal apostrophes/hyphens allowed
-# ("O'Brien", "Al-Kodmany", "d'Alembert"), but a possessive "'s" is not part of it.
 _SURNAME = (
     rf"(?:(?:[dDlL]['\u2019]|[aAeE]l[\-\u2010])?[{_UPPER}][^\W\d_]*"
     rf"(?:['\u2019](?!s\b)[^\W\d_]+|[\-\u2010][^\W\d_]+)*)"
@@ -137,20 +119,17 @@ _SURNAME = (
 _PERSON = rf"(?:(?:{_PARTICLE}\s+){{0,3}}{_SURNAME})"
 _KOREAN_NAME = rf"[{_HANGUL}]{{2,4}}?"
 _AUTHOR = rf"(?:{_PERSON}|{_KOREAN_NAME})"
-_AND = r"(?:\s*,?\s+(?:and|&)\s+|\s*&\s*|\s*(?:\uc640|\uacfc)\s+|\s+\ubc0f\s+)"  # 와 과 및
+_AND = r"(?:\s*,?\s+(?:and|&)\s+|\s*&\s*|\s*(?:\uc640|\uacfc)\s+|\s+\ubc0f\s+)"
 _COMMA = r"(?:\s*[,\uff0c]\s*)"
 _ETAL = (
     r"(?:\s*,?\s+et\.?\s*al\.?|\s+and\s+(?:co-?workers|colleagues)"
-    r"|\s*(?:\ub4f1|\uc678)(?:\s*\d+\s*\uc778)?)"  # 등, 외 (n인)
+    r"|\s*(?:\ub4f1|\uc678)(?:\s*\d+\s*\uc778)?)"
 )
 _NAMES = rf"(?:{_AUTHOR}(?:(?:{_AND}|{_COMMA}){_AUTHOR}){{0,6}}{_ETAL}?)"
-# Corporate author: an acronym optionally followed by words or a designation
-# ("FEMA", "ASCE 7-22", "ASCE/SEI 7-22", "ACI Committee 318", "FEMA P-58").
 _CORPORATE = (
     rf"(?:[{_UPPER}]{{2,}}[a-z]*(?:[\s/]+(?:[{_UPPER}][\w&]*|[A-Z]{{0,3}}-?\d[\w.\-\u2013]*))"
     r"{0,4})"
 )
-# A year with an optional disambiguation letter; "1990s" is a decade, not "1990" + "s".
 _YEAR = r"(?:1[89]\d{2}|20\d{2})(?:[a-rt-z](?![a-z]))?"
 _YEARS = rf"{_YEAR}(?:\s*,\s*(?:{_YEAR}|[a-z](?![\w.])))*"
 _LOCATOR = r"(?i:p|pp|ch|chap|sec|eq|eqs|fig|figs|tab|table|para)\.?\s*[\w\-\u2013.]+"
@@ -166,8 +145,6 @@ _NAME_EXTEND_RE = re.compile(
     rf"(?<![\w'\u2019\-])(?P<author>{_AUTHOR})(?:(?P<and>{_AND})|(?P<comma>{_COMMA}))$"
 )
 _PAREN_RE = re.compile(r"\(([^()]{4,400})\)")
-# A capitalised word directly before a surname: the first half of a compound
-# surname without particle ("Mohajeri Nav", "German Paal").
 _COMPOUND_HEAD_RE = re.compile(rf"(?<![\w'\u2019\-])(?P<head>{_SURNAME}) $")
 _PAREN_ITEM_RE = re.compile(
     rf"\s*{_LEADIN}(?P<names>(?P<persons>{_NAMES})|(?P<corp>{_CORPORATE}))"
@@ -179,7 +156,6 @@ _SPLIT_AUTHORS_RE = re.compile(rf"{_AND}|{_COMMA}")
 _AND_RE = re.compile(_AND)
 _POSSESSIVE_RE = re.compile(r"['\u2019]s\s*$")
 _THE_BEFORE_RE = re.compile(r"\b[Tt]he\s+$")
-# "the Northridge (1994) earthquake", "Kobe (1995) event", "ASCE (2022) standard".
 _NOT_CITATION_AFTER_RE = re.compile(
     r"\s*(?:earthquakes?|events?|tsunamis?|hurricanes?|typhoons?|storms?|floods?|wildfires?"
     r"|editions?|versions?|revisions?|standards?|codes?|provisions?|specifications?"
@@ -187,7 +163,6 @@ _NOT_CITATION_AFTER_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Capitalised label words that are never surnames ("Figure (2020)", "(March 2011)").
 _LABEL_WORDS = frozenset(
     """
     analysis annex appendix approach april august autumn case cases census chapter class code
@@ -199,9 +174,6 @@ _LABEL_WORDS = frozenset(
     table tables test type version volume winter work year years zone
     """.split()
 )
-# Sentence words that are capitalised only at the start of a sentence.  They are
-# rejected as surnames unless clearly part of an author list ("An and Jung",
-# "So et al."), so "However, Smith (2020)" yields only "Smith".
 _FUNCTION_WORDS = frozenset(
     """
     a about above according accordingly additionally after afterwards also alternatively
@@ -215,8 +187,6 @@ _FUNCTION_WORDS = frozenset(
     which while who with yet
     """.split()
 )
-# First syllables of common Korean family names (a Hangul word is only taken as
-# a name when it starts with one of these).
 _KOREAN_SURNAMES = frozenset(
     "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진"
     "지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용"
@@ -228,9 +198,8 @@ _KOREAN_STOPWORDS = frozenset(
     "기술 구조 성능 강도 하중 시험 사용 적용 제안 검토 비교 이상 이하 도입 개발 수행".split()
 )
 
-# ── Figure / table cross-references ──────────────────────────────────────────
 
-_FLOAT_DASH = _DASH + "~\u223c"  # Korean authors often write "그림 2~4"
+_FLOAT_DASH = _DASH + "~\u223c"
 _SUBFIG = (
     r"(?:\s?\([a-z](?:\s*[,\-\u2013\u2014]\s*[a-z])*\)"
     r"(?:\s*[\-\u2013\u2014]\s*\([a-z]\))?"
@@ -239,24 +208,22 @@ _SUBFIG = (
 _FLOAT_NUM = rf"\d{{1,3}}(?!\d|\.\d){_SUBFIG}?"
 _FLOAT_SEP = (
     rf"(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+to\s+|\s*[{_FLOAT_DASH}]\s*"
-    r"|\s*(?:\ubc0f|\uc640|\uacfc)\s*)"  # 및 와 과
+    r"|\s*(?:\ubc0f|\uc640|\uacfc)\s*)"
 )
 _FLOAT_REF_RE = re.compile(
     r"(?:(?P<fig>\b(?:Figures?|Figs?)\b\.?)|(?P<tab>\bTables?\b\.?)"
-    rf"|(?P<kfig>(?<![{_HANGUL}])\uadf8\ub9bc)|(?P<ktab>(?<![{_HANGUL}])\ud45c))"  # 그림, 표
+    rf"|(?P<kfig>(?<![{_HANGUL}])\uadf8\ub9bc)|(?P<ktab>(?<![{_HANGUL}])\ud45c))"
     rf"\s*(?P<nums>{_FLOAT_NUM}(?:{_FLOAT_SEP}{_FLOAT_NUM})*)",
     re.IGNORECASE,
 )
 _FLOAT_TOKEN_RE = re.compile(rf"(?P<num>\d{{1,3}}){_SUBFIG}?|(?P<sep>{_FLOAT_SEP})", re.IGNORECASE)
 _RANGE_SEP_RE = re.compile(rf"^\s*(?:to|[{_FLOAT_DASH}])\s*$", re.IGNORECASE)
-# The label a caption starts with ("Fig. 3.", "Table 2:", "그림 1", "<표 2>").
 _CAPTION_LABEL_RE = re.compile(
     rf"^\s*[<\[]?\s*(?:Figures?|Figs?\.?|Tables?|\uadf8\ub9bc|\ud45c)\s*\d{{1,3}}[a-z]?"
     rf"\s*[>\]]?\s*[.:|{_DASH}]?\s*",
     re.IGNORECASE,
 )
 
-# ── References and guidelines ────────────────────────────────────────────────
 
 _LABEL_RE = re.compile(r"^\s*(?:\[\s*(\d{1,3})\s*\]|\(\s*(\d{1,3})\s*\)|(\d{1,3})\s*[.)](?!\d))")
 _NUMBERED_HINT_RE = re.compile(
@@ -270,9 +237,6 @@ _AUTHOR_DATE_HINT_RE = re.compile(
 )
 _SUPERSCRIPT_HINT_RE = re.compile(r"superscript", re.IGNORECASE)
 _NON_LETTER_RE = re.compile(r"[^\W\d_]+")
-
-
-# ── paper_content accessors (local, to avoid importing quality_checker) ──────
 
 
 def _text(value) -> str:
@@ -350,7 +314,6 @@ def body_text(paper_content) -> str:
                 cells.extend(_text(c) for c in row)
             else:
                 cells.append(_text(row))
-        # One line per table, caption first ("" keeps a leading cell off the line start).
         parts.append(" | ".join([caption] + cells))
 
     for caption in _items(pc.get("figure_captions")):
@@ -368,9 +331,6 @@ def body_text(paper_content) -> str:
 def _mask_math(text: str) -> str:
     """Blank out LaTeX math (same length, so positions are preserved)."""
     return _MATH_RE.sub(lambda m: " " * len(m.group()), text or "")
-
-
-# ── Numeric citations ────────────────────────────────────────────────────────
 
 
 def _expand_numeric(body: str) -> list[int] | None:
@@ -400,7 +360,6 @@ def _numeric_spans(text: str) -> list[tuple[int, int]]:
         else:
             body = m.group("body")
             numbers = _expand_numeric(body)
-            # "[12] F. Bre, ..." at the start of a line is a reference-list label.
             line_start = before.rfind("\n") + 1
             if (
                 numbers
@@ -427,9 +386,6 @@ def extract_numeric_citations(text: str) -> list[int]:
     of a line (a reference-list entry).
     """
     return [n for _pos, n in _numeric_spans(text)]
-
-
-# ── Author-date citations ────────────────────────────────────────────────────
 
 
 def _fold(text: str) -> str:
@@ -540,8 +496,6 @@ def _narrative_group(before: str, compound: bool = False):
     seen_and = False
     while ext and len(authors) < 7:
         is_and = ext.group("and") is not None
-        # "Moreover, Smith (2020)": a comma only joins authors in an
-        # "A, B and C" list, and only one "and" is allowed.
         if (is_and and seen_and) or (not is_and and not seen_and):
             break
         if not _valid_author(ext.group("author"), linked=is_and):
@@ -560,7 +514,6 @@ def _author_date_spans(text: str) -> list[tuple[int, dict]]:
     text = _mask_math(text)
     found: list[tuple[int, dict]] = []
 
-    # Narrative: "Smith et al. (2020)", "Smith and Lee (2021a, b)", "김철수 등(2020)".
     for m in _NARRATIVE_PAREN_RE.finditer(text):
         line_start = text.rfind("\n", 0, m.start()) + 1
         window = max(line_start, m.start() - 200)
@@ -576,7 +529,6 @@ def _author_date_spans(text: str) -> list[tuple[int, dict]]:
         for year in _split_years(m.group("years")):
             cit = _citation(authors[0], year, raw, names, authors, et_al)
             if alt is not None:
-                # Tried only when the plain reading matches no reference.
                 a_start, a_names, a_authors, a_et_al = alt
                 a_raw = text[window + a_start : m.end()]
                 cit["alternative"] = _citation(
@@ -584,10 +536,9 @@ def _author_date_spans(text: str) -> list[tuple[int, dict]]:
                 )
             found.append((window + start, cit))
 
-    # Parenthetical: "(Smith, 2020; Kim and Park, 2021a)", "(FEMA, 2020)".
     for m in _PAREN_RE.finditer(text):
         offset = m.start(1)
-        previous = None  # (surname, names, authors, et_al) of the last named item
+        previous = None
         for item_match in re.finditer(r"[^;]+", m.group(1)):
             item = item_match.group()
             position = offset + item_match.start()
@@ -656,7 +607,6 @@ class _RefEntry:
     def __init__(self, ref: str):
         clean = strip_numbering(ref)
         family = first_author_family(ref) or ""
-        # On a parse failure first_author_family returns the whole reference.
         if len(family) > 60 or family.strip() == clean.strip():
             family = ""
         self.keys = {_name_key(family), _name_key(_strip_particles(family))} - {""}
@@ -745,9 +695,6 @@ def match_author_date(citation, references) -> list[int]:
     return _match_entries(citation, entries)
 
 
-# ── Figure / table cross-references ──────────────────────────────────────────
-
-
 def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
     """``(position, number)`` of every figure (``kind="fig"``) or table reference."""
     out: list[tuple[int, int]] = []
@@ -757,7 +704,6 @@ def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
         if kind == "tab" and not (m.group("tab") or m.group("ktab")):
             continue
         label = (m.group("fig") or m.group("tab") or "").lower()
-        # Only plural English labels ("Figs.", "Tables") take comma lists and "to".
         singular = bool(label) and not label.rstrip(".").endswith("s")
         numbers: list[int] = []
         pending_range = False
@@ -800,9 +746,6 @@ def extract_table_references(text: str) -> list[int]:
     Korean "표" glued to a preceding syllable ("대표 2") is not a table.
     """
     return [n for _pos, n in _float_spans(text, "tab")]
-
-
-# ── Consistency report ───────────────────────────────────────────────────────
 
 
 def _reference_numbers(refs: list[str]) -> list[int]:

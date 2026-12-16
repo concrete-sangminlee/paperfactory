@@ -64,7 +64,6 @@ class TestGeneratePdf:
 
     def test_with_figures(self, tmp_path):
         paper = _make_paper()
-        # Create a dummy figure
         import matplotlib
 
         matplotlib.use("Agg")

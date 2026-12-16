@@ -112,9 +112,6 @@ def first_author_family(reference: str) -> str:
     return ref.text
 
 
-# ── Backward-compatible internals (used by reference_verifier / submission_utils) ──
-
-
 def _parse_ref(ref: str) -> dict:
     """Parse a reference string into the legacy field dict.
 

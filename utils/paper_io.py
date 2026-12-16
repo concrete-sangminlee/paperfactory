@@ -17,7 +17,6 @@ import json
 import os
 import tempfile
 
-#: Encodings tried in order for bytes without a UTF-16 byte-order mark.
 FALLBACK_ENCODINGS = ("utf-8-sig", "cp949")
 
 _NOT_JSON_SIGNATURES = (

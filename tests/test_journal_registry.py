@@ -34,10 +34,8 @@ from utils.guidelines import (
 from utils.quality_checker import check_paper
 from utils.submission_utils import submission_checklist
 
-#: The 30 bundled journals, read from the folder (independent of PAPERFACTORY_GUIDELINES_DIR).
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
-#: CLAUDE.md "Supported Journals": alias -> (key, journal_name).  Hard-coded on purpose.
 EXPECTED_ALIASES = {
     "jcsr": ("steel_comp_struct", "Journal of Constructional Steel Research"),
     "cbm": ("const_build_mat", "Construction and Building Materials"),
@@ -91,9 +89,6 @@ def _raw(key: str) -> dict:
         return json.load(f)
 
 
-# ── tst-07 ───────────────────────────────────────────────────────────────────
-
-
 class TestAliases:
     def test_alias_table_is_exactly_the_documented_one(self):
         assert set(JOURNAL_ALIASES) == set(EXPECTED_ALIASES)
@@ -113,9 +108,6 @@ class TestAliases:
             assert f"`{key}`" in text
 
 
-# ── tst-08 ───────────────────────────────────────────────────────────────────
-
-
 class TestEnvironmentIsolation:
     def test_no_user_paperfactory_variables_leak(self):
         assert GUIDELINES_DIR_ENV not in os.environ
@@ -132,9 +124,6 @@ class TestEnvironmentIsolation:
         root = os.path.dirname(DEFAULT_GUIDELINES_DIR)
         for name in ("PAPERFACTORY_RUNS_DIR", "PAPERFACTORY_CACHE_DIR"):
             assert not os.path.abspath(os.environ[name]).startswith(root)
-
-
-# ── tst-11 ───────────────────────────────────────────────────────────────────
 
 
 def test_eighteen_bundled_journals():
@@ -160,9 +149,6 @@ def test_incomplete_paper_fails_every_journal(journal, figs):
     result = check_paper(paper, journal, figures=figs[:5])
     assert result["passed"] is False
     assert "figure_count" in result["critical_failures"]
-
-
-# ── tst-12: list_journals ────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("key", BUNDLED)
@@ -211,9 +197,6 @@ def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):
     assert "expected a JSON object" in skipped[0]["error"]
     with pytest.warns(GuidelineWarning, match="broken"):
         list_journals()
-
-
-# ── tst-12: validate_guideline ───────────────────────────────────────────────
 
 
 def _valid():

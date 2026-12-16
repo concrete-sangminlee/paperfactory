@@ -82,11 +82,11 @@ class StyleSpec:
 
     renderer: str
     name: str = ""
-    family: str = "numbered"  # "numbered" or "author_date"
-    label: str = "[{n}] "  # list label for numbered styles
-    journal_form: str = "asis"  # "iso", "iso_nodots", "full" or "asis"
+    family: str = "numbered"
+    label: str = "[{n}] "
+    journal_form: str = "asis"
     include_issue: bool = True
-    max_authors: int | None = None  # more authors -> first N then "et al."
+    max_authors: int | None = None
     italic_journal: bool = False
     page_dash: str = _EN
 
@@ -178,7 +178,6 @@ STYLES: dict[str, StyleSpec] = {
         "mdpi", "MDPI numbered", label="{n}. ", journal_form="iso", include_issue=False,
         italic_journal=True,
     ),
-    # Generic styles of convert_style (kept byte-compatible with earlier releases).
     "numbered": StyleSpec("numbered", "Generic numbered", page_dash="-"),
     "author_date": StyleSpec(
         "author_date", "Generic author-date", family="author_date", label="", page_dash="-"
@@ -188,9 +187,6 @@ STYLES: dict[str, StyleSpec] = {
         page_dash="-",
     ),
 }  # fmt: skip
-
-
-# ── Guideline -> style ───────────────────────────────────────────────────────
 
 
 def _style_from_guideline(guideline: dict, variant: str | None = None) -> StyleSpec:
@@ -254,9 +250,6 @@ def style_for_journal(journal, variant: str | None = None) -> StyleSpec:
     from utils.guidelines import load_guideline
 
     return _style_from_guideline(load_guideline(key), variant)
-
-
-# ── Small helpers ────────────────────────────────────────────────────────────
 
 
 class _Out:
@@ -356,20 +349,20 @@ def _name(a: Author, fmt: str) -> str:
     if a.literal or not a.family:
         return a.literal or a.family
     suffix = f" {a.suffix}" if a.suffix else ""
-    if fmt == "initials_first":  # J.M. Gimenez
+    if fmt == "initials_first":
         return f"{a.initials()} {a.family}{suffix}".strip()
-    if fmt == "initials_first_spaced":  # J. M. Gimenez (ASCE)
+    if fmt == "initials_first_spaced":
         return f"{a.initials(space=True)} {a.family}{suffix}".strip()
-    if fmt == "family_compact":  # Gimenez, J.M.
+    if fmt == "family_compact":
         ini = a.initials()
         return f"{a.family}, {ini}{suffix}" if ini else a.family
-    if fmt == "family_spaced":  # Gimenez, J. M.
+    if fmt == "family_spaced":
         ini = a.initials(space=True)
         return f"{a.family}, {ini}{suffix}" if ini else a.family
-    if fmt == "vancouver":  # Gimenez JM
+    if fmt == "vancouver":
         ini = a.initials(dots=False)
         return f"{a.family}{suffix} {ini}".strip()
-    if fmt == "legacy_family":  # legacy author_date: Gimenez, J.M. (as written)
+    if fmt == "legacy_family":
         given = a.given if re.fullmatch(r"[^\s]*\.", a.given or "") else a.initials()
         return f"{a.family}, {given}{suffix}" if given else a.family
     raise ValueError(fmt)
@@ -452,18 +445,15 @@ def _unparsed(ref: Reference) -> list[Run]:
     return parse_markup(strip_numbering(ref.raw))
 
 
-# ── Renderers ────────────────────────────────────────────────────────────────
-
-
 def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
     out = _Out()
     authors, et_al = _authors(ref, spec)
     names = [_name(a, "initials_first") for a in authors]
     head = ", ".join(names)
-    if et_al:  # "J. Tian et al." / "J. Tian, K.R. Gurley, et al."
+    if et_al:
         head = (f"{head}, et al." if len(names) > 1 else f"{head} et al.") if head else "et al."
     parts = []
-    if ref.type == "standard" and ref.number:  # "ASTM C1609/C1609M-19a, Title, ..."
+    if ref.type == "standard" and ref.number:
         parts.append(ref.number)
     elif head:
         parts.append(head)
@@ -486,7 +476,7 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
             out.add(f" {page}")
         if ref.extra:
             out.add(f", {ref.extra}")
-        if ref.note:  # "in press"
+        if ref.note:
             out.add(f", {ref.note.lower() if ref.note.lower() == 'in press' else ref.note}")
     else:
         details = details_text(ref, with_year=True)
@@ -495,7 +485,6 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
                 f"pp. {ref.pages}", f"pp. {_pages(ref.pages, spec.page_dash)}"
             )
         if ref.type == "web" and ref.url and not ref.doi:
-            # Elsevier: "Cancer Research UK, Title. http://..., 2003 (accessed 13 March 2003)."
             if ref.publisher:
                 out.add(f", {ref.publisher}")
             out.end().add(f" {ref.url}")
@@ -824,7 +813,7 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         else:
             out.add(" ").add(ref.title, "i")
             if ref.type == "standard" and ref.number and ref.number != head:
-                out.add(f", Standard {ref.number}")  # "Title, Standard ASCE/SEI 7-16."
+                out.add(f", Standard {ref.number}")
             out.end()
     bits: list[str] = []
     if ref.type == "article" and ref.container:
@@ -855,10 +844,8 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         volume = [f"Vol. {ref.volume}"] if ref.volume else []
         if ref.container and ref.type in ("chapter", "conference"):
             where = [b for b in (ref.publisher, ref.place) if b]
-            # chapter: "..., Edited by X, Vol. 1, Publisher, Place"; proceedings:
-            # "..., ASCE, New York, N.Y., Vol. 1"
             bits += where + volume if ref.type == "conference" else volume + where
-        elif kosham and ref.type == "thesis":  # "Ph.D. dissertation, University, Place."
+        elif kosham and ref.type == "thesis":
             bits += [b for b in (ref.publisher, ref.place) if b]
         else:
             bits += volume
@@ -936,7 +923,6 @@ def _r_jkci(ref: Reference, spec: StyleSpec) -> list[Run]:
                 out.add(f", {ref.number}")
             out.end()
         if ref.edition:
-            # "3rd edition" (official book example)
             out.add(" " + _sentence(_edition(ref.edition, "ordinal").replace(" ed.", " edition")))
         if ref.type == "thesis" and ref.note:
             out.add(" " + _sentence(ref.note))
@@ -961,7 +947,7 @@ def _r_jkci(ref: Reference, spec: StyleSpec) -> list[Run]:
 
 def _jkssc_names(ref: Reference) -> str:
     names = [_name(a, "family_compact") for a in ref.authors]
-    if ref.et_al:  # "Ga, N.D. et al." (official research-report example)
+    if ref.et_al:
         return f"{', '.join(names)} et al." if names else "et al."
     return _join(names, ", ", ", and ")
 
@@ -1153,7 +1139,7 @@ def _weik_names(ref: Reference) -> str:
     names = [_name(a, "family_compact") for a in ref.authors]
     if ref.et_al:
         return f"{', '.join(names)}, et al." if names else ""
-    if len(names) == 2:  # "Lee, S. and Ham, H.J."
+    if len(names) == 2:
         return f"{names[0]} and {names[1]}"
     return _join(names, ", ", ", and ")
 
@@ -1189,7 +1175,7 @@ def _r_weik(ref: Reference, spec: StyleSpec) -> list[Run]:
     if ref.type == "thesis":
         tail += [b for b in (ref.note, ref.publisher, ref.place) if b]
     elif ref.type != "article":
-        if ref.edition:  # "1st Edition"
+        if ref.edition:
             tail.append(_edition(ref.edition, "ordinal").replace(" ed.", " Edition"))
         if ref.number and ref.number != head:
             tail.append(ref.number)
@@ -1269,8 +1255,7 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
     appended as a doi.org link.
     """
     out = _Out()
-    kibc = spec.renderer == "jkibc"  # 'c2016' -> '2016', '[doctoral dissertation]'
-    # NLM initials carry no hyphens: Lee Jea-Hyung -> "Lee JH" (not "Lee J-H").
+    kibc = spec.renderer == "jkibc"
     names = [
         re.sub(r"(?<=[A-Z])-(?=[A-Z]$|[A-Z]\b)", "", _name(a, "vancouver")) for a in ref.authors
     ]
@@ -1278,7 +1263,7 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         names.append("et al")
     head = ", ".join(names)
     if not head and ref.type == "standard" and ref.number:
-        head = ref.number  # "KS F 2527. Aggregates for concrete. Place: Publisher; 2024."
+        head = ref.number
     elif not head and ref.type in ("standard", "report", "book", "web"):
         head = ref.publisher
     if head:
@@ -1296,7 +1281,7 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         loc = ref.volume
         if ref.issue:
             loc += f"({ref.issue})"
-        if kibc:  # abbreviated ranges, as in the KIBC guide: 577-84
+        if kibc:
             page = _minimal_pages(ref.pages, spec.page_dash) if ref.pages else ""
         else:
             page = _pages(ref.pages, spec.page_dash) if ref.pages else ""
@@ -1325,7 +1310,7 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         tail = "; ".join(p for p in (pub, date) if p)
         if tail:
             out.add(f" {_sentence(tail)}")
-        if ref.extent:  # NLM writes a page count as "630 p."
+        if ref.extent:
             count = re.sub(r"(?<=\d) pp\.?$", " p", ref.extent.strip())
             out.add(f" {_sentence(count)}")
         if ref.pages:
@@ -1468,8 +1453,6 @@ def _r_jksmi(ref: Reference, spec: StyleSpec) -> list[Run]:
             bits += [(b, "") for b in published]
         elif ref.publisher:
             bits.append((ref.publisher, ""))
-        # A volume goes right before the pages; a book or proceedings volume only
-        # when no publisher follows (it would read as a journal volume).
         if ref.volume and (ref.type == "article" or not published):
             bits.append((ref.volume + (f"({ref.issue})" if ref.issue else ""), ""))
     elif ref.type == "thesis":
@@ -1587,7 +1570,7 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
     year = ref.year + ref.year_suffix
     if parenthetical and year:
         out.add(f", {year}")
-    if ref.title:  # ACI: "title in quotation marks" (all reference types)
+    if ref.title:
         out.add(", " if out.text else "").add(f"“{ref.title},”")
     bits = []
     if ref.type == "article" and ref.container:
@@ -1598,7 +1581,7 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
             bits.append(f"No. {ref.issue}")
         month = ref.month
         if re.fullmatch(r"(?:Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec)", month):
-            month += "."  # ACI: "Nov. 2026" (a three-letter NLM month from Crossref)
+            month += "."
         date = month if parenthetical else " ".join(p for p in (month, year) if p)
         if date:
             bits.append(date)
@@ -1622,7 +1605,7 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
             bits.append(ref.extent.rstrip("."))
     if bits:
         out.add(" " + ", ".join(bits))
-    if out.text.endswith(",”"):  # nothing after the title
+    if out.text.endswith(",”"):
         out.runs[-1] = (out.runs[-1][0][:-2] + ".”", out.runs[-1][1])
     else:
         out.end()
@@ -1829,9 +1812,6 @@ def render(ref, style, number: int = 1, markup: bool = False) -> str:
 format_reference = render
 
 
-# ── Lists ────────────────────────────────────────────────────────────────────
-
-
 def _sort_key(ref: Reference) -> tuple:
     names = tuple(
         (a.family or a.literal).casefold() + " " + a.initials().casefold() for a in ref.authors
@@ -1915,9 +1895,6 @@ def _add_year_suffixes(refs: list[Reference]) -> list[Reference]:
     return out
 
 
-# ── Rich text for the document generators ────────────────────────────────────
-
-
 def reference_runs(text: str, journal_key=None) -> list[Run]:
     """Styled runs for a reference string as written in ``paper_content``.
 
@@ -1932,7 +1909,7 @@ def reference_runs(text: str, journal_key=None) -> list[Run]:
         return runs
     try:
         spec = style_for_journal(journal_key)
-    except (UnknownJournalError, ValueError):  # unknown journal: plain text
+    except (UnknownJournalError, ValueError):
         return runs
     if not spec.italic_journal:
         return runs
@@ -1940,7 +1917,6 @@ def reference_runs(text: str, journal_key=None) -> list[Run]:
     if not ref.parsed or ref.type != "article" or not ref.container:
         return runs
     plain = text
-    # Search after the title so a journal name inside the title is not matched.
     start = plain.find(ref.title) + len(ref.title) if ref.title and ref.title in plain else 0
     pos = plain.find(ref.container, start)
     if pos < 0:

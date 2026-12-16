@@ -32,10 +32,8 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_GUIDELINES_DIR = os.path.join(PROJECT_ROOT, "guidelines")
 GUIDELINES_DIR_ENV = "PAPERFACTORY_GUIDELINES_DIR"
 
-# Backwards-compatible alias kept for modules that imported the constant.
 GUIDELINES_DIR = DEFAULT_GUIDELINES_DIR
 
-#: Alternative spellings accepted for a journal key.
 JOURNAL_ALIASES = {
     "jcsr": "steel_comp_struct",
     "engstruct": "eng_structures",
@@ -59,7 +57,6 @@ JOURNAL_ALIASES = {
     "weik": "jweik",
 }
 
-#: Top-level keys every guideline file must define.
 REQUIRED_KEYS = (
     "journal_name",
     "abbreviation",
@@ -72,10 +69,8 @@ REQUIRED_KEYS = (
     "submission_notes",
 )
 
-#: Keys required inside ``manuscript_structure``.
 REQUIRED_STRUCTURE_KEYS = ("sections", "abstract_word_limit")
 
-#: Keys required inside ``references``.
 REQUIRED_REFERENCE_KEYS = ("style", "examples")
 
 
@@ -168,8 +163,6 @@ def resolve_journal_key(journal_key: str) -> str:
         )
 
     close = difflib.get_close_matches(key, keys + list(JOURNAL_ALIASES), n=6, cutoff=0.5)
-    # A swapped pair of letters (jweai -> jweia) is one typo, closer than two substitutions
-    # (jweai -> jweik), which difflib ranks the same.
     suggestions = sorted(close, key=lambda c: _edit_distance(key, c))[:3]
     hint = f" Did you mean: {', '.join(suggestions)}?" if suggestions else ""
     raise UnknownJournalError(
@@ -223,7 +216,7 @@ def load_guideline(journal_key: str) -> dict:
     """
     key = resolve_journal_key(journal_key)
     path = _guideline_path(key)
-    if path is None:  # removed between listing and loading
+    if path is None:
         raise UnknownJournalError(f"Guideline not found for journal '{journal_key}'")
     data = _load_cached(path, os.stat(path).st_mtime_ns)
     return copy.deepcopy(data)

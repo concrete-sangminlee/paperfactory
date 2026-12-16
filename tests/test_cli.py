@@ -103,8 +103,6 @@ class TestPaperCommands:
         assert code == 0 and out.strip()
 
     def test_review_forwards_figures(self, capsys, tmp_path):
-        # The sample paper lists 6 figure captions; passing only 2 figure files must be
-        # reflected in the review, proving --figures reaches review_paper.
         figs = []
         for i in range(2):
             f = tmp_path / f"fig_{i}.png"
@@ -427,8 +425,6 @@ class TestReferenceVerificationCommands:
         assert "[5]" in out and "2" in out
 
 
-# ── Hardening regressions ────────────────────────────────────────────────────
-
 THIS_YEAR = datetime.date.today().year
 
 
@@ -585,14 +581,13 @@ class TestStepCommands:
         )
         assert code == 0
 
-        # Step 5: store the manuscript, then run paper commands against the run.
         code, out, _ = run(capsys, "step", "save", "-r", run_id, "--paper", SAMPLE)
         assert code == 0 and "paper_content" in out
         code, out, _ = run(capsys, "check", "-r", run_id, "--json")
         result = json.loads(out)
         assert code == 0 and "Engineering Structures" in result["journal"]
         fig_check = next(c for c in result["checks"] if c["name"] == "figure_count")
-        assert fig_check["value"] == 6  # the run's figure_paths were used
+        assert fig_check["value"] == 6
         code, out, _ = run(capsys, "export", "-r", run_id, "--format", "docx", "--json")
         docx = json.loads(out)["docx"]
         assert code == 0 and os.path.dirname(docx).endswith(run_id)
@@ -707,7 +702,6 @@ class TestAbstractJournalLimit:
         assert json.loads(out_path.read_text(encoding="utf-8"))["abstract"] == data["abstract"]
 
     def test_generate_without_usable_sections_is_an_error(self, capsys, tmp_path):
-        # ana-14: an empty "Generated abstract:" used to be printed with exit 0.
         path = _write_json(
             tmp_path / "p.json",
             {"title": "T", "sections": [{"heading": "Appendix", "content": "Only an appendix."}]},

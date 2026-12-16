@@ -4,17 +4,11 @@ import re
 import unicodedata
 from collections import Counter
 
-# Words are runs of letters/digits (optionally joined by an apostrophe, so that
-# "Young's" is one word, not "young" + "s") that contain at least one letter.
 _WORD_RE = re.compile(r"\w+(?:['\u2019]\w+)*")
 
-# Candidate sentence ends: terminal punctuation, optional closing quotes or
-# brackets, then whitespace or end of text.  A decimal point ("0.95") is never a
-# candidate because it is not followed by whitespace.
 _SENTENCE_END_RE = re.compile(r"[.!?]+[\"'\u201d\u2019)\]]*(?=\s|$)")
 _PARAGRAPH_BREAK_RE = re.compile(r"\n\s*\n")
 
-# Abbreviations whose period never ends a sentence ("e.g. Fig. 3", "vs. RF").
 _ABBREVIATIONS = frozenset(
     {
         "e.g",
@@ -32,7 +26,6 @@ _ABBREVIATIONS = frozenset(
         "ms",
     }
 )
-# Abbreviations that precede a number or bracket ("Fig. 3", "Eq. (2)", "et al. [4]").
 _REFERENCE_ABBREVIATIONS = frozenset(
     {
         "fig",
@@ -154,7 +147,6 @@ def _is_sentence_boundary(text: str, match: re.Match) -> bool:
     if not following:
         return True
     if following[0].islower():
-        # "e.g. the", "approx. two": a new sentence does not start in lower case.
         return False
     preceding = text[: match.start()].split()
     if not preceding:
@@ -184,8 +176,6 @@ def _count_syllables(word: str) -> int:
     hangul = len(_HANGUL_SYLLABLE_RE.findall(word))
     if hangul:
         return hangul
-    # Fold accents ("café" -> "cafe") and drop non-letters; a diaeresis marks a
-    # vowel that starts a new syllable ("naïve" = na-ïve).
     letters, new_group = [], set()
     for ch in unicodedata.normalize("NFKD", word.lower()):
         if ch == "̈" and letters:
@@ -204,16 +194,11 @@ def _count_syllables(word: str) -> int:
         prev_vowel = is_vowel
     if count > 1:
         if word.endswith("e") and not word.endswith("ee"):
-            # Silent final "e" ("structure"), but "-le" after a consonant is
-            # syllabic ("table", "simple", "possible").
             if not (word.endswith("le") and word[-3] not in _VOWELS):
                 count -= 1
         elif word.endswith("ed") and word[-3] not in _VOWELS + "td":
-            # "trained", "used", "compared" (but "tested", "loaded", "studied").
             count -= 1
         elif word.endswith("es") and word[-3] not in _VOWELS + "sxzcgh":
-            # "makes", "structures" (but "cases", "boxes", "values", "bridges")
-            # and "-les" after a consonant is syllabic ("tables", "samples").
             if not (word.endswith("les") and len(word) > 4 and word[-4] not in _VOWELS):
                 count -= 1
     return max(count, 1)
@@ -253,21 +238,16 @@ def _readability_scores(words: list, sentences: list) -> dict:
     n_sentences = max(len(sentences), 1)
     n_syllables = sum(_count_syllables(w) for w in words)
 
-    # Flesch Reading Ease
     fre = 206.835 - 1.015 * (n_words / n_sentences) - 84.6 * (n_syllables / n_words)
 
-    # Flesch-Kincaid Grade Level
     fkgl = 0.39 * (n_words / n_sentences) + 11.8 * (n_syllables / n_words) - 15.59
 
-    # Automated Readability Index
     n_chars = sum(len(w) for w in words)
     ari = 4.71 * (n_chars / n_words) + 0.5 * (n_words / n_sentences) - 21.43
 
     if sum(1 for w in words if _is_latin_word(w)) * 2 < n_words:
-        # The formulas are calibrated for English only.
         level = "n/a (non-English text)"
     elif 12 <= fkgl <= 18:
-        # Academic target: grade 12-18 is typical for research papers
         level = "appropriate"
     else:
         level = "too simple" if fkgl < 12 else "very complex"
@@ -297,7 +277,6 @@ def _section_balance(sections: list) -> dict:
     total = sum(section_words.values())
     proportions = {k: v / max(total, 1) for k, v in section_words.items()}
 
-    # Check balance: no section should be > 55% or < 3% of total
     is_balanced = all(0.03 <= p <= 0.55 for p in proportions.values()) if proportions else True
 
     return {
@@ -318,7 +297,6 @@ def _vocabulary_analysis(words: list) -> dict:
     unique = set(words)
     freq = Counter(words)
 
-    # Filter out common stopwords for top words
     stopwords = {
         "the",
         "a",
@@ -427,7 +405,6 @@ def _vocabulary_analysis(words: list) -> dict:
         "therefore",
     }
 
-    # Short ASCII tokens are mostly noise ("rf", "cv"); short Hangul words are not.
     content_words = {
         w: c for w, c in freq.items() if w not in stopwords and (len(w) > 2 or not w.isascii())
     }

@@ -218,7 +218,6 @@ class TestGuidelineInterpretation:
         "key,order,front",
         [
             (
-                # ASCE template: Data Availability -> Acknowledgments -> Notation -> References
                 "asce_jse",
                 [
                     "data_availability",
@@ -235,7 +234,6 @@ class TestGuidelineInterpretation:
                 False,
             ),
             (
-                # ACI Author Guidelines: Acknowledgments -> Notation -> References -> lists
                 "aci_sj",
                 [
                     "credit",
@@ -283,8 +281,6 @@ class TestGuidelineInterpretation:
                 True,
             ),
             (
-                # MDPI back matter: Author Contributions, Funding, Data Availability,
-                # Acknowledgments, Conflicts of Interest, References
                 "buildings_mdpi",
                 [
                     "tables",

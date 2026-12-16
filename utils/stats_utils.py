@@ -83,10 +83,6 @@ __all__ = [
 
 _ALTERNATIVES = ("two-sided", "greater", "less")
 
-# --------------------------------------------------------------------------- #
-# helpers
-# --------------------------------------------------------------------------- #
-
 
 def _num(x):
     """Convert numpy scalars to Python numbers; NaN/inf become None."""
@@ -174,7 +170,6 @@ def _result(**fields) -> dict:
         "notes": [],
     }
     base.update(fields)
-    # One-sided CIs have an infinite bound; JSON has no infinity, so it becomes None.
     return _jsonable(base)
 
 
@@ -182,11 +177,6 @@ def _check_confidence(confidence: float) -> float:
     if not 0 < confidence < 1:
         raise ValueError(f"confidence must be between 0 and 1 (got {confidence})")
     return float(confidence)
-
-
-# --------------------------------------------------------------------------- #
-# multiple comparisons
-# --------------------------------------------------------------------------- #
 
 
 def p_adjust(p_values: Sequence[float], method: str = "holm") -> list:
@@ -224,11 +214,6 @@ def p_adjust(p_values: Sequence[float], method: str = "holm") -> list:
     for j, i in enumerate(idx):
         out[i] = float(adjusted[j])
     return out
-
-
-# --------------------------------------------------------------------------- #
-# effect sizes
-# --------------------------------------------------------------------------- #
 
 
 def cohens_d(
@@ -403,11 +388,6 @@ def kendalls_w(data) -> dict:
     return _effect("Kendall's W", "W", chi2 / (n * (k - 1)))
 
 
-# --------------------------------------------------------------------------- #
-# bootstrap
-# --------------------------------------------------------------------------- #
-
-
 def bootstrap_ci(
     data,
     statistic: Callable = np.mean,
@@ -512,11 +492,6 @@ def bootstrap_ci(
         seed=seed,
         notes=notes,
     )
-
-
-# --------------------------------------------------------------------------- #
-# model comparison
-# --------------------------------------------------------------------------- #
 
 
 def corrected_resampled_ttest(
@@ -729,11 +704,6 @@ def mcnemar_test(
     )
 
 
-# --------------------------------------------------------------------------- #
-# group comparisons
-# --------------------------------------------------------------------------- #
-
-
 def wilcoxon_test(
     x, y=None, *, alternative: str = "two-sided", zero_method: str = "wilcox"
 ) -> dict:
@@ -888,7 +858,6 @@ def repeated_measures_anova(data) -> dict:
     ss_err = ((arr - grand) ** 2).sum() - ss_cond - ss_subj
     df1, df2 = k - 1, (n - 1) * (k - 1)
     f = (ss_cond / df1) / (ss_err / df2) if ss_err > 0 else float("nan")
-    # Greenhouse-Geisser epsilon from orthonormal contrasts.
     contrasts = np.linalg.qr(np.eye(k) - 1 / k)[0][:, : k - 1].T
     cov = contrasts @ np.cov(arr, rowvar=False) @ contrasts.T
     eps = np.trace(cov) ** 2 / ((k - 1) * np.trace(cov @ cov)) if np.trace(cov) > 0 else 1.0
@@ -1076,7 +1045,7 @@ def compare_groups(
             effect_size=epsilon_squared(*data, rank=True),
             n=n,
         )
-    else:  # friedman
+    else:
         return friedman_test(np.column_stack(data), labels, posthoc=posthoc, adjust=adjust)
 
     out["labels"] = _jsonable(labels)
@@ -1114,11 +1083,6 @@ def compare_groups(
             out["posthoc"] = _jsonable(_pairwise(data, labels, fn, adjust))
             out["posthoc_method"] = f"{name}, {adjust} adjusted"
     return out
-
-
-# --------------------------------------------------------------------------- #
-# reporting
-# --------------------------------------------------------------------------- #
 
 
 def _fmt_p(p) -> str:

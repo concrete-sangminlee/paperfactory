@@ -46,7 +46,6 @@ def _artifact_member(name: str) -> PurePosixPath:
 def build_evidence_zip(paper: dict, artifacts: dict[str, bytes], report: dict) -> bytes:
     """Archive a reviewed manuscript and its report from the same captured artifact bytes."""
     files = {}
-    # Track directories too: a path that is a file on one link cannot parent another.
     entries = {}
     for name in claim_artifact_names(paper):
         path = _artifact_member(name)
@@ -82,7 +81,6 @@ def build_evidence_zip(paper: dict, artifacts: dict[str, bytes], report: dict) -
     with ZipFile(buffer, "w") as archive:
 
         def add(member, content):
-            # Fixed metadata makes a second export of the same inputs byte-identical.
             info = ZipInfo(member)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
@@ -120,7 +118,6 @@ def _manuscript_member(archive: ZipFile) -> str:
             raise ValueError("Unsupported evidence ZIP manifest version.")
         name = manifest.get("manuscript")
     else:
-        # v1.2.0 stored the selected manuscript filename in its generated instructions.
         commands = re.findall(
             r"^paperfactory check-evidence -p (\S+) --strict --json$",
             archive.read("README.md").decode("utf-8").replace("\r\n", "\n"),
@@ -176,8 +173,6 @@ def verify_evidence_zip(
         "json_diff": diff,
         "report": report,
     }
-    # IDs belong to the manuscript. Archived JSON/HTML findings from older writers
-    # must still verify exactly, even if the manuscript already included claim_id.
     raw_claims = paper.get("claims")
     if isinstance(raw_claims, list):
         ids, warnings = read_claim_ids(raw_claims)

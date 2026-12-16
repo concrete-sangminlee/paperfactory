@@ -62,15 +62,11 @@ __version__ = "1.9.0"
 EXIT_OK = 0
 EXIT_ERROR = 1
 
-#: File types collected when a directory is passed to ``--figures``.
 FIGURE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".eps", ".pdf", ".svg")
 
 
 class CLIError(Exception):
     """A user-facing error: printed to stderr without a traceback."""
-
-
-# ── Helpers ──────────────────────────────────────────────────────────────────
 
 
 def _configure_stdio() -> None:
@@ -81,7 +77,7 @@ def _configure_stdio() -> None:
             continue
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
-        except (ValueError, OSError, io.UnsupportedOperation):  # detached / closed stream
+        except (ValueError, OSError, io.UnsupportedOperation):
             pass
 
 
@@ -164,7 +160,7 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
             if not matches and paper_dir is not None:
                 matches = sorted(glob.glob(str(paper_dir / item)))
             if not matches:
-                figures.append(item)  # reported as missing below
+                figures.append(item)
             figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
             continue
         if os.path.isdir(item):
@@ -250,9 +246,6 @@ def _paper_context(args, journal_required: bool = True):
             [str(p) for p in paper["figures"] if p], paper_dir=_paper_directory(args, pipeline)
         )
     return paper, journal, figures, pipeline
-
-
-# ── Pipeline commands ────────────────────────────────────────────────────────
 
 
 def cmd_new(args) -> int:
@@ -457,9 +450,6 @@ def cmd_step_note(args) -> int:
     step = args.step or pipeline.state.current_step.value
     print(f"Note saved for {step} ({pipeline.state.run_id})")
     return EXIT_OK
-
-
-# ── Paper commands ───────────────────────────────────────────────────────────
 
 
 def cmd_check(args) -> int:
@@ -745,7 +735,7 @@ def _export_blockers(paper: dict, figures) -> list[str]:
 
 def _export(paper: dict, journal: str, figures, formats, output_dir) -> dict:
     outputs = {}
-    for fmt in dict.fromkeys(formats):  # de-duplicate, keep order
+    for fmt in dict.fromkeys(formats):
         try:
             if fmt == "docx":
                 from utils.word_generator import generate_word
@@ -888,7 +878,7 @@ def cmd_finalize(args) -> int:
         base = _paper_directory(args, pipeline)
         try:
             report["claim_evidence"]["artifact_directory"] = os.path.relpath(base, output_dir)
-        except ValueError:  # Separate drives on Windows.
+        except ValueError:
             report["claim_evidence"]["artifact_directory"] = str(base)
     report_json = os.path.join(output_dir, "submission_report.json")
     report_md = os.path.join(output_dir, "submission_report.md")
@@ -1057,8 +1047,6 @@ def cmd_validate_refs(args) -> int:
             )
         if not issues and not duplicates:
             print("  No issues found.")
-    # Warnings (format deviations an Elsevier journal fixes at proof stage, unparsed
-    # entries) do not fail --strict; errors and duplicates do.
     has_problems = bool(errors or duplicates)
     return EXIT_ERROR if args.strict and has_problems else EXIT_OK
 
@@ -1131,7 +1119,6 @@ def cmd_ref_from_doi(args) -> int:
     from utils.reference_verifier import CrossrefUnavailable, reference_from_doi
 
     key = _journal(args.journal) if args.journal else None
-    # With -j the journal's exact reference format is used (renderer, abbreviations).
     style = args.style or key or "numbered"
     exit_code = EXIT_OK
     for i, doi in enumerate(args.doi, start=args.index):
@@ -1246,8 +1233,6 @@ def cmd_import_bib(args) -> int:
         records = [records[i] for i in order]
     else:
         refs = import_bib(args.bib)
-    # The structured records keep each entry's BibTeX type and cite key for the
-    # LaTeX export (paper_content["reference_records"]).
     record_dicts = [r.to_dict() for r in records]
     if args.output:
         _write_json(args.output, {"references": refs, "reference_records": record_dicts})
@@ -1315,9 +1300,6 @@ def cmd_templates(args) -> int:
             print(f"  {t['key']:<20} {t['name']}")
             print(f"  {'':20} {t['description']}")
     return EXIT_OK
-
-
-# ── Revision (response to reviewers) ─────────────────────────────────────────
 
 
 def _load_record(path: str) -> dict:
@@ -1446,9 +1428,6 @@ def cmd_revision_diff(args) -> int:
     return EXIT_OK
 
 
-# ── Reference commands ───────────────────────────────────────────────────────
-
-
 def cmd_sources(args) -> int:
     """Search the data-source catalogue by topic, or list it by field."""
     from utils.data_sources import (
@@ -1511,9 +1490,6 @@ def cmd_journals(args) -> int:
     for j in journals:
         print(f"  {j['key']:<20} {j['name']} ({j['publisher']})")
     return EXIT_OK
-
-
-# ── Parser ───────────────────────────────────────────────────────────────────
 
 
 def _add_step_output_options(p) -> None:
@@ -1660,7 +1636,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Explain how the cited passage supports or conflicts with the claim",
     )
 
-    # Pipeline
     p = add("new", cmd_new, "Start a new paper pipeline (saved immediately)", json_flag=True)
     p.add_argument("--topic", "-t", required=True, help="Research topic")
     p.add_argument("--journal", "-j", required=True, help="Target journal key")
@@ -1720,7 +1695,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--step", choices=[s.value for s in WORK_STEPS], help="Step (default: current step)"
     )
 
-    # Paper quality & submission
     p = add("check", cmd_check, "Quality check a paper", paper=True, journal=True, json_flag=True)
     _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 if any critical check fails")
@@ -1882,7 +1856,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--style", "-s", choices=["numbered", "author_date", "apa"])
     p.add_argument("--index", "-n", type=int, default=1, help="Number of the first reference")
 
-    # Writing aids
     p = add(
         "analytics", cmd_analytics, "Paper readability & statistics", paper=True, json_flag=True
     )
@@ -1940,7 +1913,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--journal", "-j", help="Target journal key")
     p.add_argument("--output", "-o", help="Output JSON path")
 
-    # Revision (after a major/minor revision decision)
     rev = sub.add_parser(
         "revision",
         help="Response-to-reviewers workflow (init, status, address, letter, diff)",
@@ -1988,7 +1960,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--old", required=True, help="Original paper_content JSON")
     p.add_argument("--new", required=True, help="Revised paper_content JSON")
 
-    # Reference data
     p = add(
         "sources", cmd_sources, "Search or list the public data-source catalogue", json_flag=True
     )
@@ -2022,7 +1993,6 @@ def main(argv: list | None = None) -> int:
         print(f"Error: {e}", file=sys.stderr)
         return EXIT_ERROR
     except (OSError, UnicodeError, GuidelineError, PaperFileError) as e:
-        # I/O and encoding problems are user-facing: no traceback unless --debug.
         if args.debug:
             traceback.print_exc()
         if isinstance(e, OSError) and e.strerror and e.filename:

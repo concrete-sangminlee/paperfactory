@@ -4,11 +4,6 @@ from scipy import stats
 
 from utils.research_advisor import recommend_figure_type, recommend_statistical_tests
 
-# All data is deterministic.  "Clearly normal" / "clearly non-normal" samples are
-# exact distribution quantiles in a seeded random order, so a normality test
-# accepts / rejects them regardless of sampling luck (unseeded np.random data
-# made these tests flaky: ~5% of runs rejected normality of normal data).
-
 
 def _normal(n, loc=0.0, scale=1.0, seed=0):
     q = stats.norm.ppf((np.arange(n) + 0.5) / n, loc=loc, scale=scale)
@@ -84,13 +79,9 @@ class TestRecommendStatisticalTests:
 
 class TestStatisticalTestsRegressions:
     def test_separated_normal_groups_use_parametric_test(self):
-        # Two normal groups with different means: the pooled data is bimodal, so
-        # testing normality on pooled data wrongly chose Mann-Whitney U.
         data = np.concatenate([_normal(60, loc=0), _normal(60, loc=6, seed=1)])
         groups = np.array([0] * 60 + [1] * 60)
         recs = recommend_statistical_tests(data, groups)
-        # The normality item reports each group (ana-08: the pooled data is bimodal and
-        # used to be reported as "Non-normal", contradicting the per-group t-test choice).
         assert recs[0]["conclusion"] == "Normal"
         assert recs[0]["purpose"] == "Normality check (each group)"
         assert set(recs[0]["per_group"]) == {"0", "1"}
@@ -110,7 +101,6 @@ class TestStatisticalTestsRegressions:
         assert _group_rec(recommend_statistical_tests(data, groups))["test"] == "Welch's ANOVA"
 
     def test_large_non_normal_sample_reports_p_value(self):
-        # p underflows to exactly 0.0; a truthiness check reported "n too small".
         recs = recommend_statistical_tests(_exponential(20000))
         assert recs[0]["result"] == "p<0.0001"
         assert recs[0]["conclusion"] == "Non-normal"
@@ -150,7 +140,7 @@ class TestStatisticalTestsRegressions:
 
     def test_paired_normality_is_assessed_on_differences(self):
         before = _exponential(40)
-        after = before + _normal(40, loc=0.5, scale=0.1, seed=3)  # normal differences
+        after = before + _normal(40, loc=0.5, scale=0.1, seed=3)
         data = np.concatenate([before, after])
         groups = np.array([0] * 40 + [1] * 40)
         assert _group_rec(recommend_statistical_tests(data, groups, paired=True))["test"] == (
@@ -189,8 +179,6 @@ class TestStatisticalTestsRegressions:
         assert rec["group_sizes"] == {"GBR": 30, "RF": 30}
 
     def test_normal_groups_are_rarely_rejected_regardless_of_group_count(self):
-        # Requiring every group to pass its own alpha=0.05 test would reject
-        # normal data in ~23% of 5-group cases; the per-group level is adjusted.
         groups = np.repeat(np.arange(5), 30)
         non_parametric = 0
         for seed in range(100):
@@ -225,7 +213,7 @@ class TestCrossValidationDesign:
         data, groups = self._scores(3, k=5)
         rec = _group_rec(recommend_statistical_tests(data, groups, paired=True, cv_folds=5))
         assert "Holm" in rec["test"] and "Corrected resampled" in rec["test"]
-        assert "RM-ANOVA" in rec["rationale"]  # explains why no omnibus test
+        assert "RM-ANOVA" in rec["rationale"]
 
     def test_5x2cv(self):
         data, groups = self._scores(2, k=2, r=5)
@@ -290,7 +278,6 @@ class TestSnippetsAndEffectSizes:
         assert "Cohen" not in recs[-1]["test"]
 
     def test_two_dimensional_data_with_groups(self):
-        # ana-15: groups used to be ignored for 2-D data.
         data = np.column_stack([_normal(40), _exponential(40), _normal(40, loc=3)])
         recs = recommend_statistical_tests(data, np.repeat([0, 1], 20))
         per = [r for r in recs if "per_variable" in r]
@@ -400,7 +387,6 @@ class TestRecommendFigureType:
             assert "code" in r or "formula" in r
 
     def test_trend_comparison_is_supported(self):
-        # "trend" is a documented comparison but used to return no recommendation.
         recs = recommend_figure_type(self.rng.normal(size=100), comparison="trend")
         assert recs and any("Line" in r["type"] for r in recs)
         assert all("code" in r for r in recs)

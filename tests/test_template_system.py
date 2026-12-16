@@ -87,7 +87,6 @@ class TestTemplateRegressions:
     def test_invalid_journal_key_raises(self):
         with pytest.raises(UnknownJournalError):
             generate_skeleton("ml_comparison", journal_key="not_a_journal")
-        # Backwards compatible with callers catching FileNotFoundError
         with pytest.raises(FileNotFoundError):
             generate_skeleton("ml_comparison", journal_key="nonexistent")
 

@@ -11,10 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-# Below this sample size a normality test has too little power to be useful;
-# such samples are reported as "not testable" rather than "normal".
 _MIN_NORMALITY_N = 8
-# Shapiro-Wilk is used below this size, D'Agostino-Pearson above it.
 _SHAPIRO_MAX_N = 5000
 _ALPHA = 0.05
 
@@ -35,7 +32,6 @@ _OTHER_DESIGNS_NOTE = (
     "Friedman with Holm-adjusted Wilcoxon post-hoc for 3+ (design='paired')."
 )
 
-# Effect size that matches each recommended test.
 _EFFECT_SIZES = {
     "Paired t-test": (
         "Cohen's d_z",
@@ -177,14 +173,9 @@ def _group_comparison(group_labels, group_data: list, paired: bool) -> tuple:
         )
 
     if paired and n_groups == 2:
-        # Paired designs: the assumption concerns the within-subject differences.
         checks = [_normality(group_data[1] - group_data[0])]
         what = "paired differences"
     else:
-        # Normality is assessed within each group/condition.  Testing the pooled
-        # data is wrong: groups with different means make it multimodal.  The
-        # per-group level is Bonferroni-adjusted so that normal data is not
-        # rejected more often just because there are more groups.
         alpha = _ALPHA / n_groups
         checks = [_normality(g, alpha) for g in group_data]
         what = "each condition" if paired else "each group"
@@ -194,7 +185,6 @@ def _group_comparison(group_labels, group_data: list, paired: bool) -> tuple:
     tested = [_format_p(c["p_value"]) for c in checks if c["p_value"] is not None]
     basis = f"normality of {what}" + (f" ({', '.join(tested)})" if tested else " (n < 8)")
     if untested:
-        # Never claim normality that was not tested (it would end up in Methods).
         normal_text = (
             f"normality not testable for {what} (n < {_MIN_NORMALITY_N}); the parametric "
             "test assumes it -- consider the exact non-parametric alternative"
@@ -377,7 +367,7 @@ def _cv_comparison(group_labels, group_data: list, design: str, cv_folds, n_repe
 def _unique_labels(groups: np.ndarray) -> list:
     try:
         return list(np.unique(groups))
-    except TypeError:  # mixed label types cannot be sorted
+    except TypeError:
         return list(dict.fromkeys(groups.tolist()))
 
 
@@ -922,7 +912,6 @@ def recommend_figure_type(
             ]
         )
 
-    # Always recommend for ML papers
     if n_variables >= 5:
         recommendations.append(
             {

@@ -59,7 +59,6 @@ BASE = results["baseline_accuracy"] * 100
 GAIN = BEST - BASE
 PI = results["permutation_importance"]
 
-# ``paperfactory ref-from-doi <DOI ...> -j ksce_kr`` (Crossref), sorted by format_references.
 REFERENCES = format_references(
     [
         'Mangalathu, S., Sun, H., Nweke, C.C., Yi, Z., and Burton, H.V. (2020). "Classifying earthquake damage to buildings using machine learning." Earthquake Spectra, Vol. 36, No. 1, pp. 183-208, https://doi.org/10.1177/8755293019878137',
@@ -278,7 +277,6 @@ report = check_paper(paper, "ksce_kr", figures=figures)
     encoding="utf-8",
 )
 print(report["summary"])
-# The exporters name files after the (Korean) title; ASCII names unzip cleanly everywhere.
 for path, name in (
     (
         generate_word(paper, "ksce_kr", figures, output_dir=str(PAPER_DIR)),

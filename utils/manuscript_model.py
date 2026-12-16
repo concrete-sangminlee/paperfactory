@@ -50,15 +50,10 @@ def _hangul(text) -> bool:
     return bool(_HANGUL_RE.search(_text(text, " ")))
 
 
-# ---------------------------------------------------------------------------
-# Authors
-# ---------------------------------------------------------------------------
-
-
 @dataclass
 class Author:
     name: str
-    affiliations: list = field(default_factory=list)  # 1-based indices into AuthorBlock
+    affiliations: list = field(default_factory=list)
     email: str = ""
     orcid: str = ""
     corresponding: bool = False
@@ -101,14 +96,13 @@ class AuthorBlock:
     def author_markers(self, author: Author, letters: bool) -> str:
         """Superscript text after an author name, e.g. "a,b,*"."""
         marks = []
-        if self.show_affiliation_markers():  # a single shared affiliation needs none
+        if self.show_affiliation_markers():
             marks = [self.marker(i, letters) for i in author.affiliations]
         if author.corresponding:
             marks.append("*")
         return ",".join(marks)
 
     def show_affiliation_markers(self) -> bool:
-        # Plain author strings carry no markers, so their affiliations get none either.
         return self.structured and len(self.affiliations) > 1
 
 
@@ -126,7 +120,7 @@ def author_block(authors, affiliations=None) -> AuthorBlock:
     keys into the top-level *affiliations* list or dict), ``email``, ``orcid``
     and ``corresponding`` (bool).
     """
-    if isinstance(affiliations, str):  # one affiliation per line, not per character
+    if isinstance(affiliations, str):
         affiliations = affiliations.splitlines()
     if isinstance(affiliations, dict):
         aff_keys = [str(k) for k in affiliations]
@@ -169,7 +163,7 @@ def author_block(authors, affiliations=None) -> AuthorBlock:
                 continue
             if isinstance(aff, int):
                 if not 1 <= aff <= len(aff_list):
-                    continue  # index into a missing top-level affiliations list
+                    continue
                 idx = aff
             elif str(aff) in aff_keys:
                 idx = aff_keys.index(str(aff)) + 1
@@ -192,7 +186,6 @@ def author_block(authors, affiliations=None) -> AuthorBlock:
                 corresponding=bool(corresponding) and str(corresponding).lower() != "false",
             )
         )
-    # Number affiliations in order of first use (Elsevier/ASCE convention).
     order: list[int] = []
     for person in people:
         for idx in person.affiliations:
@@ -226,11 +219,6 @@ def orcid_note(block: AuthorBlock) -> str:
     return ("ORCID: " + "; ".join(ids)) if ids else ""
 
 
-# ---------------------------------------------------------------------------
-# Bilingual front matter (Korean manuscripts)
-# ---------------------------------------------------------------------------
-
-#: Section labels used when the manuscript is written in Korean.
 KOREAN_LABELS = {
     "abstract": "초록",
     "keywords": "핵심용어",
@@ -325,10 +313,6 @@ def front_matter(paper_content: dict) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Captions
-# ---------------------------------------------------------------------------
-
 _FIG_LABEL_RE = re.compile(
     r"^\s*(?:fig(?:ure)?s?\.?|그림)\s*(\d+)(?-i:[a-z])?(?=[\s.:—–|-]|$)\s*(?:[.:—–|-]\s*)?",
     re.IGNORECASE,
@@ -421,11 +405,6 @@ def float_caption(kind: str, style, number: int, caption: str = "", path=None) -
     return default_caption(style or default, number, desc)
 
 
-# ---------------------------------------------------------------------------
-# Float placement
-# ---------------------------------------------------------------------------
-
-
 def float_rules(guideline: dict) -> dict:
     """Interpret ``figures_tables`` placement rules.
 
@@ -444,11 +423,6 @@ def float_rules(guideline: dict) -> dict:
         "caption_list": "listed" in caption_pos
         or ("separate" in caption_pos and "caption" not in placement),
     }
-
-
-# ---------------------------------------------------------------------------
-# Output file names
-# ---------------------------------------------------------------------------
 
 
 def output_stem(title, journal_key: str, ascii_only: bool = False, max_len: int = 50) -> str:

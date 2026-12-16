@@ -72,18 +72,11 @@ DEFAULT_PAPERS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
 )
 
-#: Font used for Hangul text in Word output (Times New Roman has no Hangul glyphs).
 KOREAN_FONT = "Batang"
 
 
-# ---------------------------------------------------------------------------
-# Shared helpers: paper_content normalisation (used by all three generators)
-# ---------------------------------------------------------------------------
-
 _HANGUL_RE = re.compile("[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힯ힰ-퟿]")
 _BULLET_RE = re.compile(r"^\s*(?:[•●▪‣⁃*-])\s+")
-# Characters that are invalid in XML 1.0 (python-docx raises ValueError on them).
-# Form feed / vertical tab are common in text copied from PDFs and become spaces.
 _PAGE_BREAK_CHARS_RE = re.compile("[\x0b\x0c]")
 _XML_INVALID_RE = re.compile("[\x00-\x08\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
@@ -299,11 +292,6 @@ def _check_content(paper_content) -> dict:
     return paper_content
 
 
-# ---------------------------------------------------------------------------
-# Shared helpers: guideline interpretation
-# ---------------------------------------------------------------------------
-
-
 def _primary_font(font) -> str:
     """First font of a guideline value such as ``"Times New Roman or Arial"``."""
     text = _as_text(font).strip()
@@ -475,7 +463,6 @@ _DEFAULT_LABELS = {
     "competing_interests": "Declaration of Competing Interest",
     "credit": "CRediT Author Statement",
     "funding": "Funding",
-    # Elsevier's recommended title; it goes immediately before the references.
     "ai_declaration": (
         "Declaration of generative AI and AI-assisted technologies in the manuscript "
         "preparation process"
@@ -484,7 +471,6 @@ _DEFAULT_LABELS = {
     "tables": "Tables",
     "figures": "Figures",
 }
-#: Back-matter statements rendered from paper_content text fields.
 _STATEMENT_BLOCKS = (
     "data_availability",
     "acknowledgments",
@@ -495,22 +481,18 @@ _STATEMENT_BLOCKS = (
 )
 
 
-#: paper_content keys accepted for the competing-interest declaration.
 COMPETING_INTEREST_KEYS = (
     "conflict_of_interest",
     "conflicts_of_interest",
     "competing_interests",
     "declaration_of_competing_interest",
 )
-#: paper_content keys accepted for the generative-AI use declaration.
 AI_DECLARATION_KEYS = (
     "ai_declaration",
     "generative_ai_declaration",
     "declaration_of_generative_ai",
 )
-#: paper_content keys accepted for the CRediT / author-contribution statement.
 CREDIT_KEYS = ("credit_statement", "credit_author_statement", "author_contributions")
-#: paper_content keys accepted for the funding statement.
 FUNDING_KEYS = ("funding",)
 
 _STATEMENT_KEYS = {
@@ -567,10 +549,6 @@ def _document_layout(guideline: dict) -> dict:
     back = ["notation", "credit", "data_availability", "funding", "acknowledgments"]
     back += ["competing_interests", "ai_declaration", "references"]
     order = back + ["tables", "figures"] if floats_at_end else ["tables", "figures"] + back
-    # Statements the guideline does not list go next to an anchor instead of a fixed
-    # slot: CRediT and funding before the acknowledgements (Elsevier prints CRediT
-    # above them) and the generative-AI declaration immediately before the references
-    # (Elsevier policy).
     anchors = {"credit": "acknowledgments", "funding": "acknowledgments"}
     anchors["ai_declaration"] = "references"
     floating = [b for b in anchors if position(b) is None]
@@ -582,13 +560,10 @@ def _document_layout(guideline: dict) -> dict:
     if front_notation:
         order.remove("notation")
 
-    # Re-order the blocks the guideline lists, keeping unlisted ones in their default slot.
     listed = [b for b in order if position(b) is not None]
     slots = [i for i, b in enumerate(order) if position(b) is not None]
     for slot, block in zip(slots, sorted(listed, key=position), strict=True):
         order[slot] = block
-    # A journal that lists back matter after the references (KSMI: notation and
-    # appendices) must not push the unlisted statements behind the reference list.
     for block in [b for b in order if position(b) is None and b not in ("tables", "figures")]:
         if order.index(block) > order.index("references"):
             order.remove(block)
@@ -617,7 +592,6 @@ def _labels(layout: dict, korean: bool = False) -> dict:
     return labels
 
 
-#: A reference that already starts with a list label ("[3] ", "3. ", "3) ").
 _REFERENCE_LABEL_RE = re.compile(r"^\s*(?:\[\d+\]|\d+[.)])\s")
 
 
@@ -688,11 +662,6 @@ def _line_spacing_value(spacing) -> float:
     return 2.0
 
 
-# ---------------------------------------------------------------------------
-# Internal helpers (Word specific)
-# ---------------------------------------------------------------------------
-
-
 def _font_size(formatting: dict) -> float:
     size = formatting.get("font_size", 12)
     try:
@@ -706,7 +675,6 @@ def _apply_font(run, formatting: dict) -> None:
     run.font.name = _primary_font(formatting.get("font", "Times New Roman"))
     run.font.size = Pt(_font_size(formatting))
     if _contains_hangul(run.text):
-        # Word draws Hangul with the East-Asian font slot, not w:ascii/w:hAnsi.
         run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), KOREAN_FONT)
 
 
@@ -936,7 +904,7 @@ def _fill_display_math(para, latex: str, formatting: dict, mode: str = "native")
                     run.add_break()
                 run.add_picture(BytesIO(data), width=Inches(_png_width_px(data) / 600))
             return
-        except Exception:  # mathtext cannot parse it either: readable text
+        except Exception:
             pass
     run = para.add_run(_readable_math(latex))
     _apply_font(run, formatting)
@@ -1170,7 +1138,7 @@ def _insert_table(
             _table_full_borders(table)
     if caption_below:
         add_caption()
-    doc.add_paragraph()  # spacing after table
+    doc.add_paragraph()
 
 
 def _enable_line_numbers(section) -> None:
@@ -1181,7 +1149,6 @@ def _enable_line_numbers(section) -> None:
     ln = OxmlElement("w:lnNumType")
     ln.set(qn("w:countBy"), "1")
     ln.set(qn("w:restart"), "continuous")
-    # Schema order: ... pgSz, pgMar, paperSrc, pgBorders, lnNumType, pgNumType, cols ...
     anchor = None
     for tag in ("w:pgBorders", "w:paperSrc", "w:pgMar", "w:pgSz"):
         anchor = sect_pr.find(qn(tag))
@@ -1286,11 +1253,6 @@ def _set_core_properties(doc, title: str, authors: str, keywords: str, guideline
     props.language = "ko-KR" if korean else "en-US"
 
 
-# ---------------------------------------------------------------------------
-# Main public API
-# ---------------------------------------------------------------------------
-
-
 def generate_word(
     paper_content: dict,
     journal_key: str,
@@ -1364,9 +1326,6 @@ def generate_word(
     no_vertical_borders = "no vertical" in _as_text(fig_config.get("table_rules")).lower()
     table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
 
-    # ------------------------------------------------------------------
-    # Document setup
-    # ------------------------------------------------------------------
     doc = Document()
 
     section = doc.sections[0]
@@ -1379,7 +1338,6 @@ def generate_word(
         section.page_height = Inches(11)
 
     margin_str = _as_text(formatting.get("margins", "1 inch all sides"))
-    # "standard" is used by some guidelines — default to 1 inch
     margin_val = 1.0 if margin_str.lower() in ("standard", "") else _parse_margin(margin_str)
     section.top_margin = Inches(margin_val)
     section.bottom_margin = Inches(margin_val)
@@ -1406,9 +1364,6 @@ def generate_word(
     def heading(text, level=1):
         return _add_heading(doc, text, formatting, level, rules, ctx)
 
-    # ------------------------------------------------------------------
-    # Highlights (Elsevier-specific) — before title
-    # ------------------------------------------------------------------
     highlights = _highlight_items(paper_content.get("highlights"))
     if features["highlights"] and highlights:
         heading(labels["highlights"])
@@ -1418,9 +1373,6 @@ def generate_word(
             _set_spacing(para, formatting)
         doc.add_paragraph()
 
-    # ------------------------------------------------------------------
-    # Title page: title, authors, affiliations, corresponding author
-    # ------------------------------------------------------------------
     title_text = _as_text(front["title"]).strip() or "Untitled"
     title_para = doc.add_paragraph(style="Title")
     title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -1437,9 +1389,6 @@ def generate_word(
     authors = author_block(paper_content.get("authors"), paper_content.get("affiliations"))
     _add_author_block(doc, authors, formatting, letters, korean, ctx)
 
-    # ------------------------------------------------------------------
-    # Abstract, keywords, English front matter, practical applications (ASCE)
-    # ------------------------------------------------------------------
     abstract = _as_text(front["abstract"], "\n\n")
     if abstract.strip():
         doc.add_paragraph()
@@ -1503,9 +1452,6 @@ def generate_word(
     if layout["front_notation"] and notation:
         add_notation()
 
-    # ------------------------------------------------------------------
-    # Floats (tables and figures) and their placement
-    # ------------------------------------------------------------------
     tables_data = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, journal_key)
@@ -1563,9 +1509,6 @@ def generate_word(
                 placed.add((kind, n))
                 render_figure(n)
 
-    # ------------------------------------------------------------------
-    # Body sections (any nesting depth)
-    # ------------------------------------------------------------------
     for level, heading_text, body_text in _walk_sections(sections):
         if level == 1:
             doc.add_paragraph()
@@ -1574,9 +1517,6 @@ def generate_word(
         if body_text.strip():
             _add_blocks(doc, body_text, formatting, ctx, after_block=place_cited)
 
-    # ------------------------------------------------------------------
-    # Back matter, in the order the journal guideline lists it
-    # ------------------------------------------------------------------
     def add_tables():
         remaining = [n for n in range(1, len(tables_data) + 1) if ("table", n) not in placed]
         if not remaining:
@@ -1624,8 +1564,6 @@ def generate_word(
             ref_para.paragraph_format.first_line_indent = Inches(-0.4)
             if label_format and not _REFERENCE_LABEL_RE.match(ref):
                 _apply_font(ref_para.add_run(label_format.format(n=n)), formatting)
-            # *italic*/**bold** markup and the journal's italic journal names become
-            # real formatting; raw asterisks never reach the document.
             for chunk, style in reference_runs(ref, journal_key):
                 ref_run = ref_para.add_run(chunk)
                 _apply_font(ref_run, formatting)
@@ -1648,9 +1586,6 @@ def generate_word(
         if present:
             render()
 
-    # ------------------------------------------------------------------
-    # Metadata and save
-    # ------------------------------------------------------------------
     _set_core_properties(
         doc,
         plain_text(title_text),

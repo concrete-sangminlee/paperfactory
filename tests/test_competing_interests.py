@@ -40,8 +40,6 @@ def test_every_accepted_key_is_rendered_in_word(tmp_path, key):
 
 
 def test_word_heading_and_order_follow_guideline(tmp_path):
-    # Engineering Structures: Acknowledgements -> Declaration of Competing Interest -> Data
-    # Availability -> References
     path = generate_word(
         _paper(conflict_of_interest=STATEMENT), "eng_structures", output_dir=str(tmp_path)
     )
