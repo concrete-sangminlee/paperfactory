@@ -27,6 +27,10 @@ EXAMPLE_DOIS = {
     "10.4334/JKCI.2024.36.6.553": "Precast Concrete Seismic Hollow Columns",
     "10.11112/JKSMI.2026.30.5.1": "Reinforcement Corrosion Levels in Concrete",
     "10.7734/COSEIK.2026.39.5.283": "Equivalent Single-Degree-of-Freedom Model",
+    "10.5345/JKIBC.2018.18.6.577": "Performance Evaluation and Field Application of Synthetic",
+    "10.5345/JKIBC.2022.22.4.415": "Human Error in Fatal Construction Accidents",
+    "10.9798/KOSHAM.2026.26.5.341": "Resilience-Based Framework for Optimal Bridge Restoration",
+    "10.1179/174328506X109149": "lead/zinc slag for use in cemented mine backfill",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",
     "10.1680/iicep.1961.11304": "application of statistical concepts to the wind loading of structures",

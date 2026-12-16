@@ -1353,7 +1353,7 @@ def format_record(record: dict, *, style: str = "numbered", index: int = 1) -> s
         return renderers[key](_record_fields(record), index)
     spec = _journal_style(style)
     ref = reference_from_fields(_record_fields(record))
-    if spec.renderer != "nlm":
+    if spec.renderer not in ("nlm", "jkibc"):
         ref.month = ""  # only the NLM date carries the month ("2019 Aug;145(8):04019080")
     return render(ref, spec, index)
 

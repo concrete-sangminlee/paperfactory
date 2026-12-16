@@ -1,0 +1,134 @@
+{
+  "journal_name": "Journal of the Korea Institute of Building Construction (한국건축시공학회지)",
+  "abbreviation": "J. Korea Inst. Build. Constr.",
+  "publisher": "Korea Institute of Building Construction (KIBC)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1598-2033, eISSN 2233-5706; six issues a year (20 Feb, Apr, Jun, Aug, Oct, Dec). Manuscripts are written in Korean (HWP) or English (MS Word); only KIBC members may submit. DOIs use the prefix 10.5345 (e.g. 10.5345/JKIBC.2026.26.5.495) and are registered with KISTI (doi.org), not Crossref. Licence CC BY-NC 4.0 as printed in the papers.",
+  "scope": "Building construction: construction materials and concrete, construction production and methods, safety, automation and IT, construction management.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Korean Abstract",
+      "Funding",
+      "Acknowledgments",
+      "Use of Generative AI",
+      "ORCID",
+      "References"
+    ],
+    "sections_note": "Guide for Authors (Korean manuscript): 'Korean Title; English Title; the Name(s) of Author(s) in Korean; English Spelling of Author(s) Name(s); Position(s); Affiliation(s) and Address(es); English Abstract; English Keywords; Introduction; Body of main text; Conclusion(s); Korean Abstract; Keywords; Funding(s), Acknowledgement(s), ORCID(s), References.' Headings '1. Introduction … 1.1 … 1)'; published Korean papers print '요약' and '키워드 :' after the conclusions. The generative-AI disclosure goes 'under the heading \"AI Disclosure\" or \"Use of Generative AI\" before the References section'.",
+    "abstract_word_limit": 200,
+    "abstract_language": "en",
+    "abstract_note": "'The English abstract should be one paragraph between 150 and 200 words in length.' The gate applies 200 words to the English abstract (abstract_en for a Korean manuscript). 'When written in Korean, the abstract should not exceed 300 characters.'",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (5 to 12).",
+    "length_note": "'The final edited version of manuscript should be in the range of 5 to 12 one-column formatted pages.' Fees: review 120,000 KRW, publication 200,000 KRW.",
+    "keywords_count": "3-5",
+    "keywords_note": "'The authors should provide 3 to 5 keywords or short phrases. Abbreviations are strongly discouraged.' Korean keywords repeat the English ones after the Korean abstract.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'Both the title and content of a figure must be written in English'; tables 'in English'; 'All references should be written in English … the title should be translated accurately into English.'",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1, 1.1.1, 1), ① (Korean headings in Korean papers)"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": 1.5,
+    "margins": "As in the KIBC templates",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP for Korean manuscripts, MS Word for English manuscripts (KIBC templates)",
+    "page_size_note": "No font or spacing is written in the Guide; the English Word template uses 1.5-line body spacing. PaperFactory exports A4 with Times New Roman 10 pt."
+  },
+  "references": {
+    "style": "NLM (Citing Medicine), numbered, full journal names",
+    "renderer": "jkibc",
+    "format": "Numbered in square brackets after the cited words, in order of first citation: [2], [3,4,6], [3-5]; 'Kim [5]', 'Lee and Smith [6]', 'Herry et al. [7]'",
+    "list_format": "Numerical, in order of first citation",
+    "examples": [
+      "3. Kim TH, An SJ, Lee YD, Nam KY. A study on the performance evaluation and field application of synthetic resin formwork. Journal of the Korea Institute of Building Construction. 2018 Dec;18(6):577-84. https://doi.org/10.5345/JKIBC.2018.18.6.577",
+      "4. Moon HY, Yoo JH. A study on the applicability of electric arc furnace slag as concrete aggregate. Journal of the Korea Concrete Institute. 1999 Jun;11(3):101-11.",
+      "5. Lee JW. Evaluation of mechanical properties and durability of concrete using ferronickel slag aggregate [doctoral dissertation]. [Seoul (Korea)]: Hanyang University; 2024. 107 p.",
+      "8. Benkendorff PN. Potential of lead/zinc slag for use in cemented mine backfill. Mineral Processing and Extractive Metallurgy. 2006 Sep;115(3):171-3. https://doi.org/10.1179/174328506X109149",
+      "10. KS F 2527. Aggregates for concrete. Eumseong (Korea): Korean Agency for Technology and Standards; 2024. 137 p.",
+      "12. Komatsubara A. Human error. 2nd ed. Seoul (Korea): Sejinsa; 2016. 168 p.",
+      "13. An SH. Analysis of factors behind human error in fatal construction accidents using the m-SHEL model. Journal of the Korea Institute of Building Construction. 2022 Aug;22(4):415-23. https://doi.org/10.5345/JKIBC.2022.22.4.415"
+    ],
+    "formatting_rules": "NLM style ('the formats used by the U.S. National Library of Medicine'): Surname Initials without periods, all authors ('regardless of the number of authors'), 'Title. Full Journal Name. Year Mon;Volume(Issue):first-last.' with abbreviated page ranges (577-84) and a doi.org link; 'its full name should be written, not an abbreviation'. Books, reports and standards: 'Title. 2nd ed. Place (Country): Publisher; Year. N p.'; theses 'Title [doctoral dissertation]. [Place]: University; Year. N p.' References are in English; Korean works carry a translated title and no '(in Korean)' tag.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "In the body near the first citation",
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of a two-column A4 page.",
+    "text_in_figures_pt": 8,
+    "color_note": "'Figure 1. Sequence of operations for removing and relocating' below the figure and 'Table 1. Status of slab formwork system application' above the table; English titles with the first letter capitalized and no final period; cited 'Figure 1', 'Table 3' also in Korean text. Tables avoid vertical lines. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units; '0.15', not '.15'",
+    "equations": "On a separate line, numbered (1), (2)",
+    "terminology": "Abbreviations in keywords are strongly discouraged; no English words in the Korean title.",
+    "ethical_requirements": "Original work. A copyright transfer and conflict-of-interest disclosure form and an author checklist are submitted with the manuscript (not printed in the paper). A 'Funding' section is printed in every paper ('Not applicable' when there is none), and ORCID iDs of all authors are listed before the references.",
+    "data_availability": "",
+    "ai_policy": "Research Ethics Regulations on the Use of Generative AI, Art. 7: 'Authors shall disclose the use of Generative AI in the preparation of a paper or the conduct of research' (tool, purpose, scope, impact) 'under the heading \"AI Disclosure\" or \"Use of Generative AI\" before the References section'. AI cannot be an author (Art. 4); AI-generated or modified images must be identified and AI must not generate or manipulate experimental results, field photographs or measurements (Art. 9).",
+    "manuscript_types": [
+      "Research Paper"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Free access; papers print a CC BY-NC 4.0 licence. Review fee 120,000 KRW, publication fee 200,000 KRW.",
+    "submission_system": "https://www.jkibc.org"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.jkibc.org/UPFILE/CONTENTS_HTML/J2015014/include_4.html",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The Guide gives 150-200 words for the English abstract; 4 of the 10 papers in Vol. 26(5) exceed 200 (up to 262). The gate enforces the written 200-word limit.",
+      "korean_abstract": "The Korean abstract is limited to 300 characters (spaces not stated); published Korean abstracts have 248-474 characters. Not gated.",
+      "keywords": "3-5 in the Guide; one 2026 paper lists six.",
+      "language_note": "No '(in Korean)' tag is used: Korean works are cited with translated English titles, as in the published lists.",
+      "verification": "JKIBC DOIs (10.5345) are registered with KISTI, not Crossref; verify-refs checks them at doi.org.",
+      "ai_declaration": "The generative-AI regulation requires a disclosure before the references; no paper in Vol. 26(5) prints one and the regulation's effective date is not stated.",
+      "competing_interests": "Declared on a submission form, not in the paper; no statement is gated.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L779"
+  }
+}

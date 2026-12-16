@@ -120,6 +120,10 @@ STYLES: dict[str, StyleSpec] = {
         "ksce_kr", "KSCE (J. Korean Soc. Civ. Eng.) author-date", family="author_date",
         label="", journal_form="full", page_dash="-",
     ),
+    "kosham": StyleSpec(
+        "kosham", "KOSHAM (J. Korean Soc. Hazard Mitig.) author-date", family="author_date",
+        label="", journal_form="full", page_dash="-",
+    ),
     "jkci": StyleSpec(
         "jkci", "KCI (J. Korea Concr. Inst.) author-date", family="author_date", label="",
         journal_form="full", italic_journal=True, page_dash="-",
@@ -145,6 +149,10 @@ STYLES: dict[str, StyleSpec] = {
     "nlm": StyleSpec(
         "nlm", "NLM (Citing Medicine) numbered", label="{n}. ", journal_form="iso_nodots",
         page_dash="-",
+    ),
+    "jkibc": StyleSpec(
+        "jkibc", "KIBC (J. Korea Inst. Build. Constr.) NLM numbered, full journal names",
+        label="{n}. ", journal_form="full", page_dash="-",
     ),
     "aci": StyleSpec("aci", "ACI numbered", label="{n}. ", journal_form="full", page_dash="-"),
     "aci_parenthetical": StyleSpec(
@@ -776,7 +784,14 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         ASCE. (2016). Title, Standard ASCE/SEI 7-16. Reston, VA: ASCE.
 
     A Korean-language work ends with "(in Korean)" before its DOI.
+
+    J. Korean Soc. Hazard Mitig. (한국방재학회논문집, renderer ``kosham``) writes the
+    same list without quotation marks and with a bare article number::
+
+        Castiglia, M., ..., and Koseki, J. (2021). Title. Soil Dynamics and Earthquake
+        Engineering, Vol. 148, 106850.
     """
+    kosham = spec.renderer == "kosham"
     out = _Out()
     head = _ksce_kr_names(ref.authors, ref.et_al)
     if not head and ref.type == "standard":
@@ -785,7 +800,9 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
     out.add((" " if head else "") + f"({_year_text(ref)}).")
     quoted = ref.type in ("article", "chapter", "conference", "thesis")
     if ref.title:
-        if quoted:
+        if quoted and kosham:
+            out.add(" " + _sentence(ref.title))
+        elif quoted:
             title = ref.title if ref.title.endswith(("?", "!")) else ref.title + "."
             out.add(f' "{title}"')
         else:
@@ -805,7 +822,7 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         if ref.pages:
             bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
         elif ref.article_number:
-            bits.append(f"Article No. {ref.article_number}")
+            bits.append(ref.article_number if kosham else f"Article No. {ref.article_number}")
         out.add(" ").add(bits[0], "i" if spec.italic_journal else "")
         out.add("".join(", " + b for b in bits[1:]))
     else:
@@ -825,6 +842,8 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
             # chapter: "..., Edited by X, Vol. 1, Publisher, Place"; proceedings:
             # "..., ASCE, New York, N.Y., Vol. 1"
             bits += where + volume if ref.type == "conference" else volume + where
+        elif kosham and ref.type == "thesis":  # "Ph.D. dissertation, University, Place."
+            bits += [b for b in (ref.publisher, ref.place) if b]
         else:
             bits += volume
             pub = _place_publisher(ref)
@@ -993,11 +1012,11 @@ def _r_jkssc(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
-def _nlm_thesis_label(note: str) -> str:
+def _nlm_thesis_label(note: str, doctoral: bool = False) -> str:
     if re.fullmatch(
         r"(?i)(?:ph\.?\s?d\.?|doctoral)\s+(?:dissertation|thesis)|dissertation", note or ""
     ):
-        return "dissertation"
+        return "doctoral dissertation" if doctoral else "dissertation"
     if re.fullmatch(r"(?i)master'?s\s+thesis|m\.\s?s\.?\s+thesis", note or ""):
         return "master's thesis"
     return note or "dissertation"
@@ -1041,17 +1060,23 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
     appended as a doi.org link.
     """
     out = _Out()
-    names = [_name(a, "vancouver") for a in ref.authors]
+    kibc = spec.renderer == "jkibc"  # 'c2016' -> '2016', '[doctoral dissertation]'
+    # NLM initials carry no hyphens: Lee Jea-Hyung -> "Lee JH" (not "Lee J-H").
+    names = [
+        re.sub(r"(?<=[A-Z])-(?=[A-Z]$|[A-Z]\b)", "", _name(a, "vancouver")) for a in ref.authors
+    ]
     if ref.et_al:
         names.append("et al")
     head = ", ".join(names)
-    if not head and ref.type in ("standard", "report", "book", "web"):
-        head = ref.publisher if ref.type != "standard" or ref.publisher else ref.number
+    if not head and ref.type == "standard" and ref.number:
+        head = ref.number  # "KS F 2527. Aggregates for concrete. Place: Publisher; 2024."
+    elif not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher
     if head:
         out.add(_sentence(head))
     title = ref.title
     if title and ref.type == "thesis":
-        title = f"{title} [{_nlm_thesis_label(ref.note)}]"
+        title = f"{title} [{_nlm_thesis_label(ref.note, kibc)}]"
     elif title and ref.type == "web" and not ref.doi:
         title = f"{title} [Internet]"
     if title:
@@ -1062,7 +1087,11 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         loc = ref.volume
         if ref.issue:
             loc += f"({ref.issue})"
-        page = _pages(ref.pages, spec.page_dash) if ref.pages else ref.article_number
+        if kibc:  # abbreviated ranges, as in the KIBC guide: 577-84
+            page = _minimal_pages(ref.pages, spec.page_dash) if ref.pages else ""
+        else:
+            page = _pages(ref.pages, spec.page_dash) if ref.pages else ""
+        page = page or ref.article_number
         if page:
             loc = f"{loc}:{page}" if loc else page
         if date:
@@ -1081,7 +1110,7 @@ def _r_nlm(ref: Reference, spec: StyleSpec) -> list[Run]:
         if ref.edition:
             out.add(" " + _edition(ref.edition, "ordinal"))
         pub = _place_publisher(ref)
-        date = _nlm_year(ref, ref.type not in ("thesis", "web", "misc"))
+        date = _nlm_year(ref, not kibc and ref.type not in ("thesis", "web", "misc"))
         if ref.type == "web" and ref.accessed:
             date = f"{date} [cited {ref.accessed}]".strip()
         tail = "; ".join(p for p in (pub, date) if p)
@@ -1559,9 +1588,11 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "author_date": lambda r: _r_author_date_generic(r, spec),
         "asce": lambda r: _r_asce(r, spec),
         "ksce_kr": lambda r: _r_ksce_kr(r, spec),
+        "kosham": lambda r: _r_ksce_kr(r, spec),
         "jkci": lambda r: _r_jkci(r, spec),
         "jkssc": lambda r: _r_jkssc(r, spec),
         "nlm": lambda r: _r_nlm(r, spec),
+        "jkibc": lambda r: _r_nlm(r, spec),
         "jaik": lambda r: _r_jaik(r, spec),
         "coseik": lambda r: _r_coseik(r, spec),
         "jksmi": lambda r: _r_jksmi(r, spec),
