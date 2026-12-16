@@ -19,7 +19,6 @@ ELSEVIER = [
 ]
 AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process"
 
-#: DOI -> title of every example reference, as registered at Crossref (checked 2026-12-02).
 EXAMPLE_DOIS = {
     "10.4334/JKCI.2026.38.5.583": "Point Cloud-Based Method for Flatness and Levelness Evaluation",
     "10.7781/kjoss.2026.38.5.261": "Fire-Resistance Behavior of Steel Beams under Battery Fire",
@@ -44,7 +43,6 @@ EXAMPLE_DOIS = {
     "10.12989/sem.2013.45.6.803": "structural assessment of steel buildings under explosions",
     "10.1016/0013-7944(85)90052-9": "Fracture characteristics of three metals",
     "10.1179/174328506X109149": "lead/zinc slag for use in cemented mine backfill",
-    # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",
     "10.1680/iicep.1961.11304": "application of statistical concepts to the wind loading of structures",
     "10.1016/j.jweia.2022.105027": "Explainable Machine Learning (XML) to predict external wind",
@@ -141,7 +139,6 @@ class TestVerifiedValues:
         refs = _refs(key)
         assert "vancouver" in refs["style"].lower()
         assert reference_style_family(refs["style"]) == "numbered"
-        # Vancouver: "Surname AB" and "Year;Volume:pages"
         for example in refs["examples"]:
             assert re.search(r"\b(?:19|20)\d{2};\d+:", example), example
 
@@ -197,7 +194,6 @@ class TestDeclarations:
     def test_elsevier_journals_list_coi_and_ai_declaration(self, key):
         sections = _ms(key)["sections"]
         assert "Declaration of Competing Interest" in sections
-        # Elsevier policy: the AI declaration is placed immediately before the references.
         assert sections[sections.index("References") - 1] == AI_SECTION
 
     def test_eleven_elsevier_journals(self):

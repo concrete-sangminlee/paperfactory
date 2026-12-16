@@ -60,7 +60,6 @@ from utils.word_generator import (
     _output_stem,
     _parse_margin,
     _resolve_output_dir,
-    _safe_stem,
     _statements,
     _strip_heading_number,
     _table_parts,
@@ -83,8 +82,6 @@ DEFAULT_PAPERS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
 )
 
-#: Document class per journal.  Journals not listed here (e.g. custom guidelines
-#: from ``PAPERFACTORY_GUIDELINES_DIR``) are mapped from their publisher.
 _DOCUMENT_CLASSES = {
     "asce_jse": "ascelike",
     "aci_sj": "article",
@@ -99,8 +96,8 @@ _DOCUMENT_CLASSES = {
     "struct_safety": "elsarticle",
     "const_build_mat": "elsarticle",
     "steel_comp_struct": "elsarticle",
-    "ksce_jce": "elsarticle",  # Elsevier from 2025
-    "ksce_kr": "article",  # Korean text via kotex
+    "ksce_jce": "elsarticle",
+    "ksce_kr": "article",
     "jkci": "article",
     "jkssc": "article",
     "jeesk": "article",
@@ -111,9 +108,9 @@ _DOCUMENT_CLASSES = {
     "jkosham": "article",
     "kjcem": "article",
     "jweik": "article",
-    "ijcsm": "article",  # Springer Nature
+    "ijcsm": "article",
     "ijss": "article",
-    "scs": "article",  # Techno-Press
+    "scs": "article",
     "sem": "article",
     "buildings_mdpi": "article",
 }
@@ -125,15 +122,11 @@ _LATEX_SPECIAL = {
     "_": r"\_",
     "~": r"\textasciitilde{}",
     "^": r"\textasciicircum{}",
-    # OT1/T1 text fonts render these ASCII characters as other glyphs (e.g. "<" as "¡").
     "<": r"\textless{}",
     ">": r"\textgreater{}",
     "|": r"\textbar{}",
 }
 
-# Characters that pdfLaTeX's utf8 input encoding does not know (Greek letters and
-# math symbols are common in engineering text: "σ ≤ 0.5 μm").  Latin-1 characters
-# such as ° ± × ² µ are supported natively and need no mapping.
 # fmt: off
 _GREEK = {
     "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon",
@@ -144,8 +137,8 @@ _GREEK = {
     "ω": "omega", "Γ": "Gamma", "Δ": "Delta", "Θ": "Theta", "Λ": "Lambda",
     "Ξ": "Xi", "Π": "Pi", "Σ": "Sigma", "Υ": "Upsilon", "Φ": "Phi", "Ψ": "Psi",
     "Ω": "Omega",
-    "\u2206": "Delta",  # INCREMENT
-    "\u2126": "Omega",  # OHM SIGN
+    "\u2206": "Delta",
+    "\u2126": "Omega",
 }
 _MATH_SYMBOLS = {
     "≤": r"\leq", "≥": r"\geq", "≠": r"\neq", "≈": r"\approx", "≅": r"\cong",
@@ -182,7 +175,8 @@ def _escape_text_segment(part: str) -> str:
 
 def _math_source(latex: str) -> str:
     """Math source for pdfLaTeX: Unicode Greek/symbols become commands."""
-    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], (latex or "").strip())
+    latex = re.sub(r"(?<!\\)%", r"\\%", (latex or "").strip())
+    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], latex)
 
 
 def _escape_inline(text: str) -> str:
@@ -200,7 +194,6 @@ def _escape_inline(text: str) -> str:
 
 
 def _escape_segment_with_dollars(text: str) -> str:
-    # An escaped dollar ("\$5") is a literal dollar sign, not a backslash + "$".
     return r"\$".join(_escape_text_segment(part) for part in text.split("\\$"))
 
 
@@ -240,7 +233,6 @@ def _inline_line(text) -> str:
     return _latex_inline(" ".join(_as_text(text).split()))
 
 
-#: Top-level multi-line environments that cannot sit inside ``equation``.
 _OUTER_ENVS = {
     "align": "aligned",
     "align*": "aligned",
@@ -270,7 +262,7 @@ def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
         if block.kind == "para":
             para = "".join(_latex_inline_items(block.inlines))
             if block.continuation and out:
-                out[-1] += "\n" + para  # no blank line: the sentence continues
+                out[-1] += "\n" + para
             else:
                 out.append(para)
         elif block.kind == "list":
@@ -289,7 +281,7 @@ def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
                 label = _label_name(block.label or f"eq:{block.number}")
                 eq = f"\\begin{{equation}}\n{body}\n\\label{{{label}}}\n\\end{{equation}}"
             if out and not out[-1].endswith(("\\end{itemize}", "\\end{enumerate}")):
-                out[-1] += "\n" + eq  # display math belongs to its paragraph
+                out[-1] += "\n" + eq
             else:
                 out.append(eq)
     return "\n\n".join(out)
@@ -348,7 +340,6 @@ def _author_year(guideline: dict) -> bool:
     """True when the journal's reference style is author-date (Harvard, APA, ASCE)."""
     refs = guideline.get("references") or {}
     family = reference_style_family(refs.get("style")) or reference_style_family(refs.get("format"))
-    # A journal that accepts both families (ACI) keeps the numbered default.
     return family == "author_date"
 
 
@@ -358,8 +349,6 @@ def _bibliography_style(doc_class: str, guideline: dict) -> str:
         return "elsarticle-num" if numbered else "elsarticle-harv"
     if doc_class == "ascelike":
         return "ascelike"
-    # unsrtnat keeps citation order (plain would re-sort numbered lists alphabetically)
-    # and, unlike unsrt, prints the doi/url fields; plainnat is its author-year twin.
     return "unsrtnat" if numbered else "plainnat"
 
 
@@ -376,26 +365,6 @@ def _keyword_list(value) -> list[str]:
     return [kw.strip() for kw in text.split(sep) if kw.strip()]
 
 
-def _graphics_dirs(paths, output_dir: str) -> list[str]:
-    """``\\graphicspath`` entries (relative to *output_dir*) for the figure files."""
-    dirs = []
-    for path in paths:
-        if not path:
-            continue
-        directory = os.path.dirname(os.path.abspath(path))
-        if directory == output_dir:
-            continue
-        try:
-            rel = os.path.relpath(directory, output_dir)
-        except ValueError:  # different drive on Windows
-            rel = directory
-        rel = rel.replace(os.sep, "/").rstrip("/") + "/"
-        if rel not in dirs:
-            dirs.append(rel)
-    return dirs
-
-
-#: File types pdfLaTeX includes directly; others are converted to PNG on export.
 _PDFLATEX_IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".pdf", ".eps")
 
 
@@ -458,7 +427,7 @@ def _table_column_spec(headers, rows, available: float = 430.0) -> str:
     if sum(natural) <= available:
         return "l" + "c" * (n_cols - 1)
     total = sum(natural)
-    usable = max(0.5, 1 - 0.035 * n_cols)  # leave room for \tabcolsep
+    usable = max(0.5, 1 - 0.035 * n_cols)
     minimum = usable / (2 * n_cols)
     fractions = [max(minimum, usable * w / total) for w in natural]
     scale = usable / sum(fractions)
@@ -697,12 +666,7 @@ def generate_latex(
 
     lines = []
 
-    # ------------------------------------------------------------------
-    # Preamble
-    # ------------------------------------------------------------------
     if doc_class == "elsarticle":
-        # elsarticle loads natbib in numbers mode unless told otherwise; author-date
-        # journals (JWEIA: Elsevier Harvard, KSCE: APA) need author-year labels.
         options = "review,3p,authoryear" if _author_year(guideline) else "review,3p"
         lines.append(f"\\documentclass[{options}]{{elsarticle}}")
     elif doc_class == "ascelike":
@@ -719,8 +683,6 @@ def generate_latex(
     if _contains_hangul(_all_text(paper_content)):
         lines.append(r"\usepackage{kotex}")
     if doc_class == "ascelike":
-        # ascelike (v3) already loads amsmath and newtxmath; amssymb on top of
-        # newtxmath is a fatal "Command \\Bbbk already defined" error.
         lines.append(r"\usepackage{amsmath}")
     else:
         lines.append(r"\usepackage{amsmath,amssymb}")
@@ -737,7 +699,6 @@ def generate_latex(
         elif spacing > 1:
             lines += [r"\usepackage{setspace}", r"\onehalfspacing"]
     if doc_class != "ascelike":
-        # ascelike typesets ASCE captions ("FIG. 1.") itself.
         lines += _caption_setup(fig_config)
     if formatting.get("line_numbers"):
         lines.append(r"\usepackage{lineno}")
@@ -757,9 +718,6 @@ def generate_latex(
             lines.append(f"\\abstracttitle{{{labels['abstract']}}}")
             lines.append(f"\\keywordtitle{{{labels['keywords']}}}")
     if references and doc_class == "ascelike":
-        # ascelike issues \\bibliographystyle{ascelike} itself (v2.3 of 2013 in
-        # \\AtEndOfClass, v3 of 2025 likewise); a second one makes BibTeX stop with
-        # "Illegal, another \\bibstyle command".
         pass
     elif references:
         if doc_class == "article":
@@ -770,9 +728,6 @@ def generate_latex(
     lines.append(r"\begin{document}")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Title block
-    # ------------------------------------------------------------------
     show_highlights = features["highlights"] and highlights
     english = front["english"]
     if doc_class == "elsarticle":
@@ -819,9 +774,6 @@ def generate_latex(
     if layout["front_notation"] and notation:
         lines += _latex_notation(labels["notation"], notation)
 
-    # ------------------------------------------------------------------
-    # Floats near their first citation (MDPI) and sections of any depth
-    # ------------------------------------------------------------------
     placed: set = set()
     table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
 
@@ -848,9 +800,6 @@ def generate_latex(
                         lines += [""] + float_lines(kind, n)
         lines.append("")
 
-    # ------------------------------------------------------------------
-    # Back matter and floats, in the order the journal guideline lists them
-    # ------------------------------------------------------------------
     separate = layout["floats_at_end"] and placement["separate_pages"]
     for block in layout["order"]:
         if block in ("tables", "figures"):
@@ -871,29 +820,20 @@ def generate_latex(
                 "",
             ]
         elif block == "references" and references:
-            # Nothing in the body uses \cite, so without \nocite BibTeX would
-            # produce an empty reference list.
             lines += [r"\nocite{*}", f"\\bibliography{{{stem}}}", ""]
 
     lines.append(r"\end{document}")
 
-    # Write .tex
     tex_path = os.path.join(output_dir, f"{stem}.tex")
     with open(tex_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    # Write .bib
     bib_path = os.path.join(output_dir, f"{stem}.bib")
     entries = bib_entries(references, paper_content.get("reference_records"))
     with open(bib_path, "w", encoding="utf-8") as f:
         f.write("\n".join(entries))
 
     return tex_path, bib_path
-
-
-# ---------------------------------------------------------------------------
-# References -> BibTeX
-# ---------------------------------------------------------------------------
 
 
 def _bib_escape(text: str) -> str:
@@ -951,12 +891,6 @@ def _parse_reference(ref_text: str) -> dict:
     return {k: v for k, v in fields.items() if v}
 
 
-def _bib_entry(key: str, ref) -> list[str]:
-    """One BibTeX entry (as lines) for a reference string or :class:`Reference`."""
-    record = ref if isinstance(ref, Reference) else parse_reference(_as_text(ref))
-    return to_bibtex(record, key, escape=_bib_escape).rstrip("\n").split("\n") + [""]
-
-
 def bib_entries(references, records=None) -> list[str]:
     """BibTeX entries for a reference list, with unique, stable cite keys.
 
@@ -988,8 +922,3 @@ def bib_entries(references, records=None) -> list[str]:
         used.add(key)
         out.append(to_bibtex(ref, key, escape=_bib_escape))
     return out
-
-
-def _safe_filename(title: str) -> str:
-    """Return a filesystem-safe stem derived from *title* (never empty)."""
-    return _safe_stem(title)

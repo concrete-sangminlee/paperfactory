@@ -35,7 +35,6 @@ def _markdown(app):
 def test_initial_render(at):
     assert at.title[0].value.startswith("📝 PaperFactory")
     assert len(at.tabs) >= 7
-    # every journal selectbox lists all 30 bundled guidelines
     assert len(_by_key(at.selectbox, "qc_journal").options) == 30
 
 
@@ -104,8 +103,6 @@ def test_topic_suggests_sources(at):
     assert not at.exception
     assert "TPU" in _markdown(at)
 
-
-# ── Hardening regressions (cli-07, cli-09, cli-11, cli-12, sec-04, sec-06, sec-07) ──
 
 PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00"
@@ -455,7 +452,7 @@ def test_reference_verification_online_and_cached(at, monkeypatch):
     _click(at, "refs_verify_cache")
     assert not calls and any("Offline mode" in c.value for c in at.caption)
     _click(at, "refs_verify_online")
-    assert calls  # only the explicit online button goes to the network
+    assert calls
     assert any(m.label == "Verified" for m in at.metric)
 
 
@@ -513,7 +510,6 @@ def test_broken_custom_guideline_does_not_blank_the_ui(tmp_path, monkeypatch):
 
 
 def test_streamlit_config_limits_uploads_and_telemetry():
-    # Parsed by hand: tomllib only exists on Python 3.11+.
     with open(os.path.join(ROOT, ".streamlit", "config.toml"), encoding="utf-8") as f:
         settings = {}
         section = ""

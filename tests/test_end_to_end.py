@@ -56,7 +56,7 @@ def workspace(tmp_path):
 
     figdir = tmp_path / "outputs" / "figures"
     figdir.mkdir(parents=True)
-    with matplotlib.rc_context():  # setup_style() must not leak into other tests
+    with matplotlib.rc_context():
         setup_style()
         for i in range(1, 7):
             fig, ax = plt.subplots(figsize=(3.5, 2.8))
@@ -139,7 +139,6 @@ def test_cli_workflow_new_to_finalize(workspace):
         paper = json.load(f)
     assert state["paper_content"] == paper
 
-    # Step 5 gate: offline finalize passes every check but cannot claim "ready".
     out = paperfactory("finalize", "-r", run_id, "--json", cwd=cwd)
     report = json.loads(out.stdout)
     assert report["checks_passed"] is True and report["blocking"] == []
@@ -170,7 +169,6 @@ def test_cli_workflow_new_to_finalize(workspace):
     with open(os.path.join(run_dir, "submission_report.json"), encoding="utf-8") as f:
         assert json.load(f)["checks_passed"] is True
 
-    # The user approves: the pipeline is complete and resumable with the same manuscript.
     paperfactory("step", "complete", "-r", run_id, "--note", "approved manuscript", cwd=cwd)
     resumed = PaperPipeline.resume(run_id=run_id)
     assert resumed.is_complete and resumed.progress == 1.0

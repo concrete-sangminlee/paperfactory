@@ -24,22 +24,16 @@ import re
 import warnings
 
 from utils.paper_analytics import split_sentences
-from utils.quality_checker import classify_heading
+from utils.quality_checker import classify_heading, text_of
 
 DEFAULT_MAX_WORDS = 250
 
-#: Share of the word budget reserved for each abstract part.
 PART_BUDGETS = {"purpose": 0.25, "method": 0.25, "results": 0.35, "conclusion": 0.15}
 _PART_ORDER = ("purpose", "method", "results", "conclusion")
-#: Order in which parts claim their budget (results first: an abstract without
-#: results is the worst failure) and in which spare words are filled.
 _PICK_ORDER = ("results", "purpose", "method", "conclusion")
 _FILL_ORDER = ("results", "method", "purpose", "conclusion")
-#: Maximum number of sentences per part.
 _PART_CAP = {"purpose": 2, "method": 3, "results": 4, "conclusion": 2}
 
-#: Body-section categories (``classify_heading``) feeding each part, in order of
-#: preference.
 _PART_CATEGORIES = {
     "purpose": ("introduction",),
     "method": ("methodology", "theory"),
@@ -47,9 +41,6 @@ _PART_CATEGORIES = {
     "conclusion": ("conclusions",),
 }
 
-# Section headings (upper-cased substrings) searched for each abstract part, in
-# order of preference.  Kept as a fallback for headings ``classify_heading``
-# does not recognise.
 _PURPOSE_HEADINGS = ("INTRODUCTION",)
 _METHOD_HEADINGS = (
     "METHOD",
@@ -71,8 +62,6 @@ _PART_HEADINGS = {
 
 _HANGUL_RE = re.compile(r"[가-힣]")
 
-# Word-boundary patterns, so that e.g. "claim" does not match "aim" and
-# "foundation" does not match "found".  Korean alternatives are included.
 _PURPOSE_STRONG_RE = re.compile(
     r"\b(?:this|the current)\s+(?:study|paper|work|research|article)\b"
     r"|\bthe present\b|\bwe\s+(?:propose|present|develop|investigate)\b"
@@ -128,7 +117,6 @@ _HAS_CONCLUSION_RE = re.compile(
     re.IGNORECASE,
 )
 
-# ── Citation / cross-reference clean-up ──────────────────────────────────────
 
 _REF_WORD = r"(?:Figs?\.|Figures?|Tables?|Eqs?\.|Equations?|Sections?|Appendix|그림|표|식)"
 _NUMERIC_CITATION_RE = re.compile(r"\s*\[\d+(?:\s*[-–,]\s*\d+)*\]")
@@ -147,13 +135,11 @@ _LEADING_REF_RE = re.compile(
     r"|와\s*같이|과\s*같이)\s*,?\s*)",
     re.IGNORECASE,
 )
-#: References that cannot be removed without breaking the sentence.
 _REMAINING_REF_RE = re.compile(
     r"\b(?:Figs?\.|Figures?|Tables?|Eqs?\.|Equations?|Sections?)\s*\(?\d"
     r"|\bet al\.|\[\d|(?:그림|표|식)\s*\(?\d",
     re.IGNORECASE,
 )
-#: Sentences that lean on the previous paragraph ("these gaps", "this limitation").
 _ANAPHORA_RE = re.compile(
     r"^(?:these|those|such)\b|\b(?:these|those)\s+\w+"
     r"|\b(?:these|those|such|this|that)\s+(?:gaps?|issues?|limitations?|problems?"
@@ -254,7 +240,6 @@ def improve_abstract(
     words = abstract.split()
     sentences = split_sentences(abstract)
 
-    # Length check (the lower target scales down for journals with short limits)
     target_min = min(150, round(max_words * 0.6))
     if len(words) < min(100, target_min):
         suggestions.append(
@@ -265,7 +250,6 @@ def improve_abstract(
             f"Abstract exceeds limit ({len(words)}/{max_words} words). Trim unnecessary details."
         )
 
-    # Structure check
     has_purpose = bool(_HAS_PURPOSE_RE.search(abstract))
     has_method = bool(_HAS_METHOD_RE.search(abstract))
     has_results = bool(_HAS_RESULTS_RE.search(abstract))
@@ -284,7 +268,6 @@ def improve_abstract(
     if not has_conclusion:
         suggestions.append("Missing conclusion/significance statement.")
 
-    # Specificity check
     numbers = re.findall(r"\d+\.?\d*", abstract)
     if len(numbers) < 2:
         suggestions.append(
@@ -298,7 +281,6 @@ def improve_abstract(
     score = 100 - len(suggestions) * 15
     score = max(score, 0)
 
-    # Build an improved version: add missing parts from the body, then trim.
     candidates = _part_candidates(paper_content)
     revised = list(sentences)
 
@@ -329,22 +311,16 @@ def improve_abstract(
     }
 
 
-# ── Candidate selection ──────────────────────────────────────────────────────
-
-
 def _part_candidates(paper_content: dict) -> dict:
     """``{part: [clean sentence, ...]}`` in order of preference."""
     sections = [s for s in (paper_content or {}).get("sections") or [] if isinstance(s, dict)]
     found = {part: _section_for(sections, part) for part in _PART_ORDER}
 
     intro = _clean_all(found["purpose"])
-    # The Conclusions usually restate the aim ("This study developed ...").
     restated = [s for s in _clean_all(found["conclusion"]) if _PURPOSE_STRONG_RE.search(s)]
     purpose = [s for s in intro if _purpose_rank(s, 0) < 2]
     if not purpose and not restated:
-        # Fallback: the last Introduction sentence often states the objective.
         purpose = intro[-1:]
-    # Stable sort: strong intro cues, restated aim, then weak intro cues.
     purpose = _ranked(purpose + restated, _purpose_rank)
     method = [s for s in _clean_all(found["method"]) if _METHOD_SENTENCE_RE.search(s)]
     if not method:
@@ -368,7 +344,6 @@ def _part_candidates(paper_content: dict) -> dict:
     conclusion = _ranked(conclusion, lambda s, i: 0)
 
     parts = {"purpose": purpose, "method": method, "results": results, "conclusion": conclusion}
-    # Each sentence is used for one part only (first part in abstract order wins).
     seen = set()
     for part in _PART_ORDER:
         parts[part] = [s for s in _dedupe(parts[part]) if not (s in seen or seen.add(s))]
@@ -446,7 +421,6 @@ def _compose(candidates: dict, max_words) -> str:
     for part in _PICK_ORDER:
         pool = [s for s in candidates[part] if not _ANAPHORA_RE.search(s)] or candidates[part]
         budget = PART_BUDGETS[part] * max_words
-        # The best-ranked sentence may overrun its share a little.
         pick = pool[0] if pool and fits(pool[0], 1.6 * budget) else None
         if pick is None:
             pick = next((s for s in pool if fits(s, budget)), None)
@@ -529,7 +503,7 @@ def _find_section(sections: list, keyword):
 
 
 def _get_text(section: dict) -> str:
-    parts = [section.get("content") or ""]
+    parts = [text_of(section.get("content"))]
     for sub in section.get("subsections") or []:
         if isinstance(sub, dict):
             parts.append(_get_text(sub))

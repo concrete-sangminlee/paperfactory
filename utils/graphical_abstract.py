@@ -27,7 +27,8 @@ matplotlib.use("Agg")
 import matplotlib.image as mpimg
 from matplotlib.figure import Figure
 
-#: Default output size (pixels): Elsevier's recommended 13 x 5 cm at 300 dpi.
+from utils.figure_utils import raster_twin
+
 DEFAULT_SIZE = (1535, 591)
 DPI = 300
 MAX_FIGURES = 3
@@ -109,7 +110,6 @@ def make_graphical_abstract(
         ax.axis("off")
         from utils.table_utils import _wrap_text
 
-        # Wrap by measured text width so that nothing runs into the figures.
         panel_pt = (text_share - 2 * margin) * width / DPI * 72.0
         font = 6.0
         title_font = 7.0
@@ -121,7 +121,6 @@ def make_graphical_abstract(
             ax.text(
                 0.0,
                 0.56 if bullets else 0.5,
-                # Bold glyphs are ~10 % wider than the regular ones _wrap_text measures.
                 "\n".join(_wrap_text(title, panel_pt * 0.88, title_font)),
                 ha="left",
                 va="bottom" if bullets else "center",
@@ -147,11 +146,9 @@ def make_graphical_abstract(
         images = []
         for path in figure_paths:
             try:
-                images.append(mpimg.imread(path))
+                images.append(mpimg.imread(raster_twin(path)))
             except Exception as exc:  # noqa: BLE001 - unreadable image
                 raise ValueError(f"Cannot read figure {path}: {exc}") from None
-        # Panels keep their aspect ratio and share one height, as large as the
-        # area allows, so the figures fill the space instead of floating in it.
         gap = 0.015 * width
         area_w = (1 - text_share - margin) * width - gap * (n_fig - 1)
         area_h = (1 - 2 * margin) * height

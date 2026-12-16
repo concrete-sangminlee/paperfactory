@@ -20,17 +20,14 @@ matplotlib.use("Agg")
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
-# Pattern for display equations: $$...$$ (group 1) or \[...\] (group 2)
 DISPLAY_EQ_PATTERN = re.compile(
     r"(?<!\\)\$\$((?:[^$\\]|\\.)+?)\$\$|(?<!\\)\\\[(.+?)\\\]", re.DOTALL
 )
-# Pattern for inline equations: $...$ (group 1) or \(...\) (group 2)
 INLINE_EQ_PATTERN = re.compile(
     r"(?<![\\$])\$(?![\s$])((?:[^$\\]|\\.)*?(?:[^$\s\\]|\\.))\$(?![$\d])"
     r"|(?<!\\)\\\((.+?)\\\)",
     re.DOTALL,
 )
-# A display equation optionally followed by an existing equation number " (n)".
 _NUMBERED_DISPLAY_PATTERN = re.compile(
     rf"(?:{DISPLAY_EQ_PATTERN.pattern})(?:[ \t]*\(\d{{1,3}}\))?", re.DOTALL
 )
@@ -87,9 +84,6 @@ def render_equation_image(
         with matplotlib.rc_context({"mathtext.fontset": fontset}):
             return render_equation_image(latex, fontsize, dpi)
 
-    # A standalone Figure (not pyplot) is never registered globally, so nothing
-    # leaks when mathtext raises; layout="none" ignores a global
-    # constrained-layout setting (e.g. from figure_utils.setup_style()).
     fig = Figure(figsize=(0.01, 0.01), layout="none")
     FigureCanvasAgg(fig)
     ax = fig.add_subplot()
@@ -107,7 +101,6 @@ def render_equation_image(
     renderer = fig.canvas.get_renderer()
     bbox = text.get_window_extent(renderer)
 
-    # Resize figure to fit text (the window extent is in pixels at fig.dpi)
     fig.set_size_inches(bbox.width / fig.dpi + 0.1, bbox.height / fig.dpi + 0.1)
 
     buf = BytesIO()
@@ -156,7 +149,6 @@ def extract_equations(text: str) -> list:
                 "original": match.group(),
             }
         )
-        # Blank out display equations so inline matching cannot overlap them.
         masked[match.start() : match.end()] = " " * (match.end() - match.start())
 
     for match in INLINE_EQ_PATTERN.finditer("".join(masked)):
@@ -204,14 +196,12 @@ def equations_to_text(text: str) -> str:
     dollars (``\\$``) outside equations become plain ``$``.
     """
 
-    # Display equations: add visual separation
     def display_repl(match):
         readable = _latex_to_readable(_match_latex(match).strip())
         return f"\n    {readable}\n"
 
     result = DISPLAY_EQ_PATTERN.sub(display_repl, text)
 
-    # Inline equations: convert to readable
     def inline_repl(match):
         latex = _match_latex(match)
         if latex:
@@ -223,7 +213,6 @@ def equations_to_text(text: str) -> str:
 
 
 _COMMANDS = {
-    # Greek letters
     "alpha": "α",
     "beta": "β",
     "gamma": "γ",
@@ -260,7 +249,6 @@ _COMMANDS = {
     "Phi": "Φ",
     "Psi": "Ψ",
     "Omega": "Ω",
-    # Operators, relations and symbols
     "cdot": "·",
     "cdots": "⋯",
     "ldots": "…",
@@ -302,7 +290,6 @@ _COMMANDS = {
     "prime": "′",
     "quad": " ",
     "qquad": " ",
-    # Size/spacing commands that only affect typesetting
     "left": "",
     "right": "",
     "big": "",
@@ -313,12 +300,10 @@ _COMMANDS = {
     "limits": "",
     "nolimits": "",
 }
-# Commands whose single brace argument is kept as plain text.
 _TEXT_COMMANDS = (
     "text|textrm|textbf|textit|mathrm|mathbf|mathit|mathsf|mathtt|mathcal|mathbb|"
     "boldsymbol|operatorname|mbox"
 )
-# Accent commands -> Unicode combining characters.
 _ACCENTS = {
     "bar": "\u0304",
     "overline": "\u0305",
@@ -377,12 +362,8 @@ def _latex_to_readable(latex: str) -> str:
         index = (m.group(1) or "").strip()
         return f"{index}√({m.group(2)})"
 
-    result = re.sub(r"\\(?:left|right)\.", "", latex)  # invisible delimiters
-    # Symbol commands first, so that text produced below (e.g. an accented "u")
-    # cannot merge with a preceding command name ("\\omega\\dot{u}").
+    result = re.sub(r"\\(?:left|right)\.", "", latex)
     result = _COMMAND_RE.sub(_resolve_command, result)
-    # Resolve brace constructs from the innermost outwards until nothing changes,
-    # so that nested forms like \sqrt{\frac{a}{b}} or \frac{x^{2}}{y} work.
     for _ in range(50):
         previous = result
         result = _TEXT_RE.sub(r"\1", result)
@@ -394,11 +375,9 @@ def _latex_to_readable(latex: str) -> str:
         if result == previous:
             break
 
-    # Escaped characters survive the removal of grouping braces / alignment "&".
     result = re.sub(r"\\([{}%$&#_])", lambda m: _ESCAPE_PLACEHOLDERS[m.group(1)], result)
     result = re.sub(r"\\[,;:! ]", " ", result)
     result = result.replace("\\\\", " ")
-    # Structural commands left without a brace argument ("\\frac12") keep their name.
     result = _COMMAND_RE.sub(lambda m: m.group(1), result)
     result = result.replace("{", "").replace("}", "").replace("&", "").replace("~", " ")
     for char, placeholder in _ESCAPE_PLACEHOLDERS.items():

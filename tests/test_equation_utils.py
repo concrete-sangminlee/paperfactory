@@ -185,10 +185,10 @@ class TestLatexToReadableRegressions:
     @pytest.mark.parametrize(
         "latex,expected",
         [
-            (r"a \rightarrow b", "a → b"),  # was "a arrow b" (prefix match of \right)
+            (r"a \rightarrow b", "a → b"),
             (r"\leftarrow", "←"),
-            (r"x_1, \cdots, x_n", "x_1, ⋯, x_n"),  # was "·s"
-            (r"\sqrt{\frac{a}{b}}", "√((a)/(b))"),  # nested braces
+            (r"x_1, \cdots, x_n", "x_1, ⋯, x_n"),
+            (r"\sqrt{\frac{a}{b}}", "√((a)/(b))"),
             (r"\frac{x^{2}}{y}", "(x^2)/(y)"),
             (r"e^{-t/T}", "e^(-t/T)"),
             (r"\ddot{u} + 2\xi\omega\dot{u}", "ü + 2ξωu̇"),
@@ -216,7 +216,7 @@ class TestRenderEquationRegressions:
         assert set(plt.get_fignums()) == before
 
     def test_no_layout_warning_after_setup_style(self):
-        setup_style()  # enables constrained layout globally
+        setup_style()
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             data = render_equation_image("x^2")

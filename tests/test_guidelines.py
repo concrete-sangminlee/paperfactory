@@ -100,7 +100,6 @@ class TestLoadGuideline:
         custom["journal_name"] = "Custom Journal"
         (tmp_path / "custom_j.json").write_text(json.dumps(custom), encoding="utf-8")
         monkeypatch.setenv(GUIDELINES_DIR_ENV, str(tmp_path))
-        # The custom folder adds journals; the bundled ones stay available (sec-06).
         assert available_journal_keys() == sorted([*ALL_KEYS, "custom_j"])
         assert load_guideline("custom_j")["journal_name"] == "Custom Journal"
         assert load_guideline("jweia")["journal_name"] != "Custom Journal"

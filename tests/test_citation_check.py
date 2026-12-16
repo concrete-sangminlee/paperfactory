@@ -51,9 +51,6 @@ def _paper(text, references=None, captions=None, tables=None, **extra):
     return paper
 
 
-# ── body_text ────────────────────────────────────────────────────────────────
-
-
 class TestBodyText:
     def test_includes_nested_sections_tables_and_captions(self):
         paper = {
@@ -103,7 +100,7 @@ class TestBodyText:
             "tables": [{"caption": "Table 3. Parameters.", "headers": [], "rows": []}],
         }
         text = body_text(paper)
-        assert extract_figure_references(text) == [1]  # only the cross-reference
+        assert extract_figure_references(text) == [1]
         assert extract_table_references(text) == []
 
     def test_paragraph_lists_and_bad_input(self):
@@ -116,9 +113,6 @@ class TestBodyText:
     def test_leading_table_cell_is_not_a_reference_label(self):
         paper = {"tables": [{"caption": "", "headers": [], "rows": [["[3] F. Bre, 2018", "0.9"]]}]}
         assert extract_numeric_citations(body_text(paper)) == [3]
-
-
-# ── Numeric citations ────────────────────────────────────────────────────────
 
 
 class TestExtractNumericCitations:
@@ -183,9 +177,6 @@ class TestExtractNumericCitations:
 
     def test_dollar_amounts_are_not_math(self):
         assert extract_numeric_citations("costs $5 and $10 per unit [7]") == [7]
-
-
-# ── Author-date citations ────────────────────────────────────────────────────
 
 
 def _pairs(text):
@@ -291,9 +282,6 @@ class TestExtractAuthorDateCitations:
         assert _pairs(text) == [("Lee", "2019"), ("Park", "2020"), ("Choi", "2021")]
 
 
-# ── match_author_date ────────────────────────────────────────────────────────
-
-
 class TestMatchAuthorDate:
     def test_numbered_list(self):
         cits = extract_author_date_citations("Bre et al. (2018) and Weng and Paal (2022)")
@@ -321,7 +309,6 @@ class TestMatchAuthorDate:
         assert match_author_date("Lee (2020a)", refs) == [1]
         assert match_author_date("Lee (2020b)", refs) == [2]
         assert match_author_date("Lee (2020)", refs) == [1, 2]
-        # A suffix on the citation is ignored when only one reference matches.
         assert match_author_date("Smith (2021b)", AUTHOR_DATE_REFS) == [1]
 
     def test_coauthor_disambiguates(self):
@@ -351,7 +338,6 @@ class TestMatchAuthorDate:
         ]
         assert match_author_date("Most recently, Mohajeri Nav et al. (2025) proposed", refs) == [1]
         assert match_author_date("More recently, Weng and German Paal (2022) found", refs) == [2]
-        # The plain reading still wins when it matches; a sentence word is not a name part.
         assert match_author_date("However Smith (2020) said", refs) == [3]
         assert match_author_date("Mohajeri Nav et al. (2024)", refs) == []
 
@@ -359,9 +345,6 @@ class TestMatchAuthorDate:
         refs = "\n".join(AUTHOR_DATE_REFS)
         assert match_author_date("Kim et al. (2020)", refs) == [2]
         assert match_author_date("Kim et al. (2020)", None) == []
-
-
-# ── Figure / table references ────────────────────────────────────────────────
 
 
 class TestFloatReferences:
@@ -428,9 +411,6 @@ class TestFloatReferences:
         assert extract_table_references(text) == []
 
 
-# ── check_citations ──────────────────────────────────────────────────────────
-
-
 class TestCheckCitations:
     def test_clean_numbered_paper(self):
         text = "Prior work [1], [2] and [3, 4]. Fig. 1 and Table 1 show results; Fig. 2 too."
@@ -482,7 +462,7 @@ class TestCheckCitations:
         assert result["system"] == "author_date"
         assert result["cited_missing"] == ["Nakamura et al. (2024)"]
         assert result["uncited"] == [3, 4]
-        assert result["out_of_order"] is False  # only meaningful for numbered citations
+        assert result["out_of_order"] is False
         assert {"cited_missing", "uncited_reference"} <= set(_codes(result, "critical"))
 
     def test_ambiguous(self):
@@ -493,7 +473,7 @@ class TestCheckCitations:
         result = check_citations(_paper("Lee (2020) proposed it.", references=refs))
         assert result["ambiguous"] == ["Lee (2020) -> [1], [2]"]
         assert "ambiguous_citation" in _codes(result, "warning")
-        assert result["uncited"] == []  # both candidates count as cited
+        assert result["uncited"] == []
         assert result["ok"] is True
 
     def test_mixed_systems(self):
@@ -515,8 +495,6 @@ class TestCheckCitations:
         assert _codes(result) == ["system_mismatch"]
         assert "Bre et al. (2018)" in result["issues"][0]["message"]
 
-        # JWEIA uses Elsevier Harvard (author-date) references: no mismatch there,
-        # but numbered citations are one.
         assert _codes(check_citations(_paper(text), "jweia")) == []
         result = check_citations(_paper("Works [1-4].", references=NUMBERED_REFS), "jweia")
         assert result["expected_system"] == "author_date"
@@ -564,7 +542,6 @@ class TestCheckCitations:
         assert result["figures"]["count"] == 8
         assert result["figures"]["missing"] == []
         assert result["ok"] is True
-        # An empty list counts as "not given" (as in check_paper).
         assert check_citations(paper, figures=[])["figures"]["count"] == 1
 
     def test_nested_subsections_count(self):
@@ -605,7 +582,6 @@ class TestCheckCitations:
         assert result["figures"]["cited"] == [1]
         assert result["tables"]["cited"] == [1]
         assert result["issues"] == []
-        # KSCE J. Civ. Eng. (Elsevier, 2025-) uses APA author-date references.
         assert _codes(check_citations(paper, "ksce_jce")) == ["system_mismatch"]
 
         ad = _paper("김철수 등(2020)은 실험을 수행하였다. 그림 1 참조.", references=refs[:1])
@@ -626,7 +602,6 @@ class TestCheckCitations:
         result = check_citations(_paper("Cited [1], [2], [3] and [5].", references=refs))
         assert result["cited_missing"] == ["[3]"]
         assert result["uncited"] == []
-        # Unlabelled (or partly labelled) lists are numbered by position.
         unlabelled = [r.split("] ", 1)[1] for r in refs]
         result = check_citations(_paper("Cited [1], [2] and [3].", references=unlabelled))
         assert result["cited_missing"] == [] and result["uncited"] == []
@@ -670,15 +645,11 @@ class TestCheckCitations:
 
     def test_superscript_journal_without_detected_citations(self):
         result = check_citations(_paper("Superscript citations¹˒² only."), "aci_sj")
-        # ACI accepts numerical or parenthetical (Harvard) references: no system enforced.
         assert result["expected_system"] is None
         assert result["system"] == "none"
         assert "uncited_reference" not in _codes(result)
         assert _codes(result) == ["citations_not_detected"]
         assert result["uncited"] == [1, 2, 3, 4]
-
-
-# ── Journal guidelines ───────────────────────────────────────────────────────
 
 
 def _expected_from_text(guideline):
@@ -698,13 +669,13 @@ class TestExpectedSystem:
     @pytest.mark.parametrize(
         "key, expected",
         [
-            ("jweia", "author_date"),  # Elsevier Harvard
-            ("ksce_jce", "author_date"),  # APA (Elsevier, 2025-)
+            ("jweia", "author_date"),
+            ("ksce_jce", "author_date"),
             ("asce_jse", "author_date"),
-            ("eng_structures", "numbered"),  # Elsevier Vancouver
+            ("eng_structures", "numbered"),
             ("struct_safety", "numbered"),
             ("const_build_mat", "numbered"),
-            ("aci_sj", None),  # numerical or parenthetical accepted
+            ("aci_sj", None),
         ],
     )
     def test_named_journals(self, key, expected):
@@ -717,9 +688,6 @@ class TestExpectedSystem:
         result = check_citations(_paper("Works [1-4]."), key)
         assert result["expected_system"] in ("numbered", "author_date", None)
         assert result["expected_system"] == _expected_from_text(load_guideline(key))
-
-
-# ── Bundled example ──────────────────────────────────────────────────────────
 
 
 def test_sample_paper_runs():
@@ -740,11 +708,11 @@ def test_sample_paper_runs():
         "ok",
     ):
         assert key in result
-    assert result["expected_system"] == "author_date"  # JWEIA: Elsevier Harvard
+    assert result["expected_system"] == "author_date"
     assert result["figures"]["count"] == len(paper["figure_captions"])
     assert result["tables"]["count"] == len(paper["tables"])
     assert isinstance(result["ok"], bool)
-    assert result["ok"], result["issues"]  # the bundled example cites every reference
+    assert result["ok"], result["issues"]
 
 
 @pytest.mark.parametrize(
@@ -756,8 +724,6 @@ def test_sample_paper_runs():
     ],
 )
 def test_demo_manuscripts_cite_consistently(demo, journal, system):
-    # The demo scripts write the manuscript they export; every citation must
-    # resolve and every reference must be cited, in the journal's system.
     path = os.path.join(os.path.dirname(SAMPLE_PAPER), demo, "paper", "paper_content.json")
     with open(path, encoding="utf-8") as f:
         paper = json.load(f)

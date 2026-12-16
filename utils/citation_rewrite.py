@@ -194,7 +194,18 @@ def _rewrite_text(text, old_refs, source_family, new_pos, new_refs, spec, stats)
                     continue
                 edits.append((start, end, f"[{_compress([t + 1 for t in targets])}]"))
             else:
-                cites = [in_text_citation(new_refs[t], spec) for t in dict.fromkeys(targets)]
+                unique = list(dict.fromkeys(targets))
+                ref = new_refs[unique[0]]
+                group = cc._narrative_group(text[max(0, start - 200) : start])
+                if (
+                    len(unique) == 1
+                    and group
+                    and ref.authors
+                    and group[2][0].casefold() == (ref.authors[0].family or "").casefold()
+                ):
+                    edits.append((start, end, f"({(ref.year + ref.year_suffix) or 'n.d.'})"))
+                    continue
+                cites = [in_text_citation(new_refs[t], spec) for t in unique]
                 edits.append((start, end, "(" + "; ".join(cites) + ")"))
     else:
         for start, end, kind, lead, indices in _author_date_matches(text, old_refs):
@@ -216,7 +227,6 @@ def _rewrite_text(text, old_refs, source_family, new_pos, new_refs, spec, stats)
                 body = "(" + (f"{lead} " if lead else "") + "; ".join(cites) + ")"
             if text[start:end] != body:
                 edits.append((start, end, body))
-    # Overlapping matches (a narrative "(2020)" inside a parenthetical) keep the first.
     edits.sort()
     kept, last_end = [], -1
     for start, end, repl in edits:
@@ -253,6 +263,8 @@ def rewrite_citations(
             return _rewrite_text(value, old_refs, source_family, new_pos, new_refs, spec, stats)
         if isinstance(value, list):
             return [fix(v) for v in value]
+        if isinstance(value, dict):
+            return {k: fix(v) for k, v in value.items()}
         return value
 
     def walk(section):
@@ -266,10 +278,7 @@ def rewrite_citations(
     for section in content.get("sections") or []:
         walk(section)
     if isinstance(content.get("figure_captions"), list):
-        content["figure_captions"] = [
-            {**c, "caption": fix(c.get("caption"))} if isinstance(c, dict) else fix(c)
-            for c in content["figure_captions"]
-        ]
+        content["figure_captions"] = fix(content["figure_captions"])
     for table in content.get("tables") or []:
         if isinstance(table, dict):
             for key in ("caption", "rows", "headers"):

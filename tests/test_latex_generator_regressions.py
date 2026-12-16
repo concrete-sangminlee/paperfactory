@@ -82,14 +82,8 @@ def assert_bib_balanced(src):
         assert entry.count("{") == entry.count("}"), entry
 
 
-# ---------------------------------------------------------------------------
-# Journal handling
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("key", ["struct_safety", "const_build_mat", "steel_comp_struct", "jcsr"])
 def test_all_elsevier_journals_use_elsarticle(key):
-    # These used to fall back to the plain article class.
     assert _get_document_class(key) == "elsarticle"
 
 
@@ -101,8 +95,6 @@ def test_unknown_journal_raises(tmp_path):
 
 @pytest.mark.parametrize("key", ["aci_sj", "eesd", "buildings_mdpi"])
 def test_numbered_journals_keep_citation_order(tmp_path, key):
-    # "plain" sorts alphabetically, breaking "[n] in order of appearance"; plain
-    # "unsrt" dropped every DOI (it has no doi/url fields), so unsrtnat is used.
     _, _, tex, _ = _gen(tmp_path, journal=key)
     assert r"\bibliographystyle{unsrtnat}" in tex
     assert r"\usepackage[numbers]{natbib}" in tex
@@ -110,8 +102,6 @@ def test_numbered_journals_keep_citation_order(tmp_path, key):
 
 @pytest.mark.parametrize("key", ["jweia", "ksce_jce"])
 def test_author_date_elsevier_journals_use_harvard_bst(tmp_path, key):
-    # JWEIA (Elsevier Harvard) and KSCE J. Civ. Eng. (Elsevier since 2025, APA) cite
-    # author-year: elsarticle needs the authoryear option and the harv .bst.
     assert _get_document_class(key) == "elsarticle"
     _, _, tex, _ = _gen(tmp_path, journal=key)
     assert r"\documentclass[review,3p,authoryear]{elsarticle}" in tex
@@ -135,7 +125,7 @@ def test_us_letter_journal_uses_letterpaper_and_guideline_spacing(tmp_path):
 
 def test_line_numbers_follow_guideline(tmp_path):
     _, _, asce, _ = _gen(tmp_path, journal="asce_jse")
-    assert r"\linenumbers" in asce  # ASCE requires line numbers (was elsarticle-only)
+    assert r"\linenumbers" in asce
     _, _, ksce, _ = _gen(tmp_path / "k", journal="ksce_jce")
     assert r"\linenumbers" not in ksce
 
@@ -157,11 +147,6 @@ def test_back_matter_headings_are_unnumbered(tmp_path):
     content = {**BASE, "sections": [{"heading": "Acknowledgements", "content": "x"}]}
     _, _, tex, _ = _gen(tmp_path, content)
     assert r"\section*{Acknowledgements}" in tex
-
-
-# ---------------------------------------------------------------------------
-# Content that used to be silently dropped
-# ---------------------------------------------------------------------------
 
 
 RICH = {
@@ -191,7 +176,7 @@ def test_elsevier_paper_keeps_all_content(tmp_path):
     assert "\\section*{Acknowledgements}\nACK-TEXT" in tex
     assert r"\subsubsection{SUBSUB-H}" in tex
     assert "$f_c$ & NOTATION-DEF" in tex
-    assert "PRACTICAL-TEXT" not in tex  # ASCE-only block
+    assert "PRACTICAL-TEXT" not in tex
     assert "\\caption{TABLE-CAP.}" in tex and "A & B \\\\" in tex and r"\toprule" in tex
     assert_tex_balanced(tex)
 
@@ -211,15 +196,9 @@ def test_references_are_cited_so_bibtex_prints_them(tmp_path):
 
 
 def test_no_bibliography_without_references(tmp_path):
-    # An empty thebibliography environment is a LaTeX error.
     _, bib, tex, bib_src = _gen(tmp_path, {**BASE, "references": []})
     assert r"\bibliography" not in tex and r"\bibliographystyle" not in tex
     assert os.path.exists(bib) and bib_src == ""
-
-
-# ---------------------------------------------------------------------------
-# Figures
-# ---------------------------------------------------------------------------
 
 
 def test_figure_caption_is_not_double_numbered(tmp_path):
@@ -234,8 +213,6 @@ def test_default_figure_caption_is_derived_from_file_name(tmp_path):
 
 
 def test_figures_are_copied_next_to_the_tex_file(tmp_path):
-    # gen-13: the export used to point \graphicspath at the source folders, so the
-    # .tex/.bib could not be compiled anywhere else (Overleaf, Editorial Manager).
     fig_dir = tmp_path / "figures"
     fig_dir.mkdir()
     fig = fig_dir / "fig_1.png"
@@ -253,11 +230,6 @@ def test_surplus_captions_and_none_figures_are_kept(tmp_path):
     assert r"\caption{A.}" in tex and r"\caption{B.}" in tex
     assert r"\includegraphics" not in tex
     assert_tex_balanced(tex)
-
-
-# ---------------------------------------------------------------------------
-# Escaping
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -283,17 +255,12 @@ def test_korean_paper_loads_kotex(tmp_path):
     tex_path, _, tex, _ = _gen(tmp_path, content, journal="ksce_jce")
     assert r"\usepackage{kotex}" in tex
     assert "철근콘크리트 보의 전단강도" in tex
-    # The title stays Korean inside the document, but the .tex/.bib names must be ASCII:
-    # BibTeX cannot open a \bibdata name made of kotex \unihangulchar macros (found by
-    # compiling with TeX Live in CI).
-    # sec-02: a hash of the title keeps two Korean papers from sharing paper_ksce_jce.tex.
     assert re.fullmatch(r"paper_[0-9a-f]{6}_ksce_jce\.tex", os.path.basename(tex_path))
     _, _, en, _ = _gen(tmp_path / "en", journal="ksce_jce")
     assert "kotex" not in en
 
 
 def test_blank_lines_in_single_line_contexts_are_collapsed(tmp_path):
-    # A paragraph break inside \caption, \section or a tabular cell is a LaTeX error.
     content = {
         **BASE,
         "sections": [{"heading": "Intro\n\nduction", "content": "x"}],
@@ -303,11 +270,6 @@ def test_blank_lines_in_single_line_contexts_are_collapsed(tmp_path):
     assert r"\section{Intro duction}" in tex
     assert r"\caption{Cap tion}" in tex
     assert "A B \\\\" in tex and "1 2 \\\\" in tex
-
-
-# ---------------------------------------------------------------------------
-# Robustness of inputs and output paths
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -343,8 +305,6 @@ def test_empty_title_does_not_create_hidden_bib_file(tmp_path, title):
 
 
 def test_each_journal_export_has_its_own_bib(tmp_path):
-    # The .bib used to be named after the title only, so exporting the same paper
-    # for a second journal overwrote the first export's bibliography.
     tex1, bib1, src1, _ = _gen(tmp_path, journal="jweia")
     tex2, bib2, src2, _ = _gen(tmp_path, journal="asce_jse")
     assert bib1 != bib2 and os.path.exists(bib1) and os.path.exists(bib2)
@@ -357,11 +317,6 @@ def test_relative_output_dir_returns_absolute_paths(tmp_path, monkeypatch):
     assert os.path.isabs(tex) and os.path.isabs(bib)
 
 
-# ---------------------------------------------------------------------------
-# References -> BibTeX
-# ---------------------------------------------------------------------------
-
-
 def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
     refs = [
         "[1] A.B. Smith, C.D. Jones, Seismic response of RC frames, Eng. Struct. 50 (2020) 100-120. https://doi.org/10.1016/j.engstruct.2020.110555",
@@ -372,9 +327,7 @@ def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
     ]
     _, _, _, bib = _gen(tmp_path, {**BASE, "references": refs})
     entries = re.split(r"\n(?=@)", bib.strip())
-    # The book used to become a note-only @misc (ref-06); it is now a real @book.
     assert [e.split("{", 1)[0] for e in entries] == ["@article", "@article", "@book", "@misc"]
-    # Stable firstauthorYEARword keys; the blank line is skipped.
     assert re.findall(r"@\w+\{([^,]+),", bib) == [
         "smith2020seismic",
         "beskos1987boundary",
@@ -419,7 +372,6 @@ def test_bib_entries_keep_every_reference_verbatim_or_structured(tmp_path):
             "J.-H. Kim, A. van der Berg et al., Fatigue of welds, Thin-Walled Struct. 180 (2022) 109876",
             {"author": "Kim, J.-H. and van der Berg, A. and others", "pages": "109876"},
         ),
-        # A corporate author with a title and no publisher is still structured now.
         ("ACI Committee 318 (2019). Building Code Requirements.", {"year": "2019"}),
     ],
 )
@@ -464,7 +416,6 @@ def test_full_paper_is_structurally_valid_for_every_journal(tmp_path, journal_ke
 
 
 def test_default_output_dir_is_module_constant(tmp_path):
-    # Patching latex_generator.DEFAULT_PAPERS_DIR must redirect the output.
     tex, bib = generate_latex(BASE, "jweia")
     assert os.path.dirname(tex) == os.path.dirname(bib) == str(tmp_path / "default_papers")
 
@@ -473,7 +424,6 @@ def test_default_output_dir_is_module_constant(tmp_path):
     "title,stem",
     [
         ("Évaluation sismique des ponts", "Evaluation_sismique_des_ponts_eng_structures"),
-        # Dropped Hangul gets a title hash so different Korean titles never collide.
         ("철근콘크리트 보 and RC beams", "and_RC_beams_f6f0c0_eng_structures"),
         ("Shear: V/(b·d) ≤ 0.5√f'c", "Shear_Vbd_05fc_eng_structures"),
     ],
@@ -486,16 +436,10 @@ def test_tex_and_bib_names_are_ascii(tmp_path, title, stem):
 
 
 def test_ascelike_does_not_load_amssymb(tmp_path):
-    # ascelike v3 loads newtxmath, which already defines the AMS symbols; loading
-    # amssymb again aborts pdflatex ("Command \\Bbbk already defined"), found by
-    # compiling with TeX Live in CI.
     _, _, tex, _ = _gen(tmp_path, journal="asce_jse")
     assert r"\documentclass[Journal]{ascelike}" in tex
     assert "amssymb" not in tex
     assert r"\usepackage{amsmath}" in tex
-    # ...and ascelike sets \bibliographystyle{ascelike} itself -- v3 (2025) and also
-    # v2.3 (2013, TeX Live 2023) in \AtEndOfClass -- so a second one is a BibTeX error
-    # ("Illegal, another \bibstyle command"): the .tex must not set it.
     assert r"\bibliographystyle" not in tex
     _, _, elsevier, _ = _gen(tmp_path / "e", journal="eng_structures")
     assert r"\usepackage{amsmath,amssymb}" in elsevier

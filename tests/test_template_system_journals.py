@@ -26,7 +26,7 @@ def test_aci_research_significance_after_introduction():
 def test_asce_practical_applications_placeholder():
     skeleton = generate_skeleton("experimental", "x", "asce_jse")
     assert "practical_applications" in skeleton
-    assert find_placeholders(skeleton)  # still to be filled in
+    assert find_placeholders(skeleton)
 
 
 def test_eesd_novelty_and_reminders():
@@ -51,7 +51,6 @@ def test_mdpi_author_contributions_and_funding():
 
 
 def test_separate_results_and_discussion_when_required():
-    # A journal-shaped guideline asking for separate sections splits the combined one.
     skeleton = generate_skeleton("ml_comparison", "x", "jweia")
     headings = [s["heading"] for s in skeleton["sections"]]
     assert "INTRODUCTION" in headings and "CONCLUSIONS" in headings

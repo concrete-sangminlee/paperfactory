@@ -23,7 +23,6 @@ def _paper(headings=("INTRODUCTION", "METHODOLOGY", "RESULTS AND DISCUSSION", "C
         {"heading": h, "content": texts.get(i, "Discussion text. " * 50)}
         for i, h in enumerate(headings)
     ]
-    # Filler so that the body meets the 6,000-word gate (kept out of the core texts).
     sections.append({"heading": "APPENDIX A. DETAILS", "content": "Detail text. " * 2300})
     base = {
         **GATE_FIELDS,
@@ -115,7 +114,6 @@ class TestReferencesAndMetrics:
 
 class TestDecision:
     def test_only_minor_issues_is_not_major_revision(self):
-        # 0 major issues but several minor ones: previously "Major revision required".
         old = author_date_references(24, year=THIS_YEAR - 15)
         paper = _paper(
             ("INTRODUCTION", "METHODOLOGY", "RESULTS", "CONCLUSIONS"),
@@ -127,7 +125,6 @@ class TestDecision:
         assert result["decision"] == "Minor revision required"
 
     def test_highlights_over_journal_limit_flagged(self):
-        # Required highlights over the character limit are a critical gate -> major.
         result = review_paper(_paper(highlights=["x" * 90] * 3), "eng_structures")
         assert any(
             c["severity"] == "major" and c["comment"].startswith("Highlights")

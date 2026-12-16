@@ -19,11 +19,10 @@ import re
 
 __all__ = ["Run", "escape_markup", "has_markup", "parse_markup", "runs_to_markup", "strip_markup"]
 
-#: A run of text and its style: "" (plain), "i" (italic), "b" (bold) or "bi".
 Run = tuple[str, str]
 
 _TOKEN_RE = re.compile(
-    r"\\\*"  # escaped asterisk
+    r"\\\*"
     r"|\*\*(?=\S)(?P<bold>.+?)(?<=\S)\*\*(?!\*)"
     r"|(?<![\w*])\*(?=[^\s*])(?P<ital>.+?)(?<=[^\s\\*])\*(?![\w*])",
     re.DOTALL,

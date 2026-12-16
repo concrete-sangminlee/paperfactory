@@ -108,7 +108,6 @@ def submission_checklist(
         item["check"] = name
         items.append(item)
 
-    # Manuscript format checks
     title = text_of(paper_content.get("title")).strip()
     items.append(_check("Title page present", bool(title) and not is_placeholder(title)))
     items[-1]["check"] = "title"
@@ -164,8 +163,6 @@ def submission_checklist(
     if "title_style" in qc:
         mirror("Title style follows the journal's rule", "title_style")
 
-    # Highlights (count and length rules come from the guideline's highlights_note).
-    # Journals that only encourage highlights get the same items as advisory ones.
     hl_required = req["highlights"] == "required"
     if req["highlights"]:
         hl = parse_highlights(paper_content.get("highlights"))
@@ -192,7 +189,6 @@ def submission_checklist(
             )
             items[-1]["check"] = "highlights"
 
-    # Graphical abstract: an existing image file (required or, when given, checked)
     if "graphical_abstract" in qc:
         ga_note = qc["graphical_abstract"]["message"]
         if not qc["graphical_abstract"]["passed"]:
@@ -203,7 +199,6 @@ def submission_checklist(
             )
         mirror("Graphical abstract prepared", "graphical_abstract", note=ga_note)
 
-    # Practical Applications (ASCE; advisory when practical_applications_required is false)
     if ms.get("practical_applications"):
         mirror(
             "Practical Applications section provided",
@@ -212,8 +207,6 @@ def submission_checklist(
             default=bool(text_of(paper_content.get("practical_applications")).strip()),
         )
 
-    # Sections: Introduction/Conclusion are required, the rest of the journal's
-    # core structure is advisory.
     analysis = analyze_sections(paper_content, guideline, figures=figures)
     for sec in ("INTRODUCTION", "CONCLUSION"):
         items.append(_check(f"Section '{sec}' present", sec not in analysis["critical_missing"]))
@@ -239,7 +232,6 @@ def submission_checklist(
     mirror("Length within the journal's page guidance", "page_estimate")
     mirror("No template placeholders or empty tables", "placeholders")
 
-    # References
     refs = normalize_references(paper_content.get("references"))
     mirror("References present (15+)", "reference_count")
     mirror("References include DOIs", "reference_dois", default=False)
@@ -259,14 +251,12 @@ def submission_checklist(
         )
     mirror("Recent references (50%+ from the last 5 years)", "recent_references")
     if "reference_format" in qc:
-        # Entry-level format (validate_references): critical outside Elsevier.
         mirror(
             f"Reference entries follow the journal format ({qc['reference_format']['style']})",
             "reference_format",
             note=qc["reference_format"]["note"],
         )
 
-    # Figures
     fig = resolve_figures(paper_content, figures)
     mirror(
         "Figures included (6+)",
@@ -282,17 +272,13 @@ def submission_checklist(
         items.append(_check("Figure captions provided", fig["captions"] >= fig["count"]))
         items[-1]["check"] = "figure_captions"
 
-    # Tables
     mirror("Tables included (3+)", "table_count")
 
-    # Step 4 criteria
     mirror("Comparisons with prior studies (3+)", "prior_comparisons")
     mirror("Limitations stated (3+)", "limitations")
 
-    # Data availability
     mirror("Data availability statement", "data_availability", note="")
 
-    # Ethical statements and declarations
     if "competing_interests" in qc:
         mirror("Conflict of interest statement", "competing_interests")
     else:
@@ -340,7 +326,6 @@ def submission_checklist(
         )
 
         items[-1]["check"] = "data_driven_policy"
-    # In-text citations vs reference list (dangling / uncited references)
     mirror(
         "In-text citations match the reference list and figure/table numbering",
         "citations",
@@ -350,7 +335,6 @@ def submission_checklist(
     )
     mirror("References verified on Crossref", "references_verified")
 
-    # Every failed critical check of check_paper must block 'ready'.
     blocked = {i.get("check") for i in items if i.get("required") and not i["passed"]}
     for check in critical_failures(quality):
         if check["name"] not in blocked:
@@ -391,7 +375,6 @@ def submission_checklist(
     }
 
 
-#: Verbs that report a result or a contribution.
 _RESULT_CUE_RE = re.compile(
     r"\bachiev|\breduc|\bimprov|\boutperform|\bshow|\bdemonstrat|\breveal|\bidentif|"
     r"\bfound\b|\bconfirm|\byield(?:s|ed)\b|\bgave\b|\bincreas|\bdecreas|\bpropos|\bdevelop|"
@@ -399,7 +382,6 @@ _RESULT_CUE_RE = re.compile(
     r"\b(?:lower|higher|smaller|better|faster) than\b",
     re.IGNORECASE,
 )
-#: Sentences that state limitations or caveats (never presented as findings).
 _CAVEAT_CUE_RE = re.compile(
     r"\bhowever\b|\blimitation|\blimited\b|\brequires? (?:further )?validation|\bunderestimat|"
     r"\boverestimat|\blarger errors?\b|\berrors? (?:were|was|are|is) larger|\bfuture\b|"
@@ -458,8 +440,6 @@ def generate_cover_letter(
     authors = authors_text(paper_content.get("authors"))
     abstract = text_of(paper_content.get("abstract")).strip()
     keyword_field = paper_content.get("keywords")
-    # The letter is in English: a Korean manuscript is introduced by its English title,
-    # abstract, keywords and author names when it has them.
     english = front_matter(paper_content)["english"] or {}
     title = text_of(english.get("title")).strip() or title
     abstract = text_of(english.get("abstract")).strip() or abstract
@@ -544,8 +524,7 @@ def reformat_paper(
             f"Unknown source journal '{from_journal}'; reference style detected from the list."
         )
 
-    # Abstract length
-    abstract_words = text_of(new_content.get("abstract")).split()
+    abstract_words = text_of(abstract_for_limit(new_content, to_guideline)[0]).split()
     to_limit = to_ms.get("abstract_word_limit") or 300
     if len(abstract_words) > to_limit:
         warnings.append(
@@ -559,7 +538,6 @@ def reformat_paper(
             f"minimum ({to_min} words)."
         )
 
-    # Highlights
     if to_ms.get("highlights_required") or to_ms.get("highlights_recommended"):
         rules = highlight_rules(to_guideline)
         hl = parse_highlights(new_content.get("highlights"))
@@ -597,20 +575,16 @@ def reformat_paper(
     if title_max and len(title) > title_max:
         warnings.append(f"Title ({len(title)} chars) exceeds the {to_name} limit ({title_max}).")
 
-    # Section structure of the target journal
     analysis = analyze_sections(new_content, to_guideline)
     missing_sections = analysis["critical_missing"] + analysis["missing"]
     if missing_sections:
         warnings.append(f"{to_name} structure: missing section(s) {missing_sections}.")
     warnings.extend(_mandatory_item_warnings(new_content, to_guideline, to_name))
 
-    # References: re-render every entry in the target journal's style, order the list
-    # as the journal wants (alphabetical / order of first citation) and keep the
-    # in-text citations consistent with the new list.
     to_ref_style = to_guideline.get("references", {}).get("style", "")
     from_ref_style = (from_guideline or {}).get("references", {}).get("style", "")
     refs = normalize_references(new_content.get("references"))
-    src_family = _detected_family(refs) or _style_family(from_ref_style)
+    src_family = _detected_family(refs) or reference_style_family(from_ref_style)
     variant = "parenthetical" if src_family == "author_date" else None
     to_spec = style_for_journal(to_guideline, variant)
     converted = False
@@ -688,9 +662,6 @@ def reformat_paper(
     return new_content
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
-
-
 def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name: str) -> list:
     """reformat_paper warnings for the target journal's mandatory items (guideline data)."""
     from utils.quality_checker import (
@@ -741,25 +712,6 @@ def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name:
 
 def _check(description: str, passed: bool, note: str = "", required: bool = True) -> dict:
     return {"description": description, "passed": bool(passed), "note": note, "required": required}
-
-
-def _authors_text(authors) -> str:
-    """Backward-compatible alias of :func:`utils.quality_checker.authors_text`."""
-    return authors_text(authors)
-
-
-def _style_family(style: str) -> str | None:
-    """Map a guideline reference style to a converter style family.
-
-    ``None`` when the style names no family or both (ACI accepts numerical or
-    parenthetical references), so that no family is enforced.
-    """
-    return reference_style_family(style)
-
-
-def _style_key(style: str) -> str:
-    """Normalise a style name so cosmetic variants compare equal."""
-    return re.sub(r"\s+with titles\b", "", str(style or "").lower()).strip()
 
 
 def _detected_family(refs: list) -> str | None:

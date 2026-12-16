@@ -280,6 +280,8 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 5. **일관된 Figure 품질**: 모든 Figure는 `utils/figure_utils.py`를 통해 생성하여 일관된 학술 품질을 보장한다.
 6. **PaperBanana 다이어그램**: 논문의 methodology overview diagram이 필요할 때는 PaperBanana MCP 도구(`generate_diagram`)를 사용한다. 단, 저널이 AI 생성 artwork를 금지하면(JBE) 쓰지 않고, 쓴 이미지는 `ai_generated_figures`에 기록한다. PaperBanana가 연결되어 있지 않으면 matplotlib(`figure_utils`)로 그린다.
 7. **게이트 통과 후에만 출력 전달**: 최종 원고는 `paperfactory finalize`가 exit 0일 때만 "투고 준비 완료"라고 말한다.
+8. **ponytail 코드 원칙**: 코드를 쓰거나 고칠 때는 `.claude/skills/ponytail/SKILL.md`(DietrichGebert/ponytail, MIT, `.claude/skills/PONYTAIL-LICENSE`)를 따른다 — 이미 있는 helper·표준 라이브러리를 먼저 쓰고, 요청받지 않은 옵션·추상화·래퍼를 만들지 않으며, 가장 작은 완전한 변경을 낸다. 저장소 점검은 `/ponytail-audit`, 변경 리뷰는 `/ponytail-review`.
+9. **코드 주석 금지**: 모든 코드(Python, 테스트, 예제, 설정)에 `#` 주석을 달지 않는다. ponytail의 "한 줄 why 주석"과 `shortcut:` 주석 규칙보다 이 규칙이 우선한다. 설명이 필요하면 이름과 docstring으로 쓴다. 예외는 도구 지시문(`# noqa`, `# type:`, `# pragma`, `# fmt:`)과 shebang뿐이다.
 
 ---
 

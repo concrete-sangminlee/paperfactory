@@ -67,34 +67,32 @@ print("=" * 60)
 print("PaperFactory Demo: ML seismic damage-state classification")
 print("=" * 60)
 
-# ── Simulation parameters ────────────────────────────────────────────────────
-G = 9.81  # m/s^2
-N_REC = 4000  # building / ground-motion pairs
-DT = 0.005  # s, time step of the ground motions and of the integration
-DURATION = 30.0  # s
+G = 9.81
+N_REC = 4000
+DT = 0.005
+DURATION = 30.0
 NT = int(round(DURATION / DT))
-H_STORY = 3.2  # m
-ZETA = 0.05  # Rayleigh damping ratio (modes 1 and 3)
+H_STORY = 3.2
+ZETA = 0.05
 STORIES = (3, 12)
-T1_PER_STORY = 0.15  # s per story (median period T1 = 0.15 N)
+T1_PER_STORY = 0.15
 T1_LOG_STD = 0.2
-CY_RANGE = (0.10, 0.30)  # base shear strength coefficient Vy/W
-ALPHA_RANGE = (0.01, 0.05)  # post-yield stiffness ratio
-FG_RANGE = (1.5, 6.0)  # Hz, Kanai-Tajimi predominant frequency
-ZG_RANGE = (0.3, 0.7)  # Kanai-Tajimi damping ratio
-FC_RANGE = (0.1, 0.3)  # Hz, high-pass corner frequency
-ZC = 0.7  # high-pass filter damping ratio
-RISE_RANGE = (1.0, 3.0)  # s, build-up time of the envelope
-STRONG_RANGE = (4.0, 16.0)  # s, strong-motion plateau
-DECAY_RANGE = (0.15, 0.5)  # 1/s, exponential decay rate
-PGA_MEDIAN, PGA_LOG_STD, PGA_BOUNDS = 0.35, 0.6, (0.05, 1.5)  # g
-STIFF_EXP, STRENGTH_EXP = 0.5, 0.75  # k_i ~ S_i^0.5, V_y,i ~ S_i^0.75 (S_i: design shear)
-THETA_Y_BOUNDS = (0.0025, 0.015)  # plausibility filter on the story yield drift ratio
-DS_THRESHOLDS = (0.005, 0.010, 0.020)  # peak IDR thresholds (assumed, see Section 3.3)
+CY_RANGE = (0.10, 0.30)
+ALPHA_RANGE = (0.01, 0.05)
+FG_RANGE = (1.5, 6.0)
+ZG_RANGE = (0.3, 0.7)
+FC_RANGE = (0.1, 0.3)
+ZC = 0.7
+RISE_RANGE = (1.0, 3.0)
+STRONG_RANGE = (4.0, 16.0)
+DECAY_RANGE = (0.15, 0.5)
+PGA_MEDIAN, PGA_LOG_STD, PGA_BOUNDS = 0.35, 0.6, (0.05, 1.5)
+STIFF_EXP, STRENGTH_EXP = 0.5, 0.75
+THETA_Y_BOUNDS = (0.0025, 0.015)
+DS_THRESHOLDS = (0.005, 0.010, 0.020)
 damage_names = ["None", "Slight", "Moderate", "Severe"]
 
 
-# ── 1. Stochastic ground motions ─────────────────────────────────────────────
 def simulate_ground_motions(n):
     """Modulated, Kanai-Tajimi filtered white noise with a Clough-Penzien-type high-pass filter."""
     p = {
@@ -150,7 +148,6 @@ def response_spectra(acc, periods, zeta=ZETA):
     return umax * w**2 / G
 
 
-# ── 2. Nonlinear shear-building models ───────────────────────────────────────
 def shear_profile(n_stories):
     """Story shear distribution of a triangular (first-mode-like) lateral load, S_1 = 1."""
     j = np.arange(1, n_stories + 1, dtype=float)
@@ -275,7 +272,6 @@ def sample_buildings(n):
 
 n_st, T1, Cy, alpha, n_building_draws = sample_buildings(N_REC)
 
-# Intensity measures
 vel = np.cumsum(acc, axis=1) * DT
 pga = np.abs(acc).max(axis=1) / G
 pgv = np.abs(vel).max(axis=1)
@@ -288,7 +284,6 @@ d595 = (i95 - i05) * DT
 sa = response_spectra(acc, np.stack([np.full(N_REC, 0.2), np.full(N_REC, 1.0), T1], axis=1))
 sa02, sa10, sa_t1 = sa[:, 0], sa[:, 1], sa[:, 2]
 
-# Nonlinear response (grouped by number of stories)
 idr_story = {}
 idr = np.zeros(N_REC)
 story_of_max = np.zeros(N_REC, dtype=int)
@@ -300,7 +295,7 @@ for n_s in range(STORIES[0], STORIES[1] + 1):
     idr[idx] = drifts.max(axis=1)
     story_of_max[idx] = drifts.argmax(axis=1) + 1
     s_, sv_, lam_, k0_, a0_, a1_, wmax_ = frame_properties(n_s, T1[idx])
-    theta_y[idx] = Cy[idx] * n_s * G / (k0_ * H_STORY)  # first-story yield drift ratio
+    theta_y[idx] = Cy[idx] * n_s * G / (k0_ * H_STORY)
     xi_max = 0.5 * (a0_ / wmax_ + a1_ * wmax_)
     dt_crit = 2.0 / wmax_ * (np.sqrt(1 + xi_max**2) - xi_max)
     dt_ratio = max(dt_ratio, float(np.max(DT / dt_crit)))
@@ -308,7 +303,6 @@ mu = idr / theta_y
 y = np.digitize(idr, DS_THRESHOLDS)
 counts = np.bincount(y, minlength=4)
 
-# Verification of the explicit integrator against implicit Newmark (elastic models)
 ver_idx = [int(np.where(n_st == n_s)[0][0]) for n_s in (3, 6, 9, 12)]
 ver_err = []
 for i in ver_idx:
@@ -326,7 +320,6 @@ print(f"  Peak IDR quantiles (5/50/95%): {np.percentile(idr * 100, [5, 50, 95]).
 print(f"  Yield drift ratio range: {theta_y.min() * 100:.2f}-{theta_y.max() * 100:.2f} %")
 print(f"  max dt/dt_crit = {dt_ratio:.3f}; explicit vs implicit elastic error = {ver_err_max:.2%}")
 
-# ── Feature matrix (no response quantities: the drift defines the label) ─────
 feature_names = [
     "PGA",
     "PGV",
@@ -343,17 +336,16 @@ feature_names = [
     "Sa(T1)/Cy",
     "Sd(T1)/H",
 ]
-sd_h = sa_t1 * G * (T1 / (2 * np.pi)) ** 2 / (n_st * H_STORY)  # elastic spectral drift
+sd_h = sa_t1 * G * (T1 / (2 * np.pi)) ** 2 / (n_st * H_STORY)
 X_raw = np.column_stack(
     [pga, pgv, sa02, sa10, sa_t1, arias, cav, d595, n_st, T1, Cy, alpha, sa_t1 / Cy, sd_h]
 )
 X = X_raw.copy()
-LOG_COLS = [0, 1, 2, 3, 4, 5, 6, 12, 13]  # log-transform positive, skewed intensity measures
+LOG_COLS = [0, 1, 2, 3, 4, 5, 6, 12, 13]
 X[:, LOG_COLS] = np.log(X[:, LOG_COLS])
 n_features = len(feature_names)
 IDX_BASE = feature_names.index("Sd(T1)/H")
 
-# Dataset statistics used in the text
 corr = {
     name: float(stats.pearsonr(np.log(col), np.log(idr))[0])
     for name, col in [
@@ -375,7 +367,6 @@ third_share = [
     float(np.mean((rel_height >= lo) & (rel_height < lo + 1 / 3))) for lo in (0, 1 / 3, 2 / 3)
 ]
 
-# ── 3. Machine learning with stratified 5-fold CV ────────────────────────────
 print("\n  Training classifiers with stratified 5-fold CV...")
 models = {
     "Random Forest": RandomForestClassifier(
@@ -453,8 +444,6 @@ rf_full = RandomForestClassifier(
 imp = rf_full.feature_importances_
 perm = np.mean(perm_folds, axis=0)
 
-# ── Data-driven findings ─────────────────────────────────────────────────────
-# Every comparative statement in the manuscript is derived from these values.
 FEATURE_GROUPS = {
     "spectral": ["Sa(0.2s)", "Sa(1.0s)", "Sa(T1)"],
     "peak": ["PGA", "PGV"],
@@ -514,8 +503,6 @@ def mcnemar(a, b):
 
 b_count, c_count, mcnemar_chi2, mcnemar_p = mcnemar(best, second)
 bb_count, bc_count, base_chi2, base_p = mcnemar(best, BASELINE)
-# Fold accuracies share most of their training data: use the corrected resampled t-test
-# (Nadeau and Bengio, 2003), never a plain paired t-test on fold scores.
 fold_test = corrected_resampled_ttest(
     cv_results[best]["acc"], cv_results[second]["acc"], n_folds=skf.get_n_splits(), n_repeats=1
 )
@@ -571,7 +558,7 @@ intermediate_harder_all = all(
     np.mean(per_class_acc[n][[1, 2]]) < np.mean(per_class_acc[n][[0, 3]]) for n in ML_MODELS
 )
 adjacent_min = min(adjacent_share[n] for n in ML_MODELS)
-adjacent_txt = f"{np.floor(adjacent_min * 1000) / 10:.1f}%"  # rounded down: 'at least'
+adjacent_txt = f"{np.floor(adjacent_min * 1000) / 10:.1f}%"
 ml_spread_pp = (overall[best]["acc"] - overall[third]["acc"]) * 100
 gross_max = max(gross_rate[n] for n in ML_MODELS)
 
@@ -596,11 +583,9 @@ print(f"    McNemar best vs second p={mcnemar_p:.3g}; class order {class_order}"
 print(f"    top-5 impurity {top5_imp}; top-5 permutation {top5_perm}")
 print(f"    ln IDR correlation order: {[(k_, round(corr[k_], 3)) for k_ in corr_order]}")
 
-# ── Figures ──────────────────────────────────────────────────────────────────
 print("\n  Generating figures...")
 figure_paths = []
 
-# Fig 1: example ground motions and their response spectra
 pick = [int(np.argmin(np.abs(pga - q))) for q in np.percentile(pga, [10, 50, 90])]
 periods = np.logspace(np.log10(0.05), np.log10(4.0), 60)
 spec = response_spectra(acc[pick], np.tile(periods, (len(pick), 1)))
@@ -624,7 +609,6 @@ axes[1].set_title("(b) Response spectra")
 p = save_figure(fig, "fig_1_ground_motions", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 2: peak IDR vs elastic spectral drift, coloured by damage state
 fig, ax = plt.subplots(figsize=get_figsize("single"))
 for d in range(4):
     m = y == d
@@ -641,7 +625,6 @@ ax.legend(fontsize=7, markerscale=3)
 p = save_figure(fig, "fig_2_idr_vs_spectral_drift", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 3: damage-state distribution by building height group
 height_groups = [(3, 5), (6, 8), (9, 12)]
 fig, ax = plt.subplots(figsize=get_figsize("single"))
 bottom = np.zeros(4)
@@ -656,7 +639,6 @@ ax.legend(fontsize=7)
 p = save_figure(fig, "fig_3_damage_distribution", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 4: CV box plots
 fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
 for ax_i, (metric, lab) in enumerate([("acc", "Accuracy"), ("f1m", "Macro F1 score")]):
     data = [cv_results[n][metric] for n in models]
@@ -673,7 +655,6 @@ for ax_i, (metric, lab) in enumerate([("acc", "Accuracy"), ("f1m", "Macro F1 sco
 p = save_figure(fig, "fig_4_cv_boxplot", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 5: confusion matrices of the three ML models
 fig, axes = plt.subplots(1, 3, figsize=get_figsize("double"))
 for ax, name in zip(axes, ML_MODELS, strict=True):
     cm = confusion_matrix(y, y_pred_all[name], labels=range(4))
@@ -699,7 +680,6 @@ for ax, name in zip(axes, ML_MODELS, strict=True):
 p = save_figure(fig, "fig_5_confusion_matrices", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 6: per-class recall
 fig, ax = plt.subplots(figsize=get_figsize("single"))
 width = 0.2
 for i, name in enumerate(models):
@@ -712,7 +692,6 @@ ax.legend(fontsize=7, ncol=2)
 p = save_figure(fig, "fig_6_per_class_recall", output_dir=FIG_DIR)
 figure_paths.append(p)
 
-# Fig 7: feature importance (impurity and permutation)
 fig, axes = plt.subplots(1, 2, figsize=get_figsize("double"))
 for ax, vals, ttl in [
     (axes[0], imp, "(a) RF impurity-based importance"),
@@ -729,7 +708,6 @@ p = save_figure(fig, "fig_7_feature_importance", output_dir=FIG_DIR)
 figure_paths.append(p)
 print(f"  Total figures: {len(figure_paths)}")
 
-# ── Narrative blocks that depend on the results ──────────────────────────────
 if not significant:
     model_discussion = (
         f"The accuracies of the three ML models differ by only {ml_spread_pp:.1f} percentage points, "
@@ -812,7 +790,6 @@ highlights = [
 ]
 assert all(len(h) <= 85 for h in highlights), [len(h) for h in highlights]
 
-# ── References (verified on Crossref with `paperfactory verify-refs`) ────────
 REFS = {
     "mangalathu2020": "Mangalathu S, Sun H, Nweke CC, Yi Z, Burton HV. Classifying earthquake damage to buildings using machine learning. Earthq Spectra 2020;36:183–208. https://doi.org/10.1177/8755293019878137.",
     "xie2020": "Xie Y, Sichani ME, Padgett JE, DesRoches R. The promise of implementing machine learning in earthquake engineering: A state-of-the-art review. Earthq Spectra 2020;36:1769–801. https://doi.org/10.1177/8755293020919419.",
@@ -1802,7 +1779,6 @@ paper_content = {
 }
 
 
-# ── Resolve [@key] citations into Vancouver numbers (order of first appearance) ─
 CITE_RE = re.compile(r"\[(@[\w-]+(?:;\s*@[\w-]+)*)\]")
 
 
@@ -1847,7 +1823,6 @@ for sec, key in walk_texts(paper_content["sections"]):
     )
 paper_content["references"] = [f"[{number[k_]}] {REFS[k_]}" for k_ in order]
 
-# ── Outputs ──────────────────────────────────────────────────────────────────
 papers_dir = os.path.join(OUTPUT_DIR, "paper")
 os.makedirs(papers_dir, exist_ok=True)
 paper_content["claims"] = write_result_claims(

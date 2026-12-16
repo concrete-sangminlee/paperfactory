@@ -27,7 +27,6 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "measured_nile"
 def test_evidence_bundle_rechecks_from_extracted_files(
     data, exit_code, tmp_path, capsys, monkeypatch
 ):
-    # This result's basename collides with the default archived manuscript name.
     directory = tmp_path / "original"
     nested = directory / "fold"
     nested.mkdir(parents=True)
@@ -244,7 +243,6 @@ def test_matching_repeated_or_rewritten_text_and_field_budget():
     assert full["changes"][-1]["field_diff"]["changes"] == [
         {"path": "/passage", "before": "/a", "after": "/c"}
     ]
-    # Two changed claims share a global field budget. Each keeps its exact total.
     edits = compare_claims([a, b], [{**a, "value": False, "extra": None}, {**b, "value": 3}], 2)
     assert [r["field_diff"]["total"] for r in edits["changes"]] == [2, 1]
     assert edits["changes"][1]["field_diff"]["changes"] == []
@@ -390,7 +388,7 @@ def test_saved_run_bundle_keeps_its_source_assessments(tmp_path, capsys, monkeyp
     run = json.loads(capsys.readouterr().out)
     results = EXAMPLE / "results"
     source = results / "reviewed_paper.json"
-    for _ in range(4):  # advance the saved run to paper_writing
+    for _ in range(4):
         assert cli.main(["step", "complete", "-r", run["run_id"]]) == 0
     assert cli.main(["step", "save", "-r", run["run_id"], "--paper", str(source)]) == 0
     (Path(run["output_dir"]) / "results.json").write_bytes((results / "results.json").read_bytes())
@@ -702,7 +700,7 @@ def test_finalize_links_evidence_from_separate_report_folder(tmp_path, capsys):
             "--no-export",
         ]
     )
-    assert code == 1  # The short reproducibility note is not a submission manuscript.
+    assert code == 1
     report = json.loads((tmp_path / "submission_report.json").read_text())
     evidence = report["claim_evidence"]
     figure_check = next(c for c in report["quality"]["checks"] if c["name"] == "figure_files")

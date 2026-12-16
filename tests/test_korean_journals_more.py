@@ -185,7 +185,7 @@ class TestGatesAndLayout:
         refs = order.index("references")
         assert order.index("competing_interests") < refs
         assert order.index("data_availability") < refs
-        assert order.index("notation") > refs  # 기호 색인 after the references (제3조)
+        assert order.index("notation") > refs
 
 
 class TestKistiDoi:

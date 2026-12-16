@@ -22,7 +22,7 @@ from utils.submission_utils import reformat_paper, submission_checklist
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "reference_corpus.json")
 with open(FIXTURES, encoding="utf-8") as _f:
     CORPUS = json.load(_f)
-SAMPLE = CORPUS["sample"]  # examples/sample_paper.json references (with "X. Name et al.")
+SAMPLE = CORPUS["sample"]
 ALL_REFS = [r for refs in CORPUS.values() for r in refs]
 
 
@@ -40,7 +40,6 @@ class TestRef01EtAlAuthors:
     @pytest.mark.parametrize("style", ["numbered", "author_date", "apa", "asce_jse", "jweia"])
     def test_sample_paper_converts_without_corruption(self, style):
         out = convert_style(SAMPLE, style)
-        # The old converter produced "J (2020). Tian et al., Low-rise ..." for 10 of 15.
         assert not any(re.match(r"\s*(?:\[\d+\]\s*)?[A-Z](?:, [A-Z]\.)*[ ,(]", r) for r in out)
         families = sorted(first_author_family(r) for r in SAMPLE)
         assert sorted(first_author_family(r) for r in out) == families
@@ -91,7 +90,7 @@ class TestRef04JournalStyleValidation:
         codes = {i["code"] for i in issues}
         assert {"format", "numbering", "list_order", "mixed_styles"} <= codes
         fmt = next(i for i in issues if i["code"] == "format" and i["index"] == 1)
-        assert fmt["severity"] == "warning"  # Elsevier restyles at proof stage
+        assert fmt["severity"] == "warning"
         assert fmt["expected"].startswith("Weng, Y., Paal, S.G., 2022. Machine learning")
 
     def test_author_limit(self):
@@ -137,7 +136,7 @@ class TestRef05JournalRenderers:
         out = format_references(refs, "jweia")
         mangalathu = [r for r in out if r.startswith("Mangalathu, S.")]
         assert any(", 2020." in r or ", 2020a." in r for r in out if r.startswith("Mangalathu"))
-        assert len(mangalathu) == 2  # S. Mangalathu 2020 and 2023: different years, no suffix
+        assert len(mangalathu) == 2
 
     def test_reformat_between_numbered_journals_converts(self):
         paper = {"title": "T", "references": SAMPLE[:2]}
@@ -293,7 +292,7 @@ class TestRef10RichText:
         assert paras and all("*" not in p.text for p in paras)
         italic = [r.text for p in paras for r in p.runs if r.italic]
         assert "Energy Build." in italic and "158" in italic
-        assert "Eng. Struct." in italic  # journal name italicised without any markup
+        assert "Eng. Struct." in italic
 
 
 class TestRef11DoiOnlyForArticles:
@@ -362,7 +361,6 @@ class TestChk14ReformatToAsce:
         new = reformat_paper(paper, "jbe", "asce_jse")
         issues = validate_references(new["references"], load_guideline("asce_jse"))
         assert not [i for i in issues if i["code"] in ("format", "list_order", "numbering")]
-        # ...while the APA-like strings that used to be produced are rejected.
         apa_like = convert_style(new["references"], "author_date")
         bad = validate_references(apa_like, load_guideline("asce_jse"))
         assert any(i["code"] == "format" and i["severity"] == "error" for i in bad)
@@ -390,7 +388,7 @@ class TestInTextCitationRewrite:
         assert check_citations(new, "jweia")["ok"]
 
     def test_author_date_to_numbered_orders_by_first_citation(self):
-        refs = format_references(SAMPLE[:3], "jweia")  # Bre, Tian, Weng
+        refs = format_references(SAMPLE[:3], "jweia")
         paper = self._paper(
             refs, "First Weng and Paal (2022), then (Bre et al., 2018; Tian et al., 2020)."
         )
@@ -483,12 +481,10 @@ class TestCli:
 
     def test_validate_refs_strict_ignores_warnings(self, capsys, tmp_path):
         path = tmp_path / "p.json"
-        # Elsevier-numbered entries submitted to Eng. Struct. (Vancouver): warnings only.
         path.write_text(json.dumps({"references": SAMPLE[:3]}), encoding="utf-8")
         argv = ("validate-refs", "-p", path, "--strict", "-j")
         code, out, _ = self._run(capsys, *argv, "eng_structures")
         assert code == 0 and "WARN" in out and "expected: [1] Bre F, Gimenez JM" in out
-        # ...but numbered entries in an ASCE (author-date) list are errors.
         code, out, _ = self._run(capsys, *argv, "asce_jse")
         assert code == 1 and "ERROR" in out
         code, _, _ = self._run(capsys, *argv, "asce_jse", "--no-style")

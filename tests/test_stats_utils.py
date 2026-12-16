@@ -49,7 +49,6 @@ class TestCorrectedResampledTTest:
         q = stats.t.ppf(0.975, 9)
         assert res["ci"] == pytest.approx([d.mean() - q * se, d.mean() + q * se])
         assert res["effect_size"]["name"] == "mean difference"
-        # The corrected test is always more conservative than the naive paired t-test.
         assert res["p_value"] > stats.ttest_rel(a, b).pvalue
 
     def test_ratio_sources_agree(self):
@@ -67,8 +66,6 @@ class TestCorrectedResampledTTest:
             su.corrected_resampled_ttest(d, n_folds=5, n_repeats=3)
 
     def test_type_i_error_is_controlled_where_naive_test_is_not(self):
-        # 200 null datasets, 10x10-fold CV.  The naive paired t-test on the 100
-        # fold scores rejects a true H0 far above 5%; the corrected test does not.
         rng = np.random.default_rng(2026)
         naive = corrected = 0
         n_sim = 200
@@ -197,7 +194,6 @@ class TestEffectSizes:
 
     def test_matched_pairs_rank_biserial(self):
         d = np.array([1.0, 2.0, -3.0, 4.0, 0.0])
-        # ranks of |d| without the zero: 1, 2, 3, 4 -> R+ = 7, R- = 3
         assert su.rank_biserial(d)["value"] == pytest.approx((7 - 3) / 10)
 
     def test_anova_and_kruskal_effect_sizes(self):

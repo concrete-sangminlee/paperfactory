@@ -12,17 +12,12 @@ import datetime
 import os
 import re
 
-#: Distinct surnames for author-date fixture references (one per entry).
 SURNAMES = (
     "Adams", "Baker", "Clark", "Davis", "Evans", "Fisher", "Green", "Harris", "Irwin",
     "Jones", "King", "Lewis", "Moore", "Nelson", "Owens", "Parker", "Quinn", "Reed",
     "Scott", "Turner", "Upton", "Vance", "Walker", "Young", "Zimmer",
 )  # fmt: skip
 
-#: Declarations and Step 4 records a complete manuscript carries (the journals'
-#: mandatory competing-interest and generative-AI declarations; >= 3 comparisons
-#: with prior studies and >= 3 limitations).  Fixture papers built from filler
-#: text spread these in so that they model a submittable paper.
 GATE_FIELDS = {
     "conflict_of_interest": "The authors declare that they have no known competing interests.",
     "ai_declaration": (
@@ -171,12 +166,12 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
         base["sections"].insert(
             1, {"heading": "RESEARCH SIGNIFICANCE", "content": " ".join(["sig"] * 80)}
         )
-    if journal == "jkssc":  # "less than 100 words"
+    if journal == "jkssc":
         base["abstract"] = "Results show that the model achieved R2 = 0.95. " + " ".join(
             ["word"] * 80
         )
         base["keywords"] += "; surrogate model"
-    if journal in ("scs", "sem"):  # 5-10 keywords
+    if journal in ("scs", "sem"):
         base["keywords"] += "; surrogate model"
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."

@@ -90,43 +90,24 @@ __all__ = [
     "verify_references",
 ]
 
-# ── Configuration ────────────────────────────────────────────────────────────
 
 CROSSREF_API = "https://api.crossref.org"
 DOI_RESOLVER = "https://doi.org"
 
-#: Seconds before a single HTTP request is abandoned.
 TIMEOUT = 15.0
-#: Minimum spacing between two requests made by the default fetcher (seconds).
-#: Crossref's public pool allows 5 requests/s with one request in flight.
 MIN_REQUEST_INTERVAL = 0.25
-#: Server errors retried once (after 1.5 s) by the default fetcher.
 RETRY_STATUSES = frozenset({500, 502, 503, 504})
-#: Retries of a 429 (rate limited) answer.  Behind a shared IP address Crossref
-#: answers 429 to a sizeable share of requests even at one request per second,
-#: and the next request usually succeeds, so 429 gets more than one retry.
 RATE_LIMIT_RETRIES = 3
-#: First wait before retrying a 429 without Retry-After; doubled on each retry.
 RATE_LIMIT_BACKOFF = 1.0
-#: After this many consecutive failed requests, verify_references stops
-#: calling the network and reports the remaining references as "error".
 MAX_CONSECUTIVE_FAILURES = 3
 
-#: Title similarity at or above which a title counts as matching.
 TITLE_VERIFIED = 0.85
-#: Title similarity below which a title counts as a different paper.  Scores
-#: in between are accepted with a warning.
 TITLE_MISMATCH = 0.60
-#: A title that is a word-boundary prefix of the other (subtitle omitted or
-#: added) is accepted when the shorter one has at least this many words.
 PREFIX_MIN_WORDS = 4
-#: Number of Crossref search hits examined when suggesting a DOI.
 SUGGESTION_ROWS = 5
 
-#: How long a cached "DOI does not exist" answer is trusted (seconds).
 NEGATIVE_TTL = 7 * 24 * 3600
 
-#: Every status verify_reference can report.
 STATUSES = ("verified", "mismatch", "not_found", "no_doi", "error", "skipped")
 
 _SEARCH_FIELDS = (
@@ -142,7 +123,6 @@ _DOI_PREFIX_RE = re.compile(
 _HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
 _TAG_RE = re.compile(r"<[^>]{1,200}>")
 _LATEX_CMD_RE = re.compile(r"\\[A-Za-z]+\*?")
-# Letters that NFKD does not decompose into a base letter plus accent.
 _TRANSLIT = str.maketrans("øØłŁđĐðı", "oOlLdDdi") | str.maketrans(
     {"ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "þ": "th"}
 )
@@ -172,9 +152,6 @@ class InvalidDOI(ValueError, LookupError):
     """
 
 
-# ── DOI and text normalisation ───────────────────────────────────────────────
-
-
 def normalize_doi(doi: str) -> str:
     """Return the bare DOI (``10.xxxx/...``) from a DOI, ``doi:`` label or doi.org URL.
 
@@ -191,7 +168,6 @@ def normalize_doi(doi: str) -> str:
     return text
 
 
-#: Unicode hyphens (U+2010, U+2011) that publishers put in titles; written as "-".
 _HYPHENS = str.maketrans({"\u2010": "-", "\u2011": "-"})
 
 
@@ -255,7 +231,7 @@ def _partial_similarity(title_norm: str, text_norm: str) -> float:
     words = text_norm.split()
     n = len(title_norm.split())
     matcher = difflib.SequenceMatcher(None, autojunk=False)
-    matcher.set_seq2(title_norm)  # the title side is analysed once
+    matcher.set_seq2(title_norm)
     best = 0.0
     for size in sorted({max(n - 1, 1), n, n + 1}):
         for start in range(max(len(words) - size + 1, 1)):
@@ -340,9 +316,6 @@ def _norm_volume(volume) -> str:
     return re.sub(r"[\W_]+", "", str(volume or "")).lower().lstrip("0")
 
 
-# ── Record normalisation ─────────────────────────────────────────────────────
-
-
 def _date_year(value) -> int | None:
     try:
         year = value["date-parts"][0][0]
@@ -391,8 +364,6 @@ def _author_label(author: dict) -> str:
 _AFFILIATION_RE = re.compile(
     r"\b(?:University|Department|Dept\.|Institute|Research Team|Laboratory|Graduate Student|"
     r"Professor|School of|College of|Division of|Center for|Centre for)\b"
-    # Korean affiliations and titles (J. Wind Eng. Inst. Korea, prefix 10.37109, deposits
-    # "㈜한양풍동실험연구소 사장, 공학박사" as the first author).
     r"|대학교|연구소|연구원|연구센터|교수|박사|사장|대표|학생|㈜|\(주\)",
     re.IGNORECASE,
 )
@@ -411,14 +382,8 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
             details.append({"family": family, "given": given})
         elif literal or given:
             details.append({"literal": literal or given})
-    # Some deposits (e.g. J. Earthq. Eng. Soc. Korea, prefix 10.5000) list an affiliation
-    # as a nameless first "author"; drop it when personal names follow.
     if any("family" in d for d in details):
         details = [d for d in details if "family" in d or not _AFFILIATION_RE.search(d["literal"])]
-    # The citation year is the year of the issue the work appeared in (print), not the
-    # earlier online-first date that Crossref's "issued" often holds (an article online in
-    # December 2001 and printed in the March 2002 issue is cited as 2002). The other dates
-    # stay in "years" so that a reference citing the online year still verifies.
     issue = msg.get("journal-issue") if isinstance(msg.get("journal-issue"), dict) else {}
     dated = [
         issue.get("published-print"),
@@ -469,16 +434,13 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
     return record
 
 
-# ── HTTP ─────────────────────────────────────────────────────────────────────
-
-
 @functools.lru_cache(maxsize=1)
 def _version() -> str:
     try:
         from cli import __version__
 
         return str(__version__)
-    except Exception:  # any import problem just means "unknown version"
+    except Exception:
         pass
     try:
         from importlib.metadata import version
@@ -572,7 +534,7 @@ def _default_fetch(url: str) -> tuple[int, object]:
             except (OSError, http.client.HTTPException) as exc:
                 reason = getattr(exc, "reason", None) or exc
                 timed_out = isinstance(exc, TimeoutError) or isinstance(reason, TimeoutError)
-                if attempt >= 2 or timed_out:  # a timeout already waited TIMEOUT seconds
+                if attempt >= 2 or timed_out:
                     raise CrossrefUnavailable(f"cannot reach {parts.hostname}: {reason}") from exc
         time.sleep(_retry_delay(status, retry_after, attempt))
 
@@ -616,9 +578,6 @@ class _Fetcher:
         else:
             self.failures = 0
         return result
-
-
-# ── Cache ────────────────────────────────────────────────────────────────────
 
 
 def default_cache_dir() -> Path:
@@ -753,11 +712,8 @@ def _cache_get(cache, key: str, *, allow_stale: bool = False):
         return None
     try:
         return cache.get(key, allow_stale=allow_stale)
-    except TypeError:  # a minimal cache object without allow_stale
+    except TypeError:
         return cache.get(key)
-
-
-# ── Crossref lookups ─────────────────────────────────────────────────────────
 
 
 def crossref_lookup(doi: str, *, fetch: Fetch | None = None, cache=None) -> dict | None:
@@ -854,7 +810,7 @@ def _resolve_elsewhere(doi: str, *, online: bool, fetch, cache):
     if status == 200 and isinstance(payload, dict) and payload.get("title"):
         record = _normalise_record(payload, source="doi.org")
         record["doi"] = record["doi"] or doi
-        if record.get("journal"):  # KISTI: "Journal of the Korea institute for ..."
+        if record.get("journal"):
             record["journal"] = _expand_journal(record["journal"])
     else:
         record = _normalise_record({"DOI": doi}, source="doi.org")
@@ -875,9 +831,6 @@ def _resolve(doi: str, *, online: bool, fetch, cache):
         if record is not None:
             return record, "found"
     return _resolve_elsewhere(doi, online=online, fetch=fetch, cache=cache)
-
-
-# ── Comparison ───────────────────────────────────────────────────────────────
 
 
 def _title_variants(record: dict) -> list[str]:
@@ -901,8 +854,6 @@ def _compare_title(fields: dict, text_norm: str, record: dict) -> tuple[float | 
     if ref_title and any(_is_prefix_match(ref_title, v) for v in variants):
         return best, "match"
     if best < TITLE_VERIFIED:
-        # The parser may have cut the title wrongly: accept the registered
-        # title when it appears (almost) verbatim anywhere in the reference.
         rescue = max(_partial_similarity(v, text_norm) for v in variants)
         if rescue >= TITLE_VERIFIED:
             return max(best, rescue), "match"
@@ -1026,9 +977,6 @@ def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float |
     return hard, warn, (round(score, 3) if score is not None else None)
 
 
-# ── Suggestions ──────────────────────────────────────────────────────────────
-
-
 def _search_query(text: str) -> str:
     return " ".join(remove_identifiers(strip_numbering(text)).split())[:300]
 
@@ -1061,8 +1009,6 @@ def _suggest(text: str, fields: dict, *, online: bool, fetch, cache):
         author_ok = comparable and _author_matches(ref_authors[0], details[0]) == "match"
         years = cand.get("years") or []
         year_ok = not ref_year or not years or min(abs(y - ref_year) for y in years) <= 1
-        # A close title is enough unless the first author contradicts it; a
-        # merely similar title also needs the same first author and year.
         good = (verdict == "match" and (author_ok or not comparable)) or (
             verdict == "partial" and author_ok and year_ok
         )
@@ -1085,9 +1031,6 @@ def _suggest(text: str, fields: dict, *, online: bool, fetch, cache):
     }
     issue = f"possible Crossref match: https://doi.org/{cand['doi']} - '{cand.get('title')}'"
     return suggestion, issue
-
-
-# ── Verification ─────────────────────────────────────────────────────────────
 
 
 def verify_reference(
@@ -1193,8 +1136,6 @@ def _make_cache(cache_dir, fetch):
     if cache_dir is False:
         return _MemoryCache()
     if cache_dir is None:
-        # The default on-disk cache is only used with the real network fetcher,
-        # so that injected (test) responses never pollute it.
         return CrossrefCache() if fetch is None else _MemoryCache()
     if hasattr(cache_dir, "get") and hasattr(cache_dir, "set"):
         return cache_dir
@@ -1264,9 +1205,6 @@ def verify_references(
     }
 
 
-# ── Formatting ───────────────────────────────────────────────────────────────
-
-#: Record types published inside a container that is not a journal ("in: <container>").
 _CONTAINER_TYPES = {
     "book-chapter",
     "book-part",
@@ -1274,14 +1212,13 @@ _CONTAINER_TYPES = {
     "proceedings-article",
     "reference-entry",
 }
-#: Record types whose container-title is a series name, not a journal.
 _BOOK_TYPES = {"book", "edited-book", "monograph", "reference-book", "book-set", "book-series"}
 
 
 def _record_fields(record: dict) -> dict:
     """Build the field dict the citation_converter renderers expect."""
     details = record.get("author_details")
-    if details is None:  # a record built by hand: parse the "Family, G." labels
+    if details is None:
         details = []
         for label in record.get("authors") or []:
             family, _sep, given = str(label).partition(", ")
@@ -1357,7 +1294,7 @@ def format_record(record: dict, *, style: str = "numbered", index: int = 1) -> s
     spec = _journal_style(style)
     ref = reference_from_fields(_record_fields(record))
     if spec.renderer not in ("nlm", "jkibc"):
-        ref.month = ""  # only the NLM date carries the month ("2019 Aug;145(8):04019080")
+        ref.month = ""
     return render(ref, spec, index)
 
 
@@ -1390,11 +1327,10 @@ def reference_from_doi(
     """
     key = _STYLE_ALIASES.get(str(style).strip().lower())
     if key is None:
-        _journal_style(style)  # ValueError for an unknown style, before any lookup
+        _journal_style(style)
         key = style
     record = crossref_lookup(doi, fetch=fetch, cache=cache)
     if record is None:
-        # KISTI, DataCite, mEDRA ...: the metadata that doi.org serves (CSL JSON).
         record, _ = _resolve_elsewhere(normalize_doi(doi), online=True, fetch=fetch, cache=cache)
         if record is None or not record.get("title"):
             raise DOINotFound(

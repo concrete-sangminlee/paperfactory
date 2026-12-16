@@ -35,11 +35,7 @@ FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "reference_corpus
 with open(FIXTURES, encoding="utf-8") as _f:
     CORPUS = json.load(_f)
 
-#: Guideline examples that are inconsistent with the journal's own style, with the
-#: normalisation under which they do match.  Reported rather than forced.
 KNOWN_EXAMPLE_DEVIATIONS = {
-    # cem_con_comp example 1 writes the page range with a hyphen ("483-492"); every
-    # other Elsevier example (and Elsevier's style) uses an en dash ("483–492").
     ("cem_con_comp", 0): lambda text: text.replace("483-492", "483–492"),
 }
 
@@ -70,7 +66,6 @@ class TestGuidelineExamples:
         assert rendered == (fix(example) if fix else example)
 
     def test_known_deviations_are_still_deviations(self):
-        # If the guideline data is corrected, drop the entry from KNOWN_EXAMPLE_DEVIATIONS.
         for (key, index), fix in KNOWN_EXAMPLE_DEVIATIONS.items():
             example = load_guideline(key)["references"]["examples"][index]
             assert fix(example) != example
@@ -89,7 +84,6 @@ class TestGuidelineExamples:
             i
             for n, example in enumerate(examples)
             for i in validate_references([example], guideline)
-            # Entries are validated one by one: the examples are not a list in order.
             if i["code"] not in ("numbering", "list_order")
             and (key, n) not in KNOWN_EXAMPLE_DEVIATIONS
         ]
@@ -132,17 +126,13 @@ class TestGuidelineExamples:
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"
 
     def test_guideline_rules_drive_options(self):
-        # "More than 6 authors: list first 6 then et al." (autom_constr, cem_con_comp)
         assert style_for_journal("autom_constr").max_authors == 6
         assert style_for_journal("jbe").max_authors is None
-        # cem_con_comp prints "Volume (Issue) (Year)" and italic journal names.
         cem = style_for_journal("cem_con_comp")
         assert cem.include_issue and cem.italic_journal
         assert not style_for_journal("jbe").include_issue
 
     def test_eng_structures_rule_matches_its_examples(self):
-        # ref-15: the rule used to say "surname then initials" while the examples were
-        # initials-first.  Both are now Elsevier Vancouver.
         refs = load_guideline("eng_structures")["references"]
         assert "Surname Initials" in refs["formatting_rules"]
         for example in refs["examples"]:
@@ -166,8 +156,6 @@ class TestCrossStyleRoundTrips:
             out = parse_reference(render(src, renderer))
             assert out.parsed, (renderer, text)
             if src.type == "standard":
-                # A designation moves between the author and title positions by style
-                # ("ASTM C1609, Title" / "ASTM International. 2019. Title. ASTM C1609").
                 assert _norm(src.title) in _norm(out.title), (renderer, text)
                 continue
             assert [a.name for a in out.authors] == [a.name for a in src.authors][
@@ -261,7 +249,6 @@ class TestRenderers:
             "**2022**, *258*, 1291–1318. https://doi.org/10.1016/j.engstruct.2022.114148."
         )
         assert "*Engineering Structures*, *258*(4)" in render(self.REF, "apa", markup=True)
-        # Elsevier Vancouver and Harvard use no italics.
         assert not has_markup(render(self.REF, "elsevier_vancouver", markup=True))
 
     def test_author_limit_et_al(self):
@@ -273,7 +260,6 @@ class TestRenderers:
         assert render(many, "autom_constr").startswith(
             "[1] A. N0a, A. N1a, A. N2a, A. N3a, A. N4a, A. N5a, et al., Seismic"
         )
-        # Harvard (JWEIA) lists all authors.
         assert render(many, "jweia").count("N7a") == 1
 
     def test_article_number_and_online_first(self):
@@ -343,8 +329,6 @@ class TestFormatReferences:
         out, order = format_references(self.REFS, "jweia", return_order=True)
         assert [r.split(",")[0] for r in out] == ["Bre", "Huang", "Huang", "Weng"]
         assert order == [1, 2, 3, 0]
-        # Same first author and year with 3+ authors ("Huang et al., 2024a/b"): suffixes
-        # follow the title order.
         assert ", 2024a. Convolutional" in out[1] and ", 2024b. Prediction" in out[2]
 
     def test_numbered_lists_keep_citation_order_and_renumber(self):
@@ -370,9 +354,7 @@ class TestRichText:
     def test_reference_runs_italicise_journal_for_italic_styles(self):
         text = "Kim, S. (2020). Wind loads. Engineering Structures, 12, 1-10."
         assert ("Engineering Structures", "i") in reference_runs(text, "ksce_jce")
-        # Elsevier Vancouver: plain text.
         assert reference_runs(text, "eng_structures") == [(text, "")]
-        # Explicit markup wins and never leaks asterisks.
         runs = reference_runs("Kim, S. (2020). *Book Title*. Wiley.", "jweia")
         assert runs[1] == ("Book Title", "i") and "*" not in "".join(t for t, _ in runs)
 
@@ -418,7 +400,6 @@ class TestJournalAbbreviations:
             ("ENGINEERING STRUCTURES", "Eng. Struct."),
             ("Buildings", "Buildings"),
             ("Engineering", "Engineering"),
-            # Rule-based LTWA fallback for a title not in the table:
             ("Journal of Civil Structural Health Monitoring", "J. Civ. Struct. Health Monit."),
             (
                 "International Journal of Concrete Structures and Materials",

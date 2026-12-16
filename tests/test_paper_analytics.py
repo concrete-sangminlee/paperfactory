@@ -194,7 +194,6 @@ class TestSyllableCountRegressions:
 
 class TestReadability:
     def test_flesch_kincaid_formula(self):
-        # 6 words, 1 sentence, 6 syllables
         result = analyze_paper({"abstract": "The cat sat on the mat."})
         r = result["readability"]
         assert r["flesch_kincaid_grade"] == pytest.approx(

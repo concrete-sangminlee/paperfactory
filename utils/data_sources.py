@@ -19,7 +19,6 @@ import re
 
 VERIFIED = "2026-12-08"
 
-# The five fields of CLAUDE.md, then sub-fields kept for compatibility.
 FIELDS = {
     "structural_engineering": "Structural engineering (RC, steel, composite, seismic, wind)",
     "construction_automation": "Construction management / automation (AI, smart construction)",
@@ -72,7 +71,6 @@ REQUIRED_KEYS = (
 _SEE_TERMS = "see provider terms"
 
 SOURCES = {
-    # ── Structural engineering: wind ────────────────────────────────────────
     "tpu": {
         "name": "TPU Aerodynamic Database",
         "organization": "Tokyo Polytechnic University",
@@ -122,7 +120,6 @@ SOURCES = {
             "nist",
         ],
     },
-    # ── Structural engineering: earthquake ──────────────────────────────────
     "peer_nga": {
         "name": "PEER NGA-West2 Ground Motion Database",
         "organization": "Pacific Earthquake Engineering Research Center",
@@ -241,7 +238,6 @@ SOURCES = {
         "fields": ["structural_engineering", "earthquake_engineering"],
         "keywords": ["strong motion", "earthquake", "accelerogram", "cosmos"],
     },
-    # ── Structural engineering: member tests and bridges ────────────────────
     "peer_spd": {
         "name": "UW-PEER Structural Performance Database (RC columns)",
         "organization": "University of Washington / PEER",
@@ -350,7 +346,6 @@ SOURCES = {
             "deterioration model",
         ],
     },
-    # ── Inspection images (SHM / construction automation / materials) ──────
     "sdnet2018": {
         "name": "SDNET2018 concrete crack images",
         "organization": "Utah State University",
@@ -442,7 +437,6 @@ SOURCES = {
         ],
         "citation_doi": "10.17632/5y9wdsg2zt.2",
     },
-    # ── Construction management / automation ────────────────────────────────
     "shwd": {
         "name": "Safety Helmet Wearing Dataset (SHWD)",
         "organization": "njvisionpower (GitHub)",
@@ -524,7 +518,6 @@ SOURCES = {
         ],
         "citation_doi": "10.1061/(ASCE)CP.1943-5487.0000945",
     },
-    # ── Building materials ──────────────────────────────────────────────────
     "uci_concrete": {
         "name": "UCI Concrete Compressive Strength",
         "organization": "UCI Machine Learning Repository (Yeh)",
@@ -600,7 +593,6 @@ SOURCES = {
             "sustainable construction material",
         ],
     },
-    # ── Structural reliability ──────────────────────────────────────────────
     "rprepo": {
         "name": "RPrepo reliability problem repository",
         "organization": "TNO (Rozsas and Slobbe)",
@@ -704,7 +696,6 @@ SOURCES = {
             "nshm",
         ],
     },
-    # ── Building engineering ────────────────────────────────────────────────
     "bdg2": {
         "name": "Building Data Genome 2 (ASHRAE GEPIII)",
         "organization": "BUDS Lab / ASHRAE Great Energy Predictor III",
@@ -877,7 +868,6 @@ SOURCES = {
     },
 }
 
-# General repositories to search when no curated source fits a topic.
 GENERAL_REPOSITORIES = [
     {
         "name": "DesignSafe Data Depot (published projects)",

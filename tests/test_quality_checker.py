@@ -9,7 +9,6 @@ from utils.quality_checker import _count_body_words, check_paper, load_guideline
 
 BUNDLED_JOURNALS = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
-# Fixture years are relative to today so "recent reference" checks never expire.
 THIS_YEAR = datetime.date.today().year
 
 
@@ -50,7 +49,6 @@ class TestCheckPaperPass:
         result = check_paper(paper, "eng_structures", figures=figs[:7])
         assert result["passed"] is True
         assert result["score"] >= 90
-        # Must pass for the right reason, not only via the score threshold.
         assert _find_check(result, "recent_references")["passed"] is True
 
     def test_returns_summary_string(self):
@@ -74,7 +72,7 @@ class TestCheckPaperFail:
         paper = _make_paper(abstract="Too short.")
         result = check_paper(paper, "jweia")
         abstract_check = _find_check(result, "abstract_word_count")
-        assert abstract_check["passed"] is True  # 2 words < 250 limit, still passes
+        assert abstract_check["passed"] is True
 
     def test_abstract_over_limit_fails(self):
         paper = _make_paper(abstract=" ".join(["word"] * 300))
@@ -143,7 +141,7 @@ class TestCheckPaperWarnings:
         paper = _make_paper(highlights=[])
         result = check_paper(paper, "asce_jse")
         hl_check = _find_check(result, "highlights")
-        assert hl_check is None  # ASCE doesn't require highlights
+        assert hl_check is None
 
 
 class TestCountBodyWords:
@@ -186,9 +184,8 @@ class TestAllJournals:
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
-        # Journal-mandatory extras: EESD novelty statement, ACI Research Significance.
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
-        if journal_key in ("jkssc", "scs", "sem"):  # 5-10 keywords (jkssc: "less than 100 words")
+        if journal_key in ("jkssc", "scs", "sem"):
             extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
         words = 90 if journal_key == "jkssc" else 100
         paper = _make_paper(abstract=" ".join(["word"] * words), **extra)

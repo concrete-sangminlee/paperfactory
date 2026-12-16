@@ -74,9 +74,6 @@ def test_good_fixture_passes(journal, figs):
     assert submission_checklist(paper, journal, figures=figs[:7])["checks_passed"] is True
 
 
-# ── tst-02: severities are pinned ────────────────────────────────────────────
-
-#: Every check whose severity does not depend on the journal.
 FIXED_SEVERITY = {
     "placeholders": "critical",
     "abstract_word_count": "critical",
@@ -113,21 +110,20 @@ FIXED_SEVERITY = {
     "citation_format": "warning",
 }
 
-#: Journal-dependent severities: (journal, check) -> severity.
 JOURNAL_SEVERITY = {
-    ("eng_structures", "keywords"): "critical",  # Keywords listed in the structure
-    ("asce_jse", "keywords"): "warning",  # optional for ASCE
-    ("eng_structures", "highlights"): "critical",  # required
-    ("jbe", "highlights"): "warning",  # encouraged, checked when provided
+    ("eng_structures", "keywords"): "critical",
+    ("asce_jse", "keywords"): "warning",
+    ("eng_structures", "highlights"): "critical",
+    ("jbe", "highlights"): "warning",
     ("eng_structures", "data_availability"): "critical",
-    ("ksce_jce", "data_availability"): "warning",  # "encouraged"
-    ("eng_structures", "ai_declaration"): "critical",  # Elsevier AI policy
-    ("eesd", "ai_declaration"): "warning",  # no AI rule in the guideline data
-    ("jweia", "graphical_abstract"): "warning",  # optional, checked when provided
-    ("asce_jse", "practical_applications"): "warning",  # optional, checked when provided
-    ("eng_structures", "figure_files"): "critical",  # files listed -> must exist
-    ("eng_structures", "reference_format"): "warning",  # Elsevier: any style at submission
-    ("aci_sj", "reference_format"): "critical",  # exact entry format elsewhere
+    ("ksce_jce", "data_availability"): "warning",
+    ("eng_structures", "ai_declaration"): "critical",
+    ("eesd", "ai_declaration"): "warning",
+    ("jweia", "graphical_abstract"): "warning",
+    ("asce_jse", "practical_applications"): "warning",
+    ("eng_structures", "figure_files"): "critical",
+    ("eng_structures", "reference_format"): "warning",
+    ("aci_sj", "reference_format"): "critical",
 }
 
 
@@ -175,7 +171,6 @@ class TestSeverityModel:
         assert _check(result, name)["severity"] == JOURNAL_SEVERITY[key]
 
 
-#: (journal, check name, overrides applied before citations are added)
 def _critical_breaks(figs):
     long_title = "Shear Strength of Reinforced Concrete Beams with Steel Fibres and Stirrups x"
     return [
@@ -261,7 +256,6 @@ class TestEachCriticalCheckBlocks:
 
     def test_figure_breaks(self, figs, tmp_path, capsys):
         paper = good()
-        # pipe-04 / chk-12 / cli-10: a missing file is not a figure.
         result = check_paper(paper, "eng_structures", figures=figs[:6] + ["nope.png"])
         assert _check(result, "figure_count")["value"] == 6
         assert "figure_files" in result["critical_failures"]
@@ -280,7 +274,6 @@ class TestEachCriticalCheckBlocks:
             "--strict",
         )
         assert code == 1
-        # Fewer captions than figure files.
         short = good(figure_captions=["Fig. 1. Only one."])
         assert (
             "figure_captions"
@@ -288,15 +281,11 @@ class TestEachCriticalCheckBlocks:
         )
 
     def test_short_abstract_passes_but_empty_fails(self):
-        # (tst-02: the old test_short_abstract_fails actually asserted a pass)
         short = check_paper(good(abstract="Two words."), "eng_structures")
         assert _check(short, "abstract_word_count")["passed"] is True
         empty = check_paper(good(abstract=""), "eng_structures")
         assert _check(empty, "abstract_word_count")["passed"] is False
         assert "abstract_word_count" in empty["critical_failures"]
-
-
-# ── pipe-03 / ana-04: template placeholders ─────────────────────────────────
 
 
 class TestPlaceholders:
@@ -316,7 +305,6 @@ class TestPlaceholders:
         assert any(w.startswith("figure_captions[") for w in where)
         assert any(w.startswith("tables[") for w in where)
         assert "ai_declaration" in where and "conflict_of_interest" in where
-        # [PLAN] captions and empty tables do not count
         caption_only = check_paper(sk, "eng_structures")
         assert _check(caption_only, "figure_count")["value"] == 0
         assert _check(caption_only, "table_count")["value"] == 0
@@ -354,9 +342,6 @@ class TestPlaceholders:
         assert code == 0 and "placeholders" in err and "no figure files" in err
 
 
-# ── chk-01 / chk-02 / chk-04 / chk-13 ──────────────────────────────────────
-
-
 class TestJournalMandatoryItems:
     def test_missing_mandatory_items_fail_check_paper(self, figs, tmp_path, capsys):
         paper = good(keywords="", highlights=[], data_availability="")
@@ -370,7 +355,6 @@ class TestJournalMandatoryItems:
         assert code == 1
 
     def test_checklist_never_ready_when_check_paper_fails(self, figs):
-        # chk-02: body far below 6,000 words used to leave the checklist ready.
         paper = good(
             sections=[
                 {"heading": "INTRODUCTION", "content": "intro " * 300},
@@ -395,7 +379,6 @@ class TestJournalMandatoryItems:
                 assert item["required"] == (severity[item["check"]] == "critical"), item
 
     def test_coi_needs_a_declaration(self, figs):
-        # chk-04: "Thanks to TPU" in the acknowledgments is not a COI statement.
         paper = good(conflict_of_interest="", acknowledgments="We thank TPU for the database.")
         for journal in ("eng_structures", "buildings_mdpi", "autom_constr"):
             checklist = submission_checklist(paper, journal, figures=figs[:7])
@@ -408,7 +391,6 @@ class TestJournalMandatoryItems:
         assert _item(submission_checklist(ok, "eng_structures"), "Conflict of interest")["passed"]
 
     def test_duplicates_do_not_count_toward_minimum(self, figs):
-        # chk-13: 10 unique + 5 repeated references used to reach the 15 minimum.
         refs = _refs(10)
         refs += [r.replace(f"[{i + 1}]", f"[{i + 11}]") for i, r in enumerate(refs[:5])]
         result = check_paper(good(references=refs), "eng_structures", figures=figs[:7])
@@ -416,9 +398,6 @@ class TestJournalMandatoryItems:
         assert {"reference_count", "duplicate_references"} <= set(result["critical_failures"])
         review = review_paper(good(references=refs), "eng_structures", figures=figs[:7])
         assert any("unique" in c["comment"] for c in review["comments"] if c["severity"] == "major")
-
-
-# ── chk-07: generative-AI policy ─────────────────────────────────────────────
 
 
 class TestAIPolicy:
@@ -438,7 +417,6 @@ class TestAIPolicy:
         assert not checklist["checks_passed"] and not checklist["ready"]
 
     def test_acknowledgment_disclosure_accepted(self, figs):
-        # MDPI: GenAI use is acknowledged in the Acknowledgments.
         paper = good(
             ai_declaration="",
             acknowledgments="During the preparation of this study the authors used ChatGPT.",
@@ -450,10 +428,7 @@ class TestAIPolicy:
         assert "ai_artwork" in result["critical_failures"]
         aci = check_paper(good("aci_sj"), "aci_sj", figures=figs[:7])
         assert _check(aci, "ai_use_policy")["passed"] is False
-        assert aci["passed"] is True  # a warning: the authors must act on it
-
-
-# ── chk-10: hard journal limits ──────────────────────────────────────────────
+        assert aci["passed"] is True
 
 
 class TestHardJournalLimits:
@@ -504,9 +479,6 @@ class TestHardJournalLimits:
         assert _check(check_paper(good(), "asce_jse"), "title_style")["passed"] is True
 
 
-# ── chk-06 / pipe-09: Step 4 criteria ────────────────────────────────────────
-
-
 class TestStep4Criteria:
     def test_counts_from_text(self):
         paper = {
@@ -531,7 +503,7 @@ class TestStep4Criteria:
                 },
             ]
         }
-        assert count_prior_comparisons(paper) == 3  # the introduction is not counted
+        assert count_prior_comparisons(paper) == 3
         assert count_limitations(paper) == 3
 
     def test_limitation_sentences_without_section(self):
@@ -552,19 +524,15 @@ class TestStep4Criteria:
         result = check_paper(paper, "eng_structures", figures=figs[:7])
         assert _check(result, "prior_comparisons")["passed"] is False
         assert _check(result, "limitations")["passed"] is False
-        assert result["passed"] is True  # warnings
+        assert result["passed"] is True
         review = review_paper(paper, "eng_structures", figures=figs[:7], quality=result)
         majors = [c["comment"] for c in review["comments"] if c["severity"] == "major"]
         assert any("Comparisons with cited prior studies: 0" in c for c in majors)
         assert any("Limitations stated: 0" in c for c in majors)
 
 
-# ── chk-08 / chk-09: reviewer ────────────────────────────────────────────────
-
-
 class TestReviewer:
     def test_never_accepts_a_failing_paper(self, figs):
-        # chk-08: 4 figures, 2 tables, over-long abstract used to get "Accept".
         paper = good(
             figure_captions=[f"Fig. {i}." for i in range(1, 5)],
             tables=real_tables(2),
@@ -660,9 +628,6 @@ class TestReviewer:
         assert not any("validation" in c["comment"].lower() for c in result["comments"])
 
 
-# ── chk-11 / pipe-12: cover letter and graphical abstract ────────────────────
-
-
 class TestCoverLetter:
     ABSTRACT = (
         "Peak suction governs roof design. This study predicts peaks. "
@@ -713,13 +678,9 @@ class TestCoverLetter:
                 check_paper(good(graphical_abstract=value), "jweia"), "graphical_abstract"
             )
             assert check["passed"] is False, value
-        # JBE: minimum 531 x 1328 pixels
         small = figure_files(tmp_path, 1)[0]
         check = _check(check_paper(good(graphical_abstract=small), "jbe"), "graphical_abstract")
         assert check["passed"] is False and "minimum" in check["message"]
-
-
-# ── chk-15: score ────────────────────────────────────────────────────────────
 
 
 class TestScore:
@@ -729,7 +690,7 @@ class TestScore:
         result = check_paper(sample, "jweia")
         assert result["passed"] is False and result["score"] <= FAIL_SCORE_CAP
         body = _check(result, "body_word_count")
-        assert body["penalty"] > 0.9 * SEVERITY_WEIGHTS["critical"]  # 2.6% of the minimum
+        assert body["penalty"] > 0.9 * SEVERITY_WEIGHTS["critical"]
         near = check_paper(good(abstract=" ".join(["w"] * 251)), "eng_structures", figures=figs[:7])
         assert _check(near, "abstract_word_count")["penalty"] < body["penalty"]
         assert near["score"] <= FAIL_SCORE_CAP
@@ -739,8 +700,6 @@ class TestScore:
         assert warn_only["passed"] is True and warn_only["score"] >= PASS_SCORE_FLOOR
 
     def test_same_defect_costs_the_same_in_every_journal(self, figs):
-        # A warning (old references) costs the same 5 points whatever the number of
-        # checks a journal has (it used to be 25/M with M journal-dependent).
         def cost(journal):
             base = check_paper(good(journal), journal, figures=figs[:7])
             old = _refs(journal=journal, year=2001)
@@ -748,9 +707,6 @@ class TestScore:
             return base["score"] - worse["score"]
 
         assert cost("eng_structures") == cost("struct_safety") == cost("thin_walled")
-
-
-# ── pipe-14: finalize ────────────────────────────────────────────────────────
 
 
 def mock_reference_check(monkeypatch, status):
@@ -902,7 +858,6 @@ class TestFinalize:
         assert code == 0, stdout
         resumed = PaperPipeline.resume(pipeline.state.state_path)
         assert resumed.is_complete
-        # paper_content['figures'] is used when no -f is given
         path = _write(tmp_path, good(figures=figs[:7]))
         with open(path, encoding="utf-8") as f:
             assert resolve_figures(json.load(f))["count"] == 7

@@ -25,9 +25,6 @@ import utils.quality_checker as qc
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-# ── the suite's gate tests, as plain callables (figs) -> None ────────────────
-
-
 def _complete_paper_passes(figs):
     result = qc.check_paper(passing_paper(), "eng_structures", figures=list(figs[:7]))
     assert result["passed"] is True and result["critical_failures"] == []
@@ -81,7 +78,6 @@ def _true(*_args, **_kwargs):
     return True
 
 
-#: name -> (list of (attribute, mutant value), the killers expected to notice it)
 MUTANTS = {
     "MIN_BODY_WORDS lowered": ([("MIN_BODY_WORDS", 5000)], ["body"]),
     "MIN_BODY_WORDS raised by one": ([("MIN_BODY_WORDS", 6001)], ["body"]),
@@ -134,9 +130,6 @@ def test_mutant_is_killed(mutant, figs, monkeypatch):
         except AssertionError:
             killed_by.append(name)
     assert killed_by, f"mutant '{mutant}' survived the gate tests {killers}"
-
-
-# ── the CLAUDE.md minimums themselves ────────────────────────────────────────
 
 
 def test_claude_md_minimums_are_pinned():
