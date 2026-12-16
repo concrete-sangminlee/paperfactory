@@ -34,7 +34,7 @@ from utils.guidelines import (
 from utils.quality_checker import check_paper
 from utils.submission_utils import submission_checklist
 
-#: The 22 bundled journals, read from the folder (independent of PAPERFACTORY_GUIDELINES_DIR).
+#: The 24 bundled journals, read from the folder (independent of PAPERFACTORY_GUIDELINES_DIR).
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
 #: CLAUDE.md "Supported Journals": alias -> (key, journal_name).  Hard-coded on purpose.
@@ -69,6 +69,14 @@ EXPECTED_ALIASES = {
     "coseik": (
         "jcoseik",
         "Journal of the Computational Structural Engineering Institute of Korea (한국전산구조공학회 논문집)",
+    ),
+    "kibc": (
+        "jkibc",
+        "Journal of the Korea Institute of Building Construction (한국건축시공학회지)",
+    ),
+    "kosham": (
+        "jkosham",
+        "Journal of the Korean Society of Hazard Mitigation (한국방재학회논문집)",
     ),
 }
 
@@ -125,7 +133,7 @@ class TestEnvironmentIsolation:
 
 
 def test_eighteen_bundled_journals():
-    assert len(BUNDLED) == 22
+    assert len(BUNDLED) == 24
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -185,7 +193,7 @@ def test_list_journals_reports_graphical_abstract_requirement(tmp_path, monkeypa
     assert entry["graphical_abstract_required"] is True
     assert entry["highlights_required"] is False and entry["highlights_recommended"] is True
     assert entry["word_limit"] == 7000 and entry["name"] == "GA Journal"
-    assert len(list_journals()) == 23
+    assert len(list_journals()) == 25
 
 
 def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):

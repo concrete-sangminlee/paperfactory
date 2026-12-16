@@ -705,7 +705,7 @@ _COUNTRIES = {
 }
 _STANDARD_RE = re.compile(
     r"^(?:ASTM|ACI|EN|ISO|BS|AS|AS/NZS|NZS|CSA|KS|KDS|KCS|KBC|JIS|GB|ASCE(?:/SEI)?|AASHTO|IEC|"
-    r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)(?:\s+EN)?\s+[A-Z]{0,3}-?\d[\w./:\-]*"
+    r"DIN|IS|AISC|FEMA|ATC|Eurocode|CEB|fib|NF|UNE|SIA)(?:\s+EN)?\s+(?:[A-Z]\s)?[A-Z]{0,3}-?\d[\w./:\-]*"
 )
 _TITLE_STANDARD_RE = re.compile(r",\s*Standard\s+(?P<num>" + _STANDARD_RE.pattern[1:] + r")$")
 _CONFERENCE_RE = re.compile(
@@ -1469,6 +1469,9 @@ def _parse_coseik(work: str, year: str | None) -> dict | None:
         return None
     out["publisher"], out["place"] = body[-2], body[-1]
     title = body[:-2]
+    if len(title) >= 2 and (m_ed := _EDITION_RE.match(title[-1])):
+        out["edition"] = m_ed.group("ed")  # "Title, 2nd ed., Publisher, Place, p.168."
+        title.pop()
     if (
         len(title) >= 2
         and re.search(r"\d", title[-1])
@@ -1638,19 +1641,27 @@ def _parse_nlm(work: str, year: str | None) -> dict | None:
         return None
     names = _nlm_authors(head)
     corporate = None
+    standard = None
     if names is None:
-        if re.search(r"\d|\b[A-Z]\.", head) or len(head) > 120:
+        sm = _STANDARD_RE.match(head)
+        if sm and sm.end() == len(head):
+            standard = head  # "KS F 2527. Aggregates for concrete. Place: Publisher; 2024."
+        elif re.search(r"\d|\b[A-Z]\.", head) or len(head) > 120:
             return None
-        corporate = head
+        else:
+            corporate = head
     out: dict = {"_layout": "nlm"}
-    if names:
+    if standard:
+        out["number"], out["type"] = standard, "standard"
+    elif names:
         out["authors"], out["et_al"] = names
     else:
         out["authors"], out["et_al"] = [Author(literal=corporate)], False
     rest = rest.strip()
     # Journal article: "Title. Journal. 2018 Apr;22(3):113-119."
     title, tsep, tail = rest.partition(". ")
-    m = _NLM_ARTICLE_RE.match(tail) if tsep and not (corporate and "," in corporate) else None
+    article_ok = tsep and not standard and not (corporate and "," in corporate)
+    m = _NLM_ARTICLE_RE.match(tail) if article_ok else None
     if m and not re.search(r"[:;]\s", m.group("journal")):
         loc = _NLM_LOC_RE.match(m.group("loc").rstrip("."))
         if not loc:
@@ -1729,8 +1740,8 @@ def _parse_nlm(work: str, year: str | None) -> dict | None:
         out["type"] = "web"
     out["title"] = title.strip()
     for x in sentences[pub_at + 1 :]:
-        if re.fullmatch(r"\d+\s*p", x):
-            out["extent"] = x + "."
+        if m_x := re.fullmatch(r"(\d+)\s*p", x):
+            out["extent"] = f"{m_x.group(1)} pp."  # the shared form; NLM writes "630 p."
         elif m_p := re.fullmatch(r"p\.\s*(?P<p>" + _PAGES + ")", x):
             out["pages"] = m_p.group("p")
         elif x.startswith("Report No.:"):

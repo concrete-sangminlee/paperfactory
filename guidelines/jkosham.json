@@ -1,0 +1,133 @@
+{
+  "journal_name": "Journal of the Korean Society of Hazard Mitigation (한국방재학회논문집)",
+  "abbreviation": "J. Korean Soc. Hazard Mitig.",
+  "publisher": "Korean Society of Hazard Mitigation (KOSHAM)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1738-2424, eISSN 2287-6723; bimonthly since 2001. Manuscripts are written in Korean or English. DOIs use the prefix 10.9798 (e.g. 10.9798/KOSHAM.2026.26.5.341) and are registered with Crossref.",
+  "scope": "Disaster prevention and hazard mitigation: building and facility disaster prevention, earthquake, wind and flood hazards, climate change, urban and transport disaster prevention, fire, geotechnical and coastal hazards.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References",
+      "Notation",
+      "Appendices"
+    ],
+    "sections_note": "논문투고 세부지침 2.1: '① 전문분야 ② 제목(국문 및 영문) ③ 저자명⋅소속기관⋅직위 기재(국문 및 영문) ④ 요지(국문 및 영문) ⑤ 핵심용어(국문 및 영문) ⑥ 서론 ⑦ 본론 ⑧ 결론 ⑨ 감사의 글 ⑩ 참고문헌(Reference)(영문) ⑪ 부록'; notation '기호' (2.9). The subject category (전문분야, e.g. 지진방재, 풍수해방재, 시설물방재, 건축물방재) is printed at the top right of the first page. Published papers print 'Abstract' and 'Key words :' and then '요 지' and '핵심용어 :' on the first page. English titles and headings in title case. At most six authors in principle.",
+    "abstract_word_limit": 300,
+    "abstract_language": "en",
+    "abstract_note": "'900자 이내의 국문요약과 300단어 이내의 영문요약을 작성한다. 순서는 영문요지, 국문요지의 순서로 한다 … 각각 한 문단(one paragraph)으로 작성한다.' The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript).",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages.",
+    "length_note": "No word limit; 'Up to 6 pages 100,000 won … 7 through 15 pages 30,000 won added by page … 16 pages or more: No publication permitted.' Review fee 60,000 KRW (urgent 150,000 KRW).",
+    "keywords_count": "3-5",
+    "keywords_note": "'핵심용어(Keywords)를 3~5개 제시하며, 국문과 영문 용어의 뜻과 나열순서가 서로 일치해야 한다.' The checklist asks for capitalized keywords separated by semicolons; published papers separate them with commas.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "Figures and tables: '번호와 제목, 내용은 모두 영문으로 기재'; '참고문헌(Reference)(영문)'.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1, 1.1.1 (Korean headings in Korean papers; English headings in title case)"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": 1.5,
+    "margins": "As in the KOSHAM HWP sample",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "The journal's full-paper template (HWP sample) on A4",
+    "page_size_note": "No font, spacing or margins are written in the rules (they are set in the HWP sample, not read). PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing."
+  },
+  "references": {
+    "style": "KOSHAM author-date (alphabetical)",
+    "renderer": "kosham",
+    "format": "Author-year: 'Holly and Preissmann (1988)', '(Atkinson and Boore, 2006)', '(Kim et al., 2019; Yoon et al., 2020)', 'Nash, 1959a'; three or more authors 'et al.'",
+    "list_format": "Alphabetical by first author's surname, then second author (single authors first), then date; unnumbered, in English",
+    "examples": [
+      "Atkinson, G.M., and Boore, D.M. (2006). Earthquake ground-motion prediction equations for eastern North America. Bulletin of the Seismological Society of America, Vol. 96, No. 6, pp. 2181-2205.",
+      "Bae, Y., Kim, M., Choi, Y., and Kong, J.S. (2026). Resilience-based framework for optimal bridge restoration prioritization under an earthquake scenario. Journal of the Korean Society of Hazard Mitigation, Vol. 26, No. 5, pp. 341-352, https://doi.org/10.9798/KOSHAM.2026.26.5.341",
+      "Beltaos, S. (1974). Turbulent impinging jets. Ph.D. dissertation, University of Alberta, Edmonton, Alberta, Canada.",
+      "Castiglia, M., de Magistris, F.S., Onori, F., and Koseki, J. (2021). Mitigation systems for the uplift of buried pipelines in liquefiable soils under repeated shaking through model tests. Soil Dynamics and Earthquake Engineering, Vol. 148, 106850.",
+      "Chaudhry, M.H. (1993). Open-channel flow. Englewood Cliffs, NJ: Prentice Hall.",
+      "Ha, M.K., Gang, S.G., Jang, C.W., Yoon, H.K., Ryou, J.E., and Jung, J.W. (2023). Evaluation of liquefaction possibility of ground based on grain size distribution and soil plasticity. Journal of the Korean Society of Hazard Mitigation, Vol. 23, No. 1, pp. 191-198 (in Korean).",
+      "Ishihara, K. (1996). Soil behaviour in earthquake geotechnics. Oxford, UK: Clarendon Press.",
+      "Zhang, W., and Wang, N. (2016). Resilience-based risk mitigation for road networks. Structural Safety, Vol. 62, pp. 57-65."
+    ],
+    "formatting_rules": "Surname, I.I., Surname, I.I., and Surname, I.I. (Year). Title in sentence case. Journal Name in Full, Vol. V, No. N, pp. a-b. Article numbers are written bare ('Vol. 148, 106850.'); books 'Title. Place: Publisher.'; theses 'Title. Ph.D. dissertation, University, Place.' References are in English; '(in Korean)' after a Korean-language work (used inconsistently in published lists). Published lists print six authors and then 'et al.'; the checklist says four.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of a two-column A4 page.",
+    "text_in_figures_pt": 8,
+    "color_note": "'Fig. 1. Local Buckling', 'Table 1. Displacement at a Support' (세부지침 2.6.7): English titles in title case, numbered in order of mention (not by chapter), panels (a), (b); cited 'Fig. 2', 'Figs. 3 and 4', 'Table 5', 'Eq. (2)' also in Korean text. Colour printing at the author's cost. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "On their own line, numbered at the right in order of mention; cited 'Eq. (2)', 'Eqs. (1) and (2)'",
+    "terminology": "Korean and English keywords must match in meaning and order.",
+    "ethical_requirements": "Original work; COPE guidelines; sex/gender reporting rules. A copyright transfer agreement and the author's checklist are submitted with the manuscript. Funding is acknowledged in 감사의 글 (optional).",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the KOSHAM rules (checked 2026-12-16). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Free access. Publication fee 100,000 KRW up to six pages plus 30,000 KRW per page to 15 pages.",
+    "submission_system": "https://submission.kosham.or.kr"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.j-kosham.or.kr/authors/authors.php",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "300 words (English) and 900 characters (Korean) come from the 2018 세부지침; the 2025 Instructions for Authors state no limit. The gate enforces 300 words on the English abstract only.",
+      "keywords": "The checklist asks for semicolons; published papers use commas.",
+      "author_limit": "The checklist lists four authors and then 'et al.'; published lists print six and then 'et al.'. The renderer lists all authors unless the record is already truncated.",
+      "language_note": "'(in Korean)' is not in the rules and is used inconsistently in 2026 papers; the renderer writes it when the record carries the language.",
+      "journal_names": "The rules' example abbreviates the journal ('J. Water Res. Plng. and Mgmt., ASCE'); published lists use full names, which the renderer writes.",
+      "competing_interests": "No conflict-of-interest statement is requested; none is gated.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L838"
+  }
+}

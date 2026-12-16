@@ -776,6 +776,113 @@ abstract and keywords after the title and a Korean abstract (요지) after the r
   colour-figure fee is given as both 100,000 and 150,000 KRW; no font, figure
   resolution, conflict-of-interest, data-availability or generative-AI policy is stated.
 
+## `jkibc` — Journal of the Korea Institute of Building Construction (한국건축시공학회지, pISSN 1598-2033 / eISSN 2233-5706)
+
+Added 2026-12-16. Korean- or English-language papers; Korean papers carry an English
+abstract and keywords after the title and a Korean abstract (요약) after the conclusions,
+with English captions and English references.
+
+- **Official pages, read 2026-12-16.**
+  - Guide for Authors (the iframe of https://www.jkibc.org, menu "Guide for Authors"):
+    https://www.jkibc.org/UPFILE/CONTENTS_HTML/J2015014/include_4.html; About:
+    …/include_1.html; Ethics Regulations with the generative-AI rules: …/include_5.html;
+    the English Word template linked from the Guide. kibc.or.kr did not answer.
+  - Quotes: "Manuscripts must be written in either Korean or English" (HWP for Korean,
+    MS Word for English); order "Korean Title; English Title; … English Abstract; English
+    Keywords; Introduction; Body of main text; Conclusion(s); Korean Abstract; Keywords;
+    Funding(s), Acknowledgement(s), ORCID(s), References"; "The English abstract should
+    be one paragraph between 150 and 200 words in length"; "When written in Korean, the
+    abstract should not exceed 300 characters"; "3 to 5 keywords or short phrases";
+    "5 to 12 one-column formatted pages"; "If there is no funding, please include the
+    heading and write 'Not applicable'"; figures "Both the title and content of a figure
+    must be written in English", "Figure 1. Sequence of operations …", tables "Table 1.
+    Status of slab formwork system application"; "Any citation should be numbered to its
+    right. (i.e., according to the conventional study [2]...)", "[3,4,6]", "[3-5]";
+    "numbered consecutively in the order in which they are first mentioned"; "the names
+    of all authors should be written"; "its full name should be written, not an
+    abbreviation"; NLM-based examples, e.g. "3. Kim TH, An SJ, Lee YD, Nam KY. A study on
+    the performance evaluation and field application of synthetic resin formwork. Journal
+    of the Korea Institute of Building Construction. 2018 Dec;18(6):577-84.
+    https://doi.org/10.5345/JKIBC.2018.18.6.577"; "All references should be written in
+    English". Generative AI (Ethics Regulations, Art. 7): "Authors shall disclose the use
+    of Generative AI …" with the tool, purpose, scope and impact, "under the heading 'AI
+    Disclosure' or 'Use of Generative AI' before the References section"; AI cannot be an
+    author (Art. 4); AI images must be identified and AI must not generate or manipulate
+    experimental results, field photographs or measurements (Art. 9).
+- **Published practice** (Vol. 26 No. 5, October 2026, all ten papers; 10.5345/
+  JKIBC.2026.26.5.495 and .591 read in full): Korean body; English "ABSTRACT" (140-262
+  words, four of ten above 200) and "Keywords :" (3-6); "요약" (248-474 characters) and
+  "키워드 :" after the conclusions, then "Funding" ("Not applicable"), "ORCID" and
+  "References"; captions "Figure 1. Title" below and "Table 1. Title" above; citations
+  "…상황이다[1]."; numbered NLM lists with full journal names, abbreviated page ranges
+  ("415-23"), all authors, translated titles of Korean works without "(in Korean)", and
+  doi.org links; no AI disclosure, competing-interest or data statement.
+- **DOIs.** 10.5345 DOIs are registered with KISTI, not Crossref (Crossref returns 404;
+  doi.org/ra gives "KISTI"). `verify-refs` and `ref-from-doi` read their metadata from
+  doi.org (CSL JSON), as for `ksce_kr` and `jksmi`.
+- **References.** The renderer `jkibc` (the NLM renderer with full journal names,
+  abbreviated page ranges, '[doctoral dissertation]' and years without NLM's 'c')
+  reproduces the Guide's example and six entries of 10.5345/JKIBC.2026.26.5.495 and
+  .591 verbatim (a Korean article without DOI, a JKIBC article with DOI, an international
+  article, a standard "KS F 2527. Aggregates for concrete. Eumseong (Korea): …; 2024.
+  137 p.", a doctoral dissertation and a book).
+- **Gates.** `abstract_word_limit: 200` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-5, `english_elements`, and the generative-AI disclosure (section
+  'Use of Generative AI' before the references). No competing-interest statement.
+- **Open questions:** the written 200-word and 300-character abstract limits are
+  exceeded by several 2026 papers; the AI regulation's effective date is not stated and
+  no 2026 paper prints a disclosure; Funding and ORCID sections are printed in every paper
+  but not gated; no font, page size or figure resolution is written (the Word template
+  uses 1.5-line spacing; PaperFactory exports A4 at 300 dpi).
+
+## `jkosham` — Journal of the Korean Society of Hazard Mitigation (한국방재학회논문집, pISSN 1738-2424 / eISSN 2287-6723)
+
+Added 2026-12-16. Korean- or English-language papers; Korean papers carry English and
+Korean abstracts and keywords on the first page, English captions and English references.
+
+- **Official pages, read 2026-12-16.**
+  - Instructions for Authors: https://www.j-kosham.or.kr/authors/authors.php (Korean:
+    `?lang=ko`; the same text as https://www.j-kosham.or.kr/file/Instructions_for_Authors_eng.pdf,
+    printed in Vol. 25 No. 3, June 2025); 「한국방재학회 논문투고규정」 (revised 2025-06-26)
+    and 「한국방재학회 논문투고 세부지침」 (2012, revised 2018-09-14), both downloaded from
+    https://submission.kosham.or.kr; the author's checklist
+    https://www.j-kosham.or.kr/authors/checklist.php; About
+    https://www.j-kosham.or.kr/about/about.php. The HWP sample was not read.
+  - Quotes (세부지침): order "① 전문분야 ② 제목(국문 및 영문) ③ 저자명⋅소속기관⋅직위 기재(국문
+    및 영문) ④ 요지(국문 및 영문) ⑤ 핵심용어(국문 및 영문) ⑥ 서론 ⑦ 본론 ⑧ 결론 ⑨ 감사의 글
+    ⑩ 참고문헌(Reference)(영문) ⑪ 부록"; "900자 이내의 국문요약과 300단어 이내의 영문요약 …
+    영문요지, 국문요지의 순서"; "핵심용어(Keywords)를 3~5개 제시하며, 국문과 영문 용어의 뜻과
+    나열순서가 서로 일치"; captions "Fig. 1. Local Buckling", "Table 1. Displacement at a
+    Support", "번호와 제목, 내용은 모두 영문으로 기재"; citations "Zoch(1934)", "(McCarthy,
+    1938 ; Clark, 1945 ; Nash, 1959a)", "Holly et al."; "참고문헌의 순서는 알파벳 순";
+    "본문에서 인용되지 않은 문헌은 참고문헌에 포함하지 않으며"; example "Kim, J.H., and Mays,
+    L.W. (1994). Optimal rehabilitation model for water-distribution systems. J. Water Res.
+    Plng. and Mgmt., ASCE, Vol. 120, No. 5, pp. 674-692." Instructions: "16 pages or more:
+    No publication permitted", at most six authors in principle. Checklist: "three to five
+    keywords, separated by semicolons", four authors and then "et al.".
+- **Published practice** (10.9798/KOSHAM.2026.26.5.341 and .331, PDFs read): Korean body;
+  "Abstract" (101 and 195 words) with "Key words :" separated by commas, then "요 지" and
+  "핵심용어 :"; captions "Fig. 1. Pohang Road Network", "Table 4. Residual Capacity …";
+  citations "(Atkinson and Boore, 2006)", "(Kim et al., 2019; Yoon et al., 2020)"; an
+  unnumbered alphabetical list with full journal names, six authors before "et al.", bare
+  article numbers ("Vol. 148, 106850.") and no DOIs; "(in Korean)" after pages in one paper
+  and only on reports in the other; funding in "감사의 글"; no competing-interest, data or AI
+  statements.
+- **DOIs.** 10.9798 DOIs are registered with Crossref (doi.org/ra gives "Crossref").
+- **References.** The renderer `kosham` (the `ksce_kr` renderer without quotation marks
+  and with bare article numbers) reproduces five published entries and two official examples
+  (Beltaos thesis, Chaudhry book) verbatim, plus a constructed entry for
+  10.9798/KOSHAM.2026.26.5.341 from its Crossref record (with its DOI, which printed lists omit). The rules' chapter example
+  ("In W. Frost (Ed.), Handbook of turbulence (Vol. 1, pp. 237-280).") and the published
+  report entries are not stored because they do not convert to the other styles.
+- **Gates.** `abstract_word_limit: 300` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-5, `english_elements`. No competing-interest statement.
+- **Open questions:** the abstract limits come only from the 2018 세부지침; keyword
+  separators and the author limit differ between the checklist and published lists;
+  "(in Korean)" is used inconsistently; the rules abbreviate journal names while papers
+  write them in full; no font, page size, figure resolution, data-availability or
+  generative-AI policy is written.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

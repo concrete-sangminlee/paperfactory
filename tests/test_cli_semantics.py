@@ -162,7 +162,7 @@ class TestJsonShapes:
 
     def test_journals(self, capsys):
         data = json.loads(run(capsys, "journals", "--json")[1])
-        assert len(data) == 22
+        assert len(data) == 24
         jcsr = next(j for j in data if j["key"] == "steel_comp_struct")
         assert jcsr["name"] == "Journal of Constructional Steel Research"
         assert jcsr["highlights_required"] is True and jcsr["abstract_word_limit"] == 250
