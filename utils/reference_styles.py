@@ -11,7 +11,7 @@ Each journal guideline maps to one renderer (see :func:`style_for_journal`):
   ``[1] Mangalathu S, Jeon J-S. Title. Eng Struct 2018;160:85–94.``
 * ``elsevier_harvard`` (jweia, tunn_undergr_space, j_fluids_struct) --
   ``Davenport, A.G., 1961. Title. Proc. Inst. Civ. Eng. 19, 449–472.``
-* ``apa`` (ksce_jce, ijcsm, ijss, sustain_cities_soc) --
+* ``apa`` (ksce_jce, ijcsm, ijss, sustain_cities_soc, cacaie) --
   ``Lee, J., & Kim, D.-G. (2026). Title. Journal, 30(6), Article 100503.``
 * ``asce`` (asce_jse, asce_jbe, asce_jmce, asce_jcem, asce_jcce) --
   ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``
@@ -27,6 +27,18 @@ Each journal guideline maps to one renderer (see :func:`style_for_journal`):
 * ``jkssc`` (jkssc) --
   ``[1] Ga, N.D. (1996) Title, Journal of Korean Society of Steel Construction, KSSC, Vol.11, No.1,
   pp.111-120 (in Korean).``
+* ``springer_basic`` / ``springer_basic_numbered`` (bull_earthq_eng / mater_struct) --
+  ``Kim S, Lee J-H (2022) Title. Eng Struct 258(4):1291–1318. https://doi.org/...``
+* ``build_simul`` (build_simul) --
+  ``Kim S, Lee J-H, Park C, et al. (2022). Title. Engineering Structures, 258: 1291–1318.``
+* ``emerald_harvard`` (ecam) --
+  ``Kim, S. and Lee, J.-H. (2022), “Title”, Journal, Vol. 258 No. 4, pp. 1-10, doi: ...``
+* ``wiley_chicago_numbered`` (struct_control_hm) --
+  ``[1] S. Kim and J.-H. Lee, “Title,” Journal 258, no. 4 (2022): 1291–1318.``
+* ``sage_vancouver`` (struct_health_monit) --
+  ``1. Kim S, Lee J-H. Title. Eng Struct 2022; 258(4): 1291–1318.``
+* ``chicago_author_date`` (earthq_spectra) --
+  ``Kim, S., and J.-H. Lee. 2022. “Title.” Journal 258, no. 4: 1291–1318.``
 
 plus the three generic styles of :func:`utils.citation_converter.convert_style`
 (``numbered``, ``author_date``, ``apa_generic``).  Every renderer reproduces
@@ -90,6 +102,8 @@ class StyleSpec:
     journal_form: str = "asis"
     include_issue: bool = True
     max_authors: int | None = None
+    et_al_keep: int | None = None
+    bare_article_number: bool = False
     italic_journal: bool = False
     page_dash: str = _EN
 
@@ -181,6 +195,34 @@ STYLES: dict[str, StyleSpec] = {
         "mdpi", "MDPI numbered", label="{n}. ", journal_form="iso", include_issue=False,
         italic_journal=True,
     ),
+    "springer_basic": StyleSpec(
+        "springer_basic", "Springer Basic author-date", family="author_date", label="",
+        journal_form="iso_nodots",
+    ),
+    "springer_basic_numbered": StyleSpec(
+        "springer_basic_numbered", "Springer Basic numbered", label="{n}. ",
+        journal_form="iso_nodots",
+    ),
+    "build_simul": StyleSpec(
+        "build_simul", "Building Simulation author-date", family="author_date", label="",
+        journal_form="full", max_authors=3,
+    ),
+    "emerald_harvard": StyleSpec(
+        "emerald_harvard", "Emerald Harvard", family="author_date", label="",
+        journal_form="full", italic_journal=True, page_dash="-",
+    ),
+    "wiley_chicago_numbered": StyleSpec(
+        "wiley_chicago_numbered", "Wiley Chicago numbered", journal_form="full",
+        italic_journal=True, max_authors=6, et_al_keep=3,
+    ),
+    "sage_vancouver": StyleSpec(
+        "sage_vancouver", "SAGE Vancouver", label="{n}. ", journal_form="iso_nodots",
+        max_authors=3,
+    ),
+    "chicago_author_date": StyleSpec(
+        "chicago_author_date", "Wiley Chicago author-date", family="author_date", label="",
+        journal_form="full", italic_journal=True, max_authors=5, et_al_keep=3,
+    ),
     "numbered": StyleSpec("numbered", "Generic numbered", page_dash="-"),
     "author_date": StyleSpec(
         "author_date", "Generic author-date", family="author_date", label="", page_dash="-"
@@ -226,6 +268,8 @@ def _style_from_guideline(guideline: dict, variant: str | None = None) -> StyleS
     m = re.search(r"(?:more than|up to)\s+(\d+)\s+authors", rules, re.IGNORECASE)
     if m:
         changes["max_authors"] = int(m.group(1))
+    if key == "apa":
+        changes["bare_article_number"] = bool(re.search(r"bare article number", rules, re.I))
     if key == "elsevier_with_titles":
         changes["include_issue"] = bool(re.search(r"\(Issue\)", rules))
         changes["italic_journal"] = bool(re.search(r"journal names in italics", rules, re.I))
@@ -344,7 +388,7 @@ def _authors(ref: Reference, spec: StyleSpec) -> tuple[list[Author], bool]:
     authors = list(ref.authors)
     et_al = ref.et_al
     if spec.max_authors and len(authors) > spec.max_authors:
-        authors, et_al = authors[: spec.max_authors], True
+        authors, et_al = authors[: spec.et_al_keep or spec.max_authors], True
     return authors, et_al
 
 
@@ -679,7 +723,8 @@ def _r_apa(ref: Reference, spec: StyleSpec, generic: bool = False) -> list[Run]:
         if page:
             out.add(f", {page}")
         elif ref.article_number:
-            out.add(f", {ref.article_number}" if generic else f", Article {ref.article_number}")
+            bare = generic or spec.bare_article_number
+            out.add(f", {ref.article_number}" if bare else f", Article {ref.article_number}")
         out.end()
     elif generic:
         details = details_text(ref, with_year=False)
@@ -1729,6 +1774,372 @@ def _r_mdpi(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _vancouver_names(authors: list[Author]) -> list[str]:
+    """'Spencer BF, Jr' (suffix after a comma, as SAGE and Springer print it)."""
+    out = []
+    for a in authors:
+        name = _name(replace(a, suffix=""), "vancouver")
+        out.append(f"{name}, {a.suffix}" if a.suffix and not a.literal else name)
+    return out
+
+
+def _r_springer(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Springer Nature Basic (Bull. Earthq. Eng.; numbered for Mater. Struct.)::
+
+        Chang Z, Wu H, Li W (2025) Title. Bull Earthq Eng 23:1349–1369.
+        https://doi.org/10.1007/s10518-025-02101-4
+        Ruan L, Zheng X, Luo Y et al (2025) Title. Mater Struct 58:339. https://doi.org/...
+        Clough RW, Penzien J (2003) Dynamics of structures, 3rd edn. Computers and
+        Structures Inc, Berkeley
+
+    ISO 4 abbreviations without points, ``Volume(Issue):pages`` without spaces, and a
+    DOI link without a final period.  Books end without a period.
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    head = ", ".join(_vancouver_names(authors))
+    if et_al:
+        head = f"{head} et al" if head else "et al"
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    out.add(f"{head} ({_year_text(ref)})" if head else f"({_year_text(ref)})")
+    title = ref.title
+    if title and ref.edition:
+        title = f"{title}, {_edition(ref.edition, 'wiley')}"
+    if title:
+        out.add(" " + _sentence(title))
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if loc:
+            out.add(f" {loc}" + (f":{page}" if page else ""))
+        elif page:
+            out.add(f" {page}")
+        out.end()
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            eds = ""
+            if ref.editors:
+                eds = ", ".join(_vancouver_names(ref.editors))
+                eds += " (eds) " if len(ref.editors) > 1 else " (ed) "
+            out.add(f" In: {eds}{_sentence(ref.container)}")
+        bits = []
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.number != head:
+            bits.append(ref.number)
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+        if ref.pages:
+            bits.append(f"pp {_pages(ref.pages, spec.page_dash)}")
+        if bits:
+            out.add(" " + ", ".join(bits))
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_build_simul(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Building Simulation (Tsinghua University Press)::
+
+        Li G, Liu D, Hu A, et al. (2024). Title. Building Simulation, 17: 1359–1377.
+        Mahdavi A, Spasojevic B (2007). Title. In: Proceedings of the 10th IBPSA
+        Conference, Beijing, China, pp.1175–1181.
+
+    At most three authors, then ", et al."; the full journal name, ``Volume: pages``
+    without the issue.  The journal prints no DOI; a known DOI follows the entry
+    (kept for verification).
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    head = ", ".join(_vancouver_names(authors))
+    if et_al:
+        head = f"{head}, et al." if head else "et al."
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    out.add(f"{head} ({_year_text(ref)})." if head else f"({_year_text(ref)}).")
+    if ref.title:
+        out.add(" " + _sentence(ref.title))
+    bits = []
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if ref.volume:
+            bits.append(f"{ref.volume}: {page}" if page else ref.volume)
+        elif page:
+            bits.append(page)
+    else:
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(f"In: {ref.container}")
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.number != head:
+            bits.append(ref.number)
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+        if ref.pages:
+            bits.append(f"pp.{_pages(ref.pages, spec.page_dash)}")
+    if bits:
+        out.add(" " + ", ".join(bits))
+    out.end()
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_emerald(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Emerald Harvard (Eng. Constr. Archit. Manag.)::
+
+        Jeelani, I., Han, K. and Albert, A. (2020), “Title”, Engineering, Construction
+        and Architectural Management, Vol. 27 No. 8, pp. 1853-1876, doi: https://doi.org/...
+        Bandura, A. (1986), Title, Prentice-Hall, Englewood Cliffs, NJ.
+
+    All authors, " and " without a comma before the last, a comma after the year, the
+    article title in curly quotes, ``Vol. V No. N``, bare article numbers and
+    ``doi: https://doi.org/...``.
+    """
+    out = _Out()
+    head = _join([_name(a, "family_compact") for a in ref.authors], ", ", " and ")
+    if ref.et_al:
+        head = f"{head} et al." if head else "et al."
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    out.add(f"{head} ({_year_text(ref)})" if head else f"({_year_text(ref)})")
+    bits = []
+    if ref.title:
+        quoted = ref.type in ("article", "chapter", "conference")
+        bits.append(f"“{ref.title}”" if quoted else ref.title)
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+        if ref.volume:
+            issue = ""
+            if ref.issue:
+                issue = (" Nos " if re.search(r"[-/–]", ref.issue) else " No. ") + ref.issue
+            bits.append(f"Vol. {ref.volume}{issue}")
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        elif ref.article_number:
+            bits.append(ref.article_number)
+    else:
+        if ref.editors:
+            eds = _join([_name(a, "family_compact") for a in ref.editors], ", ", " and ")
+            bits.append(f"in {eds} ({'Eds' if len(ref.editors) > 1 else 'Ed.'})")
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(ref.container)
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.number != head:
+            bits.append(ref.number)
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+    if ref.doi:
+        bits.append(f"doi: {ref.doi_url}")
+    elif ref.url:
+        bits.append(f"available at: {ref.url}")
+    if bits:
+        out.add(", " + ", ".join(bits))
+    out.add(".")
+    return out.runs
+
+
+def _chicago_title(title: str, mark: str) -> str:
+    return f"“{title}”" if title.endswith(("?", "!")) else f"“{title}{mark}”"
+
+
+def _r_wiley_chicago_numbered(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Wiley Chicago, numbered (Struct. Control Health Monit.)::
+
+        [1] Y. Bao and H. Li, “Title,” Structural Health Monitoring 20, no. 4 (2021):
+        1353–1372, https://doi.org/10.1177/1475921720972416.
+        [4] I. Goodfellow, Y. Bengio, and A. Courville, Deep Learning (MIT Press, 2016),
+        https://www.deeplearningbook.org.
+
+    Initials first, the full journal name without a comma, ``Volume, no. Issue (Year):
+    pages`` and a comma before the DOI.
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "initials_first_spaced") for a in authors]
+    head = _join(names, ", ", " and " if len(names) == 2 else ", and ")
+    if et_al:
+        head = f"{', '.join(names)}, et al." if names else "et al."
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    out.add(head)
+    year = ref.year + ref.year_suffix
+    if ref.type in ("article", "chapter", "conference"):
+        if ref.title:
+            out.add((", " if head else "") + _chicago_title(ref.title, ","))
+        if ref.type == "article" and ref.container:
+            loc = _journal(ref, spec.journal_form)
+            if ref.volume:
+                loc += f" {ref.volume}"
+            if ref.issue:
+                loc += f", no. {ref.issue}"
+            if year:
+                loc += f" ({year})"
+            page = _pages(ref.pages, spec.page_dash) or ref.article_number
+            out.add(f" {loc}" + (f": {page}" if page else ""))
+        elif ref.container:
+            out.add(f" in {ref.container}")
+            where = ", ".join(p for p in (_place_publisher(ref), year) if p)
+            if where and not re.search(rf"\b{year}\b", ref.container):
+                out.add(f" ({where})")
+            if ref.pages:
+                out.add(f", {_pages(ref.pages, spec.page_dash)}")
+        elif year:
+            out.add(f" ({year})")
+    else:
+        title = ref.title
+        if ref.edition:
+            title = f"{title}, {_edition(ref.edition, 'ordinal')}"
+        if ref.type == "thesis" and ref.note:
+            title = f"{title} ({ref.note}"
+            where = ", ".join(p for p in (ref.publisher, year) if p)
+            title += f", {where})" if where else ")"
+        else:
+            where = ", ".join(
+                p
+                for p in (ref.number if ref.number != head else "", _place_publisher(ref), year)
+                if p
+            )
+            title = f"{title} ({where})" if where else title
+        out.add((", " if head else "") + title)
+    if ref.link:
+        out.add(f", {ref.link}")
+    if out.text.endswith(",”"):
+        out.runs[-1] = (out.runs[-1][0][:-2] + ".”", out.runs[-1][1])
+    else:
+        out.end()
+    return out.runs
+
+
+def _r_sage_vancouver(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """SAGE Vancouver (Struct. Health Monit.)::
+
+        3. Yeum CM, Dyke SJ, Benes B, et al. Title. J Perform Constr Facil 2019; 33(1):
+        04018103.
+        5. Forsyth D, Ponce J. Title. 2nd ed. Boston: Pearson, 2012.
+
+    More than three authors become the first three + "et al."; NLM abbreviations
+    without points, ``Year; Volume(Issue): pages``.  The journal prints no DOI; a known
+    DOI follows the entry (kept for verification).
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = _vancouver_names(authors)
+    if et_al:
+        names.append("et al")
+    if not names and ref.type in ("standard", "report", "book", "web"):
+        names = [ref.number or ref.publisher]
+    if names:
+        out.add(_sentence(", ".join(names)))
+    if ref.title:
+        out.add((" " if out.text else "") + _sentence(ref.title))
+    year = ref.year + ref.year_suffix
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        if year:
+            out.add(f" {year}")
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        page = _pages(ref.pages, spec.page_dash) or ref.article_number
+        if loc:
+            out.add(f"; {loc}" + (f": {page}" if page else ""))
+        elif page:
+            out.add(f"; {page}")
+        out.end()
+    elif ref.type == "conference" and ref.container:
+        bits = [f"In: {ref.container}", year]
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        out.add(" " + _sentence(", ".join(b for b in bits if b)))
+        where = _place_publisher(ref) or ref.extra
+        if where:
+            out.add(" " + _sentence(where))
+    elif ref.type == "thesis":
+        bits = [ref.note, ref.publisher, ref.place, year]
+        out.add(" " + _sentence(", ".join(b for b in bits if b)))
+    else:
+        if ref.container and ref.type == "chapter":
+            eds = ""
+            if ref.editors:
+                eds = ", ".join(_vancouver_names(ref.editors))
+                eds += " (eds) " if len(ref.editors) > 1 else " (ed.) "
+            out.add(f" In: {eds}{_sentence(ref.container)}")
+        if ref.edition:
+            out.add(" " + _edition(ref.edition, "ordinal"))
+        if ref.number and ref.number not in names:
+            out.add(" " + _sentence(ref.number))
+        bits = [_place_publisher(ref), year]
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        if any(bits):
+            out.add(" " + _sentence(", ".join(b for b in bits if b)))
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_chicago_author_date(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Wiley Chicago author-date (Earthquake Spectra)::
+
+        Graves, R., and A. Pitarka. 2016. “Title.” Bulletin of the Seismological Society
+        of America 106, no. 5: 2136–2153. https://doi.org/10.1785/0120160088.
+        ASCE/SEI. 2022. Title. American Society of Civil Engineers.
+
+    The ASCE name list, cut to three + ", et al." above five authors; curly quotes, the
+    full journal name without a comma and ``Volume, no. Issue: pages``.
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    head = _asce_names(replace(ref, authors=authors, et_al=et_al))
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher or ref.number
+    out.add(_sentence(head) if head else "")
+    out.add((" " if head else "") + _sentence(_year_text(ref)))
+    if ref.type in ("article", "chapter", "conference"):
+        if ref.title:
+            out.add(" " + _chicago_title(ref.title, "."))
+        if ref.type == "article" and ref.container:
+            out.add(" " + _journal(ref, spec.journal_form))
+            if ref.volume:
+                out.add(f" {ref.volume}")
+            if ref.issue:
+                out.add(f", no. {ref.issue}")
+            page = _pages(ref.pages, spec.page_dash) or ref.article_number
+            if page:
+                out.add(f": {page}" if ref.volume or ref.issue else f" {page}")
+        elif ref.container:
+            out.add(f" In {ref.container}")
+            if ref.editors:
+                eds = _join([_name(a, "initials_first_spaced") for a in ref.editors], ", ", " and ")
+                out.add(f", edited by {eds}")
+            if ref.pages:
+                out.add(f", {_pages(ref.pages, spec.page_dash)}")
+            pub = _place_publisher(ref)
+            if pub:
+                out.add(". " + pub)
+        out.end()
+    else:
+        if ref.title:
+            out.add(" " + _sentence(ref.title))
+        if ref.edition:
+            out.add(" " + _edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            out.add(" " + _sentence(ref.note))
+        if ref.number and ref.number != head:
+            out.add(" " + _sentence(ref.number))
+        pub = _place_publisher(ref)
+        if pub and pub != head:
+            out.add(" " + _sentence(pub))
+    _doi(out, ref, final_period=True)
+    return out.runs
+
+
 def _r_author_date_generic(ref: Reference, spec: StyleSpec) -> list[Run]:
     """Legacy author_date: ``Bre, F., Gimenez, J.M. (2018). Title. Journal, 158, 1-2.``"""
     out = _Out()
@@ -1798,6 +2209,13 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "aci_parenthetical": lambda r: _r_aci(r, spec, parenthetical=True),
         "wiley": lambda r: _r_wiley(r, spec),
         "mdpi": lambda r: _r_mdpi(r, spec),
+        "springer_basic": lambda r: _r_springer(r, spec),
+        "springer_basic_numbered": lambda r: _r_springer(r, spec),
+        "build_simul": lambda r: _r_build_simul(r, spec),
+        "emerald_harvard": lambda r: _r_emerald(r, spec),
+        "wiley_chicago_numbered": lambda r: _r_wiley_chicago_numbered(r, spec),
+        "sage_vancouver": lambda r: _r_sage_vancouver(r, spec),
+        "chicago_author_date": lambda r: _r_chicago_author_date(r, spec),
     }[spec.renderer]
     runs = renderer(ref)
     return ([(label, "")] if label else []) + runs
