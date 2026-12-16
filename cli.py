@@ -12,7 +12,7 @@ Examples::
     paperfactory export --paper paper.json --journal jweia --format docx latex pdf
     paperfactory finalize --run-id RUN_ID --online      # Step 5 gate, exports, report
     paperfactory revision init --paper paper.json --comments comments.json
-    paperfactory journals [--json]
+    paperfactory journals [--q1] [--index SCI+SCIE] [--json]
 
 Every command exits with status 0 on success, 1 on a user/input error and,
 with ``--strict``, 1 when a quality gate fails — so the CLI is safe to use in
@@ -1486,11 +1486,26 @@ def cmd_journals(args) -> int:
     journals = list_journals(skipped=skipped)
     for item in skipped:
         _warn(f"skipped journal '{item['key']}': {item['error']}")
+    if getattr(args, "q1", False):
+        journals = [j for j in journals if j.get("sjr_quartile") == "Q1"]
+    index = getattr(args, "index", None)
+    if index == "KCI":
+        journals = [j for j in journals if j.get("kci")]
+    elif index:
+        wanted = ("SCI", "SCIE") if index == "SCI+SCIE" else (index,)
+        journals = [j for j in journals if j.get("wos_index") in wanted]
     if args.json:
         _print_json(journals)
         return EXIT_OK
     for j in journals:
-        print(f"  {j['key']:<20} {j['name']} ({j['publisher']})")
+        kci = " ".join(t for t in ("KCI", j.get("kci_level")) if t) if j.get("kci") else None
+        tags = [t for t in (j.get("wos_index"), kci) if t]
+        if j.get("sjr_quartile"):
+            tags.append(f"SJR {j['sjr_year']} {j['sjr_quartile']}")
+        tag = f"  [{', '.join(tags)}]" if tags else ""
+        print(f"  {j['key']:<20} {j['name']} ({j['publisher']}){tag}")
+    if not journals:
+        print("  (no journal matches)")
     return EXIT_OK
 
 
@@ -1977,7 +1992,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--list-fields", action="store_true", help="List the valid field names with counts"
     )
 
-    add("journals", cmd_journals, "List supported journals", json_flag=True)
+    p = add("journals", cmd_journals, "List supported journals", json_flag=True)
+    p.add_argument(
+        "--q1",
+        action="store_true",
+        help="Only journals whose best SJR quartile (latest recorded year) is Q1",
+    )
+    p.add_argument(
+        "--index",
+        choices=["SCI", "SCIE", "SCI+SCIE", "ESCI", "KCI"],
+        help="Only journals in this index (SCI+SCIE: either Web of Science citation index)",
+    )
 
     return parser
 

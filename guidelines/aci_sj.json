@@ -107,5 +107,21 @@
       "citation_format": "The guide does not specify superscript numbers."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L365"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/19872",
+    "sjr": {
+      "year": 2025,
+      "value": 0.695,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Building and Construction": "Q2"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=25161&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

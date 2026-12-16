@@ -116,5 +116,20 @@
       "keywords": "Published papers carry 3-7 keywords against the 4-6 asked for."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L1034"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://link.springer.com/journal/13296",
+    "sjr": {
+      "year": 2025,
+      "value": 0.372,
+      "best_quartile": "Q3",
+      "categories": {
+        "Civil and Structural Engineering": "Q3"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=19900195021&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }
