@@ -40,10 +40,14 @@ files the editorial office accepts without reformatting.
 
 1. **GitHub releases v1.8.0 and v1.9.0**: the tags and releases are created by a
    maintainer (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
-2. **More Korean-language journals** beyond the eleven supported so far (e.g. 한국도로학회논문집,
-   한국터널지하공간학회논문집), each with a guideline checked against the
-   official instructions and recent issues.
-3. **Measured data in the demos**: the wind and seismic demos use synthetic data. The
+2. **SCIE journals from Korean publishers** first: International Journal of Concrete
+   Structures and Materials and International Journal of Steel Structures, then the
+   Techno-Press journals (Steel and Composite Structures, Structural Engineering and
+   Mechanics, Wind and Structures, Computers and Concrete), each with a guideline checked
+   against the official instructions and recent issues.
+3. **More Korean-language journals** beyond the eleven supported so far (e.g. 한국도로학회논문집,
+   한국터널지하공간학회논문집).
+4. **Measured data in the demos**: the wind and seismic demos use synthetic data. The
    TPU aerodynamic database serves its records through an interactive page under "all
    rights reserved" terms, and NGA-West2 requires a registered account, so neither can
    be downloaded by a reproducible script or redistributed in this repository. A version
