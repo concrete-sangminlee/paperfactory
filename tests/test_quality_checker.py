@@ -180,7 +180,7 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 48 bundled journals (keys from guidelines/)."""
+    """Verify check_paper works with all 56 bundled journals (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):

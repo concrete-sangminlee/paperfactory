@@ -1,0 +1,132 @@
+{
+  "journal_name": "Earthquake Spectra",
+  "abbreviation": "Earthq. Spectra",
+  "publisher": "John Wiley & Sons, on behalf of the Earthquake Engineering Research Institute (EERI) (SAGE until 2025)",
+  "language": "English",
+  "publisher_note": "SCIE. Owned by EERI. Published by SAGE through Volume 41 (2025, 10.1177/87552930* DOIs); from January 2026 (Volume 42) published by Wiley with 10.1002/esp4.* DOIs and article numbers (e70077). ISSN 8755-2930, eISSN 1944-8201.",
+  "scope": "Earthquake engineering and earthquake risk reduction: seismology and ground motions, geotechnical earthquake engineering, structural and nonstructural performance, seismic hazard and risk assessment, loss and recovery, lifelines, social science and policy, reconnaissance and datasets.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Main Body",
+      "Conclusions",
+      "Author Contributions",
+      "Acknowledgments",
+      "Funding",
+      "Conflicts of Interest",
+      "Data Availability Statement",
+      "References",
+      "Supporting Information"
+    ],
+    "sections_note": "2026 Wiley articles (10.1002/esp4.70077, 10.1002/esp4.70066) print 'RESEARCH PAPER', ABSTRACT, Keywords separated by ' | ', numbered sections '1 | Introduction', '2.1 | ...', then Author Contributions, Acknowledgments, Funding, Conflicts of Interest, Data Availability Statement, References, Supporting Information.",
+    "abstract_word_limit": 300,
+    "abstract_note": "Limit of 300 words (Wiley author guidelines, search excerpt). Older EERI/ScholarOne format guides gave 150 or 300 words; the Wiley page is current. Printed 2026 abstract measured 183 words.",
+    "keywords_count": "up to 5",
+    "keywords_note": "Up to 5 keywords; acronyms or short phrases allowed (Wiley guideline excerpt). Printed alphabetically, lower case, separated by ' | '.",
+    "length_note": "Word count runs from the first word of the introduction to the last word of the conclusion, including figure captions and equations; excludes title page, abstract, figures, tables, references and supplementary material (Wiley excerpt). A third-party template mentions page-overage fees above 40 Publication Units (words/250 + tables + figures); not confirmed on Wiley's page.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1. (the 2026 Wiley layout prints '1 | Introduction', '2.1 | Subheading' at typesetting)."
+    }
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "line_spacing": "double",
+    "page_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word or LaTeX",
+    "font_size": 12,
+    "page_size": "A4",
+    "margins": "standard (1 inch all sides)",
+    "formatting_note": "Not prescribed by the journal (font: Not prescribed; line spacing: Not prescribed); PaperFactory uses Times New Roman 12 pt, double spacing, A4, 1-inch margins for the submission file."
+  },
+  "references": {
+    "style": "Wiley Chicago author-date",
+    "renderer": "chicago_author_date",
+    "format": "(Author Year) in text without comma: (Graves et al. 2011; Paolucci et al. 2018a); Convertito and Pino 2014",
+    "list_format": "Alphabetical by first author surname, then chronological (2018a, 2018b)",
+    "examples": [
+      "ASCE/SEI. 2022. Minimum Design Loads for Buildings and Other Structures. American Society of Civil Engineers – Structural Engineering Institute.",
+      "Baker, J. W. 2011. “Conditional Mean Spectrum: Tool for Ground-Motion Selection.” Journal of Structural Engineering 137, no. 3: 322–331. https://doi.org/10.1061/(ASCE)ST.1943-541X.0000215.",
+      "Evangelista, L., S. del Gaudio, C. Smerzini, et al. 2017. “Physics-Based Seismic Input for Engineering Applications: A Case Study in the Aterno River Valley, Central Italy.” Bulletin of Earthquake Engineering 15: 2645–2671.",
+      "Graves, R., and A. Pitarka. 2016. “Kinematic Ground-Motion Simulations on Rough Faults Including Effects of 3D Stochastic Velocity Perturbations.” Bulletin of the Seismological Society of America 106, no. 5: 2136–2153. https://doi.org/10.1785/0120160088."
+    ],
+    "examples_note": "Verbatim from the reference lists of 10.1002/esp4.70066 (ASCE/SEI, Baker) and 10.1002/esp4.70077 (Evangelista, Graves) (publisher PDFs in the PoliMi repository); line breaks joined. Rendered by 'chicago_author_date'.",
+    "formatting_rules": "Wiley Chicago author-date: first author inverted (Surname, I. I.), later authors initials first, ', and' before the last; 4 or 5 authors listed in full, longer lists as first three + ', et al.' (one entry shows four + et al.). Year after the names followed by a period. Title in title case in curly double quotes, period inside. Journal name in full (italic), Volume, no. Issue: pages or article number. DOI as https://doi.org/... with a final period. Books and reports: Title. Publisher.",
+    "doi_required": false,
+    "doi_note": "DOIs are printed when the work has one (most entries), but some printed entries carry none (Evangelista et al. 2017 in 10.1002/esp4.70077), so a missing DOI is not an error."
+  },
+  "figures_tables": {
+    "placement": "Embedded or separate files",
+    "figure_caption_style": "Figure {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "2026 Wiley layout prints 'FIGURE 1 | Map including ...' and 'TABLE 1 | Crustal model ...'. That bar form is applied by the typesetter; the submission file uses 'Figure 1.' and 'Table 1.'.",
+    "resolution_dpi": 300,
+    "resolution_note": "300 dpi from Wiley's general artwork guidance; not seen on this journal's page.",
+    "file_formats": [
+      "TIFF",
+      "EPS",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units (US customary may be given in parentheses)",
+    "equations": "Numbered consecutively in parentheses",
+    "data_availability": "Required: Data Availability Statement; data needed for peer review should be deposited in a public repository at the time of review, datasets need a DOI and must be cited in the reference list; 'available on request' must explain the privacy or ethical barrier (Wiley excerpt; Baker 2024 editorial 10.1177/87552930241259397).",
+    "competing_interests": "Required: 'Conflicts of Interest' section ('The authors declare no conflicts of interest.').",
+    "funding": "Funding section printed in 2026 articles.",
+    "author_contributions": "Author Contributions section printed in 2026 articles.",
+    "ai_policy": "Wiley policy: AI tools cannot be authors; use must be disclosed (journal-specific wording not seen).",
+    "manuscript_types": [
+      "Research Paper",
+      "Data Paper",
+      "Technical Note",
+      "Review"
+    ],
+    "review_type": "Not confirmed",
+    "submission_system": "Wiley Research Exchange (https://submission.wiley.com/submission/dashboard?siteName=ESP4)",
+    "open_access": "Hybrid; open access optional with a fee (SCImago estimated APC 2025 USD 3,524, estimate only). EERI members have full access."
+  },
+  "rule_sources": {
+    "guide_url": "https://onlinelibrary.wiley.com/page/journal/19448201/homepage/author-guidelines",
+    "style_url": "https://re.public.polimi.it/bitstream/11311/1315325/1/2026_Paolucci_ea_ES.pdf",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "data_availability"
+    ],
+    "open_questions": {
+      "guide_access": "Wiley Online Library and journals.sagepub.com returned 403; rules come from search excerpts, the EERI transition notice and two 2026 publisher PDFs.",
+      "reference_format": "Rendered by 'chicago_author_date', which prints titles as given: the journal converts them to title case. One printed entry shows four names + 'et al.' against the five-name rule.",
+      "et_al_threshold": "Observed: 5 authors in full, 6+ as three + et al., but one report entry lists four + et al.",
+      "length": "Word or page limits per article type not confirmed.",
+      "ai_declaration": "Journal-specific AI wording not seen.",
+      "csl": "The CSL earthquake-spectra.csl (updated 2017) describes the pre-2026 SAGE/EERI style."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/13967",
+    "sjr": {
+      "year": 2025,
+      "value": 1.254,
+      "best_quartile": "Q1",
+      "categories": {
+        "Geophysics": "Q1",
+        "Geotechnical Engineering and Engineering Geology": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=27891&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown in a web-search summary of the SCImago journal page (scimagojr.com itself is Cloudflare-blocked from this environment); categories list only those seen. The best quartile is the journal's best category quartile. WoS index from a search excerpt of wos-journal.info (Engineering, Civil and Engineering, Geological, SCIE)."
+  }
+}

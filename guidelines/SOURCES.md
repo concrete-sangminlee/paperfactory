@@ -2087,6 +2087,613 @@ Elsevier journals".
   - Other SJR categories; graphical-abstract size; research-data option; artwork resolution
     and widths are Elsevier defaults.
 
+## `cacaie` — Computer-Aided Civil and Infrastructure Engineering (Elsevier from 2026; Wiley until 2025; ISSN 1093-9687 / 1467-8667)
+
+Drafted 2026-12-16.
+
+- **Publisher change.** Crossref lists Wiley `10.1111/mice.*` DOIs through Volume 40
+  (December 2025) and Elsevier `10.1016/j.cacaie.*` DOIs from Volume 41 (January 2026),
+  one volume per month (Volume 52 = December 2026, Volume 53 = January 2027), no issues,
+  article numbers (`43 (2026) 100032`). The PDFs confirm "Computer-Aided Civil and
+  Infrastructure Engineering 43 (2026) 100032 ... Publisher: Elsevier". The brief said
+  "Wiley"; the profile follows the 2026 publisher. No announcement was read.
+- **Guide** https://www.sciencedirect.com/journal/computer-aided-civil-and-infrastructure-engineering/publish/guide-for-authors
+  returned 403 (as did the elsevier.com redirect). The following come from search-engine excerpts of that page:
+  - The abstract is concise and factual and "does not exceed 250 words".
+  - Use 1 to 7 English keywords. Avoid multi-word keywords joined by "and" or "of".
+  - The paper must say what significant real-life civil/infrastructure engineering
+    problem it addresses. It needs "at least one large or significant real-life
+    application example".
+  - Authors must declare any use of generative AI at submission. AI tools may not be
+    listed as authors, and authors must check AI output, including its sources.
+  - Generative AI may not be used to produce artwork such as graphical abstracts.
+- **Published practice.** Two 2026 publisher PDFs were read:
+  - 10.1016/j.cacaie.2026.100020, from the CityU Scholars repository (CC BY-NC).
+  - 10.1016/j.cacaie.2026.100032, from the PoliTo IRIS repository.
+
+  Both PDFs show:
+  - numbered headings ("1. Introduction")
+  - figure captions in the form "Fig. 1."
+  - the declaration "Declaration of competing interest"
+  - author-date citations, e.g. "(Tian et al., 2024)"
+  - an alphabetical APA reference list
+
+  Neither shows Highlights, a Data availability section or CRediT.
+- **Crossref check.** Crossref deposits of 2026 articles are mostly structured. One article (10.1016/j.cacaie.2026.100297) includes an unstructured arXiv entry, "Xu, R., Yan, Y., 2026. ...", but the PDFs print "Xu, R., ... (2025)." in APA.
+- **Before 2026-12-16: `apa`. Not an exact match.**
+  - `python cli.py ref-from-doi 10.1016/j.cacaie.2026.100020 10.1016/j.cacaie.2026.100032 10.1111/mice.13111 -j cacaie`:
+    - `Chen, Z., Wang, J., & Dai, J.-G. (2026). Attention-enhanced dual-stage deep learning for automated tunnel crack detection and quantification. Computer-Aided Civil and Infrastructure Engineering, 41, Article 100020. https://doi.org/10.1016/j.cacaie.2026.100020`
+    - `Ye, Z., Li, Q., ... & Ninić, J. (2026). Maintenance-oriented ... images. Computer-Aided Civil and Infrastructure Engineering, 43, Article 100032. https://doi.org/10.1016/j.cacaie.2026.100032`
+    - `Chu, H., & Chun, P.-J. (2024). Fine-grained crack segmentation ... network. Computer-Aided Civil and Infrastructure Engineering, 39(4), 575–594. https://doi.org/10.1111/mice.13111`
+  - The page-range output matches the print character for character. The journal prints
+    "Chu, H., & Chun, P. J. (2024). ... 39(4), 575–594."; the hyphen in "P.-J." comes from
+    the Crossref data, not from the renderer.
+- **Elsevier policies (2026-12-16).** As an Elsevier journal from 2026, cacaie follows the shared Elsevier policies above: the AI declaration is the section "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process", placed immediately before the References (the draft listed "Declaration of Generative AI Use" before the Acknowledgements).
+- **Renderer (2026-12-16): `apa` with a bare article number.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - The `apa` spec reads `bare_article_number` from the guideline: `formatting_rules` says "bare article number", so "202, 103860." is printed without "Article". Every other part was already exact.
+  - The parser now reads "CMC-Computers, Materials & Continua" (added to the abbreviation table) and splits a chapter title that ends in "?" before "In Book".
+  - The Borrmann (2018) chapter was dropped from the examples: its chapter title and book title both contain "?" and ":", so the other journals' layouts could not be parsed back into the same title.
+- **Renderer gap.**
+  - Article numbers: the journal prints the number bare, as in "Advances in Engineering Software, 202, 103860." (10.1016/j.cacaie.2026.100032, entry Alsharif 2025). The `apa` renderer prints "202, Article 103860." Other examples:
+    - "Computer Methods and Programs in Biomedicine, 238. https://doi.org/10.1016/j.cmpb.2023.107614" (100020), where the article number is omitted altogether.
+    - "Tunnelling and Underground Space Technology, 124. https://doi.org/..." (100020), likewise.
+  - `apa_generic` prints the bare number but uses a hyphen, not an en dash, in page
+    ranges ("8675-8690"), so it is no better.
+  - A fix only needs an `apa` option that drops "Article ". Everything else matched: the
+    name list with "&", "(Year).", the sentence-case title, the full journal name,
+    "Volume(Issue), pages." and the final DOI with no period.
+  - Parser note: in a round trip of the examples, the book chapter (Borrmann 2018, "In
+    *Book* (pp. 1–24). Springer.") and the journal name "CMC-Computers, Materials &
+    Continua" came out truncated. This is a limit of the parser, not of the renderer.
+- **Open questions:** the full guide text, the data availability statement, CRediT,
+  highlights, length limit, review type.
+- **Indexing.**
+  - SCIE (WoS categories: Computer Science, Interdisciplinary Applications; Construction & Building Technology; Engineering, Civil; Transportation Science & Technology). Source: a search excerpt of https://wos-journal.info/journalid/17279; the page itself returned a bot check.
+  - SJR 2025: 2.155, Q1 in Civil and Structural Engineering (#9 of 445), Computational Theory and Mathematics, Computer Graphics and Computer-Aided Design, and Computer Science Applications. Source: a search summary of https://www.scimagojr.com/journalsearch.php?q=18144&tip=sid, since scimagojr.com is blocked.
+
+## `struct_control_hm` — Structural Control and Health Monitoring (Wiley, ISSN 1545-2255 / 1545-2263)
+
+Drafted 2026-12-16.
+
+- **Guide.** https://onlinelibrary.wiley.com/page/journal/schm/homepage/author-guidelines returned 403, and so did the hindawi.com guidelines page. The following come from search excerpts.
+  - The abstract is "self-contained, citation-free, and should not exceed 300 words".
+  - The journal publishes original research and review articles.
+  - Citations are numbers in square brackets ("[9, 10]"), numbered in order of first
+    citation. Uncited references are removed.
+  - "Authors may submit their references in any style. If accepted, these will be
+    reformatted in Chicago style" (Hindawi/Wiley guideline wording).
+  - The journal has been fully open access since 1 January 2023, under CC BY. The APC
+    is USD 2,880 / GBP 2,110 / EUR 2,490 (source:
+    https://onlinelibrary.wiley.com/page/journal/schm/homepage/open-access).
+  - No keyword count was seen.
+- **Published practice.** Two 2026 publisher PDFs were read:
+  - 10.1155/stc/3858095, from Strathprints.
+  - 10.1155/stc/1244542, from the Tsukuba repository.
+
+  Both PDFs show:
+  - the header "Volume 2026, Article ID ..."
+  - 5 keywords separated by ";"
+  - "1. Introduction"
+  - captions in the forms "Figure 1:" and "Table 1:"
+  - the closing sections Data Availability Statement, Conflicts of Interest ("The authors
+    declare no conflicts of interest."), Funding and Acknowledgments, in that order
+  - references in the form "[n]"
+- **Crossref check.** Of 58 references in 10.1155/stc/6732571, 0 are unstructured. In
+  10.1155/stc/1642963 there are 14 unstructured entries, but the tags were stripped
+  without spaces ("SchonbergerJ. L.andFrahmJ.-M. ..."). The style was therefore
+  confirmed from the PDFs.
+- **CSL file.** `structural-control-and-health-monitoring.csl` (independent style,
+  updated 2015) describes the old Wiley numbered layout: "Surname Initials. Title.
+  *Journal* Year; **Vol**(Issue): pages". 2026 print no longer follows it.
+- **Before 2026-12-16: `aci` (closest). Not an exact match.**
+  - `python cli.py ref-from-doi 10.1155/stc/3858095 10.1155/stc/1244542 10.1002/stc.2810 -j struct_control_hm`:
+    - `[1] Lotti, A.; Vattulainen, A. B.; Diaz Riofrio, S.; Suppi, C.; Tubaldi, E.; Zonta, D.; Milillo, P.; and Clemente, C., “Monitoring Bridge Vibrations via Spaceborne SAR Micro-Doppler,” Structural Control and Health Monitoring, V. 2026, No. 1, 2026, Article No. 3858095. doi: 10.1155/stc/3858095`
+    - `[2] Asai, T., “Control Force Characteristics and Seismic Control Performance Produced by Deep Reinforcement Learning,” Structural Control and Health Monitoring, V. 2026, No. 1, 2026, Article No. 1244542. doi: 10.1155/stc/1244542`
+    - `[3] Li, H.; Askari, M.; Li, J.; Li, Y.; and Yu, Y., “A novel structural seismic protection system with negative stiffness and controllable damping,” Structural Control and Health Monitoring, V. 28, No. 10, 2021. doi: 10.1002/stc.2810` (the article number e2810 is missing from the Crossref data).
+  - For the third paper, the journal prints (10.1155/stc/1244542, ref. [26]):
+    `[26] H. Li, M. Askari, J. Li, Y. Li, and Y. Yu, “A Novel Structural Seismic Protection System With Negative Stiffness and Controllable Damping,” Structural Control and Health Monitoring 28, no. 10 (2021): e2810, https://doi.org/10.1002/stc.2810.`
+  - `wiley`, `weik`, `nlm` and `elsevier_vancouver` were also tried on 10.1177/1475921720972416 and are further off.
+- **Renderer (2026-12-16): `wiley_chicago_numbered`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - Seven or more authors print as the first three + ", et al." (the 7-author case is unobserved). The parser reads `Volume, no. Issue (Year): pages` and the book group `Title (Place: Publisher, Year)`.
+  - Titles are printed as given, not converted to title case: a Crossref sentence-case title stays in sentence case (point 3). A suffix prints after the name ("B. F. Spencer Jr"), not before it (point 2), and editors of edited books are not printed.
+  - The Kobori (1990) conference example was dropped: its place and date are part of the proceedings name, which the other layouts cannot carry back. Examples renumbered 1-4.
+- **Renderer gap.** The house style is Wiley Chicago numbered. Example, verbatim from 10.1155/stc/3858095, ref. [4]:
+  `[4] Y. Bao and H. Li, “Machine Learning Paradigm for Structural Health Monitoring,” Structural Health Monitoring 20, no. 4 (2021): 1353–1372, https://doi.org/10.1177/1475921720972416.`
+  A new renderer needs:
+  1. Label `[n] `.
+  2. Every author with initials first ("Y. Bao"). Two authors are joined by " and ";
+     three or more by ", " with ", and " before the last. Six authors appear in full
+     (Valença 2024: "J. Valença, X. Qin, L. Chang, J. Dong, X. Shi, and J. R. Casas").
+     Eight or more appear as the first three + ", et al." (Ozer 2022, 9 authors; Tonelli
+     2023, 8). A suffix comes first: "Jr. B. F. Spencer".
+  3. A comma after the names, then the title in **title case** (Crossref sentence case is
+     converted: "Machine learning paradigm" → "Machine Learning Paradigm") inside curly
+     quotes, with the comma inside: `“Title,”`.
+  4. The full journal name, italic, with **no comma** after it.
+  5. `Volume, no. Issue (Year): pages`, with an en dash in page ranges. With no issue:
+     `Automation in Construction 173 (2025): 106101`. An article number replaces the
+     pages (`e2810`, `4610`).
+  6. `, https://doi.org/DOI.`: a comma before the DOI and a final period. Without a DOI
+     the entry ends with a period after the pages.
+  7. Book: `I. Goodfellow, Y. Bengio, and A. Courville, Deep Learning (MIT Press, 2016), https://www.deeplearningbook.org.` Edition: `Reinforcement Learning: An Introduction, 2nd ed. (The MIT Press, 2018).`
+  8. Conference: `T. Kobori, “Title,” in International Workshop on Intelligent Structures (Taipei, Taiwan, July 1990).`
+
+  Wiley now uses the same style for other journals. The `eesd` open question about
+  "G. Tsampras “Title” …" Crossref strings fits this pattern, so one `wiley_chicago`
+  renderer could serve both.
+- **Open questions:**
+  - The keyword count.
+  - Whether a reference with exactly 7 authors is printed in full.
+  - The journal-specific AI wording.
+  - The review type.
+  - The artwork dpi (300 is assumed from Wiley's general guidance).
+- **Indexing.**
+  - SCIE: from search excerpts of https://wos-journal.info/journalid/7117 and of Wiley's product-information page ("Science Citation Index Expanded").
+  - SJR 2025: 1.147, Q1 in Civil and Structural Engineering (Q1 every year from 2007 to 2025). Source: a search summary of https://www.scimagojr.com/journalsearch.php?q=12246&tip=sid.
+
+## `struct_health_monit` — Structural Health Monitoring (SAGE, ISSN 1475-9217 / 1741-3168)
+
+Drafted 2026-12-16.
+
+- **Guide.** Neither https://journals.sagepub.com/author-instructions/SHM nor the PDF copy
+  (https://www.sagepub.com/docs/default-source/msg/submission-guidelines_-structural-health-monitoring_-sage-journals.pdf)
+  could be fetched: both returned 403. Search excerpts of the guide give:
+  - "The journal follows the Sage Vancouver reference style." Every in-text citation must
+    match an entry in the list.
+  - The abstract is unstructured and sits between the title and the main body, stating
+    the purpose, major findings and conclusions.
+  - Keywords are selected or entered at submission and are used to match reviewers.
+  - Every co-author adds their own ORCID iD.
+  - Preprints are accepted; the editorial office must be told about them.
+  - Submission is through Sage Track, and a LaTeX template is available.
+
+  No excerpt gave a numeric limit for the abstract, the keywords or the length.
+  `abstract_word_limit: 300` is **provisional**: the printed abstracts measured 226 words
+  (10.1177/14759217241235637) and 273 words (10.1177/14759217251316532).
+- **Published practice.** PMC full-text XML was read for PMC13102299
+  (10.1177/14759217251316532, 2026) and PMC12227173 (10.1177/14759217241235637, 2025).
+  They show:
+  - unnumbered headings
+  - superscript citation numbers after punctuation (`costs.<sup>1</sup>`, `<sup>2–7</sup>`)
+  - captions in the form "Figure 1."
+  - footnotes headed "Declaration of conflicting interests", "Funding" and "ORCID iD"
+    (in SAGE's standard wording)
+  - a Supplemental Material section
+- **Crossref check.** 10.1177/14759217261507287 has 57 references, 21 of them
+  unstructured, e.g. "Ali L, Sallabi F, Khan W, et al. ... [C]//ISARC. ...". These are
+  author-supplied strings, so the house style was taken from the PMC mixed-citations.
+- **Before 2026-12-16: `wiley` (closest). Not an exact match.**
+  - `python cli.py ref-from-doi 10.1177/14759217251316532 10.1177/14759217241235637 10.1177/14759217221075241 -j struct_health_monit`:
+    - `1. Midwinter M, Al-Sabbag ZA, Bajaj R, Yeum CM. Learning monocular depth estimation for defect measurement from civil RGB-D dataset. Structural Health Monitoring 2026; 25(3):2055-2070. https://doi.org/10.1177/14759217251316532`
+    - `2. Ge L, Singh P, Sadhu A. Advanced deep learning framework for underwater object detection with multibeam forward-looking sonar. Structural Health Monitoring 2025; 24(4):1991-2007. https://doi.org/10.1177/14759217241235637`
+    - `3. Figueiredo E, Brownjohn J. Three decades of statistical pattern recognition paradigm for SHM of bridges. Structural Health Monitoring 2022; 21(6):3018-3054. https://doi.org/10.1177/14759217221075241`
+  - For the third paper, the journal prints (PMC12227173, ref. 2):
+    `Figueiredo E, Brownjohn J. Three decades of statistical pattern recognition paradigm for SHM of bridges. Struct Health Monit 2022; 21(6): 3018–3054.`
+  - `nlm` adds the month and a period after the journal ("Struct Health Monit. 2022 Nov;21(6):3018-3054."). `elsevier_vancouver` drops the issue and abbreviates the pages ("2022;21:3018–54."). Both were tried and are further off.
+- **Renderer (2026-12-16): `sage_vancouver`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - Four or more authors print as the first three + "et al." (the 4-author case is unobserved). The journal prints no DOI; a known DOI follows the entry so that `verify-refs` can check it.
+  - Titles are printed as given, not converted to sentence case (point 6). arXiv and web entries (points 10-11) use the generic book form.
+  - The Spencer (2019) example was replaced by the verbatim Kaartinen (2022) entry of PMC12227173: the suffix "Spencer BF, Jr" (which `sage_vancouver` prints) does not survive the other journals' name layouts.
+- **Renderer gap: SAGE Vancouver.** Verbatim examples, from 10.1177/14759217251316532 unless noted:
+  - `2. Gao Y, Mosalam KM. Deep transfer learning for image-based structural damage recognition. Comput Aided Civ Infrastruct Eng 2018; 33(9): 748–768.`
+  - `5. Yeum CM, Dyke SJ, Benes B, et al. Postevent reconnaissance image documentation using automated classification. J Perform Constr Facil 2019; 33(1): 04018103.`
+  - `5. Kaartinen E, Dunphy K, Sadhu A. LiDAR-based structural health monitoring: applications in civil infrastructure systems. Sensors 2022; 22(12): 4610.` (PMC12227173)
+
+  Differences from `wiley`:
+  1. NLM journal abbreviation with no periods (`Struct Health Monit`, and `Comput Aided Civ
+     Infrastruct Eng` with no hyphen). `wiley` prints the full Crossref name.
+  2. A space after the colon: `21(6): 3018–3054`, not `21(6):3018-3054`.
+  3. An en dash in page ranges.
+  4. No DOI and a final period. None of the 2025-2026 journal entries read carries a DOI.
+  5. Five or more authors become the first three + `et al.` (Yeum 2019 has 7 authors,
+     Jiao 2023 has 5). Three are listed in full. The 4-author case was not observed.
+  6. The title is in sentence case, converted from Crossref title case ("LiDAR-Based
+     Structural Health Monitoring: Applications ..." → "LiDAR-based structural health
+     monitoring: applications ...").
+  7. Suffix: `Spencer BF, Jr, Hoskere V` (the renderer gave `Spencer Jr BF`).
+  8. Conference: `In: Proceedings of ..., 2018, pp. 2041–2050. Salt Lake City, UT: IEEE Computer Society.`
+  9. Book: `Forsyth D, Ponce J. Computer vision: a modern approach. 2nd ed. Boston: Pearson, 2012.` (the renderer gave `(2nd edn). Pearson: Boston, 2012.`)
+  10. arXiv: `arXiv preprint arXiv:170202138, 2017.`
+  11. Web: `OpenGLWiki. Depth buffer precision – opengl wiki [Internet]. [place unknown: Khronos]; 2012 July 23 [cited 2023 Feb 9]. https://...`
+- **Open questions:** the abstract limit, keyword count, data availability statement and
+  review type, and the 4-author et al. rule.
+- **Indexing.**
+  - SCIE (WoS title "Structural Health Monitoring-An International Journal"; categories Engineering, Multidisciplinary and Instruments & Instrumentation). Source: a search excerpt of https://wos-journal.info/journalid/9312.
+  - SJR 2025: 1.364, Q1 in Biophysics and Mechanical Engineering. Source: a search summary of https://www.scimagojr.com/journalsearch.php?q=4700152204&tip=sid.
+  - Civil and Structural Engineering was not shown in that summary, so it is not listed. Re-check both the value and the categories on the SCImago page.
+
+## `earthq_spectra` — Earthquake Spectra (Wiley for EERI from 2026; SAGE until 2025; ISSN 8755-2930 / 1944-8201)
+
+Drafted 2026-12-16.
+
+- **Publisher change.**
+  - The EERI notice "Earthquake Spectra now hosted at Wiley"
+    (https://eeri.org/about-eeri/news/29127-spectra-transition-to-wiley, dated 2026-02-10)
+    gives these links:
+    - journal site: https://onlinelibrary.wiley.com/journal/19448201
+    - author guidelines: https://onlinelibrary.wiley.com/page/journal/19448201/homepage/author-guidelines
+    - submission site: https://submission.wiley.com/submission/dashboard?siteName=ESP4
+  - Crossref lists SAGE `10.1177/87552930*` DOIs through Volume 41 (December 2025) and
+    Wiley `10.1002/esp4.*` DOIs from Volume 42 (February 2026). Volume 43 started in
+    November 2026.
+  - The brief said "SAGE/EERI"; the profile follows the 2026 publisher.
+- **Guide.** Wiley returned 403, so these points come from search excerpts:
+  - The abstract has a limit of 300 words and there are up to 5 keywords.
+  - The word count runs from the first word of the introduction to the last word of the
+    conclusion. It includes figure captions and equations and excludes the title page,
+    abstract, figures, tables, references and supplementary material.
+  - A Data Availability Statement is required. Data needed for peer review should be in a
+    public repository at review time, datasets need a DOI and must be cited, and
+    "available on request" must explain the barrier.
+  - Older EERI/ScholarOne format guides said 150 or 300 words.
+  - A third-party template mentions overage fees above 40 Publication Units. This is not
+    confirmed.
+- **Published practice.** Two 2026 publisher PDFs from the PoliMi repository were read:
+  - 10.1002/esp4.70077 (RESEARCH PAPER, abstract 183 words)
+  - 10.1002/esp4.70066
+
+  They show:
+  - keywords separated by " | "
+  - headings in the form "1 | Introduction"
+  - captions in the forms "FIGURE 1 |" and "TABLE 1 |"
+
+  The bar forms are typeset by Wiley. The guideline stores the submission forms "Figure 1."
+  and "Table 1." and numbered headings "1." (2026-12-16), since the exporters do not write
+  the bar.
+  - the closing sections Author Contributions, Acknowledgments, Funding, Conflicts of
+    Interest ("The authors declare no conflicts of interest.") and Data Availability
+    Statement
+  - an alphabetical author-date list, cited as "(Graves et al. 2011; Paolucci et al. 2018a)"
+- **Crossref check.** 10.1002/esp4.70160 has 17 unstructured entries out of 51,
+  10.1002/esp4.70158 has 11 of 54, and 10.1002/esp4.70139 has 6 of 60. All follow the
+  same author-date pattern ("Boore D. M. W. B.Joyner andT. E.Fumal.1993. “Title.” ..."),
+  but the stripped tags lose the spaces and commas.
+- **CSL file.** `earthquake-spectra.csl` (independent style, updated 2017) describes the
+  pre-2026 SAGE/EERI style.
+- **Before 2026-12-16: `asce` (closest). Not an exact match.**
+  - `python cli.py ref-from-doi 10.1002/esp4.70077 10.1002/esp4.70066 10.1177/87552930241259397 -j earthq_spectra`:
+    - `Paolucci, R., C. Smerzini, M. Vanini, I. Mazzieri, V. M. Hernández-Aguirre, and L. Vadacca. 2026. "Near-Source Ground Motion From Normal Faults: Insights From the Physics-Based Numerical Simulations of the 1980 Irpinia Earthquake, Southern Italy." Earthq. Spectra, 42 (2), e70077. https://doi.org/10.1002/esp4.70077.`
+    - `Smerzini, C., and V. Manfredi. 2026. "Validation of Physics-Based Simulated Accelerograms for Seismic Fragility Analyses of Italian RC Existing Building Types." Earthq. Spectra, 42 (2), e70066. https://doi.org/10.1002/esp4.70066.`
+    - `Baker, J. W., H. Crowley, D. Wald, ... E. Seyhan, et al. 2024. "Sharing data and code facilitates reproducible and impactful research." Earthq. Spectra, 40 (3), 2210-2218. https://doi.org/10.1177/87552930241259397.` (20 names before et al.)
+  - `apa`, `elsevier_harvard` and `kosham` were also tried and are further off.
+- **Renderer (2026-12-16): `chicago_author_date`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - Six or more authors print as the first three + ", et al."; up to five print in full. DOIs keep the case they are given (point 5).
+  - Titles are printed as given, not converted to title case (point 7).
+  - `doi_required` is false: the Evangelista (2017) entry is printed without a DOI.
+- **Renderer gap: Wiley Chicago author-date.** Verbatim from 10.1002/esp4.70077:
+  `Graves, R., and A. Pitarka. 2016. “Kinematic Ground-Motion Simulations on Rough Faults Including Effects of 3D Stochastic Velocity Perturbations.” Bulletin of the Seismological Society of America 106, no. 5: 2136–2153. https://doi.org/10.1785/0120160088.`
+  For the same DOI, `asce` gives:
+  `Graves, R., and A. Pitarka. 2016. "Kinematic ... Perturbations." Bull. Seismol. Soc. Am., 106 (5), 2136-2153. https://doi.org/10.1785/0120160088.`
+
+  The differences:
+  1. Curly quotes `“…”` instead of straight `"…"`.
+  2. The full journal name instead of the ISO abbreviation, with **no comma** after it.
+  3. `106, no. 5: 2136–2153` instead of `106 (5), 2136-2153`. With no issue:
+     `Bulletin of Earthquake Engineering 15: 2645–2671`. An article number replaces the
+     pages.
+  4. An en dash in page ranges.
+  5. The DOI keeps the publisher's case (`10.1061/(ASCE)ST.1943-541X.0000215`). `asce`
+     printed the lower-case Crossref form `(asce)st.1943-541x`.
+  6. Author lists: up to 5 in full (Akinci 2024 has 5). Longer lists are shown as the
+     first three + `, et al.` (Evangelista 2017, Graves 2011, Gomez-Capera 2020). `asce`
+     lists 20.
+  7. Titles in title case (Wiley converts them; Baker 2024's Crossref title "Sharing data
+     and code ..." would print as "Sharing Data and Code ...").
+
+  The name layout ("Surname, I. I., I. I. Surname, and I. I. Surname. Year.") already
+  matches `asce`. The book form `ASCE/SEI. 2022. Minimum Design Loads for Buildings and
+  Other Structures. American Society of Civil Engineers – Structural Engineering
+  Institute.` round-trips exactly.
+- **Open questions:** length and page charges per article type, the AI wording, the
+  review type, and the et al. threshold (one report entry shows four names + et al.).
+- **Indexing.**
+  - SCIE (Engineering, Civil and Engineering, Geological). Source: a search excerpt of https://wos-journal.info/journalid/13967.
+  - SJR 2025: 1.254, Q1 in Geophysics (#20 of 181) and Geotechnical Engineering and Engineering Geology. Source: a search summary of https://www.scimagojr.com/journalsearch.php?q=27891&tip=sid.
+
+## `bull_earthq_eng` — Bulletin of Earthquake Engineering (SCIE; European Association for Earthquake Engineering, Springer Nature; pISSN 1570-761X / eISSN 1573-1456)
+
+Added 2026-12-16. English-language official publication of the European Association for
+Earthquake Engineering; DOIs 10.1007/s10518-*, cite line "Bull Earthquake Eng 24, 6135–6159
+(2026)"; hybrid.
+
+- **Official pages, read 2026-12-16** (Springer Nature Link pages through a summarising
+  fetcher, so quotes are short): submission guidelines
+  https://link.springer.com/journal/10518/submission-guidelines, aims and scope
+  https://link.springer.com/journal/10518/aims-and-scope; CSL
+  dependent/bulletin-of-earthquake-engineering.csl → parent `springer-basic-author-date`.
+  - Quotes: "Please provide an abstract of 150 to 250 words"; "Please provide 4 to 6
+    keywords"; "line spacing at 1.5 line, with margins of 15 mm all round" (font 11 or 12,
+    single column, line numbers, Word) — the text-formatting section also says "10-point
+    Times Roman"; "Please use the decimal system of headings with no more than three
+    levels"; citations "(Abbott 1991; Barakat et al. 1995a, b ...)"; "Reference list entries
+    should be alphabetized by the last names of the first author of each work"; "Always use
+    the standard abbreviation of a journal's name according to the ISSN List of Title Word
+    Abbreviations"; "If available, please always include DOIs as full DOI links"; "All
+    original research must include a data availability statement"; competing interests
+    "Authors are required to disclose financial or non-financial interests"; "Large Language
+    Models (LLMs), such as ChatGPT, do not currently satisfy our authorship criteria" (LLM use
+    documented in the Methods section; AI-assisted copy editing need not be declared);
+    authors must check "Springer's policy on generative AI images"; "Figure captions begin
+    with the term Fig. in bold type"; line art 1200 dpi, combination 600 dpi, halftones 300
+    dpi; widths 84 and 174 mm. Aims: "Seismic hazard studies and methods for mitigation of
+    earthquake risks", "Performance based seismic evaluation and design"; "original and review
+    papers, or as short technical notes". No length limit is stated. Four suggested referees
+    are requested.
+- **Published practice** (10.1007/s10518-026-02504-x, -025-02352-1, -026-02426-8; reference
+  texts from Crossref deposits): unnumbered alphabetical Springer Basic lists; abstract one
+  paragraph of about 250 words; 5 keywords; captions "Fig. 1"; end matter Data availability,
+  Acknowledgements, Funding, Ethics declarations > Competing interests.
+- **References.** Springer Basic author-date. Stored examples are verbatim from the Crossref
+  deposits of 10.1007/s10518-025-02352-1 (Chang 2025) and 10.1007/s10518-026-02504-x
+  (Diamantopoulos 2019, Clough 2003 book).
+- **Renderer (2026-12-16): `springer_basic`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - Authors are not cut: the printed entries list six names in full, and an "et al" already in the source is kept (`Luo Y et al`). Books end without a period (`Title, 3rd edn. Publisher, Place`); the parser reads the edition and the publisher/place pair.
+- **Renderer gap.** No existing renderer matches; the profile uses `elsevier_harvard`
+  (author-date, abbreviated journal names) as the closest. `ref-from-doi -j bull_earthq_eng`
+  on 10.1007/s10518-025-02101-4, 10.1007/s10518-023-01712-z and 10.1007/s10518-023-01680-4:
+  - printed (10.1007/s10518-025-02352-1): `Chang Z, Wu H, Li W, Yan Z, Peng L, Zhu G (2025)
+    Analysis of near-fault ground motions in the February 2023 Kahramanmaras, Türkiye,
+    earthquake sequence. Bull Earthq Eng 23:1349–1369. https://doi.org/10.1007/s10518-025-02101-4`
+  - rendered: `Chang, Z., Wu, H., Li, W., Yan, Z., Peng, L., Zhu, G., 2025. Analysis ... sequence.
+    Bull. Earthq. Eng. 23, 1349–1369. https://doi.org/10.1007/s10518-025-02101-4.`
+  - printed (10.1007/s10518-026-02504-x): `Achmet Z, Diamantopoulos S, Fragiadakis M (2024) Rapid
+    seismic response prediction of rocking blocks using machine learning. Bull Earthquake Eng
+    22(7):3471–3489. https://doi.org/10.1007/s10518-023-01680-4`; rendered `Achmet, Z.,
+    Diamantopoulos, S., Fragiadakis, M., 2024. ... Bull. Earthq. Eng. 22, 3471–3489. https://...4.`
+  - Differences a `springer_basic` renderer must handle: (1) names `Surname AB` — no comma
+    between surname and initials, initials without points or spaces, hyphenated initials kept
+    (`Wang Z-Q`); (2) authors separated by ", " with no "and"; (3) year `(2025)` directly after
+    the authors with no following punctuation, instead of `, 2025.`; (4) ISO 4 abbreviations
+    without points (`Bull Earthq Eng`, `Earthq Eng Struct Dyn`) — `journal_form="iso_nodots"`;
+    (5) `Volume(Issue):pages` with no space after the colon (issue printed when known:
+    `48(7):689–708`), article numbers `Volume:Article`; (6) DOI link with no final period;
+    (7) CSL `et-al-min="5" et-al-use-first="3"` with `et al` (no point) — e.g. `Wang Z-Q, Sun
+    J-K, Ito E et al (2023)` — although many printed entries list all six authors; (8) books
+    `Title, 3rd edn. Publisher, Place`. In-text citations `(Abbott 1991)` have no comma before
+    the year, unlike `elsevier_harvard`'s `(Abbott, 1991)`.
+- **Gates.** Abstract 150-250 words, keywords 4-6, data availability and competing interests
+  required, AI artwork forbidden (Springer Nature), LLM use documented. Body minimum 6,000 words
+  (PaperFactory default); no word limit.
+- **Indexing.** SCIE (journalsearches.com). SJR 2025 1.010, Q1 in Building and Construction,
+  Civil and Structural Engineering, Geophysics, Geotechnical Engineering and Engineering
+  Geology (Wageningen University library page "Scopus Journal Metrics, 2025"; same in a search
+  excerpt of the SCImago page; scimagojr.com not fetched).
+- **Open questions:** 1.5 vs "10-point" formatting statements; position of Statements and
+  Declarations (after vs before references); printed et al practice; the AI-image policy is
+  referenced but not spelled out on the journal page (Springer Nature's ban recorded).
+
+## `mater_struct` — Materials and Structures (SCIE; RILEM, Springer Nature; pISSN 1359-5997 / eISSN 1871-6873)
+
+Added 2026-12-16. RILEM's flagship journal (Materials and Structures/Matériaux et
+Constructions); DOIs 10.1617/s11527-*, article numbers ("Mater Struct 58, 251 (2025)"); hybrid.
+
+- **Official pages, read 2026-12-16** (summarising fetcher, short quotes): submission
+  guidelines https://link.springer.com/journal/11527/submission-guidelines, aims and scope
+  https://link.springer.com/journal/11527/aims-and-scope; CSL
+  dependent/materials-and-structures.csl → parent `springer-basic-brackets`.
+  - Quotes: "Please provide a structured abstract of 150 to 250 words which should be divided
+    into the following sections:" Purpose, Methods, Results, Conclusion; "Please provide 4 to
+    6 keywords"; "Papers should not exceed 10.000 words and a maximum of 20 tables and
+    figures"; "Reference citations in the text should be identified by numbers in square
+    brackets" ("[1-3, 7]"); list "numbered consecutively"; journal names per ISSN LTWA, full
+    title if unsure; DOIs as full links; example `Gamelin FX, Baquet G, Berthoin S, Thevenet D,
+    Nourry C, Nottin S, Bosquet L (2009) Effect of high intensity intermittent training on
+    heart rate variability in prepubescent children. Eur J Appl Physiol 105:731-738.
+    https://doi.org/10.1007/s00421-008-0955-8` (guide uses a hyphen; print uses an en dash);
+    funding and competing interests "placed in a 'Declarations' section before the reference
+    list"; "All original research must include a data availability statement"; submissions
+    missing declarations "will be returned as incomplete"; LLMs "do not currently satisfy our
+    authorship criteria" (document use in Methods); Springer generative-AI image policy;
+    "Fig." captions in bold, no final punctuation; 1200/600/300 dpi; 84/174 mm; LaTeX
+    template with "[iicol]" or Word. Aims: "new and unpublished research on the performance of
+    construction materials", "comprehensive reports prepared by the technical committees of
+    RILEM". Line spacing, font, margins and line numbers are not stated.
+- **Published practice** (10.1617/s11527-025-02773-z, -025-02898-1, -025-02849-w,
+  -026-03175-5; reference texts from Crossref deposits; HTML of -025-02773-z read): numbered
+  lists "1." to "37." in citation order; unstructured abstract of about 200 words; 5 keywords;
+  captions "Fig. 1"; Data availability before the references, then Acknowledgements, Funding,
+  Ethics declarations (Conflict of interest).
+- **References.** Springer Basic numbered. Stored examples are verbatim Crossref deposits
+  (Vincenzini 2021 and Gomez-Heras 2009 from 10.1617/s11527-025-02849-w / -025-02898-1, Ruan
+  2025 from -026-03175-5) with the list number the HTML prints prefixed ("1. ").
+- **Renderer (2026-12-16): `springer_basic_numbered` (the numbered variant of `springer_basic`, label "1. ").** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+- **Renderer gap.** No existing renderer matches; the profile uses `elsevier_vancouver`
+  (numbered, `Surname AB`, abbreviations without points; label "1. " from the examples).
+  `ref-from-doi -j mater_struct` on 10.1617/s11527-021-01703-z, 10.1617/s11527-025-02852-1,
+  10.1080/13556207.2009.10785047:
+  - printed: `Vincenzini A, Augarde CE, Gioffrè M (2021) Experimental characterization of
+    natural fibre–soil interaction: lessons for earthen construction. Mater Struct 54:110.
+    https://doi.org/10.1617/s11527-021-01703-z` (10.1617/s11527-025-02849-w)
+  - rendered: `1. Vincenzini A, Augarde CE, Gioffrè M. Experimental characterization ...
+    construction. Mater Struct 2021;54:110. https://doi.org/10.1617/s11527-021-01703-z.`
+  - printed `Ruan L, Zheng X, Luo Y et al (2025) Multi-crack propagation in asphalt mixtures
+    using pixel-based finite element method. Mater Struct 58:339. https://doi.org/...-1`
+    (10.1617/s11527-026-03175-5); rendered `2. Ruan L, Zheng X, Luo Y, Ge H-B, Shen Y.
+    Multi-crack ... Mater Struct 2025;58:339. https://doi.org/...-1.`
+  - printed `Gomez-Heras M, McCabe S, Smith BJ, Fort R (2009) Impacts of fire on stone-built
+    heritage: an overview. J Archit Conserv 15:47–58. https://doi.org/10.1080/13556207.2009.10785047`
+    (10.1617/s11527-025-02898-1); rendered from Crossref `... J Archit Conservation
+    2009;15:47–58. https://doi.org/....` (the abbreviation table maps the Crossref title to
+    "J Archit Conservation", and Crossref's title case is kept).
+  - Differences a Springer Basic numbered renderer must handle: (1) year `(2021)` after the
+    authors instead of `. ... 2021;` after the journal; (2) `Volume(Issue):pages` — `54:110`,
+    `57(3):...` — rather than `2021;54:110`; (3) full last page (`47–58`, Vancouver shortens
+    `1359–77`); (4) no final period after the DOI; (5) et al: CSL `et-al-min="5"
+    et-al-use-first="3"` with ` et al` (no comma, no point) vs Vancouver's 6 + `, et al.`;
+    (6) list number printed "1." (HTML) — in text `[1]`. The same Springer Basic name/journal
+    block as `bull_earthq_eng`, so one renderer with an author-date and a numbered variant
+    covers both.
+- **Gates.** Abstract 150-250 words, keywords 4-6, 10,000-word limit (warning), data
+  availability and competing interests required, AI artwork forbidden, LLM use documented.
+- **Indexing.** SCIE (journalsearches.com). SJR 2025 1.277 (search excerpt of the SCImago page;
+  scijournal.org "SJR score (2025): 1.277"), Q1 in Building and Construction and Mechanics of
+  Materials (SCImago excerpt). Resurchify excerpt adds Civil and Structural Engineering and
+  Materials Science (miscellaneous), both Q1 (not stored).
+- **Open questions:** structured abstract asked but not printed; formatting (spacing, font,
+  margins) not stated; whether the 10,000 words include references; some printed entries carry
+  author-supplied errors (`Mater Struct 57(3):15` for article 48, 10.1617/s11527-024-02329-7).
+
+## `build_simul` — Building Simulation (SCIE; Tsinghua University Press with Springer Nature; pISSN 1996-3599 / eISSN 1996-8744)
+
+Added 2026-12-16. English-language journal of Tsinghua University Press, co-published with
+Springer Nature; DOIs 10.1007/s12273-*; double-anonymous review.
+
+- **Official pages, read 2026-12-16:** the Springer page
+  https://link.springer.com/journal/12273/submission-guidelines only links to the
+  "Instructions for Authors" PDF (dated 15-10-25)
+  https://media.springer.com/full/springer-instructions-for-authors-assets/pdf/12273_Instructions_for_Authors_Building_Simulation__15-10-25.pdf
+  (downloaded and read in full) and the 2025 Word template (Blinded Manuscript and Title Page
+  files). No CSL style exists (dependent/building-simulation.csl: 404).
+  - Quotes: abstract "one paragraph ... in 100–250 words ... motivation, problem statement,
+    approach, results, and conclusions"; "Please provide 4 to 6 keywords"; "no strict limit
+    ... less than 40 manuscript pages (12-point font, typed in double space) ... total number
+    of tables should be less than 5 and the total number of figures should be less than 15";
+    "Building Simulation follows double blind reviewing process"; title page "Author
+    contributions statement", "Compliance with ethical standards: Declaration of competing
+    interest and Ethical approval", acknowledgements on the title page; "Do not add line
+    numbers"; "A list of symbols should follow the abstract if such a list is needed"; "decimal
+    system of headings with no more than three levels"; figures "PDF, PNG, or JPEG with minimum
+    resolution of 600dpi", colour free of charge; "Cite references in the text by name and year
+    in parentheses" ("(Thompson 1990)", "(Becker and Seligman 1996)", "(Thompson 1990a, b)");
+    "alphabetized by the last names of the first author"; example `Harris M, Karper E, Stacks
+    G, et al. (2001). Writing labs and the Hollywood connection. Journal of Film Writing, 44:
+    213–245.`; GenAI "should not be listed or cited as an author", "cannot be used to create,
+    alter, or manipulate original research data and images", "can be used to help authors in
+    formatting, language editing, and correcting. Authors should disclose the use of GenAI at
+    submission" with a "Declaration of generative AI and AI-assisted technologies in the
+    writing process"; AI images: "Building Simulation unable to permit its use for
+    publication"; data deposit encouraged.
+- **Published practice** (10.1007/s12273-025-1316-9, -026-1492-2, -025-1273-3, -026-1404-5;
+  reference texts from Crossref deposits): alphabetical lists exactly in the guide's form, no
+  DOIs, three authors then ", et al.", Chinese-language items with issue and "(in Chinese)".
+- **References.** Stored examples verbatim from the Crossref deposits of 10.1007/s12273-026-1492-2
+  (Amaripadath 2024, Li 2024) and -025-1273-3 (Crawley 2001), plus the guide's proceedings
+  example (Mahdavi 2007).
+- **Renderer (2026-12-16): `build_simul`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - The journal prints no DOI; a known DOI follows the entry so that `verify-refs` can check it. The issue and "(in Chinese)" of Chinese-language journals are not printed.
+  - The parser no longer leaves the comma in "Building Simulation, 17: 893–906."
+- **Renderer gap.** No existing renderer matches; the profile uses the generic `author_date`.
+  `ref-from-doi -j build_simul` on 10.1007/s12273-024-1116-7, 10.1007/s12273-024-1133-6,
+  10.1007/s12273-022-0909-9:
+  - printed (10.1007/s12273-026-1492-2): `Amaripadath D, Santamouris M, Attia S (2024). Climate
+    change induced heat stress impact on workplace productivity in a net zero-carbon timber
+    building towards the end of the century. Building Simulation, 17: 893–906.`
+  - rendered: `Amaripadath, D., Santamouris, M., Attia, S. (2024). Climate change ... century.
+    Building Simulation, 17(6), 893-906. https://doi.org/10.1007/s12273-024-1116-7`
+  - printed `Yan D, Zhou X, An J, et al. (2022). DeST 3.0: A new-generation building performance
+    simulation platform. Building Simulation, 15: 1849–1868.` (10.1007/s12273-026-1404-5);
+    rendered `Yan, D., Zhou, X., An, J., Kang, X., ... Tian, Z., et al. (2022). DeST 3.0: ...
+    Building Simulation, 15(11), 1849-1868. https://doi.org/10.1007/s12273-022-0909-9`
+  - Differences a `build_simul` renderer must handle: (1) names `Surname AB` without commas or
+    points; (2) more than three authors → first three + `, et al.` (generic renderer lists 20);
+    (3) `(Year).` then title then full journal name, then `Volume: pages` — colon and space, no
+    issue (issue only for Chinese journals: `34(11): 88–97. (in Chinese)`); (4) en dash in
+    page ranges; (5) no DOI in print; (6) final period; (7) proceedings `In: Proceedings ...,
+    Place, pp.1175–1181.` (no space after "pp."), theses `PhD Thesis, University, Country.`.
+    Parser gap: re-parsing the stored examples yields `Building Simulation,, 17, 893-906.`
+    (the "Vol: pages" layout leaves the comma in the journal name).
+- **Gates.** Abstract 100-250 words, keywords 4-6, competing interests and ethical approval
+  required (title page), GenAI declaration, AI images forbidden. Body minimum 6,000 words
+  (PaperFactory default); no hard length limit.
+- **Indexing.** SCIE (journalsearches.com). SJR 2025 1.361 (scijournal.org; search excerpt of
+  the SCImago page), Q1 in Building and Construction and Energy (miscellaneous) (SCImago
+  excerpt; journalsearches.com).
+- **Open questions:** DOIs required by PaperFactory but not printed by the journal; figure
+  widths not stated; double-anonymous review means author data and acknowledgements go only in
+  the Title Page file, which PaperFactory's single-file export does not split.
+
+## `ecam` — Engineering, Construction and Architectural Management (SCIE + SSCI; Emerald Publishing; pISSN 0969-9988 / eISSN 1365-232X)
+
+Added 2026-12-16. Emerald journal (CIB-encouraged), Editor-in-Chief Chimay Anumba; DOIs
+10.1108/ECAM-*; hybrid (CC BY 4.0 open access option).
+
+- **Official pages, read 2026-12-16** (emeraldgrouppublishing.com returns 403 to the fetcher;
+  emerald.com pages read through a summarising fetcher): journal page https://www.emerald.com/ecam,
+  about page https://www.emerald.com/ecam/pages/about, Emerald author guidelines
+  https://www.emerald.com/journals/author-guidance/1627/emerald-publishing-author-guidelines,
+  publication ethics https://www.emerald.com/publish-with-us/pages/publication-ethics. No
+  journal-specific CSL dependent; Emerald's parent style is `emerald-harvard.csl`.
+  - Quotes: "Original Article — up to 8000 words"; "The word count includes all text, figures
+    and tables"; "allow 280 words for each figure or table"; Editorial up to 2,000, Book Review
+    up to 1,500 words; "choose up to 6 keywords"; "Use the Harvard reference style"; structured
+    abstract with Purpose, Design/methodology/approach, Findings, Originality (optional
+    Research limitations/implications, Practical implications, Social implications), "The
+    maximum length of your abstract should be 250 words in total" including keywords and
+    article classification; citations "(Adams, 2006)", "(Adams and Brown, 2006)", "(Adams et
+    al., 2006)" with et al italic; article example `Capizzi, M.T. and Ferguson, R. (2005),
+    "Loyalty trends for the twenty-first century", Journal of Consumer Marketing, Vol. 22 No. 2,
+    pp.72-80.`; "Where a DOI is available, this should be included at the end of the
+    reference"; funding "in the acknowledgements section"; figures ".ai, .eps, .jpeg, .bmp, and
+    .tif", "Plate 1" for photographs, tables "in Roman numerals"; headings bold then medium
+    italic. Ethics: "Copywriting any part of a submission using a generative AI tool/LLM is not
+    permitted"; "Generating, manipulating, or reporting research data and results using a
+    generative AI tool/LLM is not permitted"; AI use flagged "within the Methods and
+    Acknowledgements"; "LLMs cannot be credited with authorship"; conflicts declared "at
+    submission and within the work itself"; AI images: illustrative permitted,
+    factual/evidential not permitted.
+  - A search excerpt of an older ECAM author-guideline page says "up to 12" keywords and
+    "between 6000 and 8000 words"; the current journal page says 6 and up to 8,000.
+- **Published practice** (10.1108/ECAM-12-2025-1964, open access, read through the fetcher;
+  10.1108/ECAM-05-2024-0552 landing page; Crossref deposits of 40 2025-2026 papers, mostly
+  structured): structured abstract (Purpose, Design/methodology/approach, Findings,
+  Originality/value), 6 keywords, paper type "Research Article"; captions "Figure A1", "Table
+  A1" with "Source(s): Authors' own work"; statements "The authors declare that there are no
+  conflicts of interest".
+- **References.** Stored examples are the reference entries of 10.1108/ECAM-12-2025-1964 as
+  reported by the fetcher in segments (Jeelani 2020, Zhang 2025, Gürer 2023, Bandura 1986);
+  segment joins (", " and the final ".") were stated by the fetcher, not seen as raw HTML. The
+  Crossref deposits that carry text (e.g. 10.1108/ecam-06-2025-0914: `Wang, Z.H. and Guo, Y.
+  (2019), “Sentence-ranking-enhanced keywords extraction from Chinese patents”, Journal of
+  Information Science and Engineering, Vol. 35 No. 3, doi: 10.6688/JISE.201905_35(3).0010`)
+  use the bare `doi: 10.` form of emerald-harvard.csl.
+- **Renderer (2026-12-16): `emerald_harvard`.** It reproduces every stored example exactly (`tests/test_reference_styles.py`); the gap below is what it closes.
+  - All authors are listed; a hyphenated issue prints as `Nos 4-5`. The parser reads `Vol. 27 No. 8` and journal names with a comma that are in the abbreviation table ("Engineering, Construction and Architectural Management" → "Eng. Constr. Archit. Manag.").
+- **Renderer gap.** No existing renderer matches; the profile uses `ksce_kr` (author-date with
+  Vol./No./pp.). `ref-from-doi -j ecam` on 10.1108/ecam-07-2019-0391, 10.1108/ecam-11-2023-1157,
+  10.1108/ECAM-12-2025-1964:
+  - printed (10.1108/ECAM-12-2025-1964): `Jeelani, I., Han, K. and Albert, A. (2020), “Development
+    of virtual reality and stereo-panoramic environments for construction safety training”,
+    Engineering, Construction and Architectural Management, Vol. 27 No. 8, pp. 1853-1876, doi:
+    https://doi.org/10.1108/ecam-07-2019-0391.`
+  - rendered: `Jeelani, I., Han, K., and Albert, A. (2020). "Development of virtual reality and
+    stereo-panoramic environments for construction safety training." Engineering, Construction
+    and Architectural Management, Vol. 27, No. 8, pp. 1853-1876,
+    https://doi.org/10.1108/ecam-07-2019-0391`
+  - article number: printed `Gürer, S., Surer, E. and Erkayaoğlu, M. (2023), “MINING-VIRTUAL: a
+    comprehensive ...”, Safety Science, Vol. 166, 106226, doi: https://doi.org/10.1016/j.ssci.2023.106226.`;
+    rendered `... (2023). "MINING-VIRTUAL: A comprehensive ...." Safety Science, Vol. 166,
+    Article No. 106226, https://doi.org/10.1016/j.ssci.2023.106226`
+  - Differences an `emerald_harvard` renderer must handle: (1) no comma before "and" between
+    the last two authors; (2) `(2020),` — comma, not period, after the year; (3) title in curly
+    quotes followed by a comma outside (`”,`), not `."`; (4) `Vol. 27 No. 8` with no comma, `Nos
+    4-5` for double issues; (5) article numbers bare (`, 106226,`), not `Article No.`; (6) DOI
+    as `doi: https://doi.org/...` (CSL: `doi: 10....`); (7) final period; (8) books `Bandura, A.
+    (1986), Title, Publisher, Place.` (title unquoted, italic); (9) CSL et al after 8 authors
+    (first 7). Parser gap: re-parsing the stored Emerald examples splits journal names that
+    contain commas (`Construction and Architectural Management, Vol. 27 No. 8: Engineering`).
+- **Gates.** Structured abstract 250 words (limit includes keywords and classification; gated on
+  the abstract), keywords up to 6, 8,000-word limit including references, figures and tables
+  (warning; PaperFactory counts body text), competing interests required, AI declaration in
+  Methods/Acknowledgements, AI policy warning (no AI copywriting). AI artwork is not gated
+  (Emerald allows illustrative AI images; data figures are never AI-generated in PaperFactory).
+- **Indexing.** SCIE and SSCI (peeref.com; JCR 2026 Engineering, Civil Q1). SJR 2025 1.027, Q1
+  in Architecture, Building and Construction, Business, Management and Accounting, Civil and
+  Structural Engineering (Wageningen University library page; same in a SCImago search
+  excerpt and journalsearches.com).
+- **Open questions:** Emerald forbids AI copywriting, which conflicts with PaperFactory's
+  workflow (authors must rewrite); the keyword count (6 vs 12); whether the abstract limit counts
+  keywords; review model not stated on the pages read; figure resolution and widths not stated;
+  verbatim reference separators taken from the fetcher's report.
+
+## Submission-file defaults for unprescribed formatting (2026-12-16)
+
+`cacaie`, `struct_control_hm`, `struct_health_monit` and `earthq_spectra` prescribe no font,
+spacing, page size or margins for the first submission. Their guidelines record that in
+`formatting.formatting_note` and use the PaperFactory defaults of the other Elsevier and
+Wiley journals: Times New Roman 12 pt, double spacing, A4, 1-inch margins.
+`struct_control_hm` and `struct_health_monit` state no keyword count, so no
+`keywords_count` is stored and the keyword gate does not apply.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

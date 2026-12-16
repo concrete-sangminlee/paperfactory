@@ -1,0 +1,129 @@
+{
+  "journal_name": "Structural Health Monitoring",
+  "abbreviation": "Struct. Health Monit.",
+  "publisher": "SAGE Publications",
+  "language": "English",
+  "publisher_note": "SCIE (WoS title 'Structural Health Monitoring-An International Journal'). Hybrid journal; 10.1177/14759217* DOIs; ISSN 1475-9217, eISSN 1741-3168.",
+  "scope": "Structural health monitoring of civil, mechanical and aerospace structures and systems: sensors and sensor networks, signal processing, damage detection, localization and quantification, guided waves and acoustic emission, vibration-based and vision-based monitoring, data-driven and physics-based methods, prognosis and remaining-life estimation, and field applications.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Results",
+      "Discussion",
+      "Conclusion",
+      "Acknowledgements",
+      "Declaration of Conflicting Interests",
+      "Funding",
+      "ORCID iD",
+      "Supplemental Material",
+      "References"
+    ],
+    "sections_note": "The 2026 article read in PMC (10.1177/14759217251316532) prints unnumbered headings (Introduction, Method overview, ..., Conclusion), then footnotes 'Declaration of conflicting interests', 'Funding', 'ORCID iD', then Supplemental Material and References.",
+    "abstract_word_limit": 300,
+    "abstract_note": "Unstructured abstract between title and main body stating purpose, major findings and conclusions (SAGE guideline excerpt). The numeric limit was NOT visible in any source read; 300 is provisional. Printed abstracts measured 226 (2025) and 273 (2026) words, so 250 would be too low.",
+    "keywords_note": "Keywords are entered at submission and used to match reviewers; count not stated in the excerpts seen.",
+    "length_note": "Authors state the number of words, figures and tables at submission; no numeric limit seen.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "heading_format": {
+      "style": "Unnumbered headings (SAGE house style): level 1 bold, level 2 italic."
+    }
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "line_spacing": "double",
+    "page_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word or LaTeX (SAGE template from the Journal Author Gateway)",
+    "font_size": 12,
+    "page_size": "A4",
+    "margins": "standard (1 inch all sides)",
+    "formatting_note": "Not prescribed by the journal (font: Not prescribed; line spacing: Not prescribed); PaperFactory uses Times New Roman 12 pt, double spacing, A4, 1-inch margins for the submission file."
+  },
+  "references": {
+    "style": "SAGE Vancouver",
+    "renderer": "sage_vancouver",
+    "format": "Superscript numbers in order of first citation, placed after punctuation (...costs.¹; ...image.²⁻⁷)",
+    "list_format": "Numbered consecutively in order of first citation",
+    "examples": [
+      "1. Kaartinen E, Dunphy K, Sadhu A. LiDAR-based structural health monitoring: applications in civil infrastructure systems. Sensors 2022; 22(12): 4610.",
+      "2. Gao Y, Mosalam KM. Deep transfer learning for image-based structural damage recognition. Comput Aided Civ Infrastruct Eng 2018; 33(9): 748–768. https://doi.org/10.1111/mice.12363",
+      "3. Yeum CM, Dyke SJ, Benes B, et al. Postevent reconnaissance image documentation using automated classification. J Perform Constr Facil 2019; 33(1): 04018103.",
+      "4. Li Z, Snavely N. Megadepth: learning single-view depth prediction from internet photos. In: Proceedings of the IEEE conference on computer vision and pattern recognition, 2018, pp. 2041–2050. Salt Lake City, UT: IEEE Computer Society.",
+      "5. Forsyth D, Ponce J. Computer vision: a modern approach. 2nd ed. Boston: Pearson, 2012."
+    ],
+    "examples_note": "Verbatim (mixed-citation text) from the reference lists of 10.1177/14759217251316532 (2026; PMC13102299 full-text XML; entries [2], [5], [18], [60]) and of the 2025 article in PMC12227173 (entry 5, Kaartinen 2022), renumbered 1-5. The first example replaces 'Spencer BF, Jr, Hoskere V, Narazaki Y. ... Engineering 2019; 5(2): 199–222.' because the name suffix printed after a comma ('Spencer BF, Jr') does not survive the other journals' name layouts. Rendered by 'sage_vancouver'. The DOI of example 2 is not printed by the journal; it is appended, as 'sage_vancouver' does for any reference with a known DOI, so that verify-refs can check the entry (Crossref: 'Deep Transfer Learning for Image-Based Structural Damage Recognition', 33(9), 748-768).",
+    "formatting_rules": "SAGE Vancouver: Surname Initials (no periods, comma-separated); 3 authors listed in full, 5 or more as first three + 'et al.' (4 not observed). Title in sentence case. NLM journal abbreviation without periods. Year; Volume(Issue): pages with spaces after ';' and ':' and an en dash. No DOI in the 2025-2026 lists read. Books: Title. Edition. Place: Publisher, Year. Conference papers: In: Proceedings, Year, pp. x–y. Place: Publisher.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Separate files or embedded",
+    "figure_caption_style": "Figure {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_dpi": 300,
+    "resolution_note": "300 dpi from SAGE's general artwork guidelines (not seen on this journal's page).",
+    "file_formats": [
+      "TIFF",
+      "EPS",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered consecutively in parentheses",
+    "competing_interests": "Required: 'Declaration of conflicting interests' ('The author(s) declared no potential conflicts of interest with respect to the research, authorship, and/or publication of this article.').",
+    "funding": "Required: 'Funding' statement in SAGE wording ('The author(s) disclosed receipt of the following financial support ...' or 'received no financial support').",
+    "orcid": "Each co-author adds their own ORCID iD in the submission system; ORCID iDs are printed.",
+    "data_availability": "Not confirmed for this journal (SAGE research-data policy encourages a data availability statement).",
+    "ai_policy": "SAGE policy: AI tools cannot be authors and their use must be disclosed (journal-specific wording not seen).",
+    "preprints": "Manuscripts posted on preprint servers may be submitted; inform the editorial office.",
+    "manuscript_types": [
+      "Original Article",
+      "Review Article"
+    ],
+    "review_type": "Not confirmed",
+    "submission_system": "Sage Track (ScholarOne)"
+  },
+  "rule_sources": {
+    "guide_url": "https://journals.sagepub.com/author-instructions/SHM",
+    "style_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13102299/fullTextXML",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "reference_style",
+      "orcid"
+    ],
+    "open_questions": {
+      "guide_access": "journals.sagepub.com and the sagepub.com PDF copy returned 403; rules come from search excerpts and two PMC full-text articles (2025, 2026).",
+      "abstract_word_count": "No numeric abstract limit seen; 300 is provisional.",
+      "keywords": "Keyword count not seen.",
+      "reference_format": "Rendered by 'sage_vancouver', which prints titles as given: the journal converts them to sentence case. Whether a 4-author list is printed in full or cut to three + 'et al.' was not observed.",
+      "et_al_threshold": "Whether 4 authors are listed in full is unobserved.",
+      "data_availability": "Not confirmed.",
+      "review_type": "Single- or double-anonymized not confirmed."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/9312",
+    "sjr": {
+      "year": 2025,
+      "value": 1.364,
+      "best_quartile": "Q1",
+      "categories": {
+        "Biophysics": "Q1",
+        "Mechanical Engineering": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=4700152204&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown in a web-search summary of the SCImago journal page (scimagojr.com itself is Cloudflare-blocked from this environment); categories list only those seen. The best quartile is the journal's best category quartile. Civil and Structural Engineering was not shown in the excerpt, so it is not listed. WoS index from a search excerpt of wos-journal.info (categories Engineering, Multidisciplinary and Instruments & Instrumentation, SCIE)."
+  }
+}

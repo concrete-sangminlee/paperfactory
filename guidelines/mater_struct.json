@@ -1,0 +1,143 @@
+{
+  "journal_name": "Materials and Structures",
+  "abbreviation": "Mater. Struct.",
+  "publisher": "Springer Nature (on behalf of RILEM)",
+  "language": "English",
+  "publisher_note": "SCIE. RILEM's flagship journal (Materials and Structures/Matériaux et Constructions), pISSN 1359-5997, eISSN 1871-6873; DOIs 10.1617/s11527-*; article numbers ('Mater Struct 58, 251 (2025)'); hybrid.",
+  "scope": "Construction materials and their performance in structures: fundamental properties, characterization, processing, durability and modelling of cementitious materials and concrete, asphalt and bituminous materials, masonry, earth, timber, metals and composites; standardization of test methods; applications in building and civil engineering; reports of RILEM technical committees.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgements",
+      "Declarations",
+      "Funding",
+      "Competing Interests",
+      "Data Availability",
+      "Author Contributions",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Title page: title, author names, affiliations, corresponding author's e-mail, ORCID if available. Funding and competing interests in a 'Declarations' section before the reference list; a Data Availability Statement is required for original research; submissions missing declarations are returned as incomplete. Published HTML prints Data availability before the references and Acknowledgements, Funding, Ethics declarations (Conflict of interest) after them.",
+    "abstract_word_limit": 250,
+    "abstract_word_minimum": 150,
+    "abstract_note": "The guide asks for a structured abstract of 150 to 250 words with Purpose, Methods, Results and Conclusion; 2025 papers print a single unstructured paragraph.",
+    "keywords_count": "4-6",
+    "keywords_note": "4 to 6 keywords for indexing purposes.",
+    "word_limit": 10000,
+    "length_note": "Papers should not exceed 10,000 words and a maximum of 20 tables and figures.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the guidelines.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the guidelines.",
+    "heading_format": {
+      "style": "Decimal headings, at most three levels: 1 Introduction, 2.1 Subheading."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": "double",
+    "margins": "25 mm all sides",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "file_format": "LaTeX (Springer Nature template, [iicol] option) or Word"
+  },
+  "references": {
+    "style": "Springer Basic numbered (square brackets)",
+    "renderer": "springer_basic_numbered",
+    "format": "Numbers in square brackets in order of citation: [1]; [1-3, 7]",
+    "list_format": "Numbered consecutively in order of first citation (printed '1.', '2.' ...)",
+    "examples": [
+      "1. Vincenzini A, Augarde CE, Gioffrè M (2021) Experimental characterization of natural fibre–soil interaction: lessons for earthen construction. Mater Struct 54:110. https://doi.org/10.1617/s11527-021-01703-z",
+      "2. Ruan L, Zheng X, Luo Y et al (2025) Multi-crack propagation in asphalt mixtures using pixel-based finite element method. Mater Struct 58:339. https://doi.org/10.1617/s11527-025-02852-1",
+      "3. Gomez-Heras M, McCabe S, Smith BJ, Fort R (2009) Impacts of fire on stone-built heritage: an overview. J Archit Conserv 15:47–58. https://doi.org/10.1080/13556207.2009.10785047"
+    ],
+    "formatting_rules": "Springer Basic, numbered: N. Surname AB, Surname CD (Year) Title. Abbrev Journal Volume(Issue):first–last page or article number. https://doi.org/... . Initials without points, no 'and', year in parentheses after the authors, ISO 4 (LTWA) abbreviations without points, en dash in page ranges, full https://doi.org/ links, no final period; long author groups sometimes cut to three names plus 'et al'. Only works cited in the text.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Figures as separate files; captions in the manuscript text",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Captions begin with 'Fig.' and the number in bold, with no punctuation after the number or at the end; parts (a), (b), (c). At most 20 tables and figures in total.",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 600,
+    "resolution_line_art_dpi": 1200,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "text_in_figures_pt": 8,
+    "file_formats": [
+      "EPS",
+      "TIFF",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ],
+    "ai_artwork_note": "Springer Nature policy: AI-generated images and visual content not derived from independently verifiable data are not permitted."
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered (1), (2) at the right",
+    "ethical_requirements": "Springer Nature policies (COPE); 'Compliance with Ethical Standards' covering conflicts of interest, research involving humans and/or animals and informed consent. A competing interests statement is required.",
+    "data_availability": "Required: 'All original research must include a data availability statement.'",
+    "competing_interests": "Required under Declarations, also when there is nothing to declare.",
+    "ai_policy": "Springer Nature policy: LLMs such as ChatGPT do not satisfy authorship criteria; use of an LLM should be properly documented in the Methods section (or a suitable alternative section); AI-assisted copy editing need not be declared; authors remain accountable for the text.",
+    "manuscript_types": [
+      "Original research article",
+      "Review",
+      "Opinion",
+      "Commentary",
+      "RILEM technical committee report"
+    ],
+    "review_type": "Peer review (Springer)",
+    "open_access": "Hybrid: subscription or open access (APC).",
+    "submission_system": "Springer Nature submission system (https://link.springer.com/journal/11527)"
+  },
+  "rule_sources": {
+    "guide_url": "https://link.springer.com/journal/11527/submission-guidelines",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/materials-and-structures.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "body_word_limit",
+      "data_availability",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "reference_renderer": "Rendered by 'springer_basic_numbered', which never cuts the author list: printed entries sometimes list all names and sometimes three + 'et al' (Springer's CSL cuts five or more).",
+      "structured_abstract": "The guide asks for a structured abstract (Purpose, Methods, Results, Conclusion) but 2025 papers print unstructured abstracts; PaperFactory does not gate the structure.",
+      "formatting": "Line spacing, font size, margins and line numbers are not stated on the guide page; PaperFactory uses double spacing, 25 mm margins and line numbers.",
+      "word_limit_scope": "Whether the 10,000 words include references and captions is not stated."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=materials+and+structures",
+    "sjr": {
+      "year": 2025,
+      "value": 1.277,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Mechanics of Materials": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=17139&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 1.277 and the Building and Construction / Mechanics of Materials 2025 quartiles from a search-engine excerpt of the SCImago journal page (scimagojr.com was not fetched); the value also on scijournal.org ('SJR score (2025): 1.277'). A Resurchify excerpt adds Civil and Structural Engineering and Materials Science (miscellaneous), both Q1, not recorded because not seen on a SCImago excerpt. Web of Science SCIE from journalsearches.com. Best quartile is the best category quartile."
+  }
+}

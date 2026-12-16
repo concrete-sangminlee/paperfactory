@@ -453,6 +453,20 @@ def _split_top_level(text: str, sep: str = ",") -> list[str]:
     return [p for p in parts if p]
 
 
+def _year_group(text: str, year: str | None) -> tuple[str, str] | None:
+    """'Title (Place: Publisher, 2016)' -> ('Title', 'Place: Publisher') (Chicago notes)."""
+    text = text.strip().rstrip(".").rstrip()
+    if not year or not text.endswith(f", {year[:4]})"):
+        return None
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        depth += {")": 1, "(": -1}.get(text[i], 0)
+        if depth == 0:
+            inner = text[i + 1 : -len(year[:4]) - 3].strip()
+            return (text[:i].rstrip(), inner) if inner else None
+    return None
+
+
 def _journal_like(name: str) -> bool:
     name = name.strip()
     if not name or len(name) > 120 or name.endswith(("?", "!")):
@@ -551,12 +565,28 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         return out
 
     m = re.match(
+        r"^(?P<journal>.+?[^\d\s,])\s+(?P<vol>\d+[A-Za-z]?)(?:,\s*no\.\s*(?P<issue>[^:()]+?))?"
+        r"(?:\s*\((?P<year>(?:18|19|20)\d{2})\))?\s*:\s*(?P<pages>[\w\-\u2013]+)$",
+        body,
+    )
+    if (
+        m
+        and (m.group("issue") or (year and m.group("year") == year[:4]))
+        and _journal_like(m.group("journal"))
+    ):
+        out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
+        if m.group("issue"):
+            out["issue"] = m.group("issue").strip()
+        out["pages"] = m.group("pages")
+        return out
+
+    m = re.match(
         r"^(?P<journal>.+?)\s+(?P<vol>\d+[A-Za-z]?)(?:\s*\((?P<issue>[^)]+)\))?\s*:\s*"
         r"(?P<pages>[\w\-\u2013]+)$",
         body,
     )
-    if m and _journal_like(m.group("journal")):
-        out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
+    if m and _journal_like(m.group("journal").rstrip(",")):
+        out = {"container": m.group("journal").strip().rstrip(","), "volume": m.group("vol")}
         if m.group("issue"):
             out["issue"] = m.group("issue")
         out["pages"] = m.group("pages")
@@ -566,7 +596,7 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
     if not tokens:
         return None
     if year:
-        m = re.fullmatch(rf"(?P<journal>.+?)\s+{year[:4]}[a-z]?", body)
+        m = re.fullmatch(rf"(?P<journal>.+?)\s+\(?{year[:4]}[a-z]?\)?", body)
         if m and _known_journal(m.group("journal")):
             return {"container": m.group("journal").strip(), "_year": year[:4]}
     if (
@@ -588,6 +618,10 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         ):
             return {"container": name}
         return None
+    from utils.journal_abbrev import JOURNALS
+
+    n = next((k for k in range(len(tokens) - 1, 1, -1) if ", ".join(tokens[:k]) in JOURNALS), 1)
+    tokens = [", ".join(tokens[:n])] + tokens[n:]
     journal = tokens[0]
     found_year = None
     if year and re.search(rf"\s{year[:4]}[a-z]?$", journal):
@@ -601,7 +635,10 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
     for tok in tokens[1:]:
         tok = tok.strip()
         tok_nodot = tok.rstrip(".") if not _MONTH_RE.match(tok) else tok
-        if re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok_nodot):
+        m_vol_no = re.fullmatch(r"Vol\.\s*(\w+)\s+Nos?\.?\s*([\w\-/]+)", tok_nodot)
+        if m_vol_no:
+            out["volume"], out["issue"] = m_vol_no.groups()
+        elif re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok_nodot):
             out["volume"] = re.fullmatch(r"(?:V|Vol|Volume)\.?\s*(\w+)", tok_nodot).group(1)
         elif re.fullmatch(r"(?:No|Issue|Iss)\.?\s*([\w\-/]+)", tok_nodot):
             out["issue"] = re.fullmatch(r"(?:No|Issue|Iss)\.?\s*([\w\-/]+)", tok_nodot).group(1)
@@ -727,7 +764,7 @@ _EDITED_BY_RE = re.compile(
 
 
 def _looks_like_place(text: str) -> bool:
-    parts = [p.strip().lower() for p in re.split(r",", text) if p.strip()]
+    parts = [p.strip().lower() for p in re.split(r"[,()]", text) if p.strip()]
     return any(re.fullmatch(r"[a-z]{2}", p) for p in parts) or any(p in _COUNTRIES for p in parts)
 
 
@@ -790,7 +827,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
     if re.match(r"In\s+Proc\.,\s*", text):
         text = re.sub(r"^In\s+Proc\.,\s*", "in: ", text)
         out["type"] = "conference"
-    text = re.sub(r"^In\s+(?=[A-Z])(?!Press\b)", "in: ", text)
+    text = re.sub(r"^[Ii]n\s+(?=[A-Z])(?!Press\b)", "in: ", text)
     m = re.match(
         r"^in:\s+(?P<book>[^()]+?)\s*\((?:Vol\.\s*(?P<vol>[^,()]+),\s*)?pp?\.\s*"
         r"(?P<pages>[^)]+)\)\.?\s*(?P<rest>.*)$",
@@ -850,6 +887,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
     numbers: list[str] = []
     expect_container = False
     for s_idx, sentence in enumerate(sentences):
+        seen_year = seen_year and not (s_idx and out.get("type") == "conference")
         tokens = _split_top_level(sentence.strip().rstrip("."), ",")
         sent_words: list[str] = []
         sent_colon = None
@@ -872,6 +910,15 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
                         out["editors"] = names[0]
                         expect_container = True
                         continue
+                group = _year_group(inner, year)
+                if group:
+                    inner = group[0]
+                    sub = _parse_details(group[1], year, "elsevier")
+                    if _CONFERENCE_RE.search(inner) and ":" not in group[1]:
+                        sub = {"place": group[1]}
+                    for key, value in sub.items():
+                        out.setdefault(key, value)
+                    seen_year = True
                 out["container"] = inner
                 if _CONFERENCE_RE.search(inner):
                     out["type"] = "conference"
@@ -904,7 +951,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
             if re.fullmatch(r"[A-Za-z]?\d+[\-\u2013][A-Za-z]?\d+", bare) and "pages" not in out:
                 out["pages"] = bare
                 continue
-            m_pp = re.fullmatch(r"pp?\.\s*(.+)", bare)
+            m_pp = re.fullmatch(r"pp?(?:\.\s*|\s+)(\d.*)", bare)
             if m_pp:
                 out["pages"] = m_pp.group(1)
                 continue
@@ -980,7 +1027,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
 
 
 _TITLE_EDITION_RE = re.compile(
-    r"(?:\s*\((?P<a>\w+)\s+ed(?:n|ition)?\.?\)|,\s*(?P<b>\w+)\s+ed(?:ition)?\.?)\s*$",
+    r"(?:\s*\((?P<a>\w+)\s+ed(?:n|ition)?\.?\)|,\s*(?P<b>\w+)\s+ed(?:n|ition)?\.?)\s*$",
     re.IGNORECASE,
 )
 
@@ -1052,6 +1099,8 @@ def _split_title_raw(rest: str, year: str | None) -> tuple[str, dict]:
         if parsed:
             title = rest[: m.end()].strip()
             return (title[:-1] if title.endswith(".") else title), parsed
+        if m.group() in "?!" and re.match(r"In:?\s+[A-Z]", right):
+            return rest[: m.end()].strip(), {"rest": right}
     m = re.search(r"(?<!\b[A-Z])[.?!]\s+", rest)
     if m:
         title = rest[: m.start() + 1].strip()
@@ -1520,6 +1569,12 @@ def _parse_kci(work: str, year: str | None) -> dict | None:
     if not sentences:
         return None
     out: dict = {"title": sentences[0]}
+    m_ed = _TITLE_EDITION_RE.search(sentences[0])
+    if m_ed:
+        out["title"], out["edition"] = (
+            sentences[0][: m_ed.start()],
+            m_ed.group("a") or m_ed.group("b"),
+        )
     std = _KCI_STANDARD_TITLE_RE.match(sentences[0])
     if std and _STANDARD_RE.match(std.group("num")):
         out["title"], out["number"], out["type"] = std.group("title"), std.group("num"), "standard"
@@ -1537,12 +1592,17 @@ def _parse_kci(work: str, year: str | None) -> dict | None:
             out.setdefault("type", "report")
         elif m_ed := _EDITION_RE.match(sentence):
             out["edition"] = m_ed.group("ed")
-        elif re.fullmatch(_PAGES, sentence) and re.search(r"\d\s*[-\u2013]\s*\d", sentence):
-            out["pages"] = sentence
-        elif m_in := re.match(r"^In\s+(?P<c>[^,]+)(?:,\s*(?P<r>.+))?$", sentence):
+        elif (m_pp := re.fullmatch(rf"(?:pp?\.?\s*)?({_PAGES})", sentence)) and re.search(
+            r"\d\s*[-\u2013]\s*\d", sentence
+        ):
+            out["pages"] = m_pp.group(1)
+        elif "place" not in out and "container" in out and _looks_like_place(sentence):
+            out["place"] = sentence
+        elif m_in := re.match(r"^In:?\s+(?P<c>[^,]+)(?:,\s*(?P<r>.+))?$", sentence):
             out["container"] = m_in.group("c").strip()
             if m_in.group("r"):
-                out["number"] = m_in.group("r").strip()
+                key = "place" if _looks_like_place(m_in.group("r")) else "number"
+                out[key] = m_in.group("r").strip()
             out["type"] = "conference" if _CONFERENCE_RE.search(sentence) else "chapter"
         elif ":" in sentence and "publisher" not in out and not _parse_tail(sentence, year):
             place, _, publisher = sentence.rpartition(":")
@@ -1553,10 +1613,14 @@ def _parse_kci(work: str, year: str | None) -> dict | None:
             and (_kssc_society(sentence) or _is_publisher(sentence))
             and not re.search(r"\b(?:Journal|Transactions|Review|Letters)\b", sentence)
         ):
-            out["publisher"] = sentence
+            publisher, _, place = sentence.partition(", ")
+            if place and _is_publisher(publisher) and not _is_publisher(place):
+                out["publisher"], out["place"] = publisher, place
+            else:
+                out["publisher"] = sentence
         else:
             return None
-    if "publisher" not in out and out.get("type") not in ("thesis",):
+    if "publisher" not in out and out.get("type") not in ("thesis", "conference", "chapter"):
         return None
     names = parse_authors(m.group("authors")) or _corporate_author(m.group("authors"))
     if not names:
@@ -1911,8 +1975,13 @@ _ELSEVIER_JOURNAL_RE = re.compile(
 
 
 def _parse_elsevier(work: str, year: str | None) -> dict | None:
-    """A. Author, B. Author, Title, Journal Vol (Issue) (Year) Pages."""
-    tokens = _split_top_level(work)
+    """A. Author, B. Author, Title, Journal Vol (Issue) (Year) Pages.
+
+    A book ending in a Chicago group, "Title (Place: Publisher, Year)", is read too.
+    """
+    group = _year_group(work, year)
+    details = _parse_details(group[1], year, "elsevier") if group else {}
+    tokens = _split_top_level(group[0] if group else work)
     authors: list[Author] = []
     et_al = False
     i = 0
@@ -1921,16 +1990,17 @@ def _parse_elsevier(work: str, year: str | None) -> dict | None:
         tokens
         and _STANDARD_RE.match(tokens[0])
         and not re.search(r"\.\s", tokens[0])
-        and len(tokens) >= 3
+        and len(tokens) >= (2 if group else 3)
     ):
         out.update(number=tokens[0], type="standard", authors=[], et_al=False, title=tokens[1])
         rest = ", ".join(tokens[2:])
         out.update(_parse_details(rest, year, "elsevier"))
+        out.update(details)
         out["type"] = "standard"
         return out
     if (
         tokens
-        and len(tokens) >= 3
+        and len(tokens) >= (2 if group else 3)
         and re.fullmatch(r"[A-Z][A-Z&/\-]{1,9}(?:\s*\([^)]*\))?", tokens[0])
     ):
         authors, i = [Author(literal=tokens[0])], 1
@@ -1978,6 +2048,8 @@ def _parse_elsevier(work: str, year: str | None) -> dict | None:
     out["title"] = ", ".join(tokens[i:end]).rstrip(".")
     if end < len(tokens):
         out["rest"] = ", ".join(tokens[end:])
+    if details:
+        out["rest"] = ", ".join(p for p in (out.get("rest"), group[1]) if p)
     return out
 
 
@@ -2049,7 +2121,9 @@ def _clean_work(clean: str) -> tuple[str, dict]:
     if m:
         fields["accessed"] = m.group(1).strip()
         work = work[: m.start()] + work[m.end() :]
-    work = re.sub(r"\b(?:DOI|doi|Available at|Retrieved from|URL)\s*:?\s*(?=[.,;]?\s*$)", "", work)
+    work = re.sub(
+        r"\b(?:DOI|doi|[Aa]vailable at|Retrieved from|URL)\s*:?\s*(?=[.,;]?\s*$)", "", work
+    )
     work = re.sub(r"\s+", " ", work).strip().strip(",;").strip()
     work = re.sub(r"\s*\.\s*$", ".", work)
     return work, fields
@@ -2109,6 +2183,12 @@ def parse_reference(text) -> Reference:
             ref.editors = value
         elif hasattr(ref, key):
             setattr(ref, key, value)
+    if ref.container and ", " in ref.title:
+        from utils.journal_abbrev import JOURNALS
+
+        title, _, word = ref.title.rpartition(", ")
+        if f"{word}, {ref.container}" in JOURNALS:
+            ref.title, ref.container = title, f"{word}, {ref.container}"
     if ref.pages:
         ref.pages = expand_page_range(ref.pages)
         if "-" not in ref.pages and not ref.extent:
@@ -2150,7 +2230,7 @@ def _infer_type(ref: Reference, parsed: dict) -> str:
         return "chapter" if (ref.editors or ref.publisher) else "article"
     if explicit == "report" or (ref.number and _REPORT_RE.search(ref.number)):
         return "report"
-    if ref.url and not ref.doi and not (ref.edition or ref.place or ref.editors):
+    if ref.url and not ref.doi and not (ref.edition or ref.place or ref.editors or ref.publisher):
         return "web"
     if ref.publisher or ref.edition or ref.place:
         return "book"

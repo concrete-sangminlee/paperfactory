@@ -1,0 +1,141 @@
+{
+  "journal_name": "Computer-Aided Civil and Infrastructure Engineering",
+  "abbreviation": "Comput.-Aided Civ. Infrastruct. Eng.",
+  "publisher": "Elsevier (from 2026; Wiley-Blackwell until Volume 40, 2025)",
+  "language": "English",
+  "publisher_note": "SCIE. Published by Wiley (10.1111/mice.* DOIs, Volume 40 = 2025, issues with page ranges) until December 2025; from January 2026 published by Elsevier on ScienceDirect with 10.1016/j.cacaie.* DOIs, one volume per month (Volume 41 = January 2026, Volume 52 = December 2026) and article numbers (Computer-Aided Civil and Infrastructure Engineering 43 (2026) 100032). ISSN 1093-9687, eISSN 1467-8667.",
+  "scope": "Bridge between advances in computer technology and civil and infrastructure engineering: computational and information technologies, artificial intelligence and machine learning, computer vision, optimization, simulation, sensing, digital twins and BIM applied to the design, construction, monitoring, maintenance and management of civil infrastructure and transportation systems. Manuscripts must address a significant real-life civil or infrastructure engineering problem and include at least one large or significant real-life application example.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Application Example",
+      "Results and Discussion",
+      "Conclusions",
+      "Declaration of Competing Interest",
+      "Acknowledgements",
+      "Funding",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Body order of the two 2026 Elsevier-era articles read (10.1016/j.cacaie.2026.100020, 10.1016/j.cacaie.2026.100032): numbered sections 1. Introduction ... Conclusion(s), then Declaration of competing interest, Acknowledgements (funding inside or as a separate 'Funding' line), References. Neither printed a Highlights, Data availability or CRediT section.",
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual, not exceeding 250 words (guide for authors, search excerpt). State the purpose, principal results and major conclusions; define any essential abbreviation at first mention.",
+    "keywords_count": "1-7",
+    "keywords_note": "1 to 7 keywords, in English; avoid multi-word keywords joined by 'and' or 'of'; only firmly established abbreviations (guide excerpt). 2026 articles print 6 keywords one per line.",
+    "length_note": "No word or page limit was visible in the guide excerpts seen; the 2026 articles read run 14 printed pages.",
+    "real_life_application_required": true,
+    "real_life_application_note": "The guide asks what significant real-life civil/infrastructure engineering problem the research addresses and requires at least one large or significant real-life application example.",
+    "highlights_required": false,
+    "highlights_note": "Not visible in the guide excerpts and not printed in the 2026 articles read; optional.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not required in the excerpts seen. Generative-AI artwork (including graphical abstracts) is not permitted.",
+    "heading_format": {
+      "style": "Numbered sections: 1. Introduction, 2.1, 2.1.1 (Elsevier layout)."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "line_spacing": "double",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.docx) or LaTeX (Elsevier elsarticle)",
+    "font_size": 12,
+    "page_size": "A4",
+    "margins": "standard (1 inch all sides)",
+    "formatting_note": "Not prescribed by the journal (font: Not prescribed (Elsevier 'your paper your way' submission); line spacing: single-column, double spacing recommended for review); PaperFactory uses Times New Roman 12 pt, double spacing, A4, 1-inch margins for the submission file."
+  },
+  "references": {
+    "style": "APA 7th edition (author-date), Elsevier variant",
+    "renderer": "apa",
+    "format": "(Author, Year) in text: (Koch et al., 2015); (Tian et al., 2024)",
+    "list_format": "Alphabetical by first author surname, then chronological",
+    "examples": [
+      "Alam, K. M. R., Siddique, N., & Adeli, H. (2020). A dynamic ensemble learning algorithm for neural networks. Neural Computing and Applications, 32(12), 8675–8690.",
+      "Alsharif, M. A., Thermou, G., Ninic, J., & Tizani, W. (2025). Data integration framework for multi-level information modelling and numerical analysis of deteriorated RC bridges. Advances in Engineering Software, 202, 103860.",
+      "Chen, D., Zhu, Z., Fu, J., & He, J. (2024). Automatic road tunnel crack inspection based on crack area sensing and multiscale semantic segmentation. CMC-Computers, Materials & Continua, 79, 1679–1703. https://doi.org/10.32604/cmc.2024.049048",
+      "Chen, T., Kornblith, S., Norouzi, M., & Hinton, G. (2020). A simple framework for contrastive learning of visual representations. In International Conference on Machine Learning (pp. 1597–1607). PMLR."
+    ],
+    "examples_note": "Verbatim from the reference lists of 10.1016/j.cacaie.2026.100020 and 10.1016/j.cacaie.2026.100032 (publisher PDFs in the CityU and PoliTo repositories); line breaks joined, italics not shown. Rendered by 'apa' with a bare article number (formatting_rules). The book chapter 'Borrmann, A., König, M., Koch, C., & Beetz, J. (2018). Building information modeling: Why? What? How? In Building information modeling: Technology foundations and industry practice (pp. 1–24). Springer.' was dropped: its chapter title and book title both contain '?' and ':', so the other journals' layouts cannot be parsed back into the same title.",
+    "formatting_rules": "APA 7 as printed by Elsevier for this journal: Surname, A. B., Surname, C. D., & Surname, E. (Year). Title in sentence case. Journal Name in Full, Volume(Issue), first–last page or bare article number. https://doi.org/... (DOI printed when supplied, no final period). Up to 20 authors listed. Conference papers: In Proceedings title (pp. x–y). Publisher.",
+    "doi_required": false,
+    "doi_note": "Printed only when the authors supplied it; many 2026 entries have no DOI."
+  },
+  "figures_tables": {
+    "placement": "Figures and tables embedded or as separate files (Elsevier)",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_line_art_dpi": 1000,
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "file_formats": [
+      "EPS",
+      "PDF",
+      "TIFF",
+      "JPEG",
+      "PNG"
+    ],
+    "resolution_note": "Elsevier general artwork rules (not seen on this journal's guide page): line art 1000 dpi, halftone 300 dpi, combination 500 dpi.",
+    "ai_artwork_note": "The use of generative AI or AI-assisted tools in the production of artwork such as graphical abstracts is not permitted (guide excerpt)."
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered consecutively in parentheses",
+    "competing_interests": "Required: 'Declaration of competing interest' printed in every 2026 article read ('The authors declare that they have no known competing financial interests or personal relationships ...').",
+    "ai_declaration": "Required: authors must declare the use of generative AI in the manuscript preparation process upon submission; AI tools cannot be authors; authors must check AI output including sources (guide excerpt).",
+    "data_availability": "Not confirmed for this journal; the 2026 articles read print no data availability section (one gives a GitHub link in the abstract).",
+    "manuscript_types": [
+      "Research article",
+      "Review article"
+    ],
+    "review_type": "Not confirmed",
+    "submission_system": "Elsevier Editorial Manager via https://www.sciencedirect.com/journal/computer-aided-civil-and-infrastructure-engineering",
+    "open_access": "Hybrid (subscription with an open-access option); SCImago lists an estimated APC 2025 of USD 4,038 (estimate, not the publisher's price)."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/computer-aided-civil-and-infrastructure-engineering/publish/guide-for-authors",
+    "style_url": "https://iris.polito.it/bitstream/11583/3012164/1/1-s2.0-S1093968726030069-main.pdf",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "ai_declaration",
+      "ai_artwork"
+    ],
+    "open_questions": {
+      "guide_access": "ScienceDirect returned 403; all rules come from search-engine excerpts of the guide, not from reading the page.",
+      "reference_format": "Rendered by 'apa' with a bare article number. Only two 2026 articles were read; some of their entries print no article number at all ('Computer Methods and Programs in Biomedicine, 238. https://doi.org/...'), which the renderer does not imitate.",
+      "data_availability": "Whether a data availability statement is required is not confirmed.",
+      "credit": "Whether a CRediT statement is required is not confirmed; not printed in the 2026 articles read.",
+      "highlights": "Not seen in excerpts or in print; treated as optional.",
+      "length": "No length limit confirmed.",
+      "publisher_change": "The move from Wiley to Elsevier (2026) is inferred from Crossref (10.1016/j.cacaie DOIs from Volume 41, January 2026) and the article PDFs; no announcement was read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/17279",
+    "sjr": {
+      "year": 2025,
+      "value": 2.155,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Computational Theory and Mathematics": "Q1",
+        "Computer Graphics and Computer-Aided Design": "Q1",
+        "Computer Science Applications": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=18144&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown in a web-search summary of the SCImago journal page (scimagojr.com itself is Cloudflare-blocked from this environment); categories list only those seen. The best quartile is the journal's best category quartile. WoS index from a search excerpt of the wos-journal.info page (the page itself returned a bot check)."
+  }
+}

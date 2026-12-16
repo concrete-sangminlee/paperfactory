@@ -1,0 +1,129 @@
+{
+  "journal_name": "Structural Control and Health Monitoring",
+  "abbreviation": "Struct. Control Health Monit.",
+  "publisher": "John Wiley & Sons (Wiley, formerly in partnership with Hindawi)",
+  "language": "English",
+  "publisher_note": "SCIE. Fully open access since 1 January 2023 (CC BY); 2024+ articles carry 10.1155/stc/* DOIs, the volume equals the year and each article has an Article ID (Structural Control and Health Monitoring Volume 2026, Article ID 3858095). Official journal of the International Association for Structural Control and Monitoring. ISSN 1545-2255, eISSN 1545-2263.",
+  "scope": "Structural control and structural health monitoring of civil, mechanical and aerospace structures: passive, active, semi-active and hybrid control, dampers and isolation, smart materials and sensors, system identification, damage detection and prognosis, vibration-based and vision-based monitoring, data-driven and machine-learning methods for monitoring, and their applications to buildings, bridges, wind turbines and other infrastructure.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "Data Availability Statement",
+      "Conflicts of Interest",
+      "Funding",
+      "Acknowledgments",
+      "References",
+      "Supporting Information"
+    ],
+    "sections_note": "Two 2026 articles (10.1155/stc/3858095, 10.1155/stc/1244542) print numbered sections '1. Introduction' ... then, unnumbered, Data Availability Statement, Conflicts of Interest, Funding, Acknowledgments, References in that order.",
+    "abstract_word_limit": 300,
+    "abstract_note": "Self-contained, citation-free, not exceeding 300 words (Wiley author guidelines, search excerpt).",
+    "keywords_note": "Count not stated in the excerpts seen. 2026 articles print 5 keywords, alphabetical, lower case, separated by semicolons ('Keywords: active control; deep reinforcement learning; ...').",
+    "length_note": "No length limit seen.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "heading_format": {
+      "style": "Numbered sections: 1. Introduction, 2.1, 2.1.1."
+    }
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "line_spacing": "double",
+    "page_numbers": true,
+    "line_numbers": false,
+    "layout": "single-column",
+    "file_format": "Word or LaTeX (free format at submission)",
+    "font_size": 12,
+    "page_size": "A4",
+    "margins": "standard (1 inch all sides)",
+    "formatting_note": "Not prescribed by the journal (font: Not prescribed; line spacing: Not prescribed); PaperFactory uses Times New Roman 12 pt, double spacing, A4, 1-inch margins for the submission file."
+  },
+  "references": {
+    "style": "Wiley Chicago numbered (Chicago Manual of Style notes-bibliography form with square-bracket numbers)",
+    "renderer": "wiley_chicago_numbered",
+    "format": "Numbers in square brackets in order of first citation: [1], [9, 10]",
+    "list_format": "Numbered consecutively in order of first citation",
+    "examples": [
+      "[1] Y. Bao and H. Li, “Machine Learning Paradigm for Structural Health Monitoring,” Structural Health Monitoring 20, no. 4 (2021): 1353–1372, https://doi.org/10.1177/1475921720972416.",
+      "[2] T. Panigati, M. Zini, D. Striccoli, et al., “Drone-Based Bridge Inspections: Current Practices and Future Directions,” Automation in Construction 173 (2025): 106101, https://doi.org/10.1016/j.autcon.2025.106101.",
+      "[3] H. Li, M. Askari, J. Li, Y. Li, and Y. Yu, “A Novel Structural Seismic Protection System With Negative Stiffness and Controllable Damping,” Structural Control and Health Monitoring 28, no. 10 (2021): e2810, https://doi.org/10.1002/stc.2810.",
+      "[4] I. Goodfellow, Y. Bengio, and A. Courville, Deep Learning (MIT Press, 2016), https://www.deeplearningbook.org."
+    ],
+    "examples_note": "Verbatim from 10.1155/stc/3858095 ([4], [13]) and 10.1155/stc/1244542 ([26], [13]) (publisher PDFs in the Strathclyde and Tsukuba repositories), renumbered 1-4; line breaks joined, ligatures restored (fi, ff). Rendered by 'wiley_chicago_numbered'. The conference paper '[4] T. Kobori, “Technology Development and Forecast of Dynamical Intelligent Building (D.I.B),” in International Workshop on Intelligent Structures (Taipei, Taiwan, July 1990).' (1244542) was dropped: its place and date sit inside the proceedings name, which the other journals' layouts cannot carry back.",
+    "formatting_rules": "Authors initials first (Y. Bao and H. Li; three or more joined with ', and'); 6 authors listed in full, 8 or more as first three + ', et al.' (7 not observed). Title in title case in curly double quotes followed by a comma inside the quotes. Journal name in full (italic), then Volume, no. Issue (Year): pages or article number, then https://doi.org/... and a final period. Books: Title (Publisher, Year). Conference papers: “Title,” in Proceedings (Place, Date).",
+    "doi_required": true,
+    "submission_note": "Authors may submit references in any style; accepted papers are reformatted to the journal's Chicago style by the publisher (Hindawi/Wiley guideline excerpt)."
+  },
+  "figures_tables": {
+    "placement": "Embedded in the manuscript or as separate files",
+    "figure_caption_style": "Figure {n}: Description.",
+    "table_caption_style": "Table {n}: Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "2026 articles print 'Figure 1: SAR spotlight mode acquisition geometry ...' and 'Table 1: Reward function weights.' (colon after the number).",
+    "resolution_dpi": 300,
+    "resolution_note": "300 dpi is an assumption carried from Wiley's general artwork guidance; not seen on this journal's page.",
+    "file_formats": [
+      "TIFF",
+      "EPS",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered consecutively in parentheses",
+    "data_availability": "Required: every 2026 article read prints a 'Data Availability Statement' (Wiley templates, e.g. 'available on request from the corresponding author').",
+    "competing_interests": "Required: 'Conflicts of Interest' section ('The authors declare no conflicts of interest.').",
+    "funding": "A 'Funding' section is printed in every 2026 article read.",
+    "ai_policy": "Wiley policy: AI tools cannot be authors; use must be disclosed in the manuscript (journal-specific wording not seen).",
+    "manuscript_types": [
+      "Research Article",
+      "Review Article"
+    ],
+    "open_access": "Gold open access, APC USD 2,880 / GBP 2,110 / EUR 2,490 (Wiley open access page, search excerpt); CC BY.",
+    "review_type": "Not confirmed",
+    "submission_system": "Wiley Research Exchange"
+  },
+  "rule_sources": {
+    "guide_url": "https://onlinelibrary.wiley.com/page/journal/schm/homepage/author-guidelines",
+    "style_url": "https://strathprints.strath.ac.uk/95029/7/Lotti-etal-SCHM-2026-Monitoring-bridge-vibrations-via-spaceborne-SAR-micro_Doppler.pdf",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "citation_format",
+      "open_access"
+    ],
+    "open_questions": {
+      "guide_access": "Wiley Online Library returned 403; rules come from search-engine excerpts and from two 2026 publisher PDFs.",
+      "reference_format": "Rendered by 'wiley_chicago_numbered', which prints titles as given: the journal converts them to title case. Whether a 7-author list is printed in full or cut to three + 'et al.' was not observed.",
+      "keywords": "Keyword count not stated in the excerpts seen.",
+      "et_al_threshold": "Whether 7 authors are listed in full is unobserved.",
+      "csl": "The CSL file structural-control-and-health-monitoring.csl (2015, pre-open-access) describes an older Vancouver-like style that 2026 print no longer follows.",
+      "ai_declaration": "Journal-specific AI wording not seen."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/7117",
+    "sjr": {
+      "year": 2025,
+      "value": 1.147,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=12246&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown in a web-search summary of the SCImago journal page (scimagojr.com itself is Cloudflare-blocked from this environment); categories list only those seen. The best quartile is the journal's best category quartile. Third-party sites (Resurchify) also list Building and Construction and Mechanics of Materials (Q1) with older data; only the category seen in the SCImago excerpt is listed. WoS index from search excerpts of wos-journal.info and Wiley's product-information page."
+  }
+}

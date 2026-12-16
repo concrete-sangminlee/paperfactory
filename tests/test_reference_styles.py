@@ -139,6 +139,14 @@ class TestGuidelineExamples:
             "probab_eng_mech": "elsevier_with_titles",
             "sustain_cities_soc": "apa",
             "j_fluids_struct": "elsevier_harvard",
+            "cacaie": "apa",
+            "struct_control_hm": "wiley_chicago_numbered",
+            "struct_health_monit": "sage_vancouver",
+            "earthq_spectra": "chicago_author_date",
+            "bull_earthq_eng": "springer_basic",
+            "mater_struct": "springer_basic_numbered",
+            "build_simul": "build_simul",
+            "ecam": "emerald_harvard",
         }
         assert {k: style_for_journal(k).renderer for k in expected} == expected
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"
