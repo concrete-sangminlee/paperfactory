@@ -60,7 +60,6 @@ from utils.word_generator import (
     _output_stem,
     _parse_margin,
     _resolve_output_dir,
-    _safe_stem,
     _statements,
     _strip_heading_number,
     _table_parts,
@@ -176,7 +175,8 @@ def _escape_text_segment(part: str) -> str:
 
 def _math_source(latex: str) -> str:
     """Math source for pdfLaTeX: Unicode Greek/symbols become commands."""
-    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], (latex or "").strip())
+    latex = re.sub(r"(?<!\\)%", r"\\%", (latex or "").strip())
+    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], latex)
 
 
 def _escape_inline(text: str) -> str:
@@ -363,25 +363,6 @@ def _keyword_list(value) -> list[str]:
     text = _as_text(value)
     sep = ";" if ";" in text else ","
     return [kw.strip() for kw in text.split(sep) if kw.strip()]
-
-
-def _graphics_dirs(paths, output_dir: str) -> list[str]:
-    """``\\graphicspath`` entries (relative to *output_dir*) for the figure files."""
-    dirs = []
-    for path in paths:
-        if not path:
-            continue
-        directory = os.path.dirname(os.path.abspath(path))
-        if directory == output_dir:
-            continue
-        try:
-            rel = os.path.relpath(directory, output_dir)
-        except ValueError:
-            rel = directory
-        rel = rel.replace(os.sep, "/").rstrip("/") + "/"
-        if rel not in dirs:
-            dirs.append(rel)
-    return dirs
 
 
 _PDFLATEX_IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".pdf", ".eps")
@@ -910,12 +891,6 @@ def _parse_reference(ref_text: str) -> dict:
     return {k: v for k, v in fields.items() if v}
 
 
-def _bib_entry(key: str, ref) -> list[str]:
-    """One BibTeX entry (as lines) for a reference string or :class:`Reference`."""
-    record = ref if isinstance(ref, Reference) else parse_reference(_as_text(ref))
-    return to_bibtex(record, key, escape=_bib_escape).rstrip("\n").split("\n") + [""]
-
-
 def bib_entries(references, records=None) -> list[str]:
     """BibTeX entries for a reference list, with unique, stable cite keys.
 
@@ -947,8 +922,3 @@ def bib_entries(references, records=None) -> list[str]:
         used.add(key)
         out.append(to_bibtex(ref, key, escape=_bib_escape))
     return out
-
-
-def _safe_filename(title: str) -> str:
-    """Return a filesystem-safe stem derived from *title* (never empty)."""
-    return _safe_stem(title)

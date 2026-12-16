@@ -513,11 +513,6 @@ def _first_text(paper_content: dict, keys) -> str:
     return ""
 
 
-def _competing_interests(paper_content: dict) -> str:
-    """Return the competing-interest declaration from whichever key the paper uses."""
-    return _first_text(paper_content, COMPETING_INTEREST_KEYS)
-
-
 def _statements(paper_content: dict) -> dict:
     """Text of every back-matter statement block ("" when the paper has none)."""
     return {block: _first_text(paper_content, keys) for block, keys in _STATEMENT_KEYS.items()}
@@ -775,21 +770,6 @@ def _add_heading(doc, text: str, formatting: dict, level: int, rules: dict, ctx=
     return para
 
 
-def _add_heading_l1(doc, text: str, formatting: dict, upper: bool = True) -> None:
-    """Level-1 heading: bold, left-aligned, ALL CAPS when *upper*."""
-    _add_heading(doc, text, formatting, 1, {"upper": upper})
-
-
-def _add_heading_l2(doc, text: str, formatting: dict, bold: bool = True, italic: bool = False):
-    """Level-2 subsection heading: Title Case, bold (default), left-aligned."""
-    _add_heading(doc, text, formatting, 2, {"l2_bold": bold, "l2_italic": italic})
-
-
-def _add_heading_l3(doc, text: str, formatting: dict, bold: bool = False, italic: bool = True):
-    """Level-3 subsection heading: Sentence case, italic (default), left-aligned."""
-    _add_heading(doc, text, formatting, 3, {"l3_bold": bold, "l3_italic": italic})
-
-
 def _omml_element(latex: str, size: float, display: bool = False):
     element = parse_xml(latex_to_omml(latex, display=display))
     for rpr in element.iter(qn("w:rPr")):
@@ -984,11 +964,6 @@ def _add_blocks(doc, text, formatting: dict, ctx, numbered: bool = True, after_b
             _add_equation(doc, block, formatting, ctx)
         if after_block is not None:
             after_block(block)
-
-
-def _add_body_text(doc, text: str, formatting: dict) -> None:
-    """Add body text (paragraphs, lists, unnumbered equations) to *doc*."""
-    _add_blocks(doc, text, formatting, _WordContext(formatting), numbered=False)
 
 
 _TBL_BORDER_SUCCESSORS = (
@@ -1486,8 +1461,11 @@ def generate_word(
             name = os.path.basename(fig_path)
             if os.path.isfile(fig_path):
                 try:
-                    width = _picture_width(fig_path, max_w, max_h)
-                    fig_para.add_run().add_picture(fig_path, width=width)
+                    from utils.figure_utils import raster_twin
+
+                    image = raster_twin(fig_path)
+                    width = _picture_width(image, max_w, max_h)
+                    fig_para.add_run().add_picture(image, width=width)
                 except Exception:
                     fig_para.add_run(f"[Figure {n}: {name} could not be embedded]")
             else:

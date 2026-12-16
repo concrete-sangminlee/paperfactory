@@ -124,10 +124,6 @@ class Author:
     suffix: str = ""
 
     @property
-    def is_literal(self) -> bool:
-        return bool(self.literal) or not self.family
-
-    @property
     def name(self) -> str:
         """Family name (or literal) used for sorting and in-text citations."""
         return self.literal or self.family
@@ -339,8 +335,12 @@ def _initials_first(token: str) -> Author | None:
     if not m:
         return None
     given, family = m.group(1).strip(), m.group(2).strip()
+    suffix = ""
+    words = family.rsplit(" ", 1)
+    if len(words) == 2 and words[1].lower() in _SUFFIXES:
+        family, suffix = words[0], words[1]
     if _is_initials(given) and _is_surname(family):
-        return Author(family=family, given=given.replace(" ", ""))
+        return Author(family=family, given=given.replace(" ", ""), suffix=suffix)
     return None
 
 

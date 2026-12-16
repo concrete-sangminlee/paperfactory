@@ -5,13 +5,8 @@ suggested content outlines, and recommended figure/table plans.
 """
 
 import copy
-import os
 
 from utils.guidelines import load_guideline, resolve_journal_key
-
-TEMPLATES_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates"
-)
 
 TEMPLATES = {
     "ml_comparison": {

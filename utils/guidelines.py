@@ -91,11 +91,6 @@ class GuidelineWarning(UserWarning):
     """Issued once per file when a custom guideline does not match the schema."""
 
 
-def get_guidelines_dir() -> str:
-    """Return the primary guidelines directory (env override or bundled default)."""
-    return os.environ.get(GUIDELINES_DIR_ENV) or DEFAULT_GUIDELINES_DIR
-
-
 def get_guidelines_dirs() -> list[str]:
     """Return the guideline search path: the ``PAPERFACTORY_GUIDELINES_DIR`` override
     first, then the bundled ``guidelines/`` folder.

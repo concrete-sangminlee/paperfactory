@@ -473,4 +473,9 @@ def format_p_value(p: float, threshold: float = 0.0001, decimals: int = 3) -> st
         return "p = N/A"
     if p < threshold:
         return f"p < {_format_value(threshold, _decimals_for(threshold, 0, 1), False)}"
-    return f"p = {_format_value(p, _decimals_for(p, decimals, 1), False)}"
+    digits = _decimals_for(p, decimals, 1)
+    text = _format_value(p, digits, False)
+    while p < 0.05 <= float(text) and digits < 8:
+        digits += 1
+        text = _format_value(p, digits, False)
+    return f"p = {text}"

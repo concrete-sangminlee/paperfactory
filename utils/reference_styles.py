@@ -1872,6 +1872,8 @@ def format_references(
             ]
     else:
         items = [parse_reference(r) for r in normalize_references(references)]
+    if disambiguate:
+        items = [replace(r, year_suffix="") if r.parsed and r.year_suffix else r for r in items]
     order = order_references(items, spec) if sort else list(range(len(items)))
     ordered = [items[i] for i in order]
     if disambiguate and not spec.numbered:

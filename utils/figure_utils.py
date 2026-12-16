@@ -330,9 +330,28 @@ def save_figure(
         os.makedirs(parent, exist_ok=True)
     try:
         fig.savefig(path, dpi=dpi, bbox_inches="tight", facecolor="white", format=fmt)
+        if fmt in VECTOR_FORMATS:
+            fig.savefig(
+                os.path.splitext(path)[0] + ".png", dpi=300, bbox_inches="tight", facecolor="white"
+            )
     finally:
         if close:
             plt.close(fig)
+    return path
+
+
+VECTOR_FORMATS = ("pdf", "eps", "ps", "svg")
+
+
+def raster_twin(path) -> str:
+    """The PNG that :func:`save_figure` writes next to a vector figure, else *path*.
+
+    Word, the PDF exporter and the graphical abstract cannot embed PDF/EPS/SVG.
+    """
+    path = os.fspath(path)
+    stem, ext = os.path.splitext(path)
+    if ext.lower().lstrip(".") in VECTOR_FORMATS and os.path.isfile(stem + ".png"):
+        return stem + ".png"
     return path
 
 

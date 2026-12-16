@@ -113,7 +113,6 @@ _KOREAN_CID_FONTS = {
     "italic": "HYSMyeongJo-Medium",
     "bold_italic": "HYGothic-Medium",
 }
-_KOREAN_FONTS = _KOREAN_CID_FONTS
 _DEJAVU_FILES = {
     "regular": "DejaVuSerif.ttf",
     "bold": "DejaVuSerif-Bold.ttf",
@@ -629,15 +628,6 @@ def _markup_xml(text, numbers=None) -> str:
     return _inline_xml(parse_inline(_as_text(text)), numbers)
 
 
-def _paragraphs(text, style) -> list:
-    """One Paragraph per blank-line separated chunk of *text* (inline markup applied)."""
-    return [
-        _FontParagraph(_markup_xml(" ".join(chunk.split())), style)
-        for chunk in re.split(r"\n\s*\n", _as_text(text, "\n\n"))
-        if chunk.strip()
-    ]
-
-
 def _column_widths(data, style, available: float) -> list[float]:
     """Natural column widths, shrunk proportionally to fit *available* points."""
     n_cols = len(data[0])
@@ -697,7 +687,11 @@ def _figure_flowable(path: str, max_w: float, max_h: float):
     """
     from PIL import Image as PILImage
 
+    from utils.figure_utils import raster_twin
+
+    path = raster_twin(path)
     with PILImage.open(path) as probe:
+        probe.load()
         width, height = probe.size
     if not width or not height:
         raise ValueError(f"Image has no size: {path}")

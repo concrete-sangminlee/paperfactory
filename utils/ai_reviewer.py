@@ -529,14 +529,6 @@ def _comment(severity: str, section: str, comment: str) -> dict:
     return {"severity": severity, "section": section, "comment": comment}
 
 
-def _find_section(sections: list, keyword: str) -> dict:
-    """Return the first section whose heading contains *keyword* (case-insensitive)."""
-    for s in iter_sections(sections):
-        if keyword.upper() in text_of(s.get("heading")).upper():
-            return s
-    return None
-
-
 def _section_for(sections: list, heading: str | None) -> dict | None:
     """Return the section (or nested subsection) whose heading is *heading*."""
     if not heading:

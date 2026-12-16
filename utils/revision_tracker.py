@@ -7,10 +7,6 @@ import re
 import textwrap
 from datetime import datetime
 
-DEFAULT_REVISIONS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
-)
-
 
 def create_revision(
     original_content: dict,

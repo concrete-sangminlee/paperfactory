@@ -27,6 +27,8 @@ matplotlib.use("Agg")
 import matplotlib.image as mpimg
 from matplotlib.figure import Figure
 
+from utils.figure_utils import raster_twin
+
 DEFAULT_SIZE = (1535, 591)
 DPI = 300
 MAX_FIGURES = 3
@@ -144,7 +146,7 @@ def make_graphical_abstract(
         images = []
         for path in figure_paths:
             try:
-                images.append(mpimg.imread(path))
+                images.append(mpimg.imread(raster_twin(path)))
             except Exception as exc:  # noqa: BLE001 - unreadable image
                 raise ValueError(f"Cannot read figure {path}: {exc}") from None
         gap = 0.015 * width

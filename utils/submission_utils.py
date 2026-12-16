@@ -584,7 +584,7 @@ def reformat_paper(
     to_ref_style = to_guideline.get("references", {}).get("style", "")
     from_ref_style = (from_guideline or {}).get("references", {}).get("style", "")
     refs = normalize_references(new_content.get("references"))
-    src_family = _detected_family(refs) or _style_family(from_ref_style)
+    src_family = _detected_family(refs) or reference_style_family(from_ref_style)
     variant = "parenthetical" if src_family == "author_date" else None
     to_spec = style_for_journal(to_guideline, variant)
     converted = False
@@ -712,25 +712,6 @@ def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name:
 
 def _check(description: str, passed: bool, note: str = "", required: bool = True) -> dict:
     return {"description": description, "passed": bool(passed), "note": note, "required": required}
-
-
-def _authors_text(authors) -> str:
-    """Backward-compatible alias of :func:`utils.quality_checker.authors_text`."""
-    return authors_text(authors)
-
-
-def _style_family(style: str) -> str | None:
-    """Map a guideline reference style to a converter style family.
-
-    ``None`` when the style names no family or both (ACI accepts numerical or
-    parenthetical references), so that no family is enforced.
-    """
-    return reference_style_family(style)
-
-
-def _style_key(style: str) -> str:
-    """Normalise a style name so cosmetic variants compare equal."""
-    return re.sub(r"\s+with titles\b", "", str(style or "").lower()).strip()
 
 
 def _detected_family(refs: list) -> str | None:
