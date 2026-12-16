@@ -132,6 +132,14 @@ STYLES: dict[str, StyleSpec] = {
         "jkssc", "KSSC (J. Korean Soc. Steel Constr.) numbered", journal_form="full",
         page_dash="-",
     ),
+    "kjcem": StyleSpec(
+        "kjcem", "KICEM (Korean J. Constr. Eng. Manag.) author-date", family="author_date",
+        label="", journal_form="full", italic_journal=True, page_dash="-",
+    ),
+    "weik": StyleSpec(
+        "weik", "WEIK (J. Wind Eng. Inst. Korea) numbered", label="{n}. ", journal_form="full",
+        page_dash="-",
+    ),
     "jaik": StyleSpec(
         "jaik", "AIK (J. Archit. Inst. Korea) author-date", family="author_date", label="",
         journal_form="full", italic_journal=True, page_dash="-",
@@ -1012,6 +1020,140 @@ def _r_jkssc(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _r_kjcem(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Korean J. Constr. Eng. Manag. (한국건설관리학회 논문집), the regulation and 2026 papers::
+
+        Fischler, M.A., and Bolles, R.C. (1981). "Title." Communications of the ACM,
+        24(6), 381-395. https://dx.doi.org/10.1145/358669.358692
+        Beltaos, S. (1974). "Turbulent impinging jets." Ph.D. Dissertation, University
+        of Alberta, Edmonton, Alberta, Canada.
+
+    The title in quotation marks, the journal (italic) with an optional society,
+    volume(issue), pages or article number, and a dx.doi.org link.
+    """
+    out = _Out()
+    head = _ksce_kr_names(ref.authors, ref.et_al)
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher or ref.number
+    if head:
+        out.add(head + " ")
+    out.add(f"({_year_text(ref)}).")
+    if ref.title:
+        title = ref.title if ref.title.endswith(("?", "!")) else ref.title + "."
+        out.add(f' "{title}"')
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        bits = [ref.publisher] if ref.publisher else []
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        if loc:
+            bits.append(loc)
+        if ref.pages:
+            bits.append(_pages(ref.pages, spec.page_dash))
+        elif ref.article_number:
+            bits.append(ref.article_number)
+        out.add("".join(", " + b for b in bits))
+    else:
+        bits = []
+        if ref.container and ref.type in ("chapter", "conference"):
+            bits.append(ref.container)
+            if ref.editors:
+                eds = _join([_name(a, "initials_first") for a in ref.editors], ", ", " and ")
+                bits.append(f"{eds}, ed{'s' if len(ref.editors) > 1 else ''}.")
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
+        if ref.number and ref.number != head:
+            bits.append(ref.number)
+        if ref.volume:
+            bits.append(f"Vol. {ref.volume}")
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+        if ref.pages:
+            bits.append(_pages(ref.pages, spec.page_dash))
+        if ref.type == "web" and ref.url and not ref.doi:
+            bits.append(f"<{ref.url}>" + (f" ({ref.accessed})" if ref.accessed else ""))
+        if bits:
+            out.add(" " + ", ".join(bits))
+    if ref.language:
+        out.add(f" (in {ref.language})")
+    out.end()
+    if ref.doi:
+        out.add(f" https://dx.doi.org/{ref.doi}")
+    return out.runs
+
+
+def _weik_names(ref: Reference) -> str:
+    names = [_name(a, "family_compact") for a in ref.authors]
+    if ref.et_al:
+        return f"{', '.join(names)}, et al." if names else ""
+    if len(names) == 2:  # "Lee, S. and Ham, H.J."
+        return f"{names[0]} and {names[1]}"
+    return _join(names, ", ", ", and ")
+
+
+def _r_weik(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Wind Eng. Inst. Korea (한국풍공학회지), the template and 2026 papers::
+
+        12. Lee, S. and Ham, H.J., “Evaluation of Typhoon Risk on Sandwich Panel
+        Building System”, Journal of the Architectural Institute of Korea, Vol.27,
+        No.1, pp.77-84, 2011.
+        10. Cope, A.D., “Title”, Ph.D. Dissertation, University of Florida, 2004.
+        18. Kottegoda, N.T. and Rosso, R., “Title”, McGraw-Hill, New York, 1997.
+
+    Authors, the title in double quotation marks, then the journal (or publisher)
+    details, and the year last; a DOI follows the final period.
+    """
+    out = _Out()
+    head = _weik_names(ref)
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher if ref.type != "standard" else (ref.publisher or ref.number)
+    bits: list[str] = [head] if head else []
+    if ref.title:
+        bits.append(f"\u201c{ref.title}\u201d")
+    journal = ""
+    if ref.type == "article" and ref.container:
+        journal = _journal(ref, spec.journal_form)
+    elif ref.type in ("chapter", "conference") and ref.container:
+        bits.append(ref.container)
+        if ref.editors:
+            eds = _weik_names(replace(ref, authors=ref.editors, et_al=False))
+            bits.append(f"Edited by {eds}")
+    tail: list[str] = []
+    if ref.type == "thesis":
+        tail += [b for b in (ref.note, ref.publisher, ref.place) if b]
+    elif ref.type != "article":
+        if ref.edition:  # "1st Edition"
+            tail.append(_edition(ref.edition, "ordinal").replace(" ed.", " Edition"))
+        if ref.number and ref.number != head:
+            tail.append(ref.number)
+        tail += [b for b in (ref.publisher, ref.place) if b and b != head]
+    if ref.volume:
+        tail.append(f"Vol.{ref.volume}")
+    if ref.issue:
+        tail.append(f"No.{ref.issue}")
+    if ref.pages:
+        tail.append(f"pp.{_pages(ref.pages, spec.page_dash)}")
+    elif ref.article_number:
+        tail.append(ref.article_number)
+    if ref.type == "web" and ref.url and not ref.doi:
+        tail.append(ref.url)
+        if ref.accessed:
+            tail.append(f"accessed {ref.accessed}")
+    year = ref.year + ref.year_suffix
+    if year:
+        tail.append(year)
+    out.add(", ".join(bits))
+    if journal:
+        out.add(", ").add(journal, "i" if spec.italic_journal else "")
+    if tail:
+        out.add(", " + ", ".join(tail))
+    if ref.language:
+        out.add(f" (in {ref.language})")
+    out.end()
+    _doi(out, ref, final_period=False)
+    return out.runs
+
+
 def _nlm_thesis_label(note: str, doctoral: bool = False) -> str:
     if re.fullmatch(
         r"(?i)(?:ph\.?\s?d\.?|doctoral)\s+(?:dissertation|thesis)|dissertation", note or ""
@@ -1593,6 +1735,8 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "jkssc": lambda r: _r_jkssc(r, spec),
         "nlm": lambda r: _r_nlm(r, spec),
         "jkibc": lambda r: _r_nlm(r, spec),
+        "weik": lambda r: _r_weik(r, spec),
+        "kjcem": lambda r: _r_kjcem(r, spec),
         "jaik": lambda r: _r_jaik(r, spec),
         "coseik": lambda r: _r_coseik(r, spec),
         "jksmi": lambda r: _r_jksmi(r, spec),

@@ -112,6 +112,8 @@ class TestGuidelineExamples:
             "jcoseik": "coseik",
             "jkibc": "jkibc",
             "jkosham": "kosham",
+            "kjcem": "kjcem",
+            "jweik": "weik",
             "jeesk": "nlm",
             "jkci": "jkci",
             "jkssc": "jkssc",

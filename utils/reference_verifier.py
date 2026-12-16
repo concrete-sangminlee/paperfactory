@@ -390,7 +390,10 @@ def _author_label(author: dict) -> str:
 
 _AFFILIATION_RE = re.compile(
     r"\b(?:University|Department|Dept\.|Institute|Research Team|Laboratory|Graduate Student|"
-    r"Professor|School of|College of|Division of|Center for|Centre for)\b",
+    r"Professor|School of|College of|Division of|Center for|Centre for)\b"
+    # Korean affiliations and titles (J. Wind Eng. Inst. Korea, prefix 10.37109, deposits
+    # "㈜한양풍동실험연구소 사장, 공학박사" as the first author).
+    r"|대학교|연구소|연구원|연구센터|교수|박사|사장|대표|학생|㈜|\(주\)",
     re.IGNORECASE,
 )
 

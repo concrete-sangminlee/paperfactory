@@ -30,6 +30,10 @@ EXAMPLE_DOIS = {
     "10.5345/JKIBC.2018.18.6.577": "Performance Evaluation and Field Application of Synthetic",
     "10.5345/JKIBC.2022.22.4.415": "Human Error in Fatal Construction Accidents",
     "10.9798/KOSHAM.2026.26.5.341": "Resilience-Based Framework for Optimal Bridge Restoration",
+    "10.6106/KJCEM.2026.27.5.135": "RGB-D Camera-based Work Area Recognition Technology",
+    "10.1016/j.aei.2019.100993": "BIM-based task-level planning for robotic brick assembly",
+    "10.1145/358669.358692": "Random sample consensus",
+    "10.37109/weik.2025.29.2.17": "Moment-Based Aerodynamic Force Balance Method",
     "10.1179/174328506X109149": "lead/zinc slag for use in cemented mine backfill",
     # ksce_kr: the official example writes "river bed"; Crossref registers "Riverbed".
     "10.1061/(ASCE)0733-9429(1989)115:11(1521)": "evolution for bedload sediment mixtures",

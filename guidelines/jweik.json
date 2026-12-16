@@ -1,0 +1,133 @@
+{
+  "journal_name": "Journal of the Wind Engineering Institute of Korea (한국풍공학회지)",
+  "abbreviation": "J. Wind Eng. Inst. Korea",
+  "publisher": "Wind Engineering Institute of Korea (WEIK)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1226-7872, eISSN 2713-9514; quarterly (30 March, June, September and December). Manuscripts are written in Korean or English; authors and co-authors must be members. Printed pages carry the running head '한국풍공학회논문집'. DOIs use the prefix 10.37109 (e.g. 10.37109/weik.2025.29.2.17) and are registered with Crossref.",
+  "scope": "Wind engineering: wind loads and wind-resistant design of buildings and bridges, wind tunnel testing, extreme winds and typhoons, cladding and wind risk, computational wind engineering.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References",
+      "Notation",
+      "Appendices"
+    ],
+    "sections_note": "Template 2.1: '① 논문제목(국문 및 영문) ② 저자명(국문 및 영문) ③ 요약(영문 및 국문) ④ 본문 ⑤ 감사의 글(필요한 경우) ⑥ 참고문헌 ⑦ 기호(필요한 경우) ⑧ 부록(필요한 경우)'. Printed papers put 'Abstract', 'Key words', '요 약' and '키워드' before the body; chapters 'I. 서 론' … 'VI. 결 론' with sections '2.1' and items '(1)', '1)'.",
+    "abstract_word_limit": 300,
+    "abstract_language": "en",
+    "abstract_note": "'영문요약은 300단어(word) 이내로써 1문단(paragraph)로 작성한다.' The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript). '국문요약은 빈칸 포함하여 600자 이내'.",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (8, at most 12).",
+    "length_note": "'논문길이는 8페이지를 기본으로 하며, 최대 12면을 초과 할 수 없습니다.' Fee 150,000 KRW plus 20,000 KRW per page beyond 8; 200,000 KRW more when an acknowledgement (사사) is printed.",
+    "keywords_count": "1-10",
+    "keywords_note": "'키워드 : 국문키워드를 입력하시오. (10개이내)'; no minimum is stated and published papers list 4-7.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'표, 그림 및 사진의 제목 및 내용은 영문으로 표기한다'; references are written in English ('References').",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Roman-numeral chapters (I. 서 론), sections 2.1, items (1) and 1)"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 9,
+    "line_spacing": 1.5,
+    "margins": "Top 19 mm, bottom 15 mm, left and right 16 mm (template)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP 2007 or later, or MS Word, on A4 (sample.hwp template)",
+    "page_size_note": "The template sets 210 x 285 mm paper, body 신명조 9 pt, English abstract Times New Roman 8.5 pt, references 8 pt with a 14 pt hanging indent and captions 중고딕 8 pt; no line spacing is stated. PaperFactory exports A4."
+  },
+  "references": {
+    "style": "WEIK numbered (citation order)",
+    "renderer": "weik",
+    "format": "Numbered in parentheses, superscript, after the cited words, in order of first citation: '증가하고 있으며(1,2)', '보고되고 있다(3-5)', 'Ellingwood et al.(15)'",
+    "list_format": "Numerical, in order of first citation",
+    "examples": [
+      "1. Lee, S. and Ham, H.J., “Evaluation of Typhoon Risk on Sandwich Panel Building System”, Journal of the Architectural Institute of Korea, Vol.27, No.1, pp.77-84, 2011.",
+      "2. Lee, K.H. and Rosowsky, D., “Fragility Assessment for Roof Sheathing Failure in High Wind Regions”, Engineering Structures, Vol.27, No.6, pp.857-868, 2005.",
+      "3. Tschanz, T. and Davenport, A.G., “The base balance technique for the determination of dynamic wind loads”, Journal of Wind Engineering and Industrial Aerodynamics, Vol.13, No.1-3, pp.429-439, 1983.",
+      "4. Yun, W.S., Ham, H.J., Choi, S.H., Lee, S., Kim, H.J., and Kim, J., “Quantitative Assessment of Extreme Wind Risk for Window Systems Installed in Apartment Buildings”, Journal of the Wind Engineering Institute of Korea, Vol.20, No.1, pp.29-37, 2016.",
+      "5. Cope, A.D., “Predicting the Vulnerability of Typical Residential Buildings to Hurricane Damage”, Ph.D. Dissertation, University of Florida, 2004.",
+      "6. Ha, Y.C., “Wind Resistant Design on Buildings”, 1st Edition, Goomibook, Seoul, Korea, 2021.",
+      "7. Lim, J., “Moment-Based Aerodynamic Force Balance Method: Revisited and Refined”, Journal of the Wind Engineering Institute of Korea, Vol.29, No.2, pp.17-31, 2025. https://doi.org/10.37109/weik.2025.29.2.17"
+    ],
+    "formatting_rules": "Template: '저자명, “제목”, 학술지명, 권, 호, 인용한 쪽, 발행년월.' Published lists: 'Surname, I.I., Surname, I.I., and Surname, I.I., “Title”, Journal Name in Full, Vol.X, No.Y, pp.a-b, Year.' (two authors joined by 'and' without a comma); books '“Title”, 1st Edition, Publisher, Place, Year.'; theses '“Title”, Ph.D. Dissertation, University, Year.'; reports '“Title”, Report No., Institution, Year.'; 'period “.”로 맺음'. Korean works are cited with English titles and no language tag; printed lists carry no DOIs.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Centred, one line apart from the text",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "178 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of the template's two-column page (210 mm minus 32 mm margins).",
+    "color_note": "'Table 1 Format of table', 'Fig. 1 Format of figure', 'Photo 1 Format of photo' (no period after the number); English captions with only the first letter capitalized; panels (a), (b); cited 'Fig. 1(a)', 'Table 6' in Korean text. No resolution is stated (PaperFactory uses 300 dpi).",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "text_in_figures_pt": 8,
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered (1) at the right end of the line; cited '식 (17)'",
+    "terminology": "Korean text without Chinese characters; Chinese or English terms in parentheses after the Korean term.",
+    "ethical_requirements": "Original work; authors and co-authors are members. Funding goes in 감사의 글 (optional, with an extra fee). No conflict-of-interest, data or AI statement is requested.",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the WEIK rules (checked 2026-12-16). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper",
+      "Article"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Full text free on KCI and KoreaScholar.",
+    "submission_system": "http://submission.weik.or.kr"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.weik.or.kr/html/sub3_01.html",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "300 words (English) and 600 characters with spaces (Korean) come from the template; 2025-2026 Korean abstracts run to 801 characters. The gate enforces 300 words on the English abstract only.",
+      "editorial_guidelines": "The 논문투고규정 refers to a separate 편집지침 that is not online; the formatting rules come from the template sample.hwp.",
+      "reference_format": "Spacing varies ('Vol. 18' in the template, 'Vol.20' in 2026 papers) and some 2025 papers use ASCE-like entries; the renderer follows the 2026 papers. Published entries were normalised where they lacked a comma ('Rosso R.', 'Ph.D. Dissertation University of Florida') or used a full-width comma.",
+      "keywords": "Up to ten; no minimum stated (the gate requires at least one).",
+      "verification": "WEIK DOIs (10.37109) are registered with Crossref, but every record lists the first author's affiliation as a nameless first 'author'; verify-refs drops such Korean affiliation entries.",
+      "competing_interests": "No conflict-of-interest statement is requested; none is gated.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L939"
+  }
+}
