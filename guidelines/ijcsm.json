@@ -121,5 +121,21 @@
       "ai_declaration": "The journal names no specific section for an AI-use statement."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L986"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://link.springer.com/journal/40069",
+    "sjr": {
+      "year": 2025,
+      "value": 1.032,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Ocean Engineering": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=21100383743&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

@@ -1517,7 +1517,8 @@ def cmd_journals(args) -> int:
         _print_json(journals)
         return EXIT_OK
     for j in journals:
-        tags = [t for t in (j.get("wos_index"), "KCI" if j.get("kci") else None) if t]
+        kci = " ".join(t for t in ("KCI", j.get("kci_level")) if t) if j.get("kci") else None
+        tags = [t for t in (j.get("wos_index"), kci) if t]
         if j.get("sjr_quartile"):
             tags.append(f"SJR {j['sjr_year']} {j['sjr_quartile']}")
         tag = f"  [{', '.join(tags)}]" if tags else ""

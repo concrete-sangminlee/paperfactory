@@ -96,5 +96,21 @@
       "competing_interests": "The inspected template does not specify this policy."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L334"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://www.peeref.com/journals/5190/journal-of-structural-engineering",
+    "sjr": {
+      "year": 2025,
+      "value": 1.206,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Building and Construction": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=16305&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

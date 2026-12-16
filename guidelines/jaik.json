@@ -124,5 +124,23 @@
       "figure_resolution": "No resolution or file format is stated; manuscripts are submitted as PDF."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L635"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "우수등재",
+    "kci_source": "https://www.kci.go.kr/kciportal/po/search/poCitaView.kci?sereId=A00167",
+    "sjr": {
+      "year": 2025,
+      "value": 0.198,
+      "best_quartile": "Q3",
+      "categories": {
+        "Architecture": "Q3",
+        "Civil and Structural Engineering": "Q4",
+        "Building and Construction": "Q4"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=21101040208&tip=sid",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile.",
+    "checked_on": "2026-12-16"
   }
 }

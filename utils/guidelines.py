@@ -345,6 +345,7 @@ def validate_guideline(guideline: dict) -> list[str]:
 
 WOS_INDEXES = ("SCI", "SCIE", "ESCI", "none")
 SJR_QUARTILES = ("Q1", "Q2", "Q3", "Q4")
+KCI_LEVELS = ("우수등재", "등재", "등재후보")
 
 
 def _indexing_issues(ix) -> list[str]:
@@ -370,7 +371,9 @@ def _indexing_issues(ix) -> list[str]:
             issues.append("indexing.sjr.categories must map category names to Q1-Q4")
         elif cats and sjr.get("best_quartile") != min(cats.values()):
             issues.append("indexing.sjr.best_quartile must be the best category quartile")
-    for key in ("source", "checked_on"):
+    if ix.get("kci_level") is not None and ix["kci_level"] not in KCI_LEVELS:
+        issues.append(f"indexing.kci_level must be one of {', '.join(KCI_LEVELS)}")
+    for key in ("source", "wos_source", "kci_source", "checked_on", "note"):
         if key in ix and not isinstance(ix[key], str):
             issues.append(f"indexing.{key} must be a string")
     return issues
@@ -386,6 +389,7 @@ def journal_indexing(guideline: dict) -> dict:
     return {
         "wos_index": ix.get("wos_index"),
         "kci": ix.get("kci"),
+        "kci_level": ix.get("kci_level"),
         "sjr_year": sjr.get("year"),
         "sjr_quartile": sjr.get("best_quartile"),
         "sjr_categories": dict(sjr.get("categories") or {}),

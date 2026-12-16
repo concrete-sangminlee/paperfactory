@@ -127,5 +127,11 @@
       "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L681"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "등재",
+    "kci_source": "https://www.kci.go.kr/kciportal/po/search/poCitaView.kci?sereId=000667",
+    "checked_on": "2026-12-16"
   }
 }

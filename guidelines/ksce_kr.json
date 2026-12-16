@@ -128,5 +128,11 @@
       "figure_widths": "Column widths are not stated."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L442"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "우수등재",
+    "kci_source": "https://www.kci.go.kr/kciportal/mobile/po/search/poCitaView.kci?sereId=SER000003506",
+    "checked_on": "2026-12-16"
   }
 }

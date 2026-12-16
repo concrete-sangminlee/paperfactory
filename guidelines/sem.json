@@ -101,5 +101,23 @@
       "figure_widths": "Column widths are not stated; derived from the single-column template."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L1086"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/16354",
+    "sjr": {
+      "year": 2025,
+      "value": 0.439,
+      "best_quartile": "Q2",
+      "categories": {
+        "Civil and Structural Engineering": "Q2",
+        "Building and Construction": "Q2",
+        "Mechanical Engineering": "Q2",
+        "Mechanics of Materials": "Q2"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=22062&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }

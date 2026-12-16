@@ -129,5 +129,11 @@
       "figure_resolution": "No resolution, file format, page size or font size is stated; the HWP template was not parsed."
     },
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L589"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "등재",
+    "kci_source": "https://www.kci.go.kr/kciportal/po/search/poCitaView.kci?sereId=000268",
+    "checked_on": "2026-12-16"
   }
 }

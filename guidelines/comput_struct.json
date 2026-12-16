@@ -101,5 +101,24 @@
       "highlights"
     ],
     "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/e0bd034/guidelines/SOURCES.md#L126"
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://wos-journal.info/journalid/11550",
+    "sjr": {
+      "year": 2025,
+      "value": 1.243,
+      "best_quartile": "Q1",
+      "categories": {
+        "Civil and Structural Engineering": "Q1",
+        "Computer Science Applications": "Q1",
+        "Mechanical Engineering": "Q1",
+        "Materials Science (miscellaneous)": "Q1",
+        "Modeling and Simulation": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=18171&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 (Scopus data as of March 2026) as shown by the SCImago journal page; categories list only those seen. The best quartile is the journal's best category quartile."
   }
 }
