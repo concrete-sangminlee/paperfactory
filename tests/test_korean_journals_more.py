@@ -66,7 +66,7 @@ class TestNlm:
         )
         ref = parse_reference(text)
         assert (ref.type, ref.year, ref.extent, ref.number) == (
-            "report", "2018", "340 p.", "FEMA P-58-1",
+            "report", "2018", "340 pp.", "FEMA P-58-1",
         )  # fmt: skip
         assert render(ref, "nlm") == text
 
