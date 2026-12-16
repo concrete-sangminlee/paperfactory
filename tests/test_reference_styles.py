@@ -108,6 +108,8 @@ class TestGuidelineExamples:
             "eng_structures": "elsevier_vancouver",
             "jbe": "elsevier_with_titles",
             "jaik": "jaik",
+            "jksmi": "jksmi",
+            "jcoseik": "coseik",
             "jeesk": "nlm",
             "jkci": "jkci",
             "jkssc": "jkssc",

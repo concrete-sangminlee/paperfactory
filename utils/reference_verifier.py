@@ -61,6 +61,7 @@ from utils.citation_converter import (
     _to_numbered,
 )
 from utils.guidelines import UnknownJournalError
+from utils.journal_abbrev import expand as _expand_journal
 from utils.reference_model import reference_from_fields
 from utils.reference_styles import render, style_for_journal
 from utils.reference_utils import (
@@ -850,6 +851,8 @@ def _resolve_elsewhere(doi: str, *, online: bool, fetch, cache):
     if status == 200 and isinstance(payload, dict) and payload.get("title"):
         record = _normalise_record(payload, source="doi.org")
         record["doi"] = record["doi"] or doi
+        if record.get("journal"):  # KISTI: "Journal of the Korea institute for ..."
+            record["journal"] = _expand_journal(record["journal"])
     else:
         record = _normalise_record({"DOI": doi}, source="doi.org")
     if cache is not None:
@@ -1373,7 +1376,7 @@ def reference_from_doi(
     fetch: Fetch | None = None,
     cache=None,
 ) -> str:
-    """Fetch *doi* from Crossref and format it as a reference (with its doi.org link).
+    """Fetch *doi* from Crossref (else doi.org) and format it as a reference with its link.
 
     *style*: ``numbered``, ``author_date`` or ``apa``; *index* is the list
     number used by the numbered style.  Raises :class:`DOINotFound` (a
@@ -1388,5 +1391,11 @@ def reference_from_doi(
         key = style
     record = crossref_lookup(doi, fetch=fetch, cache=cache)
     if record is None:
-        raise DOINotFound(f"DOI {normalize_doi(doi)} is not registered with Crossref")
+        # KISTI, DataCite, mEDRA ...: the metadata that doi.org serves (CSL JSON).
+        record, _ = _resolve_elsewhere(normalize_doi(doi), online=True, fetch=fetch, cache=cache)
+        if record is None or not record.get("title"):
+            raise DOINotFound(
+                f"DOI {normalize_doi(doi)} is not registered with Crossref"
+                + (" (doi.org serves no metadata for it)" if record is not None else "")
+            )
     return format_record(record, style=key, index=index)

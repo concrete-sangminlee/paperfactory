@@ -1243,6 +1243,251 @@ def _parse_kssc(work: str, year: str | None) -> dict | None:
     return out
 
 
+_JKSMI_HEAD_RE = re.compile(
+    r"^(?P<authors>.+?)\s*\(\s*(?P<year>\d{4})(?P<sfx>[a-z])?\s*\),\s+(?=\S)"
+)
+_JKSMI_VOL_RE = re.compile(r"^(?P<v>\d+[A-Za-z]?)(?:\((?P<i>[^()]+)\))?$")
+_JKSMI_PAGES_RE = re.compile(r"^[A-Za-z]?\d+[A-Za-z]?\s*[-\u2013]\s*[A-Za-z]?\d+[A-Za-z]?$")
+
+
+def _jksmi_authors(block: str) -> tuple[list[Author], bool] | None:
+    names = parse_authors(block)
+    if names:
+        return names
+    # "Ministry of Land, Infrastructure and Transport (MOLIT)"
+    text = block.strip().rstrip(",").strip()
+    if re.fullmatch(r"[A-Z][^()]{2,80}\([A-Z][A-Za-z&]{1,12}\)", text):
+        return [Author(literal=text)], False
+    return _corporate_author(block)
+
+
+def _parse_jksmi(work: str, year: str | None) -> dict | None:
+    """J. Korea Inst. Struct. Maint. Insp. (한국구조물진단유지관리공학회 논문집)::
+
+        Barone, G., and Frangopol, D. M. (2014), Title, Structural Safety, Elsevier,
+        48, 40–50.
+        Ministry of Land, Infrastructure and Transport (MOLIT) (2012), Title, MOLIT,
+        Sejong, Korea (in Korean).
+
+    A comma after the parenthesised year, then comma-separated elements: the journal
+    (with an optional society or publisher) before ``volume(issue)`` and pages, or
+    the publisher and place of a book or report.
+    """
+    m = _JKSMI_HEAD_RE.match(work)
+    if not m or (year and m.group("year") != year[:4]):
+        return None
+    rest = work[m.end() :].strip().rstrip(".").strip()
+    if re.search(r"[\"“”]", rest) or rest.startswith((".", ",")):
+        return None
+    tokens = _split_top_level(rest, ",")
+    if len(tokens) < 2:
+        return None
+    if re.search(r"[a-z]{3}\.\s+[A-Z][a-z]{3,}\s+[a-z]", tokens[0]):
+        return None  # a sentence break: another (period-separated) style
+    names = _jksmi_authors(m.group("authors"))
+    if not names:
+        return None
+    out: dict = {"authors": names[0], "et_al": names[1], "_layout": "jksmi"}
+    if m.group("sfx"):
+        out["year_suffix"] = m.group("sfx")
+    body = list(tokens)
+    if len(body) == 2 and _known_journal(body[-1]):  # online first: "Title, Journal"
+        out.update(title=body[0], container=body[-1], type="article")
+        return out
+    if len(body) >= 3 and re.fullmatch(r"\d+\s*pp?\.?", body[-1]):  # "630 pp."
+        out["extent"] = re.sub(r"\s*pp?\.?$", " pp.", body.pop())
+    page = ""
+    last = body[-1]
+    if len(body) >= 3 and (_JKSMI_PAGES_RE.match(last) or re.fullmatch(r"[A-Za-z]?\d+", last)):
+        page = body[-1]
+        vol = _JKSMI_VOL_RE.match(body[-2])
+        if vol and len(body) >= 4:
+            body = body[:-2]
+            if len(body) >= 3 and _kssc_society(body[-1]):
+                out["publisher"] = body.pop()
+            out.update(container=body[-1], title=", ".join(body[:-1]), volume=vol.group("v"))
+            if vol.group("i"):
+                out["issue"] = vol.group("i")
+            out["type"] = "conference" if _CONFERENCE_RE.search(body[-1]) else "article"
+            if _JKSMI_PAGES_RE.match(page):
+                out["pages"] = re.sub(r"\s*[-\u2013]\s*", "-", page)
+            else:
+                out["article_number"] = page
+            return out
+        if not _JKSMI_PAGES_RE.match(page):
+            return None
+        body = body[:-1]
+        out["pages"] = re.sub(r"\s*[-\u2013]\s*", "-", page)
+    body = _merge_edited_by(body)
+    edited = next((i for i, t in enumerate(body) if t.startswith("Edited by ")), None)
+    deg = next(
+        (
+            i
+            for i, t in enumerate(body)
+            if i and (_KSSC_DEGREE_RE.match(t) or re.fullmatch(r"(?i)thesis|dissertation", t))
+        ),
+        None,
+    )
+    if edited and edited >= 2:  # "Title, Book, Edited by Frost, W., Publisher, Place"
+        editors = parse_authors(body[edited][len("Edited by ") :])
+        if not editors:
+            return None
+        out.update(
+            title=", ".join(body[: edited - 1]), container=body[edited - 1],
+            editors=editors[0], type="chapter",
+        )  # fmt: skip
+        after = body[edited + 1 :]
+    elif deg is not None:
+        out.update(type="thesis", title=", ".join(body[:deg]), note=body[deg])
+        after = body[deg + 1 :]
+    else:
+        conf = next((i for i, t in enumerate(body) if i and _CONFERENCE_RE.search(t)), None)
+        if conf is not None:
+            out.update(type="conference", title=", ".join(body[:conf]), container=body[conf])
+            after = body[conf + 1 :]
+        else:
+            pub = next(
+                (i for i, t in enumerate(body) if i and (_kssc_society(t) or _is_publisher(t))),
+                None,
+            )
+            if pub is None:
+                return None
+            head, after = body[:pub], body[pub:]
+            out["type"] = "book"
+            while len(head) >= 2:
+                tok = head[-1]
+                ed = re.fullmatch(r"(?i)(\d+(?:st|nd|rd|th)|[a-z]+)\s+ed(?:ition|\.)?", tok)
+                if ed and (ed.group(1)[0].isdigit() or ed.group(1).lower() in _ORDINALS.values()):
+                    out["edition"] = ed.group(1)
+                elif re.search(r"\d", tok) and re.fullmatch(r"[A-Z][\w./ -]*\d[\w./-]*", tok):
+                    out["number"] = tok  # "ATC-40", "CM-92", "KDS 14 20 00"
+                    out["type"] = "standard" if _STANDARD_RE.match(tok) else "report"
+                else:
+                    break
+                head = head[:-1]
+            out["title"] = ", ".join(head)
+    if after:
+        out["publisher"] = after[0]
+    if len(after) > 1:
+        out["place"] = ", ".join(after[1:])
+    if not out.get("title"):
+        return None
+    return out
+
+
+_COSEIK_PP_RE = re.compile(
+    r"^pp\.\s?(?P<a>[A-Za-z]?\d+[A-Za-z]?)\s*[~\u223c\u301c]\s*(?P<b>[A-Za-z]?\d+[A-Za-z]?)$"
+)
+_COSEIK_P_RE = re.compile(r"^p\.\s?(?P<n>[A-Za-z]?\d+[A-Za-z]?)$")
+_COSEIK_VOL_RE = re.compile(r"^(?P<v>\d+[A-Za-z]?)(?:\((?P<i>[^()]+)\))?$")
+
+
+def _parse_coseik(work: str, year: str | None) -> dict | None:
+    """J. Comput. Struct. Eng. Inst. Korea (한국전산구조공학회 논문집)::
+
+        Elkady, A., Lignos, D.G. (2015) Title, Earthq. Eng. Struct. Dyn., 44(8),
+        pp.1289~1307.
+        Connor, J.J. (1976) Analysis of Structural Member System, Ronald Press
+        Company, New York, p.342.
+        ATC (1996) Title, ATC-40, Applied Technology Council, California, p.630.
+
+    Only entries that end in a tilde page range (``pp.893~895``) or a ``p.N`` token
+    qualify; ``p.N`` is an article number after a volume and the page count of a
+    book or report otherwise.
+    """
+    m = _KSSC_HEAD_RE.match(work)
+    if not m or (year and m.group("year") != year[:4]):
+        return None
+    rest = work[m.end() :].strip().rstrip(".").strip()
+    if re.search(r"[\"“”]", rest) or rest.startswith((".", ",")):
+        return None
+    tokens = _split_top_level(rest, ",")
+    if len(tokens) < 3:
+        return None
+    last = tokens[-1]
+    pp, single = _COSEIK_PP_RE.match(last), _COSEIK_P_RE.match(last)
+    if not (pp or single):
+        return None
+    if re.search(r"[a-z]{3}\.\s+[A-Z][a-z]{3,}\s+[a-z]", tokens[0]):
+        return None  # a sentence break: another (period-separated) style
+    names = parse_authors(m.group("authors")) or _corporate_author(m.group("authors"))
+    if not names:
+        return None
+    out: dict = {"authors": names[0], "et_al": names[1], "_layout": "coseik"}
+    if m.group("sfx"):
+        out["year_suffix"] = m.group("sfx")
+    body = tokens[:-1]
+    vol = _COSEIK_VOL_RE.match(body[-1]) if len(body) >= 3 else None
+    if vol:
+        container = body[-2]
+        out.update(title=", ".join(body[:-2]), container=container, volume=vol.group("v"))
+        if vol.group("i"):
+            out["issue"] = vol.group("i")
+        out["type"] = "conference" if _CONFERENCE_RE.search(container) else "article"
+        if pp:
+            out["pages"] = f"{pp.group('a')}-{pp.group('b')}"
+        else:
+            out["article_number"] = single.group("n")
+        return out
+    if pp:
+        if len(body) < 2:
+            return None
+        body = _merge_edited_by(body)
+        edited = next((i for i, t in enumerate(body) if t.startswith("Edited by ")), None)
+        if edited and edited >= 2:  # "Title, Book, Edited by Frost, W., Publisher, Place"
+            editors = parse_authors(body[edited][len("Edited by ") :])
+            if not editors:
+                return None
+            after = body[edited + 1 :]
+            out.update(
+                title=", ".join(body[: edited - 1]), container=body[edited - 1],
+                editors=editors[0], type="chapter",
+            )  # fmt: skip
+            if after:
+                out["publisher"] = after[0]
+            if len(after) > 1:
+                out["place"] = ", ".join(after[1:])
+            out["pages"] = f"{pp.group('a')}-{pp.group('b')}"
+            return out
+        # "Title, Proc. 2nd World Conf. Earthq. Eng., pp.895~912" (no volume)
+        out.update(title=", ".join(body[:-1]), container=body[-1], type="conference")
+        out["pages"] = f"{pp.group('a')}-{pp.group('b')}"
+        if not _CONFERENCE_RE.search(body[-1]):
+            out["type"] = "chapter"
+        return out
+    out["extent"] = f"{single.group('n')} pp."
+    deg = next((i for i, t in enumerate(body) if i and _KSSC_DEGREE_RE.match(t)), None)
+    if deg is not None:
+        out.update(type="thesis", title=", ".join(body[:deg]), note=body[deg])
+        after = body[deg + 1 :]
+        if after:
+            out["publisher"] = after[0]
+        if len(after) > 1:
+            out["place"] = ", ".join(after[1:])
+        return out
+    if len(body) < 3:
+        return None
+    out["publisher"], out["place"] = body[-2], body[-1]
+    title = body[:-2]
+    if (
+        len(title) >= 2
+        and re.search(r"\d", title[-1])
+        and re.fullmatch(
+            r"(?:[A-Z][\w./]*[\s-]?)+\d[\w./-]*|(?i:(?:report|rep\.|no\.)\s.+)", title[-1]
+        )
+    ):
+        out["number"] = title.pop()
+        out["type"] = "report"
+    else:
+        out["type"] = "book"
+    out["title"] = ", ".join(title)
+    ed = re.search(r"\s*\((?P<ed>\d+(?:st|nd|rd|th))\s+[Ee]d\.\)$", out["title"])
+    if ed:
+        out["title"] = out["title"][: ed.start()]
+        out["edition"] = ed.group("ed")
+    return out
+
+
 def _merge_edited_by(tokens: list[str]) -> list[str]:
     """Rejoin "Edited by Frost, W., and Smith, J." split at its commas."""
     out: list[str] = []
@@ -1800,7 +2045,7 @@ def expand_page_range(pages: str) -> str:
 #: "(in Korean)", "[in Japanese]": the language tag of a non-English work.
 _LANGUAGE_RE = re.compile(
     r"\s*[(\[]\s*in\s+(Korean|Japanese|Chinese|German|French|Spanish|Italian|Portuguese"
-    r"|Russian)\s*[)\]]",
+    r"|Russian)(?:\s*,\s*with\s+(?:an\s+)?English\s+abstract)?\s*[)\]]",
     re.IGNORECASE,
 )
 
@@ -1851,6 +2096,8 @@ def parse_reference(text) -> Reference:
         _parse_nlm,
         _parse_jaik,
         _parse_kssc,
+        _parse_coseik,
+        _parse_jksmi,
         _parse_kci,
         _parse_author_date,
         _parse_quoted,
@@ -1900,8 +2147,10 @@ def parse_reference(text) -> Reference:
 
 def _infer_type(ref: Reference, parsed: dict) -> str:
     explicit = parsed.get("type")
-    if explicit in ("standard", "thesis", "article") or (
-        explicit == "report" and ref.layout == "nlm"
+    if (
+        explicit in ("standard", "thesis", "article")
+        or (explicit == "report" and ref.layout == "nlm")
+        or (explicit and ref.layout in ("coseik", "jksmi"))
     ):
         return explicit
     if (

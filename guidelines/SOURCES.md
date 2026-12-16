@@ -678,6 +678,104 @@ references.
   BY-NC 3.0) and fee statements conflict; no generative-AI or data availability policy
   and no figure resolution were found.
 
+## `jksmi` — Journal of the Korea Institute for Structural Maintenance and Inspection (한국구조물진단유지관리공학회 논문집, pISSN 2234-6937 / eISSN 2287-6979)
+
+Added 2026-12-16. Korean- or English-language papers; Korean papers carry English and
+Korean abstracts and keywords, English captions and English references.
+
+- **Official pages, read 2026-12-16.**
+  - 투고안내: https://www.ksmi.or.kr/pages/submission_info.vm, linking 「국문논문집 작성 및
+    투고지침」 (enacted 2015-07-17, revised 2025-11-11):
+    https://www.ksmi.or.kr/download/submission_rule_20260119.pdf, the review rules
+    (…_20260119a.pdf) and the HWP sample (paper_sample_2024.hwp, text extracted).
+    Journal information: https://www.ksmi.or.kr/pages/ko_journal_info.vm. The submission
+    system (http://submission.ksmi.or.kr, no https) did not answer.
+  - Quotes: "사용문자는 한글 또는 영어를 원칙으로"; order (제3조) "제목(국문 및 영문),
+    저자명(국문 및 영문), 요지 및 키워드(국문 및 영문), 본문(서론, 본론, 결론), 감사의 글,
+    참고문헌, 기호 색인 및 부록"; abstracts "국문 50~150단어, 영문 100∼300단어"; "핵심용어
+    (Keyword)는 3단어 이상 10단어 이내 … 국문 및 영문 용어의 뜻과 나열순서가 일치";
+    figures "표제 및 내용은 영문으로 … 그림 하단 중앙 … Fig. 1"; tables "표 상단 좌측";
+    "이해충돌이 있을 때에도 해당 내용을 감사의 글에 밝혀야 한다"; "편집본 기준 총 8쪽
+    이내" (20,000 KRW per page beyond 8, at most 12); "한글로 작성된 논문을 인용할 경우
+    마침표 뒤에 (in Korean)를 붙인다"; at most five authors; three reviewers, review PDF
+    without author information.
+- **Published practice** (10.11112/jksmi.2026.30.5.100, PDF read): Korean body; English
+  "Abstract:" (225 words) and "Keywords:" (5) on the first page, "요 지 :" and "핵심용어 :"
+  on the last page; headings "1. 서 론", "2.1", "4. 결 론", "감사의 글" (funding),
+  "References"; captions "Fig. 2 Title", "Table 2 Title"; citations "(Ha and Park,
+  2010)", "(Jeong et al., 2018)"; the list is alphabetical but numbered "1.", in the
+  comma form "Barone, G., and Frangopol, D. M. (2014), Title, Structural Safety,
+  Elsevier, 48, 40–50." with "(in Korean, with English abstract)" after Korean works; no
+  DOIs and no competing-interest, data or AI statements.
+- **DOIs.** Recent 10.11112 DOIs are registered with KISTI, not Crossref (Crossref
+  returns 404). `verify-refs` and `ref-from-doi` read their metadata from doi.org (CSL
+  JSON); the lower-case container title "Journal of the Korea institute for structural
+  maintenance and inspection" is replaced by the journal's name.
+- **References.** The renderer `jksmi` reproduces four published entries (the Korean one
+  shortened to the official "(in Korean)") and a DOI example rendered from the doi.org
+  record of 10.11112/JKSMI.2026.30.5.1. The parser also reads "(in Korean, with English
+  abstract)" and corporate authors such as "Ministry of Land, Infrastructure and
+  Transport (MOLIT) (2012)".
+- **Gates.** `abstract_word_limit: 300` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-10, `english_elements`. No separate competing-interest statement.
+- **Open questions:** the rules PDF writes references with periods and no publisher
+  ("(1982) Title. ACI Structural Journal, 79(4), 257-269") while the HWP sample and
+  published lists use commas and the publisher; published lists are numbered although
+  cited by author and year (the renderer writes no numbers); the Korean abstract of the
+  2026 paper exceeds 150 words; equations are cited "eq. (1)" in the rules and "식 (1)"
+  in practice; no page size, figure resolution, data-availability or generative-AI
+  policy is stated.
+
+## `jcoseik` — Journal of the Computational Structural Engineering Institute of Korea (한국전산구조공학회 논문집, pISSN 1229-3059 / eISSN 2287-2302)
+
+Added 2026-12-16. Korean- or English-language papers; Korean papers carry an English
+abstract and keywords after the title and a Korean abstract (요지) after the references.
+
+- **Official pages, read 2026-12-16.**
+  - Instructions for Authors (English; the Korean URL serves the same text):
+    https://www.jcoseik.or.kr/journal-information/instructions-for-authors/, with images
+    of the heading, equation and reference examples. Open Access Policy and Editorial
+    Policies under https://www.jcoseik.or.kr/journal-information/. Submission system
+    https://submission.jcoseik.or.kr. No Korean-language rules or template were found.
+  - Quotes: "written either in Korean or in English"; order "title, author, affiliation,
+    abstract in English, keywords, introduction, main body, conclusion, acknowledgement,
+    nomenclature, references, abstract in Korean and appendix"; "The length of English
+    abstract must not exceed 200 words while that of Korean abstract must not exceed 400
+    characters"; "Three to seven keywords"; "normally no more than eight pages", "no
+    paper can exceed sixteen pages"; "one side of A4-size pages … double spaced";
+    equations numbered consecutively, (5a), (5b); figure titles "in the center of the
+    bottom", table titles "in the center of the top", "written in English and only the
+    first letter must be capitalized"; citations "'Hong et al ., 2012'"; "References
+    must be written in English", alphabetical; journal template "Name of author
+    (Publication year), Title, Name of journal (italic font for journal), Volume(issue),
+    Page cited."; example "Muspratt, M.A. (1972) Elastic Design of Slabs for Uniformly
+    Distributed Loads, Computers & Structures, 2(6), pp.893~895."; three or more
+    reviewers; CC BY-NC 4.0.
+- **Published practice** (10.7734/COSEIK.2026.39.5.283, PDF read; 2025 papers
+  38.2.85 and 38.4.279, web pages read): Korean body; English abstract (174 words) and
+  "Keywords :" (4-6); "요 지" (395 characters with spaces) and "핵심용어 :" after the
+  references; headings "1. 서 론", "2.2.1", "5. 결 론", "감사의 글", "References";
+  captions "Fig. 1 Title", "Table 1 Title"; citations "(Go and Kim, 2025)",
+  "OpenSees(McKenna et al., 2010)"; an unnumbered alphabetical list in the form
+  "Elkady, A., Lignos, D.G. (2015) Title, Earthq. Eng. Struct. Dyn., 44(8),
+  pp.1289~1307." (no "and", no comma after the year, ISO-abbreviated journals, tilde
+  pages, "p.121200" for an article number, "p.630" for a page count); no "(in Korean)";
+  no DOIs in the PDF; no competing-interest, data or AI statements.
+- **DOIs.** 10.7734 DOIs are registered at Crossref (suffix stored in lower case; some
+  2025 records carry zero-padded pages such as "085-090").
+- **References.** The renderer `coseik` reproduces the official book example, four
+  published entries and the Crossref record of 10.7734/COSEIK.2026.39.5.283. The
+  published conference entry "Veletsos, A.S., Newmark, N.M. (1960) …, Proc. 2nd World
+  Conf. Earthq. Eng., 2, pp.895~912." is read but not stored as an example, because the
+  abbreviated proceedings name ending in "Eng." does not survive every other style.
+- **Gates.** `abstract_word_limit: 200` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 3-7, `english_elements`.
+- **Open questions:** the template's comma after the year versus the examples and
+  practice; the official example spells out "Computers & Structures" while published
+  lists abbreviate; whether spaces count in the 400-character Korean abstract; the
+  colour-figure fee is given as both 100,000 and 150,000 KRW; no font, figure
+  resolution, conflict-of-interest, data-availability or generative-AI policy is stated.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

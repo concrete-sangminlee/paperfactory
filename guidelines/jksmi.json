@@ -1,0 +1,131 @@
+{
+  "journal_name": "Journal of the Korea Institute for Structural Maintenance and Inspection (한국구조물진단유지관리공학회 논문집)",
+  "abbreviation": "J. Korea Inst. Struct. Maint. Insp.",
+  "publisher": "Korea Institute for Structural Maintenance and Inspection (KSMI)",
+  "language": "Korean",
+  "publisher_note": "pISSN 2234-6937, eISSN 2287-6979; bimonthly (last day of even months). Manuscripts are written in Korean or English. DOIs use the prefix 10.11112 (e.g. 10.11112/jksmi.2026.30.5.1) and recent ones are registered with KISTI (doi.org), not Crossref. Licence CC BY-NC 3.0 as printed in the papers; copyright is transferred to the Institute.",
+  "scope": "Structural maintenance and inspection: safety inspection and diagnosis, non-destructive testing, structural health monitoring, deterioration and durability, repair and strengthening, life-cycle management of buildings, bridges and infrastructure.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References",
+      "Korean Abstract",
+      "Notation",
+      "Appendices"
+    ],
+    "sections_note": "Official order (국문논문집 작성 및 투고지침 제3조): title (Korean and English), authors (Korean and English), abstract and keywords (Korean and English), body (introduction, main body, conclusions), acknowledgement, references, notation and appendices. Published papers print the English 'Abstract:' and 'Keywords:' on the first page and the Korean '요 지' with '핵심용어' on the last page; headings '1. 서 론', '2.1', '2.1.1', '4. 결 론', '감사의 글', 'References'. At most five authors.",
+    "abstract_word_limit": 300,
+    "abstract_language": "en",
+    "abstract_note": "'국문 50~150단어, 영문 100∼300단어 … 본문의 도표, 수식 및 참고문헌 등을 포함하지 않도록' (제3조). The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript).",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits length by printed pages (8, at most 12).",
+    "length_note": "'편집본 기준 총 8쪽 이내'; 20,000 KRW per page beyond 8 and never more than 12 pages. Fees 200,000 KRW (express 500,000 KRW).",
+    "keywords_count": "3-10",
+    "keywords_note": "'핵심용어(Keyword)는 3단어 이상 10단어 이내 … 국문 및 영문 용어의 뜻과 나열순서가 일치해야 한다.'",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "Figure and table titles '영문으로'; the reference list is written in English.",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 2.1, 2.1.1 (Korean headings, e.g. '1. 서 론')"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": 1.5,
+    "margins": "As in the KSMI HWP sample (two columns)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP on the KSMI sample; the review file is a PDF with author information and acknowledgements removed",
+    "page_size_note": "HWP sample: 휴먼명조 / Times New Roman 10 pt body at 150% line spacing, references 9 pt at 130%; no page size is stated (PaperFactory exports A4)."
+  },
+  "references": {
+    "style": "KSMI author-date (comma-separated, alphabetical)",
+    "renderer": "jksmi",
+    "format": "Author-year in parentheses: (Kim, 2008), (Ha and Park, 2010), (Jeong et al., 2018), (MOLIT, 2012; Barone and Frangopol, 2014); same author and year 1988(a)",
+    "list_format": "Alphabetical by first author's surname, in English",
+    "examples": [
+      "Barone, G., and Frangopol, D. M. (2014), Life-Cycle Maintenance of Deteriorating Structures by Multi-Objective Optimization Involving Reliability, Risk, Availability, Hazard and Cost, Structural Safety, Elsevier, 48, 40–50.",
+      "Cesare, M. A., Santamarina, C., Turkstra, C., and Vanmarcke, E. H. (1992), Modeling Bridge Deterioration with Markov Chains, Journal of Transportation Engineering, ASCE, 118(6), 820–833.",
+      "Ha, M. H., and Park, J. S. (2010), Estimation of National Loss Expenses to Insufficient Safety Inspection and Precision Safety Diagnosis, Journal of the Korea Institute for Structural Maintenance and Inspection, KSMI, 14(6), 246–253 (in Korean).",
+      "Lee, J., Lee, Y., Choi, H., and Min, J. (2026), Evaluation of Reinforcement Corrosion Levels in Concrete with Various Mix Proportions Based on Ultrasonic Energy Indicators, Journal of the Korea Institute for Structural Maintenance and Inspection, 30(5), 1–11. https://doi.org/10.11112/JKSMI.2026.30.5.1",
+      "Li, L., Lu, Y., and Peng, M. (2022), Deterioration Model for Reinforced Concrete Bridge Girders Based on Survival Analysis, Mathematics, MDPI, 10(23), 4436."
+    ],
+    "formatting_rules": "Published lists: Surname, I. I., Surname, I. I., and Surname, I. I. (Year), Title, Journal Name in Full, Society or Publisher, Volume(Issue), first–last. All authors with ', and' before the last; a comma after the year; pages with an en dash; '(in Korean)' after a Korean-language work ('한글로 작성된 논문을 인용할 경우 마침표 뒤에 (in Korean)를 붙인다'). Book: Title, Publisher, Place, pages; thesis: Title, Ph.D. Thesis, University. Journal, book and report names are italic. The rules PDF gives a period-separated form instead: 'Paulay, T., Priestley, M. J. N. and Synge, A. J. (1982) Title. ACI Structural Journal, 79(4), 257-269'.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Near the first citation in the two-column layout",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of a two-column A4 page.",
+    "text_in_figures_pt": 8,
+    "color_note": "Figure titles in English, centred below ('Fig. 1, Fig. 2(a), Figs. 2~3'); table titles in English at the top left ('Table 1, Tables 2~5'). Published captions read 'Fig. 2 Title' and 'Table 2 Title' (no period after the number). No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units, with a space between number and unit (no space before °, ′, ″)",
+    "equations": "Numbered on the right: (1); cited as 'eq. (1)', 'eqs. (2)~(3)' (식 (1) in Korean text)",
+    "terminology": "Korean and English keywords must match in meaning and order.",
+    "ethical_requirements": "Original work not published or under review elsewhere. Conflicts of interest are declared in the acknowledgement ('이해충돌이 있을 때에도 해당 내용을 감사의 글에 밝혀야 한다'); funding is acknowledged there.",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the KSMI rules (checked 2026-12-16). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper"
+    ],
+    "review_type": "Blind peer review by three reviewers (the review PDF omits author information)",
+    "open_access": "Free access; papers print a CC BY-NC 3.0 licence. Fees 200,000 KRW plus 20,000 KRW per page beyond eight.",
+    "submission_system": "http://submission.ksmi.or.kr"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.ksmi.or.kr/pages/submission_info.vm",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The rules give 100-300 words for the English abstract and 50-150 words for the Korean one; a 2026 paper (10.11112/jksmi.2026.30.5.100) has 225 and about 151 eojeol. The gate enforces 300 words on the English abstract only.",
+      "reference_format": "The rules PDF writes '(Year) Title. Journal, V(N), pages' with periods and no publisher; the HWP sample and published lists write '(Year), Title, Journal, Publisher, V(N), pages' with commas. The renderer follows the published lists; the stored examples are quoted from 10.11112/jksmi.2026.30.5.100.",
+      "list_numbers": "Published lists are numbered '1.' although sorted alphabetically and cited by author and year; the renderer writes no numbers, as in the rules.",
+      "language_note": "Published lists write '(in Korean, with English abstract)'; the rules say '(in Korean)', which the renderer writes (the Ha and Park example is shortened accordingly). Both forms are read.",
+      "verification": "Recent JKSMI DOIs (10.11112) are registered with KISTI, not Crossref; verify-refs checks them at doi.org.",
+      "competing_interests": "Conflicts of interest are stated in the acknowledgement when they exist; no separate statement is required by the gate.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L681"
+  }
+}
