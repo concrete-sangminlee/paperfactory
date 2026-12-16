@@ -55,6 +55,8 @@ JOURNAL_ALIASES = {
     "coseik": "jcoseik",
     "kibc": "jkibc",
     "kosham": "jkosham",
+    "kicem": "kjcem",
+    "weik": "jweik",
 }
 
 #: Top-level keys every guideline file must define.
@@ -165,12 +167,28 @@ def resolve_journal_key(journal_key: str) -> str:
             f"from a repository clone (pip install -e .) or set {GUIDELINES_DIR_ENV}."
         )
 
-    suggestions = difflib.get_close_matches(key, keys + list(JOURNAL_ALIASES), n=3, cutoff=0.5)
+    close = difflib.get_close_matches(key, keys + list(JOURNAL_ALIASES), n=6, cutoff=0.5)
+    # A swapped pair of letters (jweai -> jweia) is one typo, closer than two substitutions
+    # (jweai -> jweik), which difflib ranks the same.
+    suggestions = sorted(close, key=lambda c: _edit_distance(key, c))[:3]
     hint = f" Did you mean: {', '.join(suggestions)}?" if suggestions else ""
     raise UnknownJournalError(
         f"Guideline not found for journal '{journal_key}'.{hint} "
         f"Available: {', '.join(keys) or '(none)'}"
     )
+
+
+def _edit_distance(a: str, b: str) -> int:
+    """Optimal string alignment distance: insertions, deletions, substitutions, swaps."""
+    prev2, prev = None, list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        row = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            row[j] = min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                row[j] = min(row[j], prev2[j - 2] + 1)
+        prev2, prev = prev, row
+    return prev[-1]
 
 
 @lru_cache(maxsize=64)
