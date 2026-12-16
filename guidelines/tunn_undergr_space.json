@@ -1,0 +1,138 @@
+{
+  "journal_name": "Tunnelling and Underground Space Technology",
+  "abbreviation": "TUST",
+  "publisher": "Elsevier",
+  "scope": "Tunnelling and Underground Space Technology incorporating Trenchless Technology Research: original research and case studies on the development of tunnelling technology, the use of underground space, underground construction and trenchless technology, including interdisciplinary aspects of planning, creating and regulating underground space. Covers geo-investigation, geomechanics analysis, design and modelling, construction and monitoring, maintenance and rehabilitation of tunnels and large underground and earth-sheltered structures; planning, development and operation of underground space; and installation and rehabilitation of underground pipelines, ducts and cables by pipe jacking, microtunnelling and other trenchless technologies.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; does not exceed 250 words. State purpose, principal results, major conclusions.",
+    "keywords_count": "1-6",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": true,
+    "highlights_recommended": true,
+    "highlights_note": "Required at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Optional but encouraged at submission (separate file). TIFF, EPS, PDF or MS Office files.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Harvard (author-date)",
+    "format": "(Author, Year) in text: one author (Surname, Year); two authors (Surname and Surname, Year); three or more authors (Surname et al., Year); groups listed chronologically",
+    "list_format": "Alphabetical by first author surname, then chronological; 'a', 'b' after the year for the same author and year",
+    "examples": [
+      "Chen, Y.-L., Shen, S.-L., Zhou, A., Zeng, Y., 2024. Novel model for evaluating ground settlement risk in slurry balance shield tunnel construction. Tunn. Undergr. Space Technol. 150, 105853. https://doi.org/10.1016/j.tust.2024.105853.",
+      "Hua, Y.-S., Zhang, D.-M., Huang, H.-W., 2025. Understanding the longitudinal performance of shield tunnel from settlement to joint behavior by a novel physical modeling system. Tunn. Undergr. Space Technol. 155, 106149. https://doi.org/10.1016/j.tust.2024.106149.",
+      "Ye, X.-W., Jin, T., Chen, Y.-M., 2022. Machine learning-based forecasting of soil settlement induced by shield tunneling construction. Tunn. Undergr. Space Technol. 124, 104452. https://doi.org/10.1016/j.tust.2022.104452."
+    ],
+    "formatting_rules": "Elsevier Harvard: Surname, Initials., Surname, Initials., Year. Title (sentence case). Abbreviated journal name (ISO 4) Volume, first–last page or article number. https://doi.org/... . All authors are listed in the reference list. The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Tunn. Undergr. Space Technol."
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ],
+    "ai_tools_note": "Elsevier generative-AI policy for figures (updated December 2026, applied through the journal guide's 'Generative AI and figures, images and other artwork' section): AI tools may support explanatory images (disclose the tool in each caption) and data visualizations only when directly derived from the underlying data; AI tools must not create or alter primary research images; general-purpose generative AI image tools should not be used to create graphical abstracts (name the tool used in the caption)."
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Case Study",
+      "Review Article"
+    ],
+    "review_type": "Single-anonymized peer review"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/tunnelling-and-underground-space-technology/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/tunnelling-and-underground-space-technology-incorporating-trenchless-technology-research.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights",
+      "citation_format"
+    ],
+    "open_questions": {
+      "manuscript_types": "Article types and length limits were not seen in the guide excerpts; the list follows the journal description (original research and case studies) plus reviews.",
+      "reference_style": "Elsevier Harvard rests on the CSL mapping (elsevier-harvard, author-date), the guide's author-year citation rules seen in excerpts and Crossref strings (369 Harvard-like vs 20 Vancouver-like vs 7 initials-first in 100 articles since 2025-06); one excerpt of the elsevier.com guide page shows a numbered example ([4] G.R. Mettam ...), which looks like generic template text.",
+      "graphical_abstract_size": "The graphical-abstract pixel size was not visible in the excerpts.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=tunnelling%20and%20underground%20space%20technology",
+    "sjr": {
+      "year": 2025,
+      "value": 2.041,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Geotechnical Engineering and Engineering Geology": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=tunnelling%20and%20underground%20space%20technology",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 2.041 (Scopus data as of March 2026) from the SCImago journal ranking table (search-engine excerpt, '2.041 Q1') and scijournal.org ('2025 | 2.041', data from SCImago); per-category quartiles and Web of Science (SCIE) from journalsearches.com (no year stated for quartiles). scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

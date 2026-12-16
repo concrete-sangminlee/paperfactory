@@ -110,6 +110,7 @@ JOURNALS: dict[str, str] = {
     "Korean Journal of Construction Engineering and Management": "Korean J. Constr. Eng. Manag.",
     "Journal of the Wind Engineering Institute of Korea": "J. Wind Eng. Inst. Korea",
     "Structural Engineering and Mechanics": "Struct. Eng. Mech.",
+    "Tunnelling and Underground Space Technology": "Tunn. Undergr. Space Technol.",
 }
 
 LTWA: dict[str, str] = {

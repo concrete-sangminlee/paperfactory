@@ -1,0 +1,139 @@
+{
+  "journal_name": "Composites Part B: Engineering",
+  "abbreviation": "COMPOS_PART_B",
+  "publisher": "Elsevier",
+  "scope": "Impactful, high-quality research on composite materials supported by fundamental mechanics and materials science and engineering approaches, at a range of length scales, with a focus on engineering embracing high-performance applications from low-volume/high-cost to high-volume/low-cost composite development; composite engineering pathways must be addressed. Contributions overwhelmingly focused on stand-alone chemistry and/or materials science are out of scope. Relevant to civil engineering through FRP reinforcement and strengthening, FRP-confined and fibre-reinforced cementitious composites and their durability.",
+  "manuscript_structure": {
+    "sections": [
+      "Title Page",
+      "Highlights",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Materials and Methods",
+      "Results",
+      "Discussion",
+      "Conclusions",
+      "CRediT Author Statement",
+      "Declaration of Competing Interest",
+      "Data Availability Statement",
+      "Acknowledgements",
+      "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
+      "References",
+      "Appendices"
+    ],
+    "abstract_word_limit": 250,
+    "abstract_note": "Concise and factual; does not exceed 250 words. State purpose, principal results, major conclusions. Review proposals carry a structured abstract of 250-300 words (proposal stage only).",
+    "keywords_count": "1-7",
+    "keywords_note": "Written in English. Avoid multi-word keywords with and/of. Only abbreviations firmly established in the field.",
+    "highlights_required": false,
+    "highlights_recommended": true,
+    "highlights_note": "Encouraged at submission: 3-5 bullet points, max 85 characters each including spaces, in a separate editable file with 'highlights' in the file name.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not described in the guide excerpts seen; treated as optional.",
+    "heading_format": {
+      "style": "Numbered sections: 1., 1.1., 1.1.1."
+    },
+    "credit_author_statement": true
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "standard",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "layout": "single-column",
+    "file_format": "Word (.doc/.docx) or LaTeX (Elsevier elsarticle.cls)",
+    "your_paper_your_way": "Flexible formatting for initial submission; strict formatting at revision stage"
+  },
+  "references": {
+    "style": "Elsevier Vancouver (numbered)",
+    "format": "Numbered in square brackets [1] in order of appearance",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[1] Lin G, Teng JG. Advanced stress-strain model for FRP-confined concrete in square columns. Compos Part B Eng 2020;197:108149. https://doi.org/10.1016/j.compositesb.2020.108149.",
+      "[2] Lee J, Kim J, Bakis CE, Boothby TE. Durability assessment of FRP-concrete bond after sustained load for up to thirteen years. Compos Part B Eng 2021;224:109180. https://doi.org/10.1016/j.compositesb.2021.109180.",
+      "[3] Teoh KB, Hiew SY, Kim S, Banthia N, Yoo D-Y. Design of reinforced concrete columns retrofitted with high-performance fibre-reinforced cementitious composites: A numerical investigation. Compos Part B Eng 2026;326:114023. https://doi.org/10.1016/j.compositesb.2026.114023."
+    ],
+    "formatting_rules": "Elsevier Vancouver: Surname Initials without periods; up to 6 authors, then 'et al.'; article title in sentence case; journal abbreviated without periods (Compos Part B Eng, Eng Struct); Year;Volume:first–last page with the last page shortened (51–9) or article number; DOI as https://doi.org/... . The journal style is applied at proof stage; at first submission any consistent style is accepted.",
+    "doi_required": true,
+    "journal_abbreviation": "Compos Part B Eng"
+  },
+  "figures_tables": {
+    "placement": "Each figure as separate file",
+    "figure_caption_style": "Fig. {n}. Description.",
+    "table_caption_style": "Table {n}. Description.",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 500,
+    "resolution_line_art_dpi": 1000,
+    "figure_widths": {
+      "single_column": "90 mm",
+      "one_half_column": "140 mm",
+      "double_column": "190 mm"
+    },
+    "text_in_figures_pt": 7,
+    "color_note": "Free online; check for print color. Use RGB encoding.",
+    "table_rules": "Editable text, not images. No vertical rules, no shading.",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG",
+      "EPS",
+      "PDF"
+    ],
+    "ai_tools_note": "Elsevier generative-AI policy for figures (updated December 2026, applied through the journal guide's 'Generative AI and figures, images and other artwork' section): AI tools may support explanatory images (disclose the tool in each caption) and data visualizations only when directly derived from the underlying data; AI tools must not create or alter primary research images; general-purpose generative AI image tools should not be used to create graphical abstracts (name the tool used in the caption)."
+  },
+  "submission_notes": {
+    "units": "SI units required.",
+    "equations": "Displayed separately, numbered consecutively in parentheses: Eq. (1), Eq. (2).",
+    "math_notation": "Italic for scalar variables, bold for vectors/matrices",
+    "data_availability": "Data availability statement required at submission (Elsevier research data policy).",
+    "ai_declaration": "Elsevier policy: authors who used generative AI or AI-assisted tools in preparing the manuscript must disclose it in a separate section, titled 'Declaration of generative AI and AI-assisted technologies in the manuscript preparation process', placed immediately before the references. Template: 'During the preparation of this work, the author(s) used [NAME OF TOOL / SERVICE] in order to [REASON]. After using this tool/service, the author(s) reviewed and edited the content as needed and take(s) full responsibility for the content of the published article.' Basic grammar, spelling and punctuation checks need no declaration.",
+    "competing_interests": "Elsevier: the corresponding author declares competing interests for all authors (Elsevier declaration tool); a statement is given even when there is nothing to declare.",
+    "manuscript_types": [
+      "Research Paper",
+      "Review Article"
+    ],
+    "review_type": "Single-anonymized peer review",
+    "review_articles": "Review articles: a proposal must be discussed with and approved by an Editor-in-Chief before the full manuscript is submitted."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sciencedirect.com/journal/composites-part-b-engineering/publish/guide-for-authors",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/composites-part-b.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "highlights"
+    ],
+    "open_questions": {
+      "graphical_abstract": "No graphical abstract section was seen in the guide excerpts; whether one is accepted or encouraged was not confirmed.",
+      "reference_style": "Vancouver rests on the CSL mapping (composites-part-b.csl -> elsevier-vancouver) and a small Crossref sample (16 Vancouver-like vs 1 initials-first strings in 100 articles since 2025-06); the guide's own reference section was not visible.",
+      "manuscript_types": "Only research papers and review proposals are named (Elsevier journal page); short communications and length limits were not confirmed.",
+      "data_availability": "The journal's research data option was not visible in the excerpts; the Elsevier-wide wording is kept.",
+      "figure_resolution": "Figure resolutions and widths follow Elsevier's general artwork guide; the journal guide's artwork section was not read."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=composites%20part%20b-engineering",
+    "sjr": {
+      "year": 2025,
+      "value": 2.592,
+      "best_quartile": "Q1",
+      "categories": {
+        "Ceramics and Composites": "Q1",
+        "Industrial and Manufacturing Engineering": "Q1",
+        "Mechanical Engineering": "Q1",
+        "Mechanics of Materials": "Q1"
+      }
+    },
+    "source": "https://journalsearches.com/journal.php?title=composites%20part%20b:%20engineering",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 2.592 (Scopus data as of March 2026) from the SCImago journal ranking table (search-engine excerpt, '2.592 Q1') and scijournal.org ('2025 SJR 2.592', data from SCImago); per-category quartiles from the journalsearches.com Scopus record (no year stated); Web of Science (SCIE) from the journalsearches.com Web of Science record (subjects Engineering, Multidisciplinary; Materials Science, Composites). scimagojr.com was not fetched directly. Categories list only those seen; best quartile is the best category quartile."
+  }
+}

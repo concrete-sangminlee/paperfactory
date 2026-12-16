@@ -3,14 +3,15 @@
 Each journal guideline maps to one renderer (see :func:`style_for_journal`):
 
 * ``elsevier_with_titles`` (autom_constr, cem_con_comp, cem_con_res, const_build_mat, jbe,
-  steel_comp_struct, thin_walled, energy_build, build_environ) --
+  steel_comp_struct, thin_walled, energy_build, build_environ, mech_syst_signal_pr,
+  adv_eng_inform, probab_eng_mech) --
   ``[1] R. Volk, J. Stengel, Title, Autom. Constr. 38 (2014) 109–127.``
 * ``elsevier_vancouver`` (eng_structures, struct_safety, comput_struct, compos_struct,
-  structures, soil_dyn_earthq) --
+  structures, soil_dyn_earthq, compos_part_b, reliab_eng_syst_saf) --
   ``[1] Mangalathu S, Jeon J-S. Title. Eng Struct 2018;160:85–94.``
-* ``elsevier_harvard`` (jweia) --
+* ``elsevier_harvard`` (jweia, tunn_undergr_space, j_fluids_struct) --
   ``Davenport, A.G., 1961. Title. Proc. Inst. Civ. Eng. 19, 449–472.``
-* ``apa`` (ksce_jce) --
+* ``apa`` (ksce_jce, ijcsm, ijss, sustain_cities_soc) --
   ``Lee, J., & Kim, D.-G. (2026). Title. Journal, 30(6), Article 100503.``
 * ``asce`` (asce_jse, asce_jbe, asce_jmce, asce_jcem, asce_jcce) --
   ``Beskos, D. E. 1987. "Title." Appl. Mech. Rev., 40 (1), 1-23.``

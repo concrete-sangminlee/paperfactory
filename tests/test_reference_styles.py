@@ -131,6 +131,14 @@ class TestGuidelineExamples:
             "soil_dyn_earthq": "elsevier_vancouver",
             "energy_build": "elsevier_with_titles",
             "build_environ": "elsevier_with_titles",
+            "compos_part_b": "elsevier_vancouver",
+            "mech_syst_signal_pr": "elsevier_with_titles",
+            "adv_eng_inform": "elsevier_with_titles",
+            "tunn_undergr_space": "elsevier_harvard",
+            "reliab_eng_syst_saf": "elsevier_vancouver",
+            "probab_eng_mech": "elsevier_with_titles",
+            "sustain_cities_soc": "apa",
+            "j_fluids_struct": "elsevier_harvard",
         }
         assert {k: style_for_journal(k).renderer for k in expected} == expected
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"

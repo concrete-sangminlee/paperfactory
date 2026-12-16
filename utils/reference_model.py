@@ -483,6 +483,8 @@ def _known_journal(name: str) -> bool:
     from utils.journal_abbrev import JOURNALS, is_abbreviated, same_journal
 
     name = name.strip()
+    if name in JOURNALS:
+        return True
     if re.search(r"[,;:]", name) or not _journal_like(name.rstrip(".")):
         return False
     return is_abbreviated(name) or any(same_journal(name, full) for full in JOURNALS)
@@ -593,7 +595,7 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         found_year = year[:4]
     if not _journal_like(journal):
         return None
-    if ":" in journal or ";" in journal:
+    if (":" in journal or ";" in journal) and not _known_journal(journal):
         return None
     out: dict = {"container": journal}
     for tok in tokens[1:]:
@@ -1542,7 +1544,7 @@ def _parse_kci(work: str, year: str | None) -> dict | None:
             if m_in.group("r"):
                 out["number"] = m_in.group("r").strip()
             out["type"] = "conference" if _CONFERENCE_RE.search(sentence) else "chapter"
-        elif ":" in sentence and "publisher" not in out:
+        elif ":" in sentence and "publisher" not in out and not _parse_tail(sentence, year):
             place, _, publisher = sentence.rpartition(":")
             out["place"], out["publisher"] = place.strip(), publisher.strip()
         elif (

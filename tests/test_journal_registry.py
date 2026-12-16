@@ -127,7 +127,7 @@ class TestEnvironmentIsolation:
 
 
 def test_eighteen_bundled_journals():
-    assert len(BUNDLED) == 40
+    assert len(BUNDLED) == 48
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -190,7 +190,7 @@ def test_list_journals_reports_graphical_abstract_requirement(tmp_path, monkeypa
     assert entry["graphical_abstract_required"] is True
     assert entry["highlights_required"] is False and entry["highlights_recommended"] is True
     assert entry["word_limit"] == 7000 and entry["name"] == "GA Journal"
-    assert len(list_journals()) == 41
+    assert len(list_journals()) == 49
 
 
 def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):
