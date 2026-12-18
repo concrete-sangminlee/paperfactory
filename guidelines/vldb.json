@@ -1,0 +1,123 @@
+{
+  "journal_name": "International Conference on Very Large Data Bases (VLDB) / Proceedings of the VLDB Endowment (PVLDB)",
+  "abbreviation": "VLDB",
+  "publisher": "VLDB Endowment (Proceedings of the VLDB Endowment, PVLDB; open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: PVLDB Volume 20 (VLDB 2027). Rolling monthly deadlines on the 1st (5:00 PM PT) from 2026-04-01 to 2027-03-01, mandatory abstract by the 25th of the previous month; one revision allowed (up to 2.5 months); 2027-06-01 is the last revision deadline for VLDB 2027. Caps: 2 papers per author per month, 12 per volume. Journal-like series (PVLDB). DOIs 10.14778/*.",
+  "scope": "Data management: core data management challenges (scalability, efficiency, storage, lifecycle, queryability) and adjacent areas (hardware, ML/AI, theory, security) when grounded in data management.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "PVLDB Reference Format",
+      "PVLDB Artifact Availability",
+      "Introduction",
+      "Preliminaries",
+      "Method",
+      "Experiments",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "PVLDB LaTeX template (acmart sigconf nonacm + pvldb.sty, two-column); mandatory blocks (copyright, PVLDB Reference Format, Artifact Availability) via \\vldbtopmatter; ALL-CAPS section headings from Vol. 20. Author names and affiliations on the first page (single-blind). Category tag as a title suffix for EA&B, Scalable Data Science and Vision papers.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; abstract submission mandatory by the 25th of the previous month.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Regular and Experiment, Analysis & Benchmark papers up to 12 pages excluding references; Scalable Data Science 8 pages; Vision 6 pages. All content including appendices and acknowledgements must fit; only the reference section may extend beyond the limit. Papers are formatted in the camera-ready format at submission.",
+    "camera_ready_page_limit": 12,
+    "min_body_words": 6000,
+    "min_body_words_note": "Sampled 4 PVLDB Vol. 19 (VLDB 2026) research papers (vldb.org PDFs): words 6,231-10,712 (median 9,746) before References (extracted-PDF count incl. title, abstract, captions and table text). 6,000 is a floor near the low end.",
+    "min_figures": 7,
+    "min_tables": 1,
+    "min_references": 50,
+    "minimums_note": "Sample: Quantization Meets Projection (PVLDB 19(6)), https://www.vldb.org/pvldb/vol19/p1240-yang.pdf: 6,231 words, 8 figures, 1 tables, 77 references (PVLDB, 10 pp. in text extraction); Swan (PVLDB 19(9)), https://www.vldb.org/pvldb/vol19/p1977-guo.pdf: 10,712 words, 14 figures, 1 tables, 56 references (PVLDB, 14 pp.); Aker (PVLDB 19(10)), https://www.vldb.org/pvldb/vol19/p2727-oh.pdf: 10,034 words, 15 figures, 3 tables, 65 references (PVLDB, 14 pp.); BBC (PVLDB 19(11)), https://www.vldb.org/pvldb/vol19/p3468-yin.pdf: 9,458 words, 9 figures, 2 tables, 93 references (PVLDB, 15 pp.). Range: words 6,231-10,712 (median 9,746), figures 8-15 (median 11.5), tables 1-3 (median 1.5), references 56-93 (median 71).",
+    "anonymous_review": false
+  },
+  "formatting": {
+    "template": "PVLDB LaTeX template (acmart v2.19 sigconf nonacm + pvldb.sty)",
+    "template_url": "https://github.com/vldbproceedings/VLDB-Template",
+    "layout": "two-column",
+    "font": null,
+    "font_size": null,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: template defaults, not stated on the formatting page; any deviation from the template (incl. missing mandatory blocks) risks desk rejection"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[24] Yunchao Gong, Svetlana Lazebnik, Albert Gordo, and Florent Perronnin. 2013. Iterative Quantization: A Procrustean Approach to Learning Binary Codes for Large-Scale Image Retrieval. IEEE Transactions on Pattern Analysis and Machine Intelligence 35, 12 (2013), 2916–2929.",
+      "[30] Qiang Huang, Jianlin Feng, Yikai Zhang, Qiong Fang, and Wilfred Ng. 2015. Query-Aware Locality-Sensitive Hashing for Approximate Nearest Neighbor Search. Proc. VLDB Endow. 9, 1 (2015), 1–12.",
+      "[34] Chao Jin, Zili Zhang, Xuanlin Jiang, Fangyue Liu, Shufan Liu, Xuanzhe Liu, and Xin Jin. 2025. RAGCache: Efficient Knowledge Caching for Retrieval-Augmented Generation. ACM Transactions on Computer Systems (TOCS) 44, 1 (2025), 1–27."
+    ],
+    "examples_note": "[24] and [30] from BBC (PVLDB 19(11)), https://www.vldb.org/pvldb/vol19/p3468-yin.pdf; [34] from Aker (PVLDB 19(10)), https://www.vldb.org/pvldb/vol19/p2727-oh.pdf. Renderer 'acm' reproduces all three. Quantization Meets Projection prints 'https://doi.org/...' DOIs (older acmart), consistent with the renderer.",
+    "example_dois": [
+      "10.1109/tpami.2012.193",
+      "10.14778/2850469.2850470",
+      "10.1145/3768628"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Figure N:'/'Table N:' in the PVLDB Vol. 19 samples (acmart sigconf).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Single-blind; monthly cycles with accept/reject/revision (one revision); Microsoft CMT",
+    "checklist": null,
+    "checklist_note": "No checklist. Supplemental material (code, data) in a public archival repository is required or must be excused; EA&B papers must include a full reproducibility package at submission. Self-declaration of related concurrent submissions; a qualified author must be nominated as reviewer.",
+    "ai_declaration_section": "Documented in the paper (PVLDB Code of Ethics; no section named)",
+    "supplementary": "Mandatory supplemental material link (public archival repository, e.g. GitHub) unless excused; reproducibility evaluation encouraged (mandatory for EA&B).",
+    "dual_submission": "No concurrent review elsewhere; must differ from prior publications over 4 double-column VLDB-style pages (overlap cited); rejected research papers wait 12 months; related concurrent submissions must be cited as 'under submission'.",
+    "submission_system": "Microsoft CMT",
+    "deadlines": {
+      "monthly_paper": "1st of each month, 2026-04-01 to 2027-03-01",
+      "monthly_abstract": "25th of the previous month",
+      "last_revision_for_vldb2027": "2027-06-01"
+    },
+    "ai_policy": "PVLDB Code of Ethics 3.2.3: 'The use of these tools [automated systems that generate sections or complete scholarly Works] to produce any Work must be documented as described in this PVLDB Code of Ethics. Using these tools without disclosure is a form of content falsification.' Automated tools cannot be listed as authors.",
+    "latex_template": "PVLDB LaTeX template (GitHub vldbproceedings/VLDB-Template or Overleaf 'Official VLDB template'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.vldb.org/pvldb/volumes/20/submission",
+    "formatting_url": "https://www.vldb.org/pvldb/volumes/20/formatting",
+    "policies_url": "https://vldb.org/pvldb/general-information/publication-policies",
+    "template_url": "https://github.com/vldbproceedings/VLDB-Template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_size_font": "Page size and font size are not stated outside the template.",
+      "ai_location": "The Code of Ethics requires documentation but names no section.",
+      "sample": "Quantization Meets Projection text extraction gave 10 page breaks and 6,231 words (lowest of the sample)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-070",
+    "kiise_field": "CS / DB",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

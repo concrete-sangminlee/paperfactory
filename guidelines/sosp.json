@@ -1,0 +1,126 @@
+{
+  "journal_name": "ACM Symposium on Operating Systems Principles (SOSP)",
+  "abbreviation": "SOSP",
+  "publisher": "ACM (ACM Open Access proceedings); organized by ACM SIGOPS",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: SOSP 2026 (32nd), Prague, 2026-09-29 to 10-02; abstracts 2026-03-26, papers 2026-04-01. No SOSP 2027 call on 2026-12-18. DOIs 10.1145/*; papers of merit forwarded to ACM TOCS and CACM Research Highlights.",
+  "scope": "Computer systems software: operating systems, file and storage systems, distributed systems, cloud, mobile and edge, secure and reliable systems, systems for big data and ML, embedded and real-time systems, virtualization, networking as it relates to OS, management and troubleshooting.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Data Availability",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Typical structure of SOSP 2026 papers (acmart sigplan). New in 2026: a short 'Data Availability' section after the conclusion stating whether code and data will be released and which claims an artifact can reproduce (not counted in the page limit). Supplementary material is a separate document.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; abstract registration a week before the paper deadline.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords at camera-ready (ACM CCS required by the author instructions); count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "At most 12 pages of technical content including all text, figures and tables; references excluded.",
+    "camera_ready_page_limit": 13,
+    "camera_ready_note": "Camera-ready: 13 pages of technical content, up to 14 with shepherd approval; references excluded; appendices only with shepherd approval and marked as not peer-reviewed.",
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 SOSP 2026 papers (arXiv copies in acmart sigplan format; titles on the SOSP 2026 accepted list): 9638-12488 (median 10254.5) words before References (extracted-PDF count incl. captions, tables and figure text). 8,000 is a floor near the lower end.",
+    "min_figures": 6,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Sample of 4 SOSP 2026 papers (arXiv copies in acmart sigplan format; titles on the SOSP 2026 accepted list): figures 7-17 (median 11.5), tables 0-6 (median 3), references 50-144 (median 80.5). Per paper: Cerium: A Multi-GPU Framework for Terabyte-Scale Encrypted Inference (https://arxiv.org/abs/2512.11269): 9,891 words, 13 figures, 2 tables, 50 references; M2K: Making the Model-Kernel Interface Explicit for Reliable CUDA Kernel Verification (https://arxiv.org/abs/2603.24595): 10,618 words, 7 figures, 6 tables, 87 references; AgileLog: A Forkable Shared Log for Agents on Data Streams (https://arxiv.org/abs/2604.14590): 12,488 words, 17 figures, 0 tables, 144 references; MeshRT: Compile-Time Governed Wafer-Scale Runtime for Low-Latency High-Throughput Inference (https://arxiv.org/abs/2611.08508): 9,638 words, 10 figures, 4 tables, 74 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[12] K Mani Chandy and Leslie Lamport. 1985. Distributed snapshots: Determining global states of distributed systems. ACM Transactions on Computer Systems (TOCS) 3, 1 (1985), 63–75.",
+      "[84] Mai Zheng, Vignesh T. Ravi, Feng Qin, and Gagan Agrawal. 2014. GMRace: Detecting Data Races in GPU Programs via a Low-Overhead Scheme. IEEE Transactions on Parallel and Distributed Systems 25, 1 (2014), 104–115."
+    ],
+    "examples_note": "[12] from 'MeshRT' (arXiv 2611.08508v1), [84] from 'M2K' (arXiv 2603.24595v2), [47] from 'CryptDough' (arXiv 2608.17529v1, on the SOSP 2026 accepted list). The renderer `acm` reproduces all three verbatim. Not stored: entries printing 'doi:10.xxxx/...' (renderer prints https://doi.org/...) or a month in the parentheses, e.g. '[32] Sean Lie. 2023. ... IEEE Micro 43, 3 (May 2023), 18–30. doi:10.1109/MM.2023.3256384'. Crossref stores the Chandy-Lamport title as 'Distributed snapshots' with the rest as subtitle. Dropped Hillis and Steele 1986 (10.1145/7902.7903): the 'Jr' name suffix is not kept by every renderer, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/214451.214456",
+      "10.1109/tpds.2013.44"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in SOSP 2026 arXiv PDFs: 'Figure N.' (59) and 'Table N.' (15); a few use 'Figure N:'. Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; author response (keep under 500 words); shepherding; optional artifact evaluation",
+    "checklist": null,
+    "checklist_note": "No checklist; the Data Availability section (after the conclusion) is required from 2026 and feeds artifact evaluation.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Optional separate document (proofs, extra analyses, methodological details); PC not required to read it.",
+    "dual_submission": "No simultaneous submission or previously published work; workshop versions allowed with a copy and explanation; arXiv, technical reports, talks and social media explicitly permitted, but a known system name must be anonymized.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "abstract": "2026-03-26",
+      "paper": "2026-04-01",
+      "notification": "2026-07-03",
+      "camera_ready": "2026-08-28"
+    },
+    "ai_policy": "Generative AI use must follow the ACM Policy on Authorship (use of generative AI tools must be disclosed in the work, e.g. in the acknowledgments; AI tools cannot be authors). The SOSP 2026 call states no venue-specific generative-AI rule.",
+    "latex_template": "ACM acmart sigplan: \\documentclass[sigplan,10pt]{acmart} with \\renewcommand\\footnotetextcopyrightpermission[1]{} and \\settopmatter{printfolios=true} for submission. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://sigops.org/s/conferences/sosp/2026/cfp.html",
+    "author_instructions_url": "https://sigops.org/s/conferences/sosp/2026/authors.html",
+    "accepted_url": "https://sigops.org/s/conferences/sosp/2026/accepted.html",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "SOSP 2026 has taken place; https://sigops.org/s/conferences/sosp/2027/cfp.html returned 404 on 2026-12-18.",
+      "acm_policy_text": "ACM authorship policy page returned 403 on 2026-12-18; wording not re-read.",
+      "tables": "AgileLog has no table; min_tables 1 may reject a valid SOSP-style paper.",
+      "sample_source": "Papers sampled from arXiv versions (ACM DL returned 403); camera-ready formatting may differ."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-060",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

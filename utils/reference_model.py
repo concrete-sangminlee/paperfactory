@@ -565,7 +565,7 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
 
     m = re.match(
         r"^(?P<journal>[^\W\d_].*?[^\d\s,])\s+(?P<vol>\d+[A-Za-z]?)(?:,\s*(?P<issue>[\w\-/]+))?"
-        r"\s*\((?:[A-Z][a-z]+\.?\s+)?(?P<year>(?:18|19|20)\d{2})[a-z]?\)"
+        r"\s*\((?:(?P<mon>[A-Z][a-z]+\.?)\s+)?(?P<year>(?:18|19|20)\d{2})[a-z]?\)"
         r"(?:,\s*(?P<pages>[A-Za-z]?\d+[A-Za-z]?(?:[\-\u2013][A-Za-z]?\d+[A-Za-z]?)?))?$",
         body,
     )
@@ -575,6 +575,8 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
             out["issue"] = m.group("issue")
         if m.group("pages"):
             out["pages"] = m.group("pages")
+        if m.group("mon"):
+            out["month"] = m.group("mon")
         out["_year"] = m.group("year")
         return out
 

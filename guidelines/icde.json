@@ -1,0 +1,121 @@
+{
+  "journal_name": "IEEE International Conference on Data Engineering (ICDE)",
+  "abbreviation": "ICDE",
+  "publisher": "IEEE Computer Society (ICDE proceedings, IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ICDE 2027 (Copenhagen, 2027-05-17 to 21), two research rounds: submission 2026-06-11 and 2026-11-11 (5:00 PM PT), accept/reject only (no revisions). Regular and Experimental, Analysis and Benchmark (EAB) papers. Max 5 research submissions per author per round. Best papers invited to IEEE TKDE. DOIs 10.1109/ICDE*.",
+  "scope": "Data engineering: data models and query languages, query processing, storage and indexing, transactions, distributed/cloud data, streams, graph/vector/time-series data, AI/LLMs for data systems, data quality and integration, privacy, domain-specific data engineering.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "Preliminaries",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Acknowledgment",
+      "References"
+    ],
+    "sections_note": "IEEE conference two-column template; no appendix allowed. The AI-generated content disclosure goes in the acknowledgments and is excluded from the page limit. Submissions must position the work against ICDE/VLDB/SIGMOD literature (out-of-scope desk rejection).",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "IEEE Index Terms optional; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Research and EAB papers at most 12 pages excluding references and the AI-generated content acknowledgment; no appendix; negative spaces or content in the margins are format violations. Same 12-page limit at camera-ready.",
+    "camera_ready_page_limit": 12,
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 ICDE 2026 research papers (arXiv copies, IEEE format, 14 pp. incl. references): words 8,250-9,709 (median 9,266) before References (extracted-PDF count incl. title, abstract, captions and table text). 7,500 is a floor near the low end.",
+    "min_figures": 8,
+    "min_tables": 2,
+    "min_references": 35,
+    "minimums_note": "Sample: Incremental GNN Embedding Computation on Streaming Graphs (ICDE 2026), https://arxiv.org/abs/2603.20622: 9,709 words, 12 figures, 7 tables, 59 references (IEEE, 14 pp.); Low-Latency Stateful Stream Processing (ICDE 2026), https://arxiv.org/abs/2603.19890: 9,529 words, 11 figures, 2 tables, 56 references (IEEE, 14 pp.); Nezha (ICDE 2026), https://arxiv.org/abs/2603.09122: 9,003 words, 11 figures, 2 tables, 55 references (IEEE, 14 pp.); HaS (ICDE 2026), https://arxiv.org/abs/2604.20452: 8,250 words, 14 figures, 9 tables, 38 references (IEEE, 14 pp.). Range: words 8,250-9,709 (median 9,266), figures 11-14 (median 11.5), tables 2-9 (median 4.5), references 38-59 (median 55.5).",
+    "anonymous_review": false
+  },
+  "formatting": {
+    "template": "IEEE conference template (IEEEtran, LaTeX or Word)",
+    "template_url": "https://www.ieee.org/conferences_events/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "page_size: not stated in the CFP (IEEE template offers US Letter and A4); font/font_size: IEEE conference template defaults, not stated by ICDE; margins: PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); camera-ready via IEEE CPS with PDF eXpress"
+  },
+  "references": {
+    "style": "IEEE (IEEEtran) numbered",
+    "renderer": "ieeetran",
+    "format": "Numeric [n] in order of citation",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[3] F. Chang, J. Dean, S. Ghemawat, W. C. Hsieh, D. A. Wallach, M. Burrows, T. Chandra, A. Fikes, and R. E. Gruber, “Bigtable: A distributed storage system for structured data,” ACM Transactions on Computer Systems (TOCS), vol. 26, no. 2, pp. 1–26, 2008.",
+      "[6] J. M. Pujol, V. Erramilli, G. Siganos, X. Yang, N. Laoutaris, P. Chhabra, and P. Rodriguez, “The little engine (s) that could: Scaling online social networks,” IEEE/ACM Transactions on Networking, vol. 20, no. 4, pp. 1162–1175, 2012."
+    ],
+    "examples_note": "All three from Nezha (ICDE 2026), https://arxiv.org/abs/2603.09122 (titles and journal capitalisation as printed). Not reproduced by any renderer (see renderer_gap). Another sample (https://arxiv.org/abs/2603.20622) uses a natbib-like 'Proc. VLDB Endow., 14(9):1613–1625, 2021.' form, so reference formatting varies across ICDE papers. Dropped O'Neil et al. (10.1007/s002360050048): the journal name as printed ('Acta informatica', lower case) does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/1365815.1365816",
+      "10.1109/tnet.2012.2188815"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": "TABLE {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEE template: figure captions below, table captions above, tables numbered with Roman numerals (TABLE I). Three of four ICDE 2026 samples print 'Fig. N:'/'TABLE I:'; Nezha prints the IEEEtran default 'Fig. N.'/'TABLE I'.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Single-blind; at least 3 reviewers, meta-review, accept/reject only, rebuttal period; Microsoft CMT",
+    "checklist": null,
+    "checklist_note": "No checklist. ORCID for all authors and complete CMT conflict profiles required (missing profile = desk reject); supplemental material (code/data) expected, mandatory for EAB papers.",
+    "ai_declaration_section": "Acknowledgments (mandatory; excluded from the 12-page limit)",
+    "supplementary": "Supplemental material (code, data, artifacts) via a URL to an openly accessible service (e.g. public GitHub); considered in evaluation; mandatory for EAB papers. No appendix in the paper.",
+    "dual_submission": "No concurrent review elsewhere; must differ substantially from prior publications longer than 4 double-column pages (overlap must be cited); rejected papers wait one year before resubmission to ICDE.",
+    "submission_system": "Microsoft CMT",
+    "deadlines": {
+      "round1_paper": "2026-06-11",
+      "round1_camera_ready": "2026-10-10",
+      "round2_paper": "2026-11-11",
+      "round2_notification": "2027-02-10",
+      "round2_camera_ready": "2027-03-10"
+    },
+    "ai_policy": "IEEE guidelines: 'the use of content generated by artificial intelligence (AI) in a submission (including but not limited to, text, figures, images, and code) shall be disclosed in the acknowledgments section', identifying the AI system and the sections that use AI-generated content with the level of use; editing and grammar enhancement are generally outside the policy; AI tools may not be authors. Camera-ready: 'the AI-generated content disclosure acknowledgments are mandatory'.",
+    "latex_template": "IEEE conference template (IEEEtran, LaTeX or Word). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://icde2027.github.io/cf-research-papers.html",
+    "submission_guidelines_url": "https://icde2027.github.io/submission-guidelines.html",
+    "ieee_ai_guidelines_url": "https://icbc2025.ieee-icbc.org/ai-content-generation-guidelines",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "formatting_page": "https://icde2027.github.io/formatting-guidelines.html has no content on 2026-12-18.",
+      "page_size": "Letter vs A4 not specified.",
+      "reference_style": "Reference style not prescribed beyond the IEEE template; sampled papers differ."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-021",
+    "kiise_field": "CS / DB",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

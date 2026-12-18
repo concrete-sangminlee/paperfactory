@@ -58,7 +58,7 @@ def _set_body_words(paper, n):
 
 
 def _count_range(spec):
-    """Local parser for keywords_count ("1-7", "3-10", "up to 9") -> (min, max)."""
+    """Local parser for keywords_count ("1-7", "3-10", "up to 9", "at least 3") -> (min, max)."""
     spec = str(spec)
     m = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*", spec)
     if m:
@@ -66,6 +66,9 @@ def _count_range(spec):
     m = re.fullmatch(r"\s*up to (\d+)\s*", spec)
     if m:
         return 1, int(m.group(1))
+    m = re.fullmatch(r"\s*at least (\d+)\s*", spec)
+    if m:
+        return int(m.group(1)), None
     raise AssertionError(f"unexpected keywords_count spec {spec!r}: extend this parser")
 
 
@@ -119,17 +122,20 @@ def test_abstract_word_limit_boundary(journal, figs):
 @pytest.mark.parametrize("journal", [j for j in BUNDLED if _ms(j).get("keywords_count")])
 def test_keywords_range_boundary(journal, figs):
     lo, hi = _count_range(_ms(journal)["keywords_count"])
-    kws = [f"keyword {i}" for i in range(hi + 1)]
-    at_max = _check(_run(journal, figs, keywords="; ".join(kws[:hi])), "keywords")
-    over = _check(_run(journal, figs, keywords="; ".join(kws[: hi + 1])), "keywords")
+    kws = [f"keyword {i}" for i in range(max(lo, hi or 0) + 1)]
     at_min = _check(_run(journal, figs, keywords="; ".join(kws[:lo])), "keywords")
     under = _check(_run(journal, figs, keywords="; ".join(kws[: lo - 1])), "keywords")
-    assert at_max["passed"] is True and at_max["value"] == hi
-    assert over["passed"] is False and over["value"] == hi + 1
     assert at_min["passed"] is True
     assert under["passed"] is False
     sections = [s.lower() for s in _ms(journal)["sections"]]
     expected = "critical" if any(s in ("keywords", "key words") for s in sections) else "warning"
+    assert under["severity"] == expected
+    if hi is None:
+        return
+    at_max = _check(_run(journal, figs, keywords="; ".join(kws[:hi])), "keywords")
+    over = _check(_run(journal, figs, keywords="; ".join(kws[: hi + 1])), "keywords")
+    assert at_max["passed"] is True and at_max["value"] == hi
+    assert over["passed"] is False and over["value"] == hi + 1
     assert over["severity"] == expected
 
 

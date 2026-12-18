@@ -1,0 +1,121 @@
+{
+  "journal_name": "ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems (PODS)",
+  "abbreviation": "PODS",
+  "publisher": "ACM; accepted papers are published in the PODS issues of Proceedings of the ACM on Management of Data (PACMMOD)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: PODS 2027 (with SIGMOD, Huntington Beach, 2027-06-13 to 18). Two cycles: abstract 2026-05-23 / paper 2026-05-30, and abstract 2026-12-03 / paper 2026-12-10 (AoE); rebuttal and revision phases. Journal-like series (PACMMOD). DOIs 10.1145/*.",
+  "scope": "Theoretical foundations of data management: query evaluation and optimization, data models and languages, data structures and access methods, data quality, data analysis and streams, uncertainty, integration and exchange, responsible data management.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Preliminaries",
+      "Main Results",
+      "Proofs",
+      "Related Work",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Single-column acmsmall ('\\documentclass[acmsmall,review,anonymous]{acmart}'). Theory papers: theorem/proof structure, few figures or tables. Optional appendix of unlimited length included at submission.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 15,
+    "page_limit_note": "Up to 15 pages in acmsmall, not including references (unlimited); an appendix of unlimited length may follow and is read at the PC's discretion. Longer papers or other formats risk rejection without review.",
+    "min_body_words": 6000,
+    "min_body_words_note": "Sampled 4 PODS 2026 papers (arXiv; two match the PACMMOD acmsmall publication, two are longer full versions in other formats, so word counts overstate a 15-page paper): words 9,043-15,158 (median 11,318) before References (extracted-PDF count incl. title, abstract, captions and table text). 6,000 is a floor near the low end.",
+    "min_figures": 1,
+    "min_tables": 0,
+    "min_references": 25,
+    "minimums_note": "Sample: Near-Optimality for Single-Source Personalized PageRank (PODS 2026, PACMMOD 4(2) Art. 110), https://arxiv.org/abs/2507.14462: 9,043 words, 3 figures, 1 tables, 52 references (acmsmall, 55 pp.); On Sketching Trimmed Statistics (PODS 2026, PACMMOD 4(2) Art. 111), https://arxiv.org/abs/2506.07342: 9,937 words, 1 figures, 1 tables, 48 references (acmsmall, 27 pp.); Bounding the Fragmentation of B-trees Subject to Batched Insertions (PODS 2026), https://arxiv.org/abs/2603.12211: 12,699 words, 5 figures, 1 tables, 26 references (arXiv full version, 30 pp.); Towards Parameterized Hardness on Maintaining Conjunctive Queries (PODS 2026), https://arxiv.org/abs/2603.14754: 15,158 words, 3 figures, 0 tables, 38 references (arXiv version, 28 pp.). Range: words 9,043-15,158 (median 11,318), figures 1-5 (median 3), tables 0-1 (median 1), references 26-52 (median 43).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (acmsmall, review, anonymous)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": null,
+    "font_size": null,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: acmsmall defaults, not stated in the CFP"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[4] Marco Bressan, Enoch Peserico, and Luca Pretto. 2023. Sublinear algorithms for local graph-centrality estimation. SIAM J. Comput. 52, 4 (2023), 968–1008.",
+      "[1] Konstantin Avrachenkov, Nelly Litvak, Danil Nemirovsky, and Natalia Osipova. 2007. Monte Carlo methods in PageRank computation: When one iteration is sufficient. SIAM J. Numer. Anal. 45, 2 (2007), 890–904."
+    ],
+    "examples_note": "Both from 'Near-Optimality for Single-Source Personalized PageRank' (PODS 2026, PACMMOD 4(2) Art. 110), https://arxiv.org/abs/2507.14462. Renderer 'acm' reproduces these examples exactly. acmart v2.x prints DOIs as 'doi:10.xxxx/...' while the renderer writes 'https://doi.org/10.xxxx/...' (older acmart output), so examples with printed DOIs are not stored. Dropped Liao et al. (The VLDB Journal 33, 3; printed 2024, Crossref issued 2023).",
+    "example_dois": [
+      "10.1137/19m1266976",
+      "10.1137/050643799"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmsmall (PACMMOD) prints 'Fig. N.'/'Table N.' (2 PACMMOD samples); figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (double-anonymous); rebuttal phase, initial notification, revision, final notification; EasyChair",
+    "checklist": null,
+    "checklist_note": "No checklist. Conflicts of interest listed at submission; no acknowledgements, grant numbers or links to public repositories in the submission.",
+    "ai_declaration_section": null,
+    "supplementary": "Clearly marked appendix of unlimited length inside the submission PDF (read at the PC's discretion).",
+    "dual_submission": "No concurrent review at any venue; wait for the PODS decision before resubmitting elsewhere; drafts on the web and talks allowed.",
+    "submission_system": "EasyChair",
+    "deadlines": {
+      "cycle1_abstract": "2026-05-23",
+      "cycle1_paper": "2026-05-30",
+      "cycle2_abstract": "2026-12-03",
+      "cycle2_paper": "2026-12-10",
+      "cycle2_final_notification": "2027-03-01"
+    },
+    "ai_policy": null,
+    "latex_template": "ACM acmart acmsmall ('\\documentclass[acmsmall,review,anonymous]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_policy_note": "No generative-AI statement on the PODS 2027 call; as an ACM PACMMOD publication the ACM Policy on Authorship presumably applies (not stated on the call)."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.sigmod.org/calls_papers_pods_research.shtml",
+    "pods_home_url": "https://sigmod.org/pods-home/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "ai_policy": "No generative-AI rule found on the PODS 2027 call.",
+      "camera_ready": "Camera-ready length not stated; PACMMOD PODS articles run 27-55 pages in the samples.",
+      "sample": "Two of the four sampled arXiv copies are full versions, not the PACMMOD layout."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-045",
+    "kiise_field": "CS / DB",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

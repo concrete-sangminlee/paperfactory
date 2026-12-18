@@ -1,0 +1,125 @@
+{
+  "journal_name": "ACM/IEEE Symposium on Logic in Computer Science (LICS)",
+  "abbreviation": "LICS",
+  "publisher": "Schloss Dagstuhl - Leibniz-Zentrum für Informatik (LIPIcs, Leibniz International Proceedings in Informatics); open access, no publication charges",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: LICS 2027 (42nd LICS, 21-24 June 2027, UQAM Montreal; titles and short abstracts 2027-01-14, full papers 2027-01-21). Proceedings in LIPIcs since LICS 2026 (vol. 380, DOIs 10.4230/LIPIcs.LICS.2026.*); earlier proceedings were published by IEEE. LICS 2026 submissions used the ACM sigconf 2-column format with a LIPIcs camera-ready; LICS 2027 submits in LIPIcs format.",
+  "scope": "Theoretical and practical topics in computer science that relate to logic: automata, semantics, type theory, proof theory, model checking, finite model theory, logics of programs, verification, logical aspects of AI and complexity.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "ACM Subject Classification",
+      "Keywords and phrases",
+      "Introduction",
+      "Preliminaries",
+      "Main Results",
+      "Related Work",
+      "Conclusion",
+      "Use of Generative AI",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "LIPIcs single-column. The paper should begin with a succinct problem statement, a summary of the main results and their significance, related work and an overview of the approach phrased for the non-specialist, followed by the technical development. Detailed proofs may go to a clearly labelled appendix read at the PC's discretion. Substantive generative-AI use is disclosed under a well-marked heading at the end of the paper, before the references. LIPIcs front matter carries the 2012 ACM Subject Classification, keywords, DOI and funding.",
+    "abstract_word_limit": null,
+    "abstract_note": "No limit for the paper's abstract; a title and a short abstract of about 100 words must be registered by 2027-01-14.",
+    "keywords_count": null,
+    "keywords_note": "LIPIcs 'Keywords and phrases' line; no count stated.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 22,
+    "page_limit_note": "Submission at most 22 pages in LIPIcs format, excluding references; a clearly marked appendix may be added.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 accepted papers (LIPIcs vol. 380, LICS 2026 camera-ready PDFs, 26-30 pages including references): 9,895-13,471 (median 11,627) words before References. 8,000 is set below the lowest sample because the counts include math identifiers and captions.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 30,
+    "minimums_note": "Figures 0-10 (median 4), tables 0-0 (median 0), references 38-48 (median 40). Per paper: LIPIcs PDF 10.4230/LIPIcs.LICS.2026.32 'A categorical account of the Metropolis-Hastings algorithm' (26 pp.): 9,895 words, 0 fig, 0 tab, 38 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.43 'Guarded Negation Transitive Closure Logic' (29 pp.): 13,471 words, 7 fig, 0 tab, 48 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.59 'Generalized Decidability via Brouwer Trees' (27 pp.): 11,367 words, 1 fig, 0 tab, 40 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.76 'Fixed-parameter tractable inference for discrete probabilistic programs' (30 pp.): 11,887 words, 10 fig, 0 tab, 40 refs. URLs: https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.32/LIPIcs.LICS.2026.32.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.43/LIPIcs.LICS.2026.43.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.59/LIPIcs.LICS.2026.59.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.76/LIPIcs.LICS.2026.76.pdf.",
+    "anonymous_review": false,
+    "anonymous_review_note": "New for 2027: single-blind; the submitted version must be posted on arXiv within one week after the deadline."
+  },
+  "formatting": {
+    "template": "LIPIcs LaTeX class (Dagstuhl)",
+    "template_url": "https://drops.dagstuhl.de/entities/series/LIPIcs",
+    "layout": "single-column",
+    "font": "Latin Modern",
+    "font_size": 10,
+    "page_size": "A4",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "font: Latin Modern Roman/Sans embedded in the LICS 2026 LIPIcs PDFs (class default, not a stated rule); font_size: body set in the class, not stated; page_size: A4 (595 x 842 pt) in the sampled PDFs; margins set by the class, not read; PaperFactory default. LIPIcs class version for 2027 not confirmed."
+  },
+  "references": {
+    "style": "LIPIcs (plainurl BibTeX style): numbered, alphabetical",
+    "renderer": "lipics",
+    "format": "Numeric in square brackets [12]",
+    "list_format": "Numbered, alphabetical by first author (number printed without brackets in the margin)",
+    "examples": [
+      "3 Christophe Andrieu and Samuel Livingstone. Peskun-Tierney ordering for Markovian Monte Carlo: Beyond the reversible scenario. Ann. Statist., 49(4):1958–1981, 2021. doi:10.1214/20-AOS2008.",
+      "7 Kenta Cho and Bart Jacobs. Disintegration and Bayesian inversion via string diagrams. Mathematical Structures in Computer Science, 29(7):938–971, 2019. doi:10.1017/S0960129518000488.",
+      "3 Hajnal Andréka, István Németi, and Johan van Benthem. Modal languages and bounded fragments of predicate logic. J. Philos. Log., 27(3):217–274, 1998. doi:10.1023/A:1004275029985."
+    ],
+    "examples_note": "[3] Andrieu and [7] Cho from 'A categorical account of the Metropolis-Hastings algorithm' (LIPIcs.LICS.2026.32); [3] Andréka from 'Guarded Negation Transitive Closure Logic' (LIPIcs.LICS.2026.43). Written with '[n] ' labels because the reference parser needs a bracketed label; the PDF prints the bare number. Line breaks joined. Every DOI returned 200 from api.crossref.org on 2026-12-18 and verify_references() reported 'verified'. Labels written as LIPIcs prints them (bare number in the margin, no brackets).",
+    "example_dois": [
+      "10.1214/20-aos2008",
+      "10.1017/s0960129518000488",
+      "10.1023/a:1004275029985"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "LIPIcs captions have a bold label without punctuation ('Figure 1 Illustration of ...') in the LICS 2026 PDFs. No table appeared in the four samples, so the table caption form and position are the LIPIcs pattern assumed, not observed.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Single-blind (new for 2027); author response; Associate Chairs coordinate reviews",
+    "checklist": null,
+    "checklist_note": "No checklist. At most three submissions per person, at most one with no author who has published at LICS; arXiv posting of the submitted version within one week of the deadline is mandatory.",
+    "ai_declaration_section": "Well-marked heading at the end of the paper, before the references (substantive use only)",
+    "ai_policy": "LICS 2027: 'Authors may use large language models (LLMs) and other generative AI tools when preparing their papers. Any substantive use, such as generating text, proofs, code, or ideas, must be disclosed in the paper, in a well-marked heading at the end of the paper (before references). Minor edits to the authors' own text, such as correcting grammar or improving clarity, do not need to be disclosed.'",
+    "supplementary": "Clearly labelled appendix with detailed proofs, consulted at the PC's discretion.",
+    "dual_submission": "Results must be unpublished and not submitted elsewhere (including other symposia or workshops); the chairs must be told in advance about closely related work submitted to a conference or journal.",
+    "submission_system": "HotCRP (link to be announced)",
+    "deadlines": {
+      "titles_abstracts": "2027-01-14",
+      "paper": "2027-01-21",
+      "author_response": "2027-03-25 to 2027-03-28",
+      "notification": "2027-04-15"
+    },
+    "latex_template": "LIPIcs LaTeX class (Dagstuhl). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://lics.siglog.org/lics27/cfp.php",
+    "lipics_url": "https://drops.dagstuhl.de/entities/series/LIPIcs",
+    "lics2026_cfp_url": "https://lics.siglog.org/lics26/cfp.php",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "No camera-ready page limit or LIPIcs author-kit version stated in the 2027 call.",
+      "submission_site": "Submission link 'will be announced in due course'.",
+      "acm_ieee_policies": "LICS is ACM/IEEE-sponsored but the call cites no ACM or IEEE AI policy; only its own rule is recorded.",
+      "word_counts": "LIPIcs counts include math identifiers, front matter and theorem labels; prose is lower."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-033",
+    "kiise_field": "CS / PL",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed). LICS 2026 onward is published in LIPIcs; earlier volumes by IEEE."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "journal_name": "IEEE Real-Time and Embedded Technology and Applications Symposium (RTAS)",
+  "abbreviation": "RTAS",
+  "publisher": "IEEE (IEEE Xplore; sponsored by the IEEE Technical Committee on Real-Time Systems, TCRTS)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: RTAS 2027 (33rd; part of CPS-IoT Week, Boulder, Colorado, 2027-05-17 to 2027-05-20; firm submission deadline 2026-11-05, closed). Two tracks: Track 1 Systems (real implementation or industrial case study required), Track 2 Applied Methodologies and Foundations (experimental results section required). Papers not presented in person are removed from IEEE Xplore.",
+  "scope": "Systems with timing requirements (hard, soft, probabilistic, QoS, latency): applications, case studies, methodologies, tools, algorithms, operating systems, middleware and hardware; predictable AI/ML infrastructures, edge/cloud, CPS and embedded systems.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "System Model",
+      "Approach",
+      "Experimental Results",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "IEEE conference template (\\documentclass[10pt, conference]{IEEEtran}). Every paper must include a section on experimental results (Track 1: on a real implementation or industrial case study; Track 2: preferably a case study from a real system) and state the timing properties addressed. Acknowledgments carry the generative-AI disclosure.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "No keyword rule stated (IEEEtran offers Index Terms).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "The main body is strictly limited to 11 pages of technical content; additional pages only for acknowledgments and references. Violations of format, page limits, anonymity or the AI policy may be desk-rejected.",
+    "camera_ready_page_limit": 12,
+    "min_body_words": 7000,
+    "min_body_words_note": "Sampled 3 RTAS 2026 papers (arXiv copies in IEEEtran, 13-14 pages): 7,740-9,601 words before References (median 8,385). 7,000 is a floor for 11 two-column pages.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 3 RTAS 2026 papers: figures 4-8 (median 5), tables 3-8 (median 6), references 34-66 (median 61). arXiv 2606.11886 (live music accompaniment), 2603.26054 (per-bank bandwidth regulation), 2603.20146 (weakly-hard controller synthesis). RTAS 2027 papers are not yet accepted (notification 2027-01-28).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE conference template, \\documentclass[10pt, conference]{IEEEtran}; default margins and line spacing",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class (default line spacing required); font: Times (IEEEtran; NimbusRomNo9L in the sampled PDFs); page_size: US Letter observed in the sampled RTAS 2026 PDFs, not stated; the PC chair may request sources to check the format"
+  },
+  "references": {
+    "style": "IEEE (IEEEtran): numbered in order of citation",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[16] F. Pachet, “The continuator: Musical interaction with style,” Journal of New Music Research, vol. 32, no. 3, pp. 333–341, 2003.",
+      "[17] A. Cont, “A coupled duration-focused architecture for real-time music to score alignment,” IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 32, no. 6, pp. 974–987, 2010."
+    ],
+    "examples_note": "From 'Real-Time Language Model Jamming: A Case Study for Live Music Accompaniment Generation' (RTAS 2026), arXiv 2606.11886. The 'ieee' renderer reproduces IEEEtran entries with one or two authors and entries printed as 'First et al.'; the sampled RTAS/RTSS papers list every author with a serial comma ('A, B, and C'), which the renderer prints as 'A et al.' (max_authors 2) without the serial comma, so entries with three or more listed authors are not stored as examples. The en dash in page ranges is taken from these examples.",
+    "example_dois": [
+      "10.1076/jnmr.32.3.333.16861",
+      "10.1109/tpami.2009.106"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {roman}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran: 'Fig. N.' below figures, 'TABLE I' above tables; RTAS 2026 papers also print 'Fig. N:' and 'TABLE I:' (subcaption packages).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous (TCRTS Double-Anonymous Submission Requirements); possibly two-round review; rebuttal for papers under review",
+    "checklist": null,
+    "checklist_note": "No checklist. Optional Artifact Evaluation for accepted papers; anonymous repositories encouraged; every author needs an ORCID iD.",
+    "ai_policy": "IEEE rules on AI-generated text and the IEEE TCRTS Transparency Policy apply. Generative AI may assist paper preparation (e.g. language editing), but any AI-generated content (text, figures, images, code) must be disclosed in the Acknowledgments section, detailing the exact sections or research artifacts assisted; authors remain solely responsible for accuracy and plagiarism.",
+    "ai_declaration_section": "Acknowledgments",
+    "supplementary": "Supplementary PDF or ZIP (max 600 MB) through HotCRP; must be anonymous; no links to personal websites, GitHub or cloud storage in the paper; must not circumvent the page limit.",
+    "dual_submission": "Original work not published or concurrently submitted elsewhere; extensions of workshop papers with a DOI need at least 30% new technical material and must be disclosed.",
+    "submission_system": "HotCRP (RTAS 2027)",
+    "deadlines": {
+      "cycle": "RTAS 2027",
+      "paper": "2026-11-05 (firm)",
+      "author_response": "2027-01-11 to 2027-01-15",
+      "notification": "2027-01-28 (tentative)",
+      "brief_presentation": "2027-02-11",
+      "artifact_evaluation": "2027-02-18",
+      "camera_ready": "2027-03-30",
+      "conference": "2027-05-17 to 2027-05-20, Boulder (CPS-IoT Week)"
+    },
+    "latex_template": "IEEE conference template (\\documentclass[10pt, conference]{IEEEtran}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.rtas.org/cfp/",
+    "submission_url": "https://2027.rtas.org/submission",
+    "tcrts_transparency_url": "https://cmte.ieee.org/tcrts/conferences/transparency/",
+    "tcrts_anonymity_url": "https://cmte.ieee.org/tcrts/double-anonymous-submission-requirements/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "dates": "The site's sidebar gives the Artifact Evaluation deadline as 'Feb 18, 2026' while the dates table says 2027-02-18; the table is used.",
+      "page_size": "No page size stated; US Letter observed in RTAS 2026 PDFs.",
+      "sample_size": "Only 3 RTAS 2026 papers sampled (RTAS 2027 notification is 2027-01-28)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-048",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

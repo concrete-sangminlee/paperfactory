@@ -300,6 +300,7 @@ def submission_checklist(
     mirror("Generative-AI use declared", "ai_declaration")
     mirror("AI use within the journal's policy", "ai_use_policy")
     mirror("No AI-generated artwork (journal policy)", "ai_artwork")
+    mirror("Text written by the authors (venue bans AI-written text)", "ai_text_policy")
     mirror("Novelty statement provided", "novelty_statement")
     if ms.get("credit_author_statement"):
         items.append(
@@ -718,6 +719,13 @@ def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name:
         out.append(
             f"{journal_name} requires a generative-AI declaration "
             f"({req['ai_declaration']['where']})."
+        )
+    if req["ai_declaration"]["text_prohibited"] and (
+        str(paper_content.get("text_authorship") or "").strip().lower() != "human"
+    ):
+        out.append(
+            f"{journal_name} does not accept text written by generative AI; the authors must "
+            "write the manuscript and set 'text_authorship' to 'human'."
         )
     if req["ai_declaration"]["artwork_forbidden"] and paper_content.get("ai_generated_figures"):
         out.append(

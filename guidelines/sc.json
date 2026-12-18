@@ -1,0 +1,130 @@
+{
+  "journal_name": "International Conference for High Performance Computing, Networking, Storage, and Analysis (SC)",
+  "abbreviation": "SC",
+  "publisher": "ACM and IEEE (SC proceedings archived in the ACM Digital Library and IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: SC27 Technical Papers (paper submissions close 2027-04-01; papers presented 2027-11-16 to 2027-11-18). SC alternates templates: SC25 and SC27 use the ACM proceedings template (sigconf), SC26 used the IEEE proceedings template. Accepted papers must be presented in person.",
+  "scope": "High performance computing, networking, storage and analysis: algorithms, applications, architecture and networks, data analytics/visualization/storage, HPC for machine learning, performance measurement/modeling/tools, post-Moore and quantum computing, programming frameworks, state of the practice, system software and cloud computing.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background",
+      "Method",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Artifact Description Appendix"
+    ],
+    "sections_note": "ACM acmart sigconf two-column template ('review' option recommended). The Artifact Description (AD) appendix, or an explanation of why there is none, is mandatory and compiled from the SC AD/AE LaTeX templates; the Artifact Evaluation (AE) appendix is optional. Neither counts toward the 10 pages. Acknowledgments must stay anonymous at submission (AI disclosure only, no funding or author information).",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; title, abstract and metadata are submitted first (abstract deadline 2027-03-25).",
+    "keywords_count": null,
+    "keywords_note": "acmart asks for CCS concepts and keywords; SC states no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Submissions are limited to 10 two-column pages (US letter), excluding the bibliography, using the ACM proceedings template. AD and AE appendices do not count against the 10 pages. Papers exceeding the page limit are rejected without review (SC26 wording).",
+    "camera_ready_page_limit": null,
+    "min_body_words": 6500,
+    "min_body_words_note": "Sampled 4 SC25 papers (arXiv copies in the ACM sigconf format, 12-13 pages): 7,270-9,647 words before References (median 8,373). 6,500 is a floor for 10 two-column pages.",
+    "min_figures": 6,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 4 SC25 papers: figures 7-15 (median 8.5), tables 2-4 (median 2), references 31-62 (median 44.5). arXiv 2507.11512 (HPG-MxP), 2505.01864 (LCI), 2509.02480 (MLP-Offload), 2510.23330 (star-by-star galaxy simulation; possibly the Gordon Bell track).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf; 'review' option recommended), Word Interim Layout allowed",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum embedded in the sampled SC25 PDFs); font_size: acmart sigconf default, not stated by SC"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[3] J. Barnes and P. Hut. 1986. A Hiearchical O(NlogN) Force Calculation Algorithm. Nature 324 (1986), 446–449.",
+      "[5] Zhenkun Cai, Xiao Yan, Kaihao Ma, Yidi Wu, Yuzhen Huang, James Cheng, Teng Su, and Fan Yu. 2021. Tensoropt: Exploring the tradeoffs in distributed dnn training with auto-parallelism. IEEE Transactions on Parallel and Distributed Systems 33, 8 (2021), 1967–1981."
+    ],
+    "examples_note": "[3] from arXiv 2510.23330 (SC '25, ACM sigconf; the title typo 'Hiearchical' is the paper's own); [5] from arXiv 2509.02480 (MLP-Offload, SC '25). Both print no DOI; DOIs found on Crossref. Crossref dates the Cai et al. issue 2022 (online 2021). SC strongly encourages DOIs for all cited works; current acmart prints them as 'doi:10....' after the pages, while the 'acm' renderer prints 'https://doi.org/10....', so SC25 entries with printed DOIs (e.g. LCI [18] Demaine et al. 2001, 'doi:10.1109/71.932714') are not stored.",
+    "example_dois": [
+      "10.1038/324446a0",
+      "10.1109/tpds.2021.3132413"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in SC25 papers (LCI, MLP-Offload, arXiv 2510.23330).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous for the paper, potentially double-open for the AD/AE appendices; 3-4 reviews per paper; rebuttal",
+    "checklist": null,
+    "checklist_note": "SC26 required a paper checklist (embedded in the submission form, not counted in the page limit); the SC27 page does not mention it. The mandatory Artifact Description appendix and the badge application are the SC27 reproducibility requirements.",
+    "ai_policy": "SC permits AI tools to help improve the submission text; authors must verify accuracy and are accountable for any AI-generated content that could be plagiarism or misconduct (e.g. fabrication of facts or data); AI tools cannot be authors. Any AI-generated text must be disclosed in the acknowledgments section, and the sections that use AI-generated text must cite the AI system; the acknowledgment stays double-anonymous (no funding or author information).",
+    "ai_declaration_section": "Acknowledgments (anonymous at submission), with a citation to the AI system in the affected sections",
+    "supplementary": "Artifact Description appendix mandatory (AD form within two weeks of submission; 2027-04-28); Artifact Evaluation appendix optional; badge application mandatory; accepted papers may add supplemental material (proofs, videos, images) to the final version.",
+    "dual_submission": "Only work not previously published in peer-reviewed venues; arXiv, institutional repositories and personal websites allowed; workshop papers eligible with 30% new material. Gordon Bell Prize submissions go through the nomination portal and cannot be submitted in parallel as technical papers.",
+    "submission_system": "Linklings (SC submissions site)",
+    "deadlines": {
+      "cycle": "SC27",
+      "submissions_open": "2027-02-25",
+      "abstract": "2027-03-25",
+      "paper": "2027-04-01 (no extensions)",
+      "ad_appendix": "2027-04-28",
+      "rebuttal": "2027-05-31 to 2027-06-03",
+      "notification": "2027-07-01",
+      "ae_appendix_badge_application": "2027-07-26",
+      "final_paper": "2027-08-30",
+      "conference_papers": "2027-11-16 to 2027-11-18"
+    },
+    "latex_template": "ACM acmart (sigconf; 'review' option recommended), Word Interim Layout allowed; AD/AE appendices from the SC LaTeX templates. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://sc27.supercomputing.org/?p=449",
+    "previous_call_url": "https://sc26.supercomputing.org/?p=449",
+    "ad_ae_url": "https://sc27.supercomputing.org/program/papers/ad-ae-appendices/",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "No camera-ready page limit stated on the SC27 page.",
+      "checklist": "SC26's mandatory paper checklist is not mentioned for SC27; confirm on the submission form.",
+      "page_limit_enforcement": "The SC27 page's rejection sentence is truncated ('Examples include papers the AD artifacts'); the SC26 wording (double-blind, page limit, AD) is used.",
+      "sample": "Samples are SC25 (ACM template, like SC27); SC26 papers used the IEEE template. arXiv 2510.23330 may be a Gordon Bell paper; 2507.11512 uses a biblatex list, so its reference count is approximate."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-051",
+    "kiise_field": "CS / HPC",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

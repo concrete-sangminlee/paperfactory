@@ -1,0 +1,117 @@
+{
+  "journal_name": "IEEE Symposium on Foundations of Computer Science (FOCS)",
+  "abbreviation": "FOCS",
+  "publisher": "IEEE Computer Society (sponsored by the Technical Committee on Mathematical Foundations of Computing)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: FOCS 2026 (New York City, 2026-11-08 to 2026-11-11; submission deadline 2026-04-01). The FOCS 2027 call was not posted on 2026-12-18. Proceedings DOIs 10.1109/FOCS*.",
+  "scope": "Theory of computing: algorithms, complexity, randomness, cryptography, learning theory, quantum computing and related foundations.",
+  "manuscript_structure": {
+    "sections": [
+      "Title page",
+      "Abstract",
+      "Introduction",
+      "Overview of results and techniques",
+      "Preliminaries",
+      "Main results and proofs",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "No section structure is prescribed. The call asks for a title page, an abstract summarising the contributions and, within the first ten pages after the title page, the merits of the paper, its importance relative to prior work and the key technical ideas; full proofs are expected (the 'full version'). The section list is the usual theory-paper order, not a FOCS rule. Acknowledgements must be omitted at submission (double-blind).",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; 'The abstract should summarize the paper's contributions.'",
+    "keywords_count": null,
+    "keywords_note": "No keywords requirement found in the call.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "No page limit: 'authors are encouraged to use the full version of their paper as the submission'. Material other than the abstract, references and the first ten pages after the title page is read at the committee's discretion.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 6000,
+    "min_body_words_note": "Sampled 4 FOCS 2025 papers (arXiv full versions): 6,863-23,955 words before References (median about 13,150). 6,000 sits just below the shortest (15-page) paper.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 15,
+    "minimums_note": "FOCS 2025 sample (arXiv full versions; DOIs from Crossref): 2410.23225 Deterministic Counting from Coupling Independence (10.1109/focs63196.2025.00036) 11,926 words / 0 figures / 0 tables / 43 refs; 2504.06700 Handling LP-Rounding for Hierarchical Clustering (…00060) 14,368 / 9 / 0 / 34; 2504.08444 Collapsing Catalytic Classes (…00025) 6,863 / 0 / 0 / 28; 2510.17645 Near-Optimal Property Testers for Pattern Matching (…00086) 23,955 / 3 / 0 / about 19 (alphanumeric labels counted by hand). Figures 0-9 and tables 0 in every paper, so no figure or table minimum is imposed.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "No template prescribed (any LaTeX class meeting the typesetting rules)",
+    "template_url": null,
+    "layout": "single-column",
+    "font": null,
+    "font_size": 11,
+    "page_size": "US Letter",
+    "file_format": "PDF (without security restrictions on copying or printing)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: '11-point or larger fonts, in a single-column, single-space (between lines) format with ample spacing throughout and at least 1-inch margins all around, on letter-size (8 1/2 x 11 inch) paper.' Font face not prescribed (null). Camera-ready (IEEE CS proceedings) format not stated in the call."
+  },
+  "references": {
+    "style": "BibTeX alpha / alphaurl (alphanumeric labels, recommended)",
+    "renderer": "alpha",
+    "format": "Alphanumeric [BDS22] (recommended); numeric also accepted",
+    "list_format": "Sorted by label (alpha.bst)",
+    "examples": [
+      "[BDS22] Sagar Bisoyi, Krishnamoorthy Dinesh, and Jayalal Sarma. On pure space vs catalytic space. Theoretical Computer Science (TCS), 921:112–126, 2022. doi:10.1016/J.TCS.2022.04.005.",
+      "[BM77] Robert S. Boyer and J Strother Moore. A fast string searching algorithm. Commun. ACM, 20(10):762–772, 1977. doi:10.1145/359842.359859.",
+      "[Bom65] E. Bombieri. On the large sieve. Mathematika, 12:201–225, 1965. doi:10.1112/S0025579300005313."
+    ],
+    "examples_note": "[BDS22] from 'Collapsing Catalytic Classes' (FOCS 2025, https://arxiv.org/pdf/2504.08444); [BM77] and [Bom65] from 'Near-Optimal Property Testers for Pattern Matching' (FOCS 2025, https://arxiv.org/pdf/2510.17645). Line breaks joined. Dropped [BKLS18] Buhrman et al. (printed 2018, Crossref issued 2017).",
+    "example_dois": [
+      "10.1016/j.tcs.2022.04.005",
+      "10.1145/359842.359859",
+      "10.1112/S0025579300005313"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "No caption rule in the call. 'Figure N:' in 9 captions of 2504.06700 (LaTeX article default); 2510.17645 prints 'Figure N' without colon. No tables in the sample, so the table style is the article-class default, not observed.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (FOCS 2026): submissions must not reveal author identity; important references must not be omitted or anonymised; no acknowledgements at submission",
+    "checklist": null,
+    "ai_policy": "FOCS 2026: only humans may be authors; use of LLMs or other generative AI tools to generate or materially affect substantive content should be disclosed at submission in an 'AI Disclosure' statement placed at the end of the paper (tool, affected parts; methodological use also described in the body). Minor copy-editing needs no disclosure. Authors are responsible for errors, plagiarism and fabricated ('hallucinatory') references. Complements IEEE's policy on AI-generated text.",
+    "ai_declaration_section": "AI Disclosure statement at the end of the paper",
+    "latex_template": "No FOCS template (11-pt single-column letter-size PDF; BibTeX alpha/alphaurl recommended). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "No separate supplementary upload described; the full version (with proofs) is the submission. Accepted authors are expected to make full papers with proofs publicly available by the camera-ready deadline.",
+    "dual_submission": "Work published or scheduled for publication before November 2026 in conference proceedings or a journal is not considered; simultaneous submission to another conference with published proceedings or a journal is not allowed.",
+    "submission_system": "HotCRP (https://focs26.hotcrp.com/)",
+    "deadlines": {
+      "paper": "2026-04-01 17:00 EDT",
+      "notification": "2026-07-03",
+      "conference": "2026-11-08 to 2026-11-11"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://focs.computer.org/2026/call-for-papers/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "access": "focs.computer.org returns a Cloudflare block to curl; the call was read through WebFetch (quoted text), the IEEE AI-policy link target was not captured.",
+      "focs_2027": "FOCS 2027 call not yet posted; values are from FOCS 2026.",
+      "camera_ready": "Camera-ready format and page allowance (IEEE CS proceedings) not stated in the call.",
+      "sample": "Accepted-paper counts use arXiv full versions (IEEE Xplore copies are not open access)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-017",
+    "kiise_field": "CS / Alg",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -24,7 +24,7 @@ ALL_KEYS = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswi
 
 class TestGuidelineFiles:
     def test_eighteen_journals_bundled(self):
-        assert len(ALL_KEYS) == 73
+        assert len(ALL_KEYS) == 138
 
     @pytest.mark.parametrize("key", ALL_KEYS)
     def test_schema_valid(self, key):
@@ -169,7 +169,7 @@ class TestCustomGuidelineDir:
         g["journal_name"] = "Local JWEIA"
         self._custom(tmp_path, monkeypatch, jweia=json.dumps(g))
         assert load_guideline("jweia")["journal_name"] == "Local JWEIA"
-        assert len(list_journals()) == 73
+        assert len(list_journals()) == 138
 
     def test_broken_custom_file_is_skipped_by_list_journals(self, tmp_path, monkeypatch):
         self._custom(tmp_path, monkeypatch, broken='{"journal_name": "x",')
@@ -178,7 +178,7 @@ class TestCustomGuidelineDir:
         assert keys == ALL_KEYS
         assert skipped[0]["key"] == "broken" and "broken.json" in skipped[0]["error"]
         with pytest.warns(GuidelineWarning, match="Skipping journal 'broken'"):
-            assert len(list_journals()) == 73
+            assert len(list_journals()) == 138
 
     def test_broken_custom_file_raises_guideline_error_naming_it(self, tmp_path, monkeypatch):
         self._custom(tmp_path, monkeypatch, broken="[1, 2]")

@@ -1,0 +1,111 @@
+{
+  "journal_name": "ACM-SIAM Symposium on Discrete Algorithms (SODA)",
+  "abbreviation": "SODA",
+  "publisher": "SIAM (Proceedings of the Annual ACM-SIAM Symposium on Discrete Algorithms, SIAM ePubs), jointly sponsored by ACM SIGACT and SIAM",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest cycle: SODA 2027 (Philadelphia, 2027-01-24 to 2027-01-27; paper deadline 2026-07-09 per third-party trackers). SODA 2026 proceedings DOIs 10.1137/1.9781611978971.*. The official SIAM pages (siam.org/conferences-events/siam-conferences/soda27/ and /submissions/) returned HTTP 403, so the format rules below are mostly unconfirmed.",
+  "scope": "Design and analysis of discrete algorithms and data structures, combinatorics, graph algorithms, computational geometry, algorithmic aspects of other areas.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Preliminaries",
+      "Main results and proofs",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Official call not readable. A search-engine excerpt of the SIAM SODA27 submissions page says submissions are PDF without security restrictions, that references should be at the very end, and that deviating submissions risk summary rejection. The section list is the usual theory-paper order observed in the sample, not a SODA rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "Not confirmed (official page not readable).",
+    "keywords_count": null,
+    "keywords_note": "Not confirmed.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "Unknown: the SODA 2027 submission page returned HTTP 403 and no other source quoted the page rules.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 SODA 2026 papers (arXiv full versions): 12,275-20,387 words before References (median about 15,400). 8,000 is a conservative floor.",
+    "min_figures": 1,
+    "min_tables": 0,
+    "min_references": 15,
+    "minimums_note": "SODA 2026 sample (arXiv full versions; DOIs 10.1137/1.9781611978971.*): 2411.02122 Centered colorings in minor-closed graph classes (.8) 12,275 words / 10 figures / 0 tables / 16 refs; 2510.01916 Short circuit walks in fixed dimension (.23) 14,409 / 5 / 0 / 32; 2507.13296 Efficiently Constructing Sparse Navigable Graphs (.59) 16,347 / 6 / 0 / 56; 2504.00544 Expander Pruning with Polylogarithmic Worst-Case Recourse and Update Time (.103) 20,387 / 2 / 0 / 27.",
+    "anonymous_review_note": "Unknown (official page not readable); left out rather than guessed."
+  },
+  "formatting": {
+    "template": null,
+    "template_url": null,
+    "layout": null,
+    "font": null,
+    "font_size": null,
+    "page_size": null,
+    "file_format": "PDF (without security restrictions on copying or printing)",
+    "margins": null,
+    "line_spacing": null,
+    "formatting_note": "Only the PDF rule is confirmed (search excerpt of the SIAM submissions page). Template, layout, font, page size and margins unknown."
+  },
+  "references": {
+    "style": "Not prescribed in any readable source; plain/plainurl-like numbered lists observed in accepted papers",
+    "renderer": "cvf",
+    "format": "Numeric [n] (observed)",
+    "list_format": "Numbered, alphabetical by first author (observed)",
+    "examples": [
+      "[6] David Eppstein. Subgraph isomorphism in planar graphs and related problems. Journal of Graph Algorithms and Applications, 3(3):1–27, 1999."
+    ],
+    "examples_note": "From 'Centered colorings in minor-closed graph classes' (SODA 2026, https://arxiv.org/pdf/2411.02122); line breaks joined. `cvf` reproduces both verbatim. Other sampled SODA papers use alphanumeric labels (2510.01916, 2504.00544), so the format is the authors' choice in the arXiv versions; the SIAM-typeset proceedings were not readable (epubs.siam.org not fetched). Dropped Andreae 1986 (10.1016/0095-8956(86)90026-2): a book-like tail without volume punctuation that other renderers read back as a different type, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.7155/jgaa.00014"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in the arXiv sample: 'Figure N:' (11) and 'Figure N.' (11); no tables. Not a SODA rule.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": null,
+    "checklist": null,
+    "ai_policy": null,
+    "ai_declaration_section": null,
+    "latex_template": "No confirmed SODA template (official page not readable). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": null,
+    "dual_submission": "Search excerpt of the SIAM page: results previously published in another conference proceedings or journal, or scheduled for publication prior to SODA, will not be accepted.",
+    "submission_system": "HotCRP (https://soda27.hotcrp.com/, registration closed)",
+    "deadlines": {
+      "paper": "2026-07-09 (third-party trackers; not confirmed on siam.org)",
+      "rebuttal": "2026-09-04 (third-party tracker)",
+      "conference": "2027-01-24 to 2027-01-27"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://www.siam.org/conferences-events/siam-conferences/soda27/submissions/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "access": "siam.org returned HTTP 403 to curl and WebFetch; format, page limit, anonymity, AI policy, supplementary and template are unknown and left null.",
+      "dates": "Deadline taken from third-party trackers (followthearc.org, getpaperpilot.com, ccfddl.com).",
+      "reference_style": "Renderer `cvf` matches the observed arXiv entries only; the SIAM-typeset proceedings style was not checked.",
+      "sample": "Accepted-paper counts use arXiv full versions."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-059",
+    "kiise_field": "CS / Alg",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

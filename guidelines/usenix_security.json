@@ -1,0 +1,127 @@
+{
+  "journal_name": "USENIX Security Symposium",
+  "abbreviation": "USENIX Security",
+  "publisher": "USENIX Association (Proceedings of the USENIX Security Symposium, open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: USENIX Security '27 (36th, Denver, 2027-08-11 to 13), two cycles (cycle 1 paper 2026-08-25; cycle 2 registration 2027-01-19, paper 2027-01-26). Papers are free on usenix.org; the sampled '26 title pages print an ISBN and no DOI.",
+  "scope": "Security and privacy of computer systems and networks: systems, network, web, mobile, hardware and ML security, applied cryptography, usable security, privacy and anonymity, measurement, security policy and ethics.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background",
+      "Threat Model",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Discussion",
+      "Related Work",
+      "Conclusion",
+      "References",
+      "Ethical Considerations",
+      "Open Science",
+      "Appendix"
+    ],
+    "sections_note": "USENIX Security LaTeX template (two columns, LaTeX only). Mandatory 'Open Science' appendix at submission; an appendix on ethics and disclosure ('Ethics' / 'Ethical Considerations') is strongly recommended. Final papers list all funding sources in an acknowledgments section. Middle section names are the usual pattern in sampled '26 papers, not a USENIX rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; a non-blank abstract is registered one week before the deadline.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the template; topics are chosen at registration.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 13,
+    "page_limit_note": "Main body at most 13 pages excluding references and appendices; unlimited references and appendices at submission (reviewers need not read appendices; the paper must be self-contained without them). Whitespace tricks or changed formatting defaults may lead to rejection.",
+    "camera_ready_page_limit": null,
+    "camera_ready_total_pages": 20,
+    "min_body_words": 9000,
+    "min_body_words_note": "Sampled 7 USENIX Security '26 papers (official PDFs): 9,097-11,086 words before References (median 10,349, p25 10,088), extracted-PDF count incl. captions and table text. 9,000 is a floor for a 13-page body.",
+    "min_figures": 3,
+    "min_tables": 2,
+    "min_references": 40,
+    "minimums_note": "Sample of 7 USENIX Security '26 papers (every 60th presentation on the technical-sessions page): figures 1-17 (median 8; the two 1-figure papers are an SoK and a cryptography paper), tables 0-10 (median 3), references 44-115 (median 54). PDFs: https://www.usenix.org/system/files/usenixsecurity26-alam.pdf, -dellepere.pdf, -hochrainer.pdf, -li-zhihao.pdf, -qi-bing.pdf, -wang-han.pdf, -zhang-zheng.pdf.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "USENIX Security 2027 LaTeX template (LaTeX only)",
+    "template_url": "https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip",
+    "layout": "two-column",
+    "font": "Times Roman",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: US Letter, two columns, 10-point Times Roman on 12-point leading (single-spaced), text block 7 in. x 9 in.; only the LaTeX template is allowed. margins: implied by the 7 x 9 in. text block on US Letter (about 0.75 in. sides, 1 in. top/bottom); PaperFactory default recorded."
+  },
+  "references": {
+    "style": "USENIX template bibliography (plain-style natbib numbered, full given names, alphabetical)",
+    "renderer": "cvf",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[30] Dinil Mon Divakaran and Adam Oest. Phishing detection leveraging machine learning and deep learning: A review. IEEE Security & Privacy, 20(5):86–95, 2022.",
+      "[14] Will Dietz, Peng Li, John Regehr, and Vikram Adve. Understanding integer overflow in c/c++. ACM Transactions on Software Engineering and Methodology (TOSEM), 25(1):1–29, 2015."
+    ],
+    "examples_note": "[30] from 'SoK: PHILTER: Uncovering Security and Functional Gaps in AI-based Phishing Website Detection Literature via an LLM-based Reasoning Framework' (https://www.usenix.org/system/files/usenixsecurity26-alam.pdf); [17] from 'Charting the Cache Side-Channel Frontier' (https://www.usenix.org/system/files/usenixsecurity26-wang-han.pdf); [14] from 'An Integer Overflow Endgame' (https://www.usenix.org/system/files/usenixsecurity26-zhang-zheng.pdf). All three render verbatim with `cvf` (natbib numbered, full given names, italic journal). The style is not mandated: 'BatchBoot' (usenixsecurity26-li-zhihao.pdf) used an LNCS-like list ('Albrecht, M.R., Player, R., Scott, S.: Title. Journal 9(3), 169–203 (2015)'). Dropped Kocher et al. (10.1145/3399742): PaperFactory's parser cannot read it, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1109/msec.2022.3175225",
+      "10.1145/2743019"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Figure N:' (52) and 'Table N:' (27) observed in the 7 sampled USENIX Security '26 papers; positions follow the template convention (not stated in the call).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; early reject, rebuttal, then accept / accept on shepherd approval / reject",
+    "checklist": null,
+    "checklist_note": "No checklist. Mandatory Open Science appendix (artifacts and access, or why they cannot be shared; anonymous links in HotCRP, 3-day grace period); ethics/disclosure appendix strongly recommended; mandatory AI usage statement on the HotCRP form.",
+    "ai_policy": "AI tools may assist; authors are responsible for all content and acknowledge on submission that they reviewed all AI-generated text, code, data and references. Every submission must include a statement in the HotCRP submission form describing how AI tools were used, if at all: editing/translation/formatting must be reported; substantive use (ideas, methods, code, data, analyses, literature summaries, drafted text, or AI as a system component/object of study) must state what the AI did, which systems were used and how the output was verified. Fabrications or hallucinated references are academic misconduct and may lead to desk rejection.",
+    "ai_declaration_section": "HotCRP form statement (the call does not require an in-paper section)",
+    "supplementary": "Unlimited appendices at submission; artifacts through anonymous links (e.g. anonymous.4open.science with conference ID 'SEC27'), frozen after the 3-day grace period; acceptance conditional on public availability of shareable artifacts.",
+    "dual_submission": "No simultaneous submission to venues with archived proceedings, no previously published work; papers rejected from either '26 cycle may be submitted; papers rejected in '27 cycle 1 may not go to cycle 2; at most 7 papers per author per cycle; preprints and talks allowed.",
+    "submission_system": "HotCRP (one site per cycle)",
+    "deadlines": {
+      "cycle1_registration": "2026-08-18",
+      "cycle1_paper": "2026-08-25",
+      "cycle1_artifacts": "2026-08-28",
+      "cycle2_registration": "2027-01-19",
+      "cycle2_paper": "2027-01-26",
+      "cycle2_artifacts": "2027-01-29"
+    },
+    "latex_template": "USENIX Security 2027 LaTeX template (LaTeX only). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",
+    "ethics_guidelines_url": "https://www.usenix.org/conference/usenixsecurity26/call-for-papers#ethics",
+    "authorship_policy_url": "https://www.usenix.org/conferences/authorship-policy",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Final papers at most 20 pages in total, including Ethical Considerations and Open Science appendices, bibliography and optional appendices; recorded as camera_ready_total_pages.",
+      "reference_style": "The call does not prescribe a bibliography style; the template default (natbib numbered) was observed in 6 of 7 sampled papers.",
+      "doi": "No DOI was printed on the sampled USENIX Security '26 papers; whether USENIX registers DOIs for them was not checked."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-068",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

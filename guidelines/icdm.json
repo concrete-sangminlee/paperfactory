@@ -1,0 +1,124 @@
+{
+  "journal_name": "IEEE International Conference on Data Mining (ICDM)",
+  "abbreviation": "ICDM",
+  "publisher": "IEEE Computer Society (Proceedings of the IEEE International Conference on Data Mining)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: ICDM 2026 Research Track (26th ICDM, Shenyang, China, 12-15 November 2026; paper 2026-06-06). No official ICDM 2027 call found on 2026-12-18. Proceedings by IEEE Computer Society Press (IEEE Xplore). ICDM 2026 also had Applied (single-blind), BlueSky and Demo tracks (not checked in detail).",
+  "scope": "All aspects of data mining: algorithms, software, systems and applications, including big data, deep learning, pattern recognition, statistical and machine learning, databases, visualization, high-performance computing and large models; applications in engineering and other domains.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "IEEE conference two-column template; 'Index Terms' after the abstract in 3 of 4 sampled ICDM 2026 papers. Author names replaced by 'Anonymous'; funding sources and acknowledgments removed for review and reinstated at camera-ready. Appendices count toward the 10 pages.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated in the call (IEEE template guidance not checked).",
+    "keywords_count": null,
+    "keywords_note": "IEEE 'Index Terms'; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Maximum 10 pages in the IEEE 2-column format, including the references and any appendices; longer submissions are rejected without review. No long/short distinction at submission; after acceptance papers are designated Regular or Short, 'with limits of ten pages'.",
+    "camera_ready_page_limit": 10,
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 ICDM 2026 research-track papers (arXiv copies in IEEE format): 5,459-6,702 words before References (median 5,647). The 10-page limit includes references, so 5,000 is a realistic floor.",
+    "min_figures": 4,
+    "min_tables": 3,
+    "min_references": 30,
+    "minimums_note": "Sample of 4 ICDM 2026 papers: figures 5-6 (median 5.5), tables 4-7 (median 5.5; one paper's extraction found TABLE I-IV while its text cites Table VI), references 30-44 (median 41). arXiv 2611.07165 (https://arxiv.org/pdf/2611.07165v2), 2611.13820 (https://arxiv.org/pdf/2611.13820v1), 2612.13760 (https://arxiv.org/pdf/2612.13760v1), 2612.27149 (https://arxiv.org/pdf/2612.27149v1).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE conference template (2-column; LaTeX IEEEtran or Word)",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "font/font_size/page_size: IEEE conference template defaults (IEEEtran conference, 10 pt Times, US Letter); the ICDM call only names the IEEE 2-column format. margins: set by the template, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "IEEE numbered (IEEEtran): [n] initials surname, “Title,” Journal, vol. V, no. N, pp. a–b, YEAR.",
+    "renderer": "ieeetran",
+    "format": "Numeric in brackets in order of citation: [1], [2]",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[40] J. E. Matheson and R. L. Winkler, “Scoring Rules for Continuous Probability Distributions,” Manag. Sci., vol. 22, no. 10, pp. 1087–1096, 1976.",
+      "[2] J. Barretina et al., “The Cancer Cell Line Encyclopedia enables predictive modelling of anticancer drug sensitivity,” Nature, vol. 483, no. 7391, pp. 603–607, 2012."
+    ],
+    "examples_note": "[40] from 'SHAPE' (ICDM 2026), arXiv 2612.13760 (https://arxiv.org/pdf/2612.13760v1); [2] from 'Structural Conditional Independence Test via Neural Quantile Regression' (ICDM 2026), arXiv 2611.07165 (https://arxiv.org/pdf/2611.07165v2). Only entries with one or two authors or a printed 'et al.' are reproduced by renderer `ieee` (see renderer_gap). Dropped Bergmann et al. 2022 (IJCV, 10.1007/s11263-022-01578-9, Crossref 200: five authors with a serial comma, which renderer `ieee` prints as 'P. Bergmann et al.'), Bradley & Terry 1952 (Crossref title adds 'I.' and records page 324 only) and An et al. 2025 (nine authors listed).",
+    "formatting_rules": "IEEEtran as printed in ICDM 2026 papers: initials before surname, title in curly double quotes with the comma inside, journal (often abbreviated), 'vol. V, no. N, pp. a–b, YEAR.' with an en-dash page range; no DOIs printed in the sampled entries.",
+    "example_dois": [
+      "10.1287/mnsc.22.10.1087",
+      "10.1038/nature11003"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEE conference template convention: 'Fig. N.' below figures; 'TABLE I' (Roman numeral) with the title in small capitals above tables. Observed in 3 of 4 sampled ICDM 2026 papers; one used 'Fig. N:' and 'TABLE I:'. PaperFactory numbers tables with Arabic numerals.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "EPS"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Triple-blind (author names hidden from referees; referee names hidden among referees and area chairs); CyberChair",
+    "checklist": {
+      "name": "ICDM Reproducibility Checklist",
+      "url": "https://www.cs.mcgill.ca/~jpineau/ReproducibilityChecklist-v2.0.pdf",
+      "mandatory": true,
+      "note": "'Authors must complete a reproducibility checklist at the time of paper submission'; responses are shared with area chairs/reviewers and weighed in decisions. The call links the Machine Learning Reproducibility Checklist v2.0 (Pineau)."
+    },
+    "ai_declaration_section": "Acknowledgments (IEEE policy)",
+    "supplementary": "Anonymized code and data strongly encouraged (e.g., Anonymous GitHub/OSF); appendices count toward the 10 pages.",
+    "dual_submission": "Original papers not published elsewhere and not under consideration at another journal, conference or workshop. Authors should not upload or publicize submissions on preprint servers during review; preprints posted before submission may remain online but must not be cited in a way that compromises anonymity.",
+    "submission_system": "CyberChair (https://wi-lab.com/cyberchair/2026/icdm26/scripts/submit.php?subarea=DM)",
+    "deadlines": {
+      "paper": "2026-06-06",
+      "notification": "2026-08-16",
+      "camera_ready": "2026-09-09"
+    },
+    "ai_policy": "No ICDM-specific statement found. IEEE policy: 'The use of content generated by artificial intelligence (AI) in an article (including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section', naming the AI system and the sections, with a brief explanation of the level of use; editing and grammar enhancement need not be disclosed but disclosure is recommended.",
+    "latex_template": "IEEE conference template (2-column; IEEEtran). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://icdm2026.neu.edu.cn/_s271/calls/list.psp",
+    "mirror_url": "https://www3.cs.stonybrook.edu/~icdm2026/calls/list.htm",
+    "ieee_ai_policy_url": "https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "icdm_2027": "No official ICDM 2027 call on 2026-12-18 (an aggregator lists Brisbane, 15-18 November 2027, unverified); values are from ICDM 2026.",
+      "handbook": "ICDM 2026 author handbook PDF (linked from the call) not read.",
+      "formatting": "Font, size and paper size are IEEE template defaults, not stated in the call.",
+      "author_count": "Sampled papers are inconsistent on et al. (bib-dependent); renderer `ieee` collapses three or more authors to et al. (renderer_gap)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-022",
+    "kiise_field": "CS / DM",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

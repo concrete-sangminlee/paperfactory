@@ -2,6 +2,7 @@
 the conference reference renderers."""
 
 import json
+from dataclasses import replace
 
 import pytest
 from _paper_fixtures import figure_files, passing_paper
@@ -16,8 +17,8 @@ from utils.quality_checker import (
     min_references,
     min_tables,
 )
-from utils.reference_model import Author, Reference
-from utils.reference_styles import render, style_for_journal
+from utils.reference_model import Author, Reference, parse_reference
+from utils.reference_styles import format_references, render, style_for_journal
 from utils.submission_utils import submission_checklist
 
 CONFERENCES = [
@@ -33,6 +34,15 @@ CONFERENCES = [
     "aaai",
     "kdd",
 ]
+KIISE_S_WAVE2 = (
+    "acl emnlp naacl ismb miccai icfp oopsla popl pldi cav lics focs stoc soda socg podc crypto "
+    "eurocrypt ccs ndss sp usenix_security ase fse icse issta osdi nsdi fast usenix_atc sosp "
+    "eurosys sigmetrics asplos hpca isca micro pact dac sc ppopp rtas rtss conext infocom mobicom "
+    "mobisys sigcomm icde sigmod pods vldb icdm cikm sigir wsdm www chi uist siggraph "
+    "siggraph_asia ieee_vr ismar ieee_vis ubicomp"
+).split()
+CONFERENCES += KIISE_S_WAVE2
+AI_TEXT_BANNED = ["ismb", "osdi", "nsdi", "fast", "usenix_atc"]
 
 
 def _check(result, name):
@@ -45,10 +55,10 @@ def figs(tmp_path_factory):
 
 
 class TestVenueModel:
-    def test_eleven_conferences(self):
+    def test_seventy_six_conferences(self):
         venues = {j["key"]: j["venue_type"] for j in list_journals()}
         assert sorted(k for k, v in venues.items() if v == "conference") == sorted(CONFERENCES)
-        assert venues["jweia"] == "journal"
+        assert len(CONFERENCES) == 76 and venues["jweia"] == "journal"
 
     @pytest.mark.parametrize("key", CONFERENCES)
     def test_guideline_is_valid(self, key):
@@ -84,6 +94,14 @@ class TestMinimumHelpers:
             8,
         )
 
+    @pytest.mark.parametrize(
+        "key, expected",
+        [("popl", (7500, 0, 0, 15)), ("sigcomm", (8500, 10, 2, 60)), ("miccai", (2300, 2, 1, 20))],
+    )
+    def test_wave_two_minimums(self, key, expected):
+        g = load_guideline(key)
+        assert (min_body_words(g), min_figures(g), min_tables(g), min_references(g)) == expected
+
     def test_none_guideline(self):
         assert (min_figures(None), min_tables(None), min_references(None)) == (6, 3, 15)
 
@@ -117,6 +135,41 @@ class TestGates:
             "min 7" in i for i in _gate_design(p, {"research_design": {**design, "figures": [1]}})
         )
         assert "at least 7" in _gate_code(p, {"figure_paths": []})[0]
+
+
+class TestAiTextPolicy:
+    @pytest.mark.parametrize("key", AI_TEXT_BANNED)
+    def test_banned_venues_fail_until_human_text(self, key, figs):
+        assert load_guideline(key)["submission_notes"]["ai_text_rule"]
+        paper = passing_paper(key)
+        paper.pop("text_authorship", None)
+        result = check_paper(paper, key, figures=figs)
+        assert "ai_text_policy" in result["critical_failures"]
+        assert (
+            "does not accept text written by generative AI"
+            in _check(result, "ai_text_policy")["message"]
+        )
+        paper["text_authorship"] = "human"
+        assert _check(check_paper(paper, key, figures=figs), "ai_text_policy")["passed"]
+
+    def test_checklist_item_is_required(self, figs):
+        paper = passing_paper("osdi")
+        paper.pop("text_authorship")
+        items = submission_checklist(paper, "osdi", figures=figs)["items"]
+        item = next(i for i in items if i.get("check") == "ai_text_policy")
+        assert item["required"] and not item["passed"]
+
+    @pytest.mark.parametrize("key", ["uist", "sosp", "kdd"])
+    def test_other_venues_have_no_check(self, key, figs):
+        assert _check(check_paper(passing_paper(key), key, figures=figs), "ai_text_policy") is None
+
+    def test_schema(self):
+        g = load_guideline("nsdi")
+        g["submission_notes"]["ai_text_prohibited"] = "yes"
+        assert any("ai_text_prohibited" in i for i in validate_guideline(g))
+        g["submission_notes"]["ai_text_prohibited"] = True
+        del g["submission_notes"]["ai_text_rule"]
+        assert any("ai_text_rule" in i for i in validate_guideline(g))
 
 
 class TestChecklist:
@@ -200,7 +253,7 @@ class TestRenderers:
             (
                 "lncs",
                 "1. Kim, S., Lee, J.-H., Park, H.W.: Seismic fragility of RC frames. "
-                f"Engineering Structures 258(4), 1291–1318 (2022) {DOI}",
+                f"Engineering Structures 258(4), 1291–1318 (2022). {DOI}",
             ),
             (
                 "aaai",
@@ -211,6 +264,45 @@ class TestRenderers:
                 "acm",
                 "[1] S. Kim, J.-H. Lee, and Hyun Woo Park. 2022. Seismic fragility of RC frames. "
                 f"Engineering Structures 258, 4 (2022), 1291–1318. {DOI}",
+            ),
+            (
+                "ieeetran",
+                "[1] S. Kim, J.-H. Lee, and H. W. Park, “Seismic fragility of RC frames,” "
+                "Engineering Structures, vol. 258, no. 4, pp. 1291–1318, 2022, "
+                "doi: 10.1016/j.engstruct.2022.113990.",
+            ),
+            (
+                "acl",
+                "S. Kim, J.-H. Lee, and Hyun Woo Park. 2022. Seismic fragility of RC frames. "
+                f"Engineering Structures, 258(4):1291–1318. {DOI}",
+            ),
+            (
+                "lipics",
+                "1 S. Kim, J.-H. Lee, and Hyun Woo Park. Seismic fragility of RC frames. "
+                "Engineering Structures, 258(4):1291–1318, 2022. "
+                "doi:10.1016/j.engstruct.2022.113990.",
+            ),
+            (
+                "alpha",
+                "[KLP22] S. Kim, J.-H. Lee, and Hyun Woo Park. Seismic fragility of RC frames. "
+                "Engineering Structures, 258(4):1291–1318, 2022. "
+                "doi:10.1016/j.engstruct.2022.113990.",
+            ),
+            (
+                "acmtog",
+                "S. Kim, J.-H. Lee, and Hyun Woo Park. 2022. Seismic fragility of RC frames. "
+                f"Engineering Structures 258, 4 (2022), 1291–1318. {DOI}",
+            ),
+            (
+                "vgtc",
+                "[1] S. Kim, J.-H. Lee, and H. W. Park. Seismic fragility of RC frames. "
+                "Engineering Structures, 258(4):1291–1318, 2022. "
+                "doi: 10.1016/j.engstruct.2022.113990",
+            ),
+            (
+                "oup",
+                "Kim S, Lee J-H, Park HW. Seismic fragility of RC frames. Eng Struct "
+                f"2022;258:1291–318. {DOI}.",
             ),
         ],
     )
@@ -227,3 +319,68 @@ class TestRenderers:
     )
     def test_venue_renderer(self, key, renderer):
         assert style_for_journal(key).renderer == renderer
+
+    def test_wave_two_renderers(self):
+        expected = {
+            **dict.fromkeys(["acl", "emnlp", "naacl"], "acl"),
+            "ismb": "oup",
+            **dict.fromkeys(["miccai", "cav", "crypto", "eurocrypt"], "lncs"),
+            **dict.fromkeys(["lics", "socg"], "lipics"),
+            **dict.fromkeys(["focs", "stoc"], "alpha"),
+            **dict.fromkeys(["soda", "usenix_security", "osdi", "nsdi", "fast"], "cvf"),
+            **dict.fromkeys(
+                "ndss sp ase icse hpca micro icde icdm rtas rtss infocom".split(), "ieeetran"
+            ),
+            **dict.fromkeys(["siggraph", "siggraph_asia"], "acmtog"),
+            **dict.fromkeys(["ieee_vr", "ismar", "ieee_vis"], "vgtc"),
+        }
+        renderers = {k: style_for_journal(k).renderer for k in KIISE_S_WAVE2}
+        assert {k: renderers[k] for k in expected} == expected
+        assert {v for k, v in renderers.items() if k not in expected} == {"acm"}
+
+    def test_pacmpl_options(self):
+        spec = style_for_journal("popl")
+        assert (spec.renderer, spec.doi_format, spec.month) == ("acm", "doi:{doi}", True)
+        text = render(replace(REF, month="Oct."), spec)
+        assert text.endswith("258, 4 (Oct. 2022), 1291–1318. doi:10.1016/j.engstruct.2022.113990")
+        assert "(Oct. 2022)" not in render(replace(REF, month="Oct."), "acm")
+
+    def test_renderer_options_schema(self):
+        g = load_guideline("popl")
+        g["references"]["renderer_options"] = {"doi_format": 1}
+        assert any("renderer_options" in i for i in validate_guideline(g))
+
+    def test_ieeetran_keeps_two_authors_and_et_al(self):
+        two = replace(REF, authors=REF.authors[:2])
+        assert render(two, "ieeetran").startswith("[1] S. Kim and J.-H. Lee, “")
+        assert render(replace(REF, et_al=True, authors=REF.authors[:1]), "ieeetran").startswith(
+            "[1] S. Kim et al., “"
+        )
+
+    @pytest.mark.parametrize(
+        "authors, label",
+        [
+            ([Author("Bombieri", "E.")], "Bom22"),
+            ([Author("Boyer", "R. S."), Author("Moore", "J")], "BM22"),
+            ([Author(n, "A.") for n in ("Gu", "Hu", "Li", "Ma", "Xu")], "GHL+22"),
+        ],
+    )
+    def test_alpha_labels(self, authors, label):
+        assert render(replace(REF, authors=authors), "alpha").startswith(f"[{label}] ")
+
+    def test_alpha_list_sorted_by_label(self):
+        refs = [
+            replace(REF, authors=[Author("Bombieri", "E.")]),
+            replace(REF, authors=[Author("Bisoyi", "S."), Author("Dinesh", "K.")]),
+        ]
+        out = format_references(refs, "focs")
+        assert [o[:6] for o in out] == ["[BD22]", "[Bom22"]
+
+    def test_oup_cuts_four_authors_to_three(self):
+        four = replace(REF, authors=[*REF.authors, Author("Choi", "M.")])
+        assert render(four, "oup").startswith("Kim S, Lee J-H, Park HW, et al. Seismic")
+
+    def test_bare_number_and_alpha_labels_are_stripped(self):
+        ref = replace(REF, authors=[Author("Kim", "Seonghyun"), Author("Lee", "Jae-Hoon")])
+        assert parse_reference("16 " + render(ref, "lipics")[2:]).authors[0].family == "Kim"
+        assert parse_reference(render(ref, "alpha")).title == "Seismic fragility of RC frames"

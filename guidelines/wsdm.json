@@ -1,0 +1,122 @@
+{
+  "journal_name": "ACM International Conference on Web Search and Data Mining (WSDM)",
+  "abbreviation": "WSDM",
+  "publisher": "ACM (Proceedings of the ACM International Conference on Web Search and Data Mining)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: WSDM 2027 Full Papers (20th WSDM, Hong Kong, 15-19 February 2027; abstract 2026-08-17, paper 2026-08-24, notification 2026-11-02, camera-ready TBD). Main-track submissions are also considered for the new 'Findings of WSDM' track (poster only). DOIs 10.1145/*. KIISE 2024 note: 상향 (upgraded).",
+  "scope": "Web search and data mining: search, Web mining and content analysis, foundation models and agentic systems, ubiquitous and mobile computing, privacy/fairness/interpretability, social networks, intelligent assistants, crowdsourcing, information integrity, emerging applications (including smart cities/digital twins).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Ethical Considerations",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart ('\\documentclass[sigconf,anonymous,review]{acmart}'). Submissions 'should include a section on the ethical implications of the proposed research' placed before the references and not counted toward the nine pages; present in all sampled WSDM '27 papers. CCS concepts and keywords per template.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "At most 9 pages including diagrams, tables, appendices, etc., plus unrestricted space for references and an ethical consideration section. Non-standard fonts must be embedded; non-conforming submissions may be rejected without review.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 4500,
+    "min_body_words_note": "Sampled 4 WSDM 2027 main-track papers (arXiv copies in acmart format): 4,891-7,162 words before References (median 5,598). 4,500 is a conservative floor for 9 pages.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 25,
+    "minimums_note": "Sample of 4 WSDM 2027 papers: figures 5-7 (median 5), tables 2-6 (median 4.5), references 28-47 (median 33). arXiv 2611.34436 (https://arxiv.org/pdf/2611.34436v1), 2611.35455 (https://arxiv.org/pdf/2611.35455v1), 2611.37305 (https://arxiv.org/pdf/2611.37305v1), 2612.01200 (https://arxiv.org/pdf/2612.01200v1).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf, anonymous, review)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[1] Ghodai Abdelrahman, Qing Wang, and Bernardo Nunes. 2023. Knowledge tracing: A survey. Comput. Surveys 55, 11 (2023), 1–37.",
+      "[16] Yu Liang, Tianhao Peng, Yanjun Pu, and Wenjun Wu. 2022. HELP-DKT: an interpretable cognitive model of how students learn programming based on deep knowledge tracing. Scientific Reports 12, 1 (2022), 4012.",
+      "[19] Humza Naveed, Asad Ullah Khan, Shi Qiu, Muhammad Saqib, Saeed Anwar, Muhammad Usman, Naveed Akhtar, Nick Barnes, and Ajmal Mian. 2025. A comprehensive overview of large language models. ACM Transactions on Intelligent Systems and Technology 16, 5 (2025), 1–72."
+    ],
+    "examples_note": "From 'Code×KT: A Unified Framework for Programming Knowledge Tracing' (WSDM 2027), arXiv 2612.18091 (https://arxiv.org/pdf/2612.18091v1). Current acmart (ACM-Reference-Format) prints a DOI as 'doi:10.xxxx/...' at the end of the entry when the BibTeX record has one; renderer `acm` prints 'https://doi.org/10.xxxx/...', so DOI-bearing entries are not reproduced verbatim. The examples below are entries printed without a DOI (DOIs recorded separately in example_dois). The four sampled papers printed journal DOIs in the 'doi:' form, so the examples come from a fifth WSDM '27 paper. Dropped Gama et al. 2014 (article number '44:1–44:37' without issue is mis-parsed).",
+    "example_dois": [
+      "10.1145/3569576",
+      "10.1038/s41598-022-07956-0",
+      "10.1145/3744746"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in all 4 sampled WSDM '27 papers (one also used 'Fig. N' in running text).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Mixed: double-blind to PC and senior PC members, author metadata visible to Associate Chairs for COI checks; Microsoft CMT; at least three PC members and a senior PC member",
+    "checklist": null,
+    "checklist_note": "No checklist; Ethical Considerations section expected; public test collections, state-of-the-art baselines and shared code/data encouraged (anonymized GitHub allowed).",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "References to external repositories (proofs, setup details, hyperparameters, datasets, code) allowed only if anonymity is kept; reviewers may ignore them; appendices count toward the 9 pages.",
+    "dual_submission": "No concurrent submissions; papers published/accepted in peer-reviewed venues with proceedings or under review elsewhere are not allowed; arXiv preprints and non-archival presentations allowed. Max 10 full-paper submissions per author.",
+    "submission_system": "Microsoft CMT",
+    "deadlines": {
+      "abstract": "2026-08-17",
+      "paper": "2026-08-24",
+      "notification": "2026-11-02",
+      "camera_ready": null
+    },
+    "ai_policy": "Submissions must adhere to the ACM authorship policy, 'recently updated to govern the use of generative AI tools in authoring papers'; the call points to the ACM guide on the use of Generative AI (generative-AI-created content must be fully disclosed in the work, e.g., Acknowledgments; basic spelling/grammar tools need no disclosure; AI cannot be an author).",
+    "latex_template": "ACM acmart ('\\documentclass[sigconf,anonymous,review]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://wsdm-conference.org/2027/cffp.html",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready date and page allowance listed as 'TBD' on 2026-12-18.",
+      "acm_policy_text": "ACM authorship policy page returned HTTP 403 to automated fetches; not re-read.",
+      "findings": "Findings-track papers (poster only) are drawn from main-track submissions; no separate format rules found."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-072",
+    "kiise_field": "CS / DM",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed). KIISE 2024 list marks WSDM as '상향' (moved up to S)."
+  }
+}

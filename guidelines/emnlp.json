@@ -1,0 +1,144 @@
+{
+  "journal_name": "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+  "abbreviation": "EMNLP",
+  "publisher": "Association for Computational Linguistics (ACL Anthology, open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: EMNLP 2026 (Budapest, Hungary, 2026-10-24 to 2026-10-29; organized by SIGDAT); the EMNLP 2027 site (2027.emnlp.org) did not resolve on 2026-12-18 and ARR lists no EMNLP 2027 cycle yet. Reviewing through ACL Rolling Review (ARR); proceedings in the ACL Anthology.",
+  "scope": "Empirical methods for NLP, same ARR areas as ACL; EMNLP 2026 theme track 'New Missions for NLP Research'.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Limitations",
+      "Ethical Considerations",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "*ACL two-column A4 style (acl-style-files). Numbered sections ('1 Introduction', '6.1 File Format'). A section titled 'Limitations' is required after the conclusion and before the references (does not count toward the page limit; no new results); papers without it are desk rejected. 'Ethical considerations' is optional and also unpaged. Acknowledgments (unnumbered, immediately before References) are not included in the review version. References come before the lettered appendices ('Appendix A. Title'). No keywords.",
+    "abstract_word_limit": 200,
+    "abstract_note": "ACLPUB formatting guidelines: the abstract 'should be no longer than 200 words', plain text without markup.",
+    "keywords_count": null,
+    "keywords_note": "No keywords in the *ACL template.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "Long papers: up to 8 pages of content (figures and tables included) plus unlimited pages for Limitations, optional Ethical considerations, references and appendices. Short papers: 4 pages. Over-length or missing Limitations section = desk rejection.",
+    "camera_ready_page_limit": 9,
+    "min_body_words": 4000,
+    "min_body_words_note": "Sampled 4 EMNLP 2026 main-conference papers (ACL Anthology, long-paper length): 4,409-4,967 words before References (median 4,966). 4,000 is a conservative floor.",
+    "min_figures": 2,
+    "min_tables": 2,
+    "min_references": 25,
+    "minimums_note": "Sample of 4 EMNLP 2026 papers: 2026.emnlp-main.101, .702, .1303, .2004 (https://aclanthology.org/2026.emnlp-main.101.pdf etc.): figures 8/4/2/4, tables 5/4/4/2, references 51/28/38/44. EMNLP main IDs mix long and short papers; all four are long-paper length. pdftotext (raw) of ACL Anthology PDFs; words = alphabetic tokens before the first 'References' heading (includes title, abstract, captions and table text; in two-column output pdftotext can place the end of the conclusion/Limitations after the heading, so counts are slightly low); figures/tables = highest 'Figure N:'/'Table N:' number before References (appendix figures excluded); references = entries matching '. YYYY. ' before the appendix (approximate).",
+    "anonymous_review": true,
+    "short_paper_page_limit": 4
+  },
+  "formatting": {
+    "template": "*ACL style files (LaTeX acl.sty / acl_natbib.bst, or the Word template); modification not allowed",
+    "template_url": "https://github.com/acl-org/acl-style-files",
+    "layout": "two-column",
+    "font": "Times Roman",
+    "font_size": 11,
+    "page_size": "A4",
+    "file_format": "PDF (all fonts embedded)",
+    "margins": "2.5 cm",
+    "line_spacing": "single",
+    "line_numbers": "ruler in the review version; none in the final version",
+    "formatting_note": "From the ACLPUB formatting guidelines: A4 (21 x 29.7 cm), margins 2.5 cm each side, column width 7.7 cm, gap 0.6 cm; Times Roman (Times New Roman or Computer Modern Roman if unavailable); title 15 pt bold, section titles 12 pt bold, text 11 pt single-spaced, captions/abstract/bibliography 10 pt, footnotes 9 pt."
+  },
+  "references": {
+    "style": "ACL Anthology natbib (acl_natbib.bst): author-year, alphabetical",
+    "renderer": "acl",
+    "format": "Author-year: (Gusfield, 1997), Gusfield (1997), (Aho and Ullman, 1972), (Chandra et al., 1981); multiple citations in one pair of parentheses separated by semicolons",
+    "list_format": "Unnumbered, alphabetical by first author; heading 'References' (unnumbered), before the appendices",
+    "doi_required": false,
+    "doi_note": "The ACLPUB guidelines say 'All references are required to contain DOIs of all cited works when possible, or, as a second resort, links to ACL Anthology pages', but acl_natbib prints DOIs/URLs as hyperlinks rather than visible text, and the sampled reference lists show no DOI strings.",
+    "examples": [
+      "Jeff Johnson, Matthijs Douze, and Hervé Jégou. 2021. Billion-scale similarity search with GPUs. IEEE Transactions on Big Data, 7(3):535–547.",
+      "Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Peiyi Wang, Qihao Zhu, Runxin Xu, Ruoyu Zhang, Shirong Ma, Xiao Bi, et al. 2025. Deepseek-r1 incentivizes reasoning in llms through reinforcement learning. Nature, 645(8081):633–638."
+    ],
+    "examples_note": "Johnson et al. from 'SAGA: Structured Applicability-Guided Alignment for Conversational Legal Retrieval' (https://aclanthology.org/2026.emnlp-main.702.pdf); Guo et al. from https://aclanthology.org/2026.emnlp-main.2004.pdf; line breaks joined. Crossref 'issued' for the Johnson DOI is 2021-07 (online-first 2019), matching the printed 2021. Not stored: Allcott and Gentzkow 2017 (journal printed in lower case, 'Journal of economic perspectives').",
+    "example_dois": [
+      "10.1109/tbdata.2019.2921572",
+      "10.1038/s41586-025-09422-z"
+    ],
+    "renderer_note": "Renderer `acl`. acl_natbib.bst prints 'and N others' for a truncated BibTeX author list; PaperFactory stores this as 'et al.', so such entries are not reproduced verbatim."
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "below",
+    "caption_note": "ACLPUB formatting guidelines: 'Figure 1: Caption of the Figure.' and 'Table 1: Caption of the Table.'; 'Captions should be placed below figures/tables, in 10 point roman type.' Figures and tables must be at least one column wide (no wrapped text); vector graphics preferred; grayscale readability strongly encouraged. Many published papers still place table captions above tables.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (two-way anonymized) through ACL Rolling Review (ARR) on OpenReview, then commitment of the reviewed paper to the conference",
+    "checklist": {
+      "name": "Responsible NLP Research Checklist",
+      "url": "https://aclrollingreview.org/responsibleNLPresearch",
+      "mandatory": true,
+      "note": "Answered in the ARR submission form, not as a paper section."
+    },
+    "checklist_note": "Completed as part of the ARR submission form (since February 2024; now a separate form due 48 h after the submission deadline), not as a section of the paper; answers point to paper sections. Incorrect or incomplete checklists can lead to desk rejection. PaperFactory's checklist gate looks for a section with this name, which ARR does not require; the stored checklist object makes that an advisory item only.",
+    "ai_policy": "ARR/ACL Policy on AI Writing Assistance: generative AI tools do not qualify for authorship; their use for writing or coding, and its scope, must be disclosed in the Responsible NLP Checklist, with details in the Acknowledgements section (coding assistance may also be described in README files). Purely linguistic polishing, spell/grammar checking and predictive keyboards need no disclosure; automatically generated low-novelty text must be marked and checked; authors are fully responsible for correctness; prompt injections lead to desk rejection.",
+    "ai_declaration_section": "Acknowledgements (details) + Responsible NLP Checklist (disclosure); acknowledgments are omitted from the anonymous review version",
+    "supplementary": "Appendices after the references (same two-column format) and separate supplementary material (software, data) are allowed but optional for reviewers; the paper must be self-contained; supplementary material must be anonymized.",
+    "dual_submission": "ARR precludes papers under review at a journal or another conference/workshop and anything submitted elsewhere during the ARR review period; commitment counts as being under review; concurrent related submissions by overlapping authors must cite each other and be uploaded anonymized as supplementary material; non-anonymous preprints allowed (no anonymity period since 2024-02-15).",
+    "submission_system": "OpenReview (ARR)",
+    "sustainable_reviewing": "From the October 2026 ARR cycle, submissions are guaranteed review only with a qualified service contributor (max 2 submissions each); caps of 20 submissions per author and 5 as first author; all authors need OpenReview profiles with ORCID.",
+    "latex_template": "*ACL style files (acl-style-files, LaTeX or Word). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "deadlines": {
+      "arr_submission": "2026-05-25",
+      "reviewer_registration_all_authors": "2026-05-27",
+      "author_response": "2026-07-07 to 2026-07-13",
+      "meta_reviews_released": "2026-07-30",
+      "commitment": "2026-08-02",
+      "notification": "2026-08-20",
+      "camera_ready": "2026-08-30",
+      "main_conference": "2026-10-24 to 2026-10-29"
+    },
+    "paper_integrity": "EMNLP 2026 Paper Integrity Policy: GPTZero reference classification is applied to every bibliography entry; papers with any unverifiable reference may be desk rejected and all authors may be barred from committing to EMNLP 2026 and 2027; thinly sliced concurrent submissions must cite each other.",
+    "ai_reviewing_experiment": "Opt-in AI Reviewing Experiment at EMNLP 2026; AI reviews do not inform decisions."
+  },
+  "rule_sources": {
+    "guide_url": "https://2026.emnlp.org/calls/main_conference_papers/",
+    "arr_cfp_url": "https://aclrollingreview.org/cfp",
+    "formatting_url": "https://acl-org.github.io/ACLPUB/formatting.html",
+    "ai_policy_url": "https://www.aclweb.org/adminwiki/index.php/ACL_Policy_on_Publication_Ethics#Guidelines_for_Generative_Assistance_in_Authorship",
+    "arr_dates_url": "https://aclrollingreview.org/dates",
+    "checklist_url": "https://aclrollingreview.org/responsibleNLPresearch",
+    "paper_integrity_url": "https://2026.emnlp.org/paper-integrity-policy/",
+    "emnlp_home": "https://2026.emnlp.org/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "renderer": "No renderer reproduces the ACL natbib layout (see references.renderer_gap); renderer is null until one is added.",
+      "emnlp_2027": "EMNLP 2027 call not yet posted; values are from the EMNLP 2026 call and the current ARR rules (sustainable reviewing from October 2026 postdates EMNLP 2026).",
+      "checklist_gate": "The Responsible NLP checklist is a submission-form item, not a paper section; the PaperFactory checklist gate would misfire if checklist is kept.",
+      "caption_position": "Table captions stored as below per the ACLPUB rule; many published papers put them above.",
+      "sample_size": "Only 4 EMNLP 2026 papers sampled."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-014",
+    "kiise_field": "AI / NLP",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings in the ACL Anthology (DOIs 10.18653/v1/*): no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

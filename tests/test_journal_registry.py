@@ -17,7 +17,7 @@ import os
 import warnings
 
 import pytest
-from _paper_fixtures import passing_paper
+from _paper_fixtures import passing_paper, venue_figures
 from conftest import TEST_SWITCHES
 
 from utils.guidelines import (
@@ -132,24 +132,25 @@ class TestEnvironmentIsolation:
 
 
 def test_eighteen_bundled_journals():
-    assert len(BUNDLED) == 73
+    assert len(BUNDLED) == 138
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_complete_paper_passes_every_journal(journal, figs):
     paper = passing_paper(journal)
-    result = check_paper(paper, journal, figures=figs[:7])
+    files = venue_figures(figs, journal)
+    result = check_paper(paper, journal, figures=files)
     assert result["passed"] is True, result["summary"]
     assert result["critical_failures"] == []
     assert result["score"] >= 90
     assert result["journal"] == _raw(journal)["journal_name"]
-    checklist = submission_checklist(paper, journal, figures=figs[:7], quality=result)
+    checklist = submission_checklist(paper, journal, figures=files, quality=result)
     assert checklist["checks_passed"] is True
 
 
-@pytest.mark.parametrize("journal", BUNDLED)
+@pytest.mark.parametrize("journal", [j for j in BUNDLED if min_figures(load_guideline(j))])
 def test_incomplete_paper_fails_every_journal(journal, figs):
-    """The same paper with one figure file too few is rejected by every journal."""
+    """The same paper with one figure file too few is rejected by every venue with a minimum."""
     n = min_figures(load_guideline(journal)) - 1
     paper = passing_paper(journal, figure_captions=[f"Fig. {i}." for i in range(1, n + 1)])
     result = check_paper(paper, journal, figures=figs[:n])
@@ -198,7 +199,7 @@ def test_list_journals_reports_graphical_abstract_requirement(tmp_path, monkeypa
     assert entry["graphical_abstract_required"] is True
     assert entry["highlights_required"] is False and entry["highlights_recommended"] is True
     assert entry["word_limit"] == 7000 and entry["name"] == "GA Journal"
-    assert len(list_journals()) == 74
+    assert len(list_journals()) == 139
 
 
 def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):

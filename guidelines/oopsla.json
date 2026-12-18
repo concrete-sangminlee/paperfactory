@@ -1,0 +1,138 @@
+{
+  "journal_name": "ACM SIGPLAN International Conference on Object-Oriented Programming, Systems, Languages, and Applications (OOPSLA)",
+  "abbreviation": "OOPSLA",
+  "publisher": "ACM (Proceedings of the ACM on Programming Languages, PACMPL; Gold Open Access journal)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Papers appear in PACMPL Issue OOPSLA (OOPSLA1/OOPSLA2; journal-like series, DOIs 10.1145/*) and are presented at SPLASH. Latest call: OOPSLA 2027 (SPLASH 2027, 10-15 October 2027, Prague): Round 1 submission 2026-10-14, Round 2 submission 2027-04-07.",
+  "scope": "Practical and theoretical investigations of programming systems, languages and environments across the software lifecycle (tools, techniques, principles, evaluations). Papers applying LLMs/AI without a substantial PL angle may be desk-rejected.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Overview",
+      "Technical Development",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Data-Availability Statement",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "PACMPL acmsmall single-column (\\documentclass[acmsmall,screen,review,anonymous]{acmart}). A 'Data-Availability Statement' section just before the references is required in the initial submission (not counted). Appendices and artifact descriptions go to supplementary material or Zenodo.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit in the call or PACMPL template.",
+    "keywords_count": null,
+    "keywords_note": "acmart requires CCS concepts and keywords in the final version; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 23,
+    "page_limit_note": "Initial submissions at most 23 pages, excluding required statements, references and supplementary material (appendices); revisions up to 25 pages.",
+    "camera_ready_page_limit": 25,
+    "min_body_words": 10000,
+    "min_body_words_note": "Sampled 4 accepted papers (PACMPL, ACM acmsmall; arXiv copies of the accepted papers, mostly extended versions with appendices after the references): 12,191-13,913 (median 13,020) words before References. 10,000 is set below the lowest sample because the counts include math identifiers and captions.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Figures 5-13 (median 11.5), tables 1-6 (median 4), references 48-99 (median 61.5). Per paper: arXiv 2412.15042 'Scylla: Translating an Applicative Subset of C to Safe Rust' (OOPSLA 2026 camera-ready): 13,556 words, 12 fig, 1 tab, 60 refs; arXiv 2510.10066 'OBsmith: LLM-Powered JavaScript Obfuscator Testing' (OOPSLA 2026, DOI 10.1145/3798204): 12,191 words, 5 fig, 6 tab, 99 refs; arXiv 2512.24594 'A Tale of 1001 LoC' (OOPSLA 2026, DOI 10.1145/3798268; author-year list, count approximate): 13,913 words, 11 fig, 2 tab, 63 refs; arXiv 2603.12485 'Hunting CUDA Bugs at Scale with cuFuzz' (OOPSLA 2026, DOI 10.1145/3798231): 12,484 words, 13 fig, 6 tab, 48 refs. URLs: https://arxiv.org/abs/2412.15042, https://arxiv.org/abs/2510.10066, https://arxiv.org/abs/2512.24594, https://arxiv.org/abs/2603.12485.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, acmsmall (PACMPL)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart, PACMPL): numeric or author-year",
+    "renderer": "acm",
+    "format": "Not stated in the call; SIGPLAN author page: author-year (acmauthoryear) or numeric (acmnumeric).",
+    "list_format": "Alphabetical by first author; numbered [n] with acmnumeric, unlabelled with acmauthoryear",
+    "examples": [
+      "[22] Wentao Li, Zhiwen Chen, Xin He, Guoyun Duan, Jianhua Sun, and Hao Chen. 2022. CVFuzz: Detecting complexity vulnerabilities in OpenCL kernels via automated pathological input generation. Future Generation Computer Systems 127 (2022), 384–395. doi:10.1016/j.future.2021.09.006",
+      "[27] Barton P. Miller, Lars Fredriksen, and Bryan So. 1990. An empirical study of the reliability of UNIX utilities. Commun. ACM 33, 12 (Dec. 1990), 32–44. doi:10.1145/96267.96279"
+    ],
+    "examples_note": "Copied from the numbered reference list of arXiv 2603.12485 (OOPSLA 2026, 'Hunting CUDA Bugs at Scale with cuFuzz', DOI 10.1145/3798231); line breaks joined, hyphenation at line ends removed. Journal articles with DOIs; every DOI returned 200 from api.crossref.org on 2026-12-18 and utils.reference_verifier.verify_references() reported 'verified' for each entry. All parse with parse_reference() (type article).",
+    "example_dois": [
+      "10.1016/j.future.2021.09.006",
+      "10.1145/96267.96279"
+    ],
+    "doi_required": false,
+    "renderer_note": "Renderer `acm` with renderer_options: PACMPL lists (acmart ACM-Reference-Format) keep the month in '(Mon. Year)' ('Oct.', 'Sept.', 'March', 'June') and print DOIs as 'doi:10.xxxx/yyyy'. Papers built with an older acmart print 'https://doi.org/...'.",
+    "renderer_options": {
+      "doi_format": "doi:{doi}",
+      "month": true
+    }
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "caption_note": "acmsmall convention: 'Fig. N.' and 'Table N.' observed in the sampled PACMPL 2026 papers; table captions above, figure captions below (acmart)."
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; two review rounds per year; decisions Accept / Minor Revision / Major Revision / Reject; author response.",
+    "checklist": null,
+    "checklist_note": "No checklist. Reserve-reviewer registration (TPMS) for one senior author; at most 5 submissions per author per round (at most 2 without a senior author).",
+    "ai_declaration_section": null,
+    "supplementary": "Supplementary material (appendices, artifact descriptions) allowed and anonymized; reviewers are not obliged to read it; papers must be self-contained.",
+    "dual_submission": "SIGPLAN Re-Publication Policy; no submission under review at another archival venue; closely related submissions must be disclosed. Papers rejected in Round 1 may not be resubmitted to Round 2.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "round1_paper": "2026-10-14",
+      "round1_author_response": "2026-12-01 to 2026-12-05",
+      "round1_notification": "2026-12-18",
+      "round1_revision": "2027-01-22",
+      "round1_final_notification": "2027-02-12",
+      "round1_camera_ready": "2027-03-05",
+      "round2_paper": "2027-04-07",
+      "round2_author_response": "2027-06-15 to 2027-06-19",
+      "round2_notification": "2027-07-02",
+      "round2_revision": "2027-07-30",
+      "round2_final_notification": "2027-08-13",
+      "round2_camera_ready": "2027-08-27"
+    },
+    "ai_policy": "OOPSLA follows the ACM Policy on Authorship and its FAQ on generative AI. 'Citations/references to non-existed work and claims of results or artifacts that do not exist are grounds for desk rejection. We run automated checks on references.' FAQ: 'May I use AI tools to write my paper? Yes, within the policy above; you remain responsible for every claim and reference.' ACM Policy on Authorship (as quoted in the 2027 call): when AI is used to conduct the research (design, data, coding, experiments, analysis, artifacts, figures), the specific use must be described in detail in the methods section; ACM no longer requires disclosure of AI used to assist with writing; all named authors are accountable, and AI-caused integrity problems can lead to rejection or retraction.",
+    "data_availability": "Required: a 'Data-Availability Statement' section just before the references in the initial submission (does not count toward the page limit; usually one paragraph).",
+    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.splashcon.org/track/splashoopsla2027",
+    "sigplan_author_url": "https://www.sigplan.org/Resources/Author/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "republication_policy_url": "http://www.sigplan.org/Resources/Policies/Republication",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "citation_style": "The OOPSLA 2027 call does not state a citation style; the SIGPLAN author page allows acmauthoryear or acmnumeric.",
+      "acm_policy_text": "The ACM authorship policy page returned HTTP 403 to automated access.",
+      "camera_ready_pages": "Final version: at most 25 pages plus at most 1 page for data-availability, funding and acknowledgments, plus references (stated); camera_ready_page_limit stores 25.",
+      "sample": "Word counts come from arXiv copies; the ACM DL returned HTTP 403."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-041",
+    "kiise_field": "CS / PL",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

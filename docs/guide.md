@@ -151,9 +151,15 @@ Each step runs inside Claude Code using native tools:
 
 ### Conference venues
 
-Eleven conferences are bundled with `venue_type: "conference"`: ISSCC, VLSI and IEDM
-(IEEE) and the KIISE S-grade software venues CVPR, ICCV, ECCV, NeurIPS, ICML, ICLR, AAAI
-and KDD. Their guidelines set the critical minimums per venue (`min_body_words`,
+Seventy-six conferences are bundled with `venue_type: "conference"`: ISSCC, VLSI and IEDM
+(IEEE) and all 73 KIISE S-grade software venues: CVPR, ICCV, ECCV, NeurIPS, ICML, ICLR,
+AAAI and KDD, and ACL, EMNLP, NAACL, ISMB, MICCAI, ICFP, OOPSLA, POPL, PLDI, CAV, LICS,
+FOCS, STOC, SODA, SoCG, PODC, CRYPTO, EUROCRYPT, CCS, NDSS, IEEE S&P (`sp`), USENIX
+Security, ASE, FSE, ICSE, ISSTA, OSDI, NSDI, FAST, ATC (`usenix_atc`, following the ACM
+SIGOPS ATC 2026 call after USENIX ATC ended in 2025), SOSP, EuroSys, SIGMETRICS, ASPLOS,
+HPCA, ISCA, MICRO, PACT, DAC, SC, PPoPP, RTAS, RTSS, CoNEXT, INFOCOM, MobiCom, MobiSys,
+SIGCOMM, ICDE, SIGMOD, PODS, VLDB, ICDM, CIKM, SIGIR, WSDM, WWW, CHI, UIST, SIGGRAPH,
+SIGGRAPH Asia, IEEE VR, ISMAR, IEEE VIS and UbiComp. Their guidelines set the critical minimums per venue (`min_body_words`,
 `min_figures`, `min_tables`, `min_references` in `manuscript_structure`; for example ISSCC
 1,300 words, 7 figures, 0 tables and 8 references, NeurIPS 3,500 words, 3 figures, 2
 tables and 30 references); journals keep 6,000 words, 6 figures, 3 tables and 15
@@ -162,8 +168,21 @@ reminder to remove author names, affiliations, acknowledgments and funding from 
 copy, and `submission_notes.checklist` (NeurIPS Paper Checklist, AAAI Reproducibility
 Checklist) a checklist item. CVPR's LLM Usage Statement, ICLR's AI use statement and the
 ACM and IEEE disclosure policies make the generative-AI declaration a critical check.
+Venues that do not accept text written by generative AI (ISMB, OSDI, NSDI, FAST, ATC) set
+`submission_notes.ai_text_prohibited: true` and quote the rule in `ai_text_rule`; the
+critical `ai_text_policy` check fails until the authors have written the text themselves
+and set `paper_content["text_authorship"] = "human"`.
 References use the renderers `ieee` (ISSCC, VLSI, IEDM; title-less entries for VLSI and
-IEDM), `cvf` (CVPR, ICCV, NeurIPS), `iclr`, `icml`, `lncs` (ECCV), `aaai` and `acm` (KDD).
+IEDM), `ieeetran` (every author, `, and` before the last: NDSS, S&P, ASE, ICSE, HPCA,
+MICRO, RTAS, RTSS, INFOCOM, ICDE, ICDM), `cvf` (CVPR, ICCV, NeurIPS, SODA, USENIX
+Security, OSDI, NSDI, FAST), `iclr`, `icml`, `lncs` (ECCV, MICCAI, CAV, CRYPTO, EUROCRYPT;
+`(2023). https://doi.org/...`), `aaai`, `acm` (KDD and the other ACM venues; PACMPL's
+POPL, PLDI, OOPSLA and ICFP add `references.renderer_options`
+`{"doi_format": "doi:{doi}", "month": true}` for `(Oct. 1979)` and `doi:10...`),
+`acmtog` (unnumbered ACM, SIGGRAPH and SIGGRAPH Asia), `acl` (ACL Anthology, year after
+the authors), `lipics` (LICS, SoCG: bare number label, `doi:X.`), `alpha` (FOCS, STOC:
+`[BDS22]` labels), `vgtc` (IEEE VR, ISMAR, IEEE VIS: `doi: 10...`) and `oup` (ISMB,
+Bioinformatics author-year).
 The LaTeX export keeps the generic `article` class; `submission_notes.latex_template` names
 the venue's own template. `paperfactory journals --kiise S` lists the KIISE S-grade venues
 (`indexing.kiise_grade`; source in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md)).
@@ -190,7 +209,7 @@ pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 > An editable install picks up changes to this checkout. The wheel also includes all 20
 > journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
-> 73 bundled ones (a file with a bundled key overrides it).
+> 138 bundled ones (a file with a bundled key overrides it).
 
 ### 2. Run
 
@@ -424,7 +443,7 @@ format_p_value(3e-7)                # "p < 0.0001"
 ```
 
 Horizontal rules only (top, below the header, bottom), no shading, serif font,
-caption above (all 73 guidelines). Columns are sized from the measured text and
+caption above (all 138 guidelines). Columns are sized from the measured text and
 long cells wrap within 7 in, so tables with many rows or long text do not
 overflow. Manuscript tables should stay editable in `paper_content["tables"]`;
 use the image for slides or supplements.
@@ -728,7 +747,7 @@ output. Output is UTF-8 even when piped on Windows code pages, and paper JSON ma
 (with or without BOM), UTF-16 or CP949.
 
 ```bash
-paperfactory journals                                   # 73 supported venues
+paperfactory journals                                   # 138 supported venues
 paperfactory journals --q1 --index SCI+SCIE            # SJR Q1 journals in SCI/SCIE
 paperfactory new -t "ML wind pressure prediction" -j jweia   # prints the RUN_ID
 paperfactory status                                     # most recent run (or -r RUN_ID) + quality gate
@@ -1061,7 +1080,7 @@ paperfactory/
 ├── .mcp.json               # PaperBanana MCP config (optional; create during setup, gitignored)
 ├── .github/                # CI (tests.yml, release-evidence.yml), Dependabot, issue/PR templates
 ├── docs/                   # guide.md (this file), ROADMAP.md, project-review.ko.md
-├── guidelines/             # 73 venue guideline JSON files + SOURCES.md (provenance)
+├── guidelines/             # 138 venue guideline JSON files + SOURCES.md (provenance)
 ├── examples/
 │   ├── sample_paper.json   # Small paper_content used in examples and tests
 │   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript

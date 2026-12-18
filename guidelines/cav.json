@@ -1,0 +1,132 @@
+{
+  "journal_name": "International Conference on Computer-Aided Verification (CAV)",
+  "abbreviation": "CAV",
+  "publisher": "Springer (Lecture Notes in Computer Science); open access",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: CAV 2027 (39th CAV, 19-23 July 2027, KIT Amsterdam; submission 2027-01-20). Proceedings in Springer LNCS (CAV 2026: 978-3-032-32526-6, 978-3-032-32537-2, DOIs 10.1007/*). Selected papers invited to Formal Methods in System Design and J. ACM special issues.",
+  "scope": "Theory and practice of computer-aided formal analysis of hardware and software: model checking, deductive verification, SAT/SMT, synthesis, probabilistic, hybrid and quantum systems, formal methods for AI and security, tools and case studies.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Preliminaries",
+      "Approach",
+      "Experimental Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Data Availability",
+      "AI Declaration",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Springer LNCS (llncs). Three categories: regular papers (18 pages, double-blind), tool papers (18 pages, single-blind, artifact evaluation mandatory) and application/industrial experience/case study papers (10 pages, single-blind). Every paper must include a data-availability statement and an AI declaration before the references (not counted). A clearly marked appendix is allowed; reviewers need not read it.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated in the CAV 2027 call or submission instructions.",
+    "keywords_count": null,
+    "keywords_note": "LNCS template has a Keywords line; CAV gives no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 18,
+    "page_limit_note": "Regular and tool papers 18 pages, application/industrial/case-study papers 10 pages; excluding references, appendices, the data-availability statement and the AI declaration.",
+    "camera_ready_page_limit": 20,
+    "camera_ready_note": "Camera-ready: regular and tool papers up to 20 pages, application papers up to 12 pages, excluding bibliography and data-availability statement (2 extra pages included).",
+    "min_body_words": 7000,
+    "min_body_words_note": "Sampled 4 accepted papers (Springer LNCS, CAV 2026 open-access chapters, 23-25 pages each including references): 7,668-9,992 (median 7,962) words before References. 7,000 is set below the lowest sample because the counts include math identifiers and captions.",
+    "min_figures": 3,
+    "min_tables": 0,
+    "min_references": 30,
+    "minimums_note": "Figures 3-8 (median 5.5), tables 0-1 (median 0), references 34-49 (median 35.5). Per paper: Springer OA PDF 10.1007/978-3-032-32526-6_15 'SMT-Based Active Learning of Weighted Automata' (CAV 2026): 7,668 words, 4 fig, 0 tab, 36 refs; Springer OA PDF 10.1007/978-3-032-32526-6_3 'String Solving with Stabilization and Transducers' (CAV 2026): 9,992 words, 3 fig, 1 tab, 49 refs; Springer OA PDF 10.1007/978-3-032-32537-2_10 'Consistency-Based Software Diagnosis' (CAV 2026): 7,990 words, 8 fig, 0 tab, 35 refs; Springer OA PDF 10.1007/978-3-032-32537-2_24 'Tensor Probabilistic Model Checking of Finite-Horizon Markov Chains' (CAV 2026): 7,934 words, 7 fig, 0 tab, 34 refs. URLs: https://link.springer.com/content/pdf/10.1007/978-3-032-32526-6_15.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32526-6_3.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_10.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_24.pdf.",
+    "anonymous_review": true,
+    "anonymous_review_note": "Double-blind for regular papers only; tool and application papers are single-blind."
+  },
+  "formatting": {
+    "template": "Springer LNCS (llncs class, splncs04 bibliography style)",
+    "template_url": "https://link.springer.com/series/558/information-for-authors-and-editors",
+    "layout": "single-column",
+    "font": "Times Roman",
+    "font_size": 10,
+    "page_size": "A4",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "font: CAV 2027 submission instructions say the LNCS instructions 'require your paper to be in Times Roman font' (the sampled CAV 2026 PDFs embed Computer Modern). page_size: LNCS page (439 x 666 pt in the published PDFs), printable on A4; margins set by llncs, not read; PaperFactory default. line_spacing: single-spaced class."
+  },
+  "references": {
+    "style": "Springer LNCS (splncs04): numbered, alphabetical, DOI required when available",
+    "renderer": "lncs",
+    "format": "Numeric in square brackets [12]",
+    "list_format": "Numbered, alphabetical by first author (splncs04)",
+    "examples": [
+      "9. Berzish, M., et al.: Towards more efficient methods for solving regular-expression heavy string constraints. Theor. Comput. Sci. 943, 50–72 (2023). https://doi.org/10.1016/j.tcs.2022.12.009",
+      "14. Cimatti, A., Griggio, A., Irfan, A., Roveri, M., Sebastiani, R.: Incremental linearization for satisfiability and verification modulo nonlinear arithmetic and transcendental functions. ACM Trans. Comput. Logic 19(3), 1–52 (2018). https://doi.org/10.1145/3230639",
+      "35. Zakari, A., Lee, S.P., Alam, K.A., Ahmad, R.: Software fault localisation: a systematic mapping study. IET Softw. 13(1), 60–74 (2019). https://doi.org/10.1049/IET-SEN.2018.5137"
+    ],
+    "examples_note": "[9] from 'String Solving with Stabilization and Transducers' (CAV 2026, 10.1007/978-3-032-32526-6_3), [14] from 'SMT-Based Active Learning of Weighted Automata' (10.1007/978-3-032-32526-6_15), [35] from 'Consistency-Based Software Diagnosis' (10.1007/978-3-032-32537-2_10); line breaks joined and PDF ligatures (ﬃ, ﬁ) written as letters. Every DOI returned 200 from api.crossref.org on 2026-12-18 and verify_references() reported 'verified'. Dropped: entries with a second publisher URL after the DOI (Angluin 1987, Bonsangue 2013, Jobstmann 2012) and entries without pages or with garbled volumes (Bošnački 2011, Biermann 1972).",
+    "example_dois": [
+      "10.1016/j.tcs.2022.12.009",
+      "10.1145/3230639",
+      "10.1049/iet-sen.2018.5137"
+    ],
+    "doi_required": true,
+    "renderer_note": "Renderer `lncs` prints '(Year). https://doi.org/...' as splncs04 does. CAV proceedings entries ('In: Editor, I. (eds.) TACAS 2000. LNCS, vol. 1785, pp. 395–410. Springer, Heidelberg (2000).') are not reproduced: `lncs` prints 'In: Booktitle. pp. a–b.'."
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in CAV 2026 Springer PDFs: 'Fig. N.' and 'Table N.'; positions follow LNCS (tables above, figures below).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Two-stage review: two reviews, early rejection, then two more reviews and a rebuttal; regular papers double-blind, tool and application papers single-blind",
+    "checklist": null,
+    "checklist_note": "No checklist. Required: data-availability statement and AI declaration before the references; artifact intent declared at submission; tool papers need a passing artifact. SIGPLAN Empirical Evaluation Guidelines encouraged. At most 5 submissions per author; reserve reviewer (TPMS) for one senior author.",
+    "ai_declaration_section": "AI declaration before the references (not counted toward the page limit)",
+    "ai_policy": "CAV 2027: 'The use of generative AI (LLMs) is permitted. Authors must disclose generative AI used in their research or manuscript preparation and declare full accountability for the work by means of an AI declaration. Usage of AI for spell checking and grammar correction is exempt.' The declaration names tool and version, the specific purpose and task, and a human-oversight statement; AI tools cannot be authors. The call also points to Springer's AI authorship guidelines.",
+    "data_availability": "Required: a 'Data Availability' statement saying where the artifacts (tool, benchmarks, data, proofs) can be obtained, preferably a DOI archive such as Zenodo or Figshare, or why not; papers without data or software say so in one sentence.",
+    "supplementary": "Clearly marked appendix inside the PDF (reviewers not obliged to read); artifacts through the separate artifact evaluation.",
+    "dual_submission": "Simultaneous submission to other conferences with proceedings, or of material already published elsewhere, is not allowed. arXiv drafts allowed without publicity.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "paper": "2027-01-20",
+      "early_rejection": "2027-03-04",
+      "artifact_registration_tool_papers": "2027-03-08",
+      "author_response": "2027-04-05 to 2027-04-08",
+      "notification": "2027-04-23",
+      "camera_ready": "2027-05-18"
+    },
+    "latex_template": "Springer LNCS (llncs class, splncs04 bibliography). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conferences.i-cav.org/2027/cfp/",
+    "submission_instructions_url": "https://conferences.i-cav.org/2027/submission-instructions/",
+    "springer_ai_policy_url": "https://www.springer.com/gp/editorial-policies/artificial-intelligence--ai-/25428500",
+    "lncs_guidelines_url": "https://link.springer.com/series/558/information-for-authors-and-editors",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "springer_ai_text": "The Springer AI policy link redirected to the general editorial-policies page; its AI section was not found in the fetched text.",
+      "lncs_guidelines": "LNCS author guidelines page not re-read; font requirement taken from the CAV submission instructions.",
+      "doi_checker": "CAV plans a DOI-checking tool before the deadline; not yet available.",
+      "sample_extra_text": "Word counts of the Springer PDFs include the open-access licence paragraph and running heads."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-005",
+    "kiise_field": "CS / PL",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

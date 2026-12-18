@@ -1,0 +1,128 @@
+{
+  "journal_name": "USENIX Symposium on Operating Systems Design and Implementation (OSDI)",
+  "abbreviation": "OSDI",
+  "publisher": "USENIX Association (open-access proceedings); held in cooperation with ACM SIGOPS",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual since 2021. Latest call: OSDI '27 (21st), Baltimore, MD, 2027-07-07 to 07-09; abstracts 2026-12-01, papers 2026-12-08. Proceedings are free on usenix.org; no DOIs for USENIX papers.",
+  "scope": "Systems software: operating systems, file and storage systems, distributed systems, cloud computing, mobile, secure and reliable systems, verification of systems software, systems for ML, embedded systems, virtualization, networking as it relates to OS.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Typical structure of OSDI '26 papers (USENIX two-column template). Research and Operational Systems tracks; Operational Systems titles end with '(Operational Systems)'. Supplementary material goes in separate files, not in appendices of the submission.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; abstract registration a week before the paper deadline, placeholder abstracts desk-rejected.",
+    "keywords_count": null,
+    "keywords_note": "No keywords in the USENIX template.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "At most 12 single-spaced 8.5 x 11 in pages including figures and tables, plus as many pages as needed for references; no appendices in the submission (supplementary material as separate files). Papers not meeting the format are desk-rejected.",
+    "camera_ready_page_limit": 14,
+    "camera_ready_note": "Accepted papers are allowed 14 pages in the proceedings, plus references.",
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 OSDI '26 papers (USENIX open-access PDFs): 9235-10440 (median 9886) words before References (extracted-PDF count incl. captions, tables and figure text). 8,000 is a floor near the lower end.",
+    "min_figures": 6,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Sample of 4 OSDI '26 papers (USENIX open-access PDFs): figures 6-19 (median 13), tables 1-6 (median 3.5), references 47-113 (median 66). Per paper: WiseCode: Breaking the Scalability Barriers of Wide-Stripe Vector Codes (https://www.usenix.org/system/files/osdi26-cai.pdf): 9,398 words, 18 figures, 5 tables, 65 references; Ichnaea: A Framework for Precise Tracking of Memory Objects (https://www.usenix.org/system/files/osdi26-haque.pdf): 10,440 words, 6 figures, 6 tables, 47 references; Cocoon: A System Architecture for Differentially Private Training with Correlated Noises (https://www.usenix.org/system/files/osdi26-kim-donghwan.pdf): 9,235 words, 19 figures, 1 tables, 113 references; hS: Speculative Script Reordering at Subprocess Granularity (https://www.usenix.org/system/files/osdi26-liargkovas.pdf): 10,374 words, 8 figures, 2 tables, 67 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template",
+    "template_url": "https://www.usenix.org/conferences/author-resources/paper-templates",
+    "layout": "two-column",
+    "font": "Times New Roman",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "10-point Times Roman (or similar) on 12-point leading, two columns, text block 7 in x 9 in on 8.5 x 11 in paper (CFP), i.e. about 0.75 in side and 1 in top/bottom margins; PaperFactory's Word export takes one margin value, so the 1-inch default is kept (SOURCES.md, unprescribed formatting). Pages must be numbered; figures legible in black and white."
+  },
+  "references": {
+    "style": "USENIX (BibTeX plain/unsrt via usenix-2020-09.sty): numbered",
+    "renderer": "cvf",
+    "format": "Numeric [n]",
+    "list_format": "Numbered [n]; order follows the BibTeX style the authors pick: alphabetical by first author (plain) and citation order (unsrt) both occur in accepted papers",
+    "examples": [
+      "[29] Itzhak Tamo and Alexander Barg. A family of optimal locally recoverable codes. IEEE Transactions on Information Theory, 60(8):4661–4676, 2014.",
+      "[30] Oleg Kolosov, Gala Yadgar, Matan Liram, Itzhak Tamo, and Alexander Barg. On fault tolerance, locality, and optimality in locally repairable codes. ACM Transactions on Storage (TOS), 16(2):1–32, 2020.",
+      "[51] Ohad Rodeh, Josef Bacik, and Chris Mason. BTRFS: The linux B-tree filesystem. ACM Transactions on Storage (TOS), 9(3):1–32, 2013."
+    ],
+    "examples_note": "[29] and [30] from 'WiseCode' (OSDI '26, https://www.usenix.org/system/files/osdi26-cai.pdf; list in citation order); [51] from 'hS' (OSDI '26, https://www.usenix.org/system/files/osdi26-liargkovas.pdf; alphabetical list). The renderer `cvf` reproduces all three verbatim. Crossref stores the BTRFS title as 'BTRFS' with the rest as subtitle.",
+    "example_dois": [
+      "10.1109/tit.2014.2321280",
+      "10.1145/3381832",
+      "10.1145/2501620.2501623"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in OSDI '26 PDFs: 'Figure N:' (52) and 'Table N:' (9); one paper uses 'Figure N.'. Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (Operational Systems track may name companies/systems); possible early review round reading the first two pages; conditional accepts, no revise-and-resubmit",
+    "checklist": null,
+    "checklist_note": "No paper checklist. Each submission names a Volunteer Candidate Senior Reviewer (some papers exempt); at most 8 submissions per author; resubmissions describe improvements on the submission form.",
+    "ai_declaration_section": "Implementation (coding-agent disclosure)",
+    "supplementary": "Optional separate files (proofs, code snippets, methodological details); PC not required to read them; the paper must stand alone.",
+    "dual_submission": "Simultaneous submission is fraud (USENIX Conference Submissions Policy); NSDI '27 Fall submissions may not go to OSDI '27; workshop versions allowed with explanation; arXiv allowed but the submission must use a different project/system name.",
+    "submission_system": "HotCRP (USENIX submission system)",
+    "deadlines": {
+      "abstract": "2026-12-01",
+      "paper": "2026-12-08",
+      "notification": "2027-03-16",
+      "final": "2027-06-03"
+    },
+    "ai_policy": "USENIX OSDI '27: submission of a paper whose text was wholly or largely generated by AI constitutes fraud; AI editing tools are acceptable. A system built with coding agents must clearly disclose their use in the paper (e.g. in the 'Implementation' section). USENIX Authorship Policy: AI cannot be an author. PaperFactory drafts manuscript text with an AI model; a paper whose text is wholly or substantively generated by AI is not allowed here, so the authors must write the text themselves and use generated material at most as notes or for editing.",
+    "latex_template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_text_prohibited": true,
+    "ai_text_rule": "USENIX OSDI '27: submission of a paper whose text was wholly or largely generated by AI constitutes fraud; AI editing tools are acceptable."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.usenix.org/conference/osdi27/call-for-papers",
+    "requirements_url": "https://www.usenix.org/conference/osdi27/requirements-authors",
+    "authorship_policy_url": "https://www.usenix.org/conferences/authorship-policy",
+    "submissions_policy_url": "https://www.usenix.org/conferences/author-resources/submissions-policy",
+    "templates_url": "https://www.usenix.org/conferences/author-resources/paper-templates",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready_format": "Final-paper formatting instructions for OSDI '27 not yet posted; values from the CFP and the requirements page.",
+      "early_review": "Whether the early review round runs depends on submission volume (October 2026 update).",
+      "sample_size": "Only 4 OSDI '26 papers sampled; word counts include figure text."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-067",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "journal_name": "European Conference on Computer Systems (EuroSys)",
+  "abbreviation": "EuroSys",
+  "publisher": "ACM (ACM Open Access proceedings); EuroSys / ACM SIGOPS",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Two deadlines per year. Latest call: EuroSys 2027, Rabat, Morocco, 2027-04-19 to 04-22; spring paper 2026-05-14, fall paper 2026-09-24, fall notification 2027-01-29. No EuroSys 2028 call on 2026-12-18. DOIs 10.1145/*.",
+  "scope": "All areas of computer systems: operating systems, distributed and cloud systems, storage, networked systems, language runtimes, security and privacy, dependability, testing and verification, databases and analytics frameworks, virtualization, mobile, parallelism, real-time and embedded, systems for emerging hardware; experience papers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Typical structure of EuroSys 2026 papers (acmart sigplan recommended). Experience papers welcome. Supplementary material is a separate file.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; titles and abstracts due one week before the paper.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords at camera-ready; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "At most 12 pages of technical content plus as many pages as needed for references.",
+    "camera_ready_page_limit": null,
+    "camera_ready_note": "Camera-ready page allowance not stated in the EuroSys 2027 call.",
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 EuroSys 2026 papers (arXiv copies in acmart sigplan format; comments state acceptance at EuroSys 2026, main track): 8484-10937 (median 10405.5) words before References (extracted-PDF count incl. captions, tables and figure text). 7,500 is a floor near the lower end.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Sample of 4 EuroSys 2026 papers (arXiv copies in acmart sigplan format; comments state acceptance at EuroSys 2026, main track): figures 5-22 (median 9), tables 0-6 (median 2.5), references 60-113 (median 81). Per paper: CSnake: Detecting Self-Sustaining Cascading Failure via Causal Stitching of Fault Propagations (https://arxiv.org/abs/2509.26529): 10,937 words, 7 figures, 4 tables, 95 references; LoRAFusion: Efficient LoRA Fine-Tuning for LLMs (https://arxiv.org/abs/2510.00206): 10,472 words, 22 figures, 1 tables, 113 references; NecoFuzz: Effective Fuzzing of Nested Virtualization via Fuzz-Harness Virtual Machines (https://arxiv.org/abs/2512.08858): 10,339 words, 5 figures, 6 tables, 60 references; LCMP: Distributed Long-Haul Cost-Aware Multi-Path Routing for Inter-Datacenter RDMA Networks (https://arxiv.org/abs/2604.07836): 8,484 words, 11 figures, 0 tables, 67 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[47] Mei-Chen Hsueh, Timothy K Tsai, and Ravishankar K Iyer. 1997. Fault injection techniques and tools. Computer 30, 4 (1997), 75–82.",
+      "[68] Yue Li, Tian Tan, Anders Møller, and Yannis Smaragdakis. 2020. A principled approach to selective context sensitivity for pointer analysis. ACM Transactions on Programming Languages and Systems (TOPLAS) 42, 2 (2020), 1–40.",
+      "[24] Simon Knight, Hung X. Nguyen, Nickolas Falkner, Rhys Bowden, and Matthew Roughan. 2011. The Internet Topology Zoo. IEEE Journal on Selected Areas in Communications 29, 9 (2011), 1765–1775."
+    ],
+    "examples_note": "[47] and [68] from 'CSnake' (arXiv 2509.26529v2), [24] from 'LCMP' (arXiv 2604.07836v1, EuroSys '26 footer). The renderer `acm` reproduces all three verbatim. Not stored: entries printing 'doi:10.xxxx/...' (renderer prints https://doi.org/...).",
+    "example_dois": [
+      "10.1109/2.585157",
+      "10.1145/3381915",
+      "10.1109/jsac.2011.111002"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in EuroSys 2026 arXiv PDFs: 'Figure N.' (44) and 'Table N.' (11). Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; author response (500 words recommended); revise-and-resubmit to the next cycle; shepherding",
+    "checklist": null,
+    "checklist_note": "No checklist. At most three submissions per author per cycle; ORCID iDs for all authors; optional artifact evaluation after acceptance.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Optional separate file (proofs, additional results); reading it is optional for reviewers.",
+    "dual_submission": "No simultaneous submission or previously published work; arXiv, technical reports, talks and social media are not concurrent submissions but need a substantially different title and system name; a paper rejected in one cycle may not go to the immediately following cycle.",
+    "submission_system": "HotCRP (separate spring and fall sites)",
+    "deadlines": {
+      "spring_abstract": "2026-05-07",
+      "spring_paper": "2026-05-14",
+      "fall_abstract": "2026-09-17",
+      "fall_paper": "2026-09-24",
+      "fall_notification": "2027-01-29",
+      "fall_camera_ready": "2027-03-05"
+    },
+    "ai_policy": "EuroSys 2027 adheres to ACM policies; the ACM Policy on Authorship requires that any use of AI tools (such as ChatGPT) be fully disclosed in the submission.",
+    "latex_template": "ACM acmart sigplan (SIGPLAN LaTeX or MS Word templates encouraged). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.eurosys.org/cfp.html",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "templates_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "Both EuroSys 2027 deadlines have passed; https://2028.eurosys.org/ did not resolve on 2026-12-18.",
+      "camera_ready": "Camera-ready page allowance not found.",
+      "acm_policy_text": "ACM authorship policy page returned 403 on 2026-12-18; wording not re-read.",
+      "tables": "LCMP has no table; min_tables 1 may reject a valid EuroSys-style paper.",
+      "sample_source": "Papers sampled from arXiv versions (EuroSys 2026 accepted list and dblp could not be fetched); camera-ready formatting may differ."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-016",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

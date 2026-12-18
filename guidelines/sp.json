@@ -1,0 +1,122 @@
+{
+  "journal_name": "IEEE Symposium on Security and Privacy (S&P)",
+  "abbreviation": "IEEE S&P",
+  "publisher": "IEEE Computer Society (Proceedings of the IEEE Symposium on Security and Privacy)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: IEEE S&P 2027 (48th), two deadlines (first: paper 2026-06-11; second: abstract 2026-11-10, paper 2026-11-17). IEEE Xplore DOIs of the form 10.1109/SP.YYYY.NNNNN (e.g. 10.1109/sp.2019.00002, Crossref).",
+  "scope": "Computer security and electronic privacy: systems, network, software, hardware and ML security, applied cryptography, usable security, privacy, attacks and defenses; SoK papers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background",
+      "Threat Model",
+      "Design",
+      "Evaluation",
+      "Discussion",
+      "Related Work",
+      "Conclusion",
+      "Ethics Considerations",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "IEEE compsoc conference template (IEEEtran.cls v1.8b, options 'conference,compsoc'), two columns. Text after page 13 must be marked as appendix. An 'Ethics Considerations' section is added to accepted papers at camera-ready (not counted toward the limit); every submission fills the Ethics Considerations field on HotCRP. Middle section names are the usual pattern in sampled S&P 2026 papers, not an S&P rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block required by the call.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 13,
+    "page_limit_note": "Up to 13 pages of text plus up to 5 pages of references and appendices (18 pages total). Reviewers are not required to read appendices. For SoK papers references do not count. Extra pages need explicit PC chair approval; over-length papers are rejected without review. No changes to margins, fonts or line spacing.",
+    "camera_ready_page_limit": null,
+    "camera_ready_total_pages": 18,
+    "min_body_words": 9500,
+    "min_body_words_note": "Sampled 5 S&P 2026 papers (arXiv copies in compsoc format): 10,701-11,647 words before References (median 11,323), extracted-PDF count incl. captions and table text. 9,500 is a floor for 13 two-column pages.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Sample of 5 S&P 2026 papers: figures 5-18 (median 10), tables 1-6 (median 4), references 45-80 (median 67). Papers: arXiv 2605.27939 (EyeSpy), 2606.10148 (RadKey), 2607.09930 (Banshee), 2607.28884 (Hollow-LLM Attack), 2610.06258 (SatBleed).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Computer Society conference template (IEEEtran.cls v1.8b, 'conference,compsoc'); no Word template",
+    "template_url": "https://www.overleaf.com/latex/templates/ieee-demo-template-for-computer-society-conferences/hzzszpqfkqky",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: US Letter (not A4), IEEEtran 1.8b 'conference,compsoc', no changes to margins, fonts or line spacing; packages that override compsoc formatting (e.g. usenix) must be removed. font and font_size: IEEEtran conference defaults, not restated in the call; margins: set by IEEEtran, not read; PaperFactory default."
+  },
+  "references": {
+    "style": "IEEEtran (compsoc): numbered in citation order",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[4] M. Zyda, “From visual simulation to virtual reality to games,” Computer, vol. 38, no. 9, pp. 25–32, 2005.",
+      "[30] D. He, X. Li, S. Chan, J. Gao, and M. Guizani, “Security analysis of a space-based wireless network,” IEEE Network, vol. 33, no. 1, pp. 36–43, 2019."
+    ],
+    "examples_note": "[4] from 'EyeSpy: Inferring Eye Gaze via Side-Channel Attacks Against Foveated Rendering' (arXiv 2605.27939); [30] from 'SatBleed: Security of Commoditized Communication Modules in Satellites' (arXiv 2610.06258); [33] from 'Hollow-LLM Attack: Computationally Trivial Weights in Zero-Knowledge Verification of LLM Inference' (arXiv 2607.28884). [4] renders verbatim with `ieee`; [30] and [33] do not (see renderer_gap). IEEE Xplore copies were not fetched (ieee-security.org and computer.org were not used for PDFs). Dropped Impagliazzo et al. (10.1016/s0022-0000(02)00024-7): 'vs.' in the title is read as a sentence break, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1109/mc.2005.297",
+      "10.1109/mnet.2018.1800194"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "TABLE {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "compsoc conference captions with Arabic numbers: 'Figure N.' / 'TABLE N.' in 3 of 5 sampled S&P 2026 papers, 'Figure N:' / 'TABLE N:' in the other 2 (caption package).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (no author names, including IEEE template placeholders; third-person self-citation; anonymized artifact repositories); improperly anonymized papers may be rejected without review",
+    "checklist": null,
+    "checklist_note": "No paper checklist. HotCRP fields 'Ethics Considerations' (mandatory; 'None' with a brief reason allowed) and 'Generative AI usage considerations'. Vulnerability disclosure required by the rebuttal deadline; financial competing interests disclosed at camera-ready; artifacts strongly encouraged and frozen after the deadline.",
+    "ai_policy": "Generative AI is permitted as a research object and for manuscript preparation. Authors must complete the HotCRP 'Generative AI usage considerations' field, disclosing and justifying use, explaining how AI-related limitations (e.g. reproducibility with non-open models) were handled and justifying the environmental footprint of experiments; suggested editorial statement: 'Generative AI was used for editorial purposes in this manuscript, and all outputs were inspected by the authors to ensure accuracy and originality.' AI cannot be an author; authors remain responsible for accuracy and originality. Non-compliance can lead to desk rejection and a submission ban of more than one year.",
+    "ai_declaration_section": "HotCRP form field (the call does not require an in-paper section)",
+    "supplementary": "Appendices within the 18-page total (reviewers need not read them); artifacts via anonymized repositories, not updated after the paper deadline; theory papers encouraged to submit proofs as artifacts.",
+    "dual_submission": "Simultaneous submission to another venue with proceedings or a journal is grounds for automatic rejection; overlap must be documented; papers under submission elsewhere at registration cannot be registered; rejected papers wait one year from original submission (desk rejections for format/anonymity may resubmit next cycle); at most 6 submissions per author per cycle.",
+    "submission_system": "HotCRP (per deadline)",
+    "deadlines": {
+      "first_abstract": "2026-06-04",
+      "first_paper": "2026-06-11",
+      "second_abstract": "2026-11-10",
+      "second_paper": "2026-11-17",
+      "second_camera_ready": "2027-04-08"
+    },
+    "latex_template": "IEEE compsoc conference template (IEEEtran.cls v1.8b, options 'conference,compsoc'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://sp2027.ieee-security.org/cfpapers.html",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "fetch": "sp2027.ieee-security.org refused direct connections from this environment; the call was read through a web-fetch summary tool, so wording is paraphrased except the quoted editorial statement.",
+      "camera_ready": "Call: camera-ready limit 18 pages (PC chairs may allow more); Ethics Considerations section does not count. Recorded as camera_ready_total_pages.",
+      "reference_style": "The call prescribes no bibliography style; IEEEtran compsoc default observed."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-050",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

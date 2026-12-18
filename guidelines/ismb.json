@@ -1,0 +1,142 @@
+{
+  "journal_name": "Intelligent Systems for Molecular Biology (ISMB) — ISMB/ECCB 2027 proceedings track",
+  "abbreviation": "ISMB",
+  "publisher": "International Society for Computational Biology (ISCB); proceedings published by Oxford University Press in Bioinformatics (open access supplement)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ISMB/ECCB 2027 (35th ISMB with the 26th ECCB, Bella Center Copenhagen, Denmark, 2027-07-18 to 2027-07-22); proceedings deadline 2027-01-14. Accepted proceedings papers appear in an open-access, online-only supplement of the journal Bioinformatics (Supplement 1; e.g. ISMB/ECCB 2025 = vol. 41 Suppl. 1, ISMB 2026 = vol. 42 Suppl. 1), CC BY, journal-style article numbers (btaf212) and page ranges (i332–i341). Publication fee USD 1,052 (waivers on request).",
+  "scope": "Computational biology and bioinformatics: sequence analysis, genomics, transcriptomics, structural bioinformatics, systems biology, machine learning for biology (areas and COSI tracks).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Authors",
+      "Abstract",
+      "Introduction",
+      "Materials and methods",
+      "Results",
+      "Discussion",
+      "Conclusion",
+      "Acknowledgements",
+      "Author contributions",
+      "Supplementary data",
+      "Funding",
+      "References"
+    ],
+    "sections_note": "OUP Bioinformatics template (oup-authoring-template). 'The order and titles of the remaining paper sections can be chosen by the authors.' Published ISMB 2025/2026 papers use numbered sections (1 Introduction, 2 Materials and methods, 3 Results, 4 Discussion/Conclusion) and unnumbered back matter: Acknowledgements, Author contributions (CRediT), Supplementary data, Conflict of interest(s), Funding, Data availability. 'Conflict of interest' and 'Data availability' appear in the ISMB 2026 papers but not in every ISMB/ECCB 2025 paper (btaf212 has neither), so they are not listed as required sections. A link to public source code is mandatory in the abstract's 'Availability and Implementation' part.",
+    "abstract_word_limit": 250,
+    "abstract_note": "'The paper must contain a structured abstract whose length does not exceed 250 words, divided into sub-sections under the following five headings: Motivation, Results, Availability and Implementation, Contact, and Supplementary Information (the latter only if applicable).' Sampled abstracts: 178-261 words as extracted (headings and URLs included).",
+    "abstract_structure": [
+      "Motivation",
+      "Results",
+      "Availability and Implementation",
+      "Contact",
+      "Supplementary Information"
+    ],
+    "keywords_count": null,
+    "keywords_note": "The ISMB/ECCB 2027 proceedings page (read through a summarizing fetch tool) asks for 3-5 keywords; the published JATS records carry none. Not enforced.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": true,
+    "credit_note": "Proceedings page: authorship uses CRediT; published papers carry an 'Author contributions' section.",
+    "page_limit": 9,
+    "page_limit_note": "'Using the OUP template, the paper length must not exceed nine (9) pages' including author information, abstract, figures, tables and bibliography; EasyChair rejects longer uploads. This supersedes the journal's seven-page limit. Font size or spacing changes are grounds for rejection.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 4500,
+    "min_body_words_note": "Sampled 8 ISMB proceedings papers (4 ISMB 2026, 4 ISMB/ECCB 2025; PMC JATS full text): 4,707-8,084 words (title + abstract + body incl. captions and table text; median 5,970). 4,500 is a floor below the smallest paper.",
+    "min_figures": 4,
+    "min_tables": 0,
+    "min_references": 20,
+    "minimums_note": "ISMB 2026 (Bioinformatics 42 Suppl. 1): PMC13340168 btag243 figures 4/tables 5/refs 45; PMC13340178 btag246 10/2/26; PMC13340228 btag278 5/3/18; PMC13340269 btag233 10/0/33. ISMB/ECCB 2025 (41 Suppl. 1): PMC12261412 btaf212 i332-i341 5/1/56; PMC12261437 btaf240 i304-i313 4/2/56; PMC12261439 btaf236 i323-i331 9/0/34; PMC12261476 btaf251 i275-i284 5/0/32. Counts from <fig>, <table-wrap> and <ref> elements of the NCBI PMC XML (efetch db=pmc). Three papers have no tables, so min_tables is 0. One paper (btag278) has 18 references; 20 is set below the other seven (26-56).",
+    "anonymous_review": false,
+    "anonymous_review_note": "'submissions are not double-blind' — author information is part of the nine pages."
+  },
+  "formatting": {
+    "template": "OUP Bioinformatics manuscript template (oup-authoring-template, LaTeX/Overleaf 'OUP General Template'); no other formats accepted",
+    "template_url": "https://www.overleaf.com/latex/templates/oup-general-template/ybpypwncdxyb",
+    "layout": "two-column",
+    "font": "Times New Roman",
+    "font_size": 12,
+    "page_size": "A4",
+    "file_format": "PDF (EasyChair); alt text required for every image",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "layout: two-column is the oup-authoring-template default (its source offers '\\onecolumn % for one column layouts'); published PDFs on academic.oup.com could not be fetched (HTTP 403) to confirm; font, font_size, page_size, margins: set by the OUP class and not stated by ISMB; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule."
+  },
+  "references": {
+    "style": "Oxford SCIMED (OUP Bioinformatics): author-year, alphabetical",
+    "renderer": "oup",
+    "format": "Author-year in parentheses, no comma before the year: (Edgar 2004), (Katoh and Standley 2013), (Gainza et al. 2025, Yuan et al. 2025)",
+    "list_format": "Unnumbered, alphabetical by first author",
+    "examples": [
+      "Dai B, Bailey-Kellogg C. Protein interaction interface region prediction by geometric deep learning. Bioinformatics 2021;37:2580–8.",
+      "Csermely P, Palotai R, Nussinov R. Induced fit, conformational selection and independent dynamic segments: an extended view of binding events. Trends Biochem Sci 2010;35:539–46.",
+      "Li H. Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics 2018;34:3094–100."
+    ],
+    "examples_note": "Dai and Csermely from 'BiMba: using Vision Mamba to predict protein sites that bind other proteins' (ISMB 2026, Bioinformatics 42 Suppl. 1, btag243, PMC13340168); Li from PMC12261437 (ISMB/ECCB 2025, btaf240). Taken from the PMC JATS mixed-citation text (OUP PDFs returned HTTP 403), with the appended PMID/DOI/PMCID elements removed and the spaces that the XML element boundaries drop restored ('Bioinformatics2021' -> 'Bioinformatics 2021'). Whether the printed PDF shows DOIs is unconfirmed. Entries with 'et al' were not stored because the JATS text lacks the period after 'et al'.",
+    "example_dois": [
+      "10.1093/bioinformatics/btab154",
+      "10.1016/j.tibs.2010.04.009",
+      "10.1093/bioinformatics/bty191"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Labels 'Figure 1.' / 'Table 1.' in the ISMB 2025 JATS records ('Figure 1' / 'Table 1' in 2026). Positions follow the OUP template convention (not restated by ISMB; PDFs not fetchable). Alt text is required for every image.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Not double-blind (author names on the submission); two review rounds, three reviews sought; area chairs; conditional acceptance with a short revision period",
+    "checklist": null,
+    "checklist_note": "No checklist. Code availability is mandatory: papers using code must link a public, documented repository in the abstract's Availability and Implementation part by the deadline; lack of code or reproducibility is grounds for rejection.",
+    "ai_policy": "ISMB/ECCB 2027 follows the ISCB policy for acceptable use of large language models (updated 2025-04-03). Acceptable: LLMs as a research technique, correcting written text (spell/grammar checking), translation aid (human responsible), evaluation aid, code-writing aid (human responsible), background discovery subject to verification. 'It is not acceptable to use LLMs or related technologies to draft paper sections or meeting/conference abstracts. In essence, papers/abstracts MUST be written by humans.' LLMs cannot be authors; LLM-generated text used as examples must be labelled. No disclosure section is prescribed.",
+    "ai_declaration_section": null,
+    "supplementary": "Only 'if absolutely necessary' (discouraged): one separate, marked file uploaded in EasyChair; published as received next to the article (not edited or typeset by OUP).",
+    "dual_submission": "No previously published peer-reviewed work; preprints (arXiv, bioRxiv, PeerJ), talks and personal websites are not prior publication; not under review elsewhere during the review period.",
+    "submission_system": "EasyChair (ismbeccb2027)",
+    "deadlines": {
+      "proceedings_paper": "2027-01-14",
+      "proceedings_notification": "2027-03-02",
+      "fee_payment": "2027-05-06",
+      "conference": "2027-07-18 to 2027-07-22"
+    },
+    "transfer_note": "Some highly ranked papers not accepted may be offered transfer to Bioinformatics Advances (opt-out at submission).",
+    "latex_template": "OUP Bioinformatics manuscript template (oup-authoring-template). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_text_prohibited": true,
+    "ai_text_rule": "ISCB policy for acceptable use of large language models: 'It is not acceptable to use LLMs or related technologies to draft paper sections or meeting/conference abstracts. In essence, papers/abstracts MUST be written by humans.'"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.iscb.org/ismbeccb2027/call-for-submissions/proceedings",
+    "cfp_url": "https://easychair.org/cfp/ismbeccb2027",
+    "llm_policy_url": "https://www.iscb.org/about-iscb/policy-statements-bylaws-and-legal-documents/acceptable-use-of-large-language-models-policy",
+    "oup_guidelines_url": "https://academic.oup.com/bioinformatics/pages/author-guidelines",
+    "template_url": "https://www.overleaf.com/latex/templates/oup-general-template/ybpypwncdxyb",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "ai_written_papers": "The ISCB LLM policy forbids drafting paper sections with LLMs ('papers/abstracts MUST be written by humans'); a PaperFactory-generated manuscript does not comply with this venue's policy regardless of disclosure.",
+      "iscb_site": "iscb.org reset direct connections from this environment; the 2027 proceedings page and the ISCB LLM policy were read through the WebFetch tool (summarized/quoted), and the EasyChair CFP was read directly. Quotes on the 9-page limit, structured abstract, non-double-blind review and code availability are from the EasyChair CFP text.",
+      "oup_pages": "academic.oup.com returned HTTP 403: OUP author guidelines (reference style details, figure specs, OUP AI disclosure rule) and the published PDFs were not read; layout, caption positions and printed reference form are inferred from the template source and PMC JATS records.",
+      "oup_ai_disclosure": "A third-party summary says OUP requires an AI-use declaration at submission for non-language uses; not confirmed from OUP, so ai_policy is null.",
+      "renderer": "No renderer reproduces the OUP author-year list (see references.renderer_gap).",
+      "keywords": "3-5 keywords reported by the fetch tool for the proceedings page; not verified verbatim."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-030",
+    "kiise_field": "AI / Bio",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Proceedings appear in the journal Bioinformatics (ISCB page: indexed by Medline and ISI/Web of Science); wos_index left null for the conference entry rather than copying the journal's indexing."
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "journal_name": "ACM SIGSOFT International Symposium on Software Testing and Analysis (ISSTA)",
+  "abbreviation": "ISSTA",
+  "publisher": "ACM (Proceedings of the ACM on Software Engineering, PACMSE, issue ISSTA)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ISSTA 2027 Research Papers (abstract 2027-01-08, paper 2027-01-11). The call states the proceedings are published in PACMSE, Issue: ISSTA 2027 (journal-like series); open access, APCs may apply.",
+  "scope": "Software testing and analysis: test generation, fuzzing, program analysis, verification, debugging and repair, agentic/LLM-based testing and analysis; research papers, experience papers and replicability studies.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background",
+      "Approach",
+      "Evaluation",
+      "Discussion",
+      "Threats to Validity",
+      "Related Work",
+      "Conclusion",
+      "Data Availability",
+      "References"
+    ],
+    "sections_note": "Single-column ACM acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}, sample-acmsmall-conf.tex). Required 'Data Availability' section before the References (not counted). Experience papers and replicability studies append '(Experience Paper)' / '(Replicability Study)' to the title. Middle section names are the usual pattern in sampled ISSTA 2026 papers, not an ISSTA rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; mandatory abstract submission on 2027-01-08.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords (PACMSE front matter); count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 18,
+    "page_limit_note": "Strict: at most 18 pages for everything except references (including any appendix), excluding the Data Availability section; unlimited references. Papers over 18 pages are desk-rejected.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 8500,
+    "min_body_words_note": "Sampled 5 ISSTA 2026 papers (arXiv copies in PACMSE format, 22-24 pages): 9,746-10,591 words before References (median 9,897), extracted-PDF count incl. captions and table text. 8,500 is a floor for 18 acmsmall pages.",
+    "min_figures": 3,
+    "min_tables": 3,
+    "min_references": 30,
+    "minimums_note": "Sample of 5 ISSTA 2026 papers: figures 1-13 (median 5), tables 3-14 (median 9), references 32-87 (median 65). Papers: arXiv 2608.02974 (ConFL), 2608.06848 (Understanding and Improving Model Editing for Secure Code Generation), 2608.09530 (The Unseen Delta), 2608.15225 (Inferring 1-Minimal Trigger Configurations ...), 2608.26209 (Fairness Invariants). Venue in journal-like series: PACMSE.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM Primary Article Template, acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}); Word ACM Small templates allowed",
+    "template_url": "https://portalparts.acm.org/hippo/latex_templates/acmart-primary.zip",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "font, font_size and page_size: acmart acmsmall defaults, not stated in the call (not measured from the PDFs); margins: set by acmart, not read; PaperFactory default. Citations may be numeric or author-year. As researched: page_size: acmsmall (6.75 x 10 in. trim, ACM default)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numeric or author-year allowed; numeric observed",
+    "renderer": "acm",
+    "format": "Numeric [n] (author-year also allowed)",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[2] Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin, Donald Pinckney, Ming-Ho Yee, Yangtian Zi, Carolyn Jane Anderson, Molly Q Feldman, et al. 2023. Multipl-e: A scalable and polyglot approach to benchmarking neural code generation. IEEE Transactions on Software Engineering 49, 7 (2023), 3675–3691.",
+      "[10] Lishui Fan, Jiakun Liu, Zhongxin Liu, David Lo, Xin Xia, and Shanping Li. 2025. Exploring the capabilities of llms for code-change-related tasks. ACM Transactions on Software Engineering and Methodology 34, 6 (2025), 1–36."
+    ],
+    "examples_note": "All from 'Understanding and Improving Model Editing for Secure Code Generation' (ISSTA 2026, arXiv 2608.06848). All render verbatim with `acm`. The other sampled ISSTA 2026 papers print 'doi:10....' after most entries (acmart 2.x), e.g. ConFL [1] '... Journal of Systems and Software 82, 11 (2009), 1780–1792. doi:10.1016/j.jss.2009.06.035', which `acm` writes as 'https://doi.org/...'; those were not used. Dropped Pearce et al. 2025 (10.1145/3610721): the journal name does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1109/tse.2023.3267446",
+      "10.1145/3709358"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmsmall captions: 'Table N.' (39) and 'Fig. N.' (28) in the 5 sampled ISSTA 2026 papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous; two-phase review (early reject after two negative reviews), author response, accept / major revision / reject",
+    "checklist": null,
+    "checklist_note": "No checklist; compliance confirmation at submission (double-blind, open science, plagiarism, human studies). Data Availability section before the References; anonymous artifact link or explanation.",
+    "ai_policy": "Submissions must follow the ACM Policy on Authorship updated 2026-05-14 and the ACM FAQ on when generative AI tools can be used with or without acknowledgement (the call does not restate the rules). As quoted in the FSE 2027 call, the updated policy requires AI used in the research to be described in the methods section and no longer requires disclosure of AI writing assistance; AI cannot be an author.",
+    "ai_declaration_section": "Methods section (AI used in the research), per the ACM policy",
+    "supplementary": "Anonymized supplemental material upload or anonymous repository link (e.g. anonymous.4open.science); long-term archival suggested after acceptance.",
+    "dual_submission": "Original, not previously published and not under consideration elsewhere (ACM plagiarism and prior-publication/simultaneous-submission policies); at most 7 submissions per author per edition from 2027.",
+    "submission_system": "HotCRP (https://issta2027.hotcrp.com/)",
+    "deadlines": {
+      "abstract": "2027-01-08",
+      "paper": "2027-01-11",
+      "author_response": "2027-03-22 to 2027-03-25",
+      "initial_notification": "2027-04-20",
+      "major_revision": "2027-05-20",
+      "final_notification": "2027-06-17",
+      "camera_ready": "2027-07-22"
+    },
+    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}, sample-acmsmall-conf.tex). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "acm_faq_url": "https://www.acm.org/publications/policies/frequently-asked-questions",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "acm_policy_text": "acm.org returned HTTP 403 to automated fetches; the 2026-05-14 ACM policy text was not read directly (gist taken from the FSE 2027 call's quotation).",
+      "camera_ready": "No camera-ready page limit in the ISSTA 2027 call (left null).",
+      "venue_location": "ISSTA 2027 dates/location were not recorded."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-031",
+    "kiise_field": "CS / SE",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "journal_name": "IEEE International Symposium on High-Performance Computer Architecture (HPCA)",
+  "abbreviation": "HPCA",
+  "publisher": "IEEE (IEEE Computer Society; proceedings in IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: HPCA 2027 (33rd), Salt Lake City, Utah, 20-24 March 2027 (co-located with CGO, PPoPP, CC); paper registration 2026-07-24, paper 2026-07-31. A separate Industry Track exists. DOIs 10.1109/HPCA*.",
+  "scope": "Computer architecture: processors, memory and storage, accelerators, interconnects, chiplets/3D, modeling and simulation, reliability, energy efficiency and sustainability, security, quantum and emerging technologies, evaluation of real systems. Civil-engineering fit is weak (architecture for engineering workloads only).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Methodology",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "AI use"
+    ],
+    "sections_note": "IEEEtran conference template ('\\documentclass[10pt,conference]{IEEEtran}', IEEEtranS bibliography); section headings in small caps with Roman numbering (I, II, ...), subsections italic with letters (A, B, ...). The section list is the usual structure of sampled HPCA 2026 papers, not prescribed. A submission banner with the submission number and confidentiality notice is required on the title page. Papers with AI-generated content add an appendix titled 'AI use' after the references (not counted).",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; abstract set in 9 pt Times bold. The registered abstract must reflect the submitted paper.",
+    "keywords_count": null,
+    "keywords_note": "The HPCA 2027 template has no keywords block.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "At most 11 pages of single-spaced two-column text, not including references (unlimited). The 'AI use' appendix after the references is not counted. Page numbers required.",
+    "camera_ready_page_limit": null,
+    "camera_ready_page_limit_note": "Camera-ready instructions for 2027 are 'TBA' on the call page.",
+    "min_body_words": 7000,
+    "min_body_words_note": "Sampled 5 HPCA 2026 papers (IEEEtran, arXiv copies): 8,501-10,593 words before References (median 9,966), extracted-PDF count incl. title, abstract, captions and table text.",
+    "min_figures": 10,
+    "min_tables": 1,
+    "min_references": 35,
+    "minimums_note": "Sample of 5 HPCA 2026 papers: figures 13-24 (median 17), tables 0-10 (median 5; one paper had none), references 36-83 (median 59). Papers: https://arxiv.org/abs/2511.15910, https://arxiv.org/abs/2512.01541, https://arxiv.org/abs/2512.18300, https://arxiv.org/abs/2601.20429, https://arxiv.org/abs/2512.14661.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "HPCA 2027 LaTeX template (IEEEtran conference, IEEEtranS.bst)",
+    "template_url": "https://conf.researchr.org/getImage/hpca-2027/orig/hpca2027-latex-template.tar.gz",
+    "sample_url": "https://conf.researchr.org/getImage/hpca-2027/orig/hpca2027_template.pdf",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "margins": "top 0.7 in; bottom 1 in; left/right 0.7 in; column gap 0.1 in",
+    "line_spacing": "single",
+    "file_format": "PDF",
+    "formatting_note": "Call table: body 10 pt Times (minimum), abstract 9 pt Times bold, section headings 12 pt small caps, subsection headings 10 pt italic, captions 9 pt minimum, references 8 pt with all authors' names. Colors must stay distinguishable in grayscale. As researched: line_spacing: single (12 pt leading)."
+  },
+  "references": {
+    "style": "IEEEtranS (IEEE numbered, sorted alphabetically): all authors listed",
+    "renderer": "ieeetran",
+    "format": "Numeric in square brackets: [12], [3], [7]",
+    "list_format": "Numbered, alphabetical by first author (IEEEtranS); every author listed, papers not meeting this are rejected",
+    "examples": [
+      "[37] L. Subramanian, D. Lee, V. Seshadri, H. Rastogi, and O. Mutlu, “Bliss: Balancing performance, fairness and complexity in memory access scheduling,” IEEE Transactions on Parallel and Distributed Systems, vol. 27, no. 10, pp. 3071–3087, 2016.",
+      "[38] S. Li, Z. Yang, D. Reddy, A. Srivastava, and B. Jacob, “Dramsim3: A cycle-accurate, thermal-capable dram simulator,” IEEE Computer Architecture Letters, vol. 19, no. 2, pp. 106–109, 2020.",
+      "[11] J. Choquette, W. Gandhi, O. Giroux, N. Stam, and R. Krashinsky, “Nvidia a100 tensor core gpu: Performance and innovation,” IEEE Micro, vol. 41, no. 2, pp. 29–35, 2021."
+    ],
+    "examples_note": "[37] from 'BARD' (HPCA 2026, https://arxiv.org/abs/2512.18300); [38] and [11] from 'Focus' (HPCA 2026, https://arxiv.org/abs/2512.14661). Titles are lower-cased by IEEEtran from the bib entries. No 1-2 author journal entry was found in the sampled lists, so renderer `ieee` reproduces none of these (see renderer_gap). Not stored: entries with '[Online]. Available:' URLs or 'p. a–b' page forms (Cyclone, https://arxiv.org/abs/2511.15910).",
+    "example_dois": [
+      "10.1109/tpds.2016.2526003",
+      "10.1109/lca.2020.2973991",
+      "10.1109/mm.2021.3061394"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {n} Description (Roman numerals, caption above)",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran convention: 'Fig. N.' (53 of 77 sampled captions; the rest 'Fig. N:') and 'TABLE I' with the title on the next line, above the table.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; revision/rebuttal period; each paper names a senior author who may serve on the light PC",
+    "checklist": null,
+    "ai_declaration_section": "Appendix 'AI use' after References (not counted)",
+    "ai_policy": "HPCA 2027 'Policy on use of AI' quotes IEEE PSPB Operations Manual 8.2.1.B.10: AI-generated content (text, figures, images, code) shall be disclosed in the acknowledgments, naming the AI system and the sections that use it, with the level of use; editing/grammar use is outside the policy (disclosure recommended). HPCA implements this as an appendix titled 'AI use' after the references, not counted in the page limit.",
+    "supplementary": "Not mentioned in the call.",
+    "dual_submission": "Not previously published or accepted in substantially similar form (conference, journal, archived workshop) and not under review elsewhere during HPCA review. Exceptions: workshops without archived proceedings, IEEE CAL, arXiv (change the title for the HPCA version). Do not omit or anonymize self-references; cite in the third person.",
+    "submission_system": "HotCRP (http://hpca2027.hotcrp.com/)",
+    "deadlines": {
+      "registration": "2026-07-24",
+      "paper": "2026-07-31",
+      "rebuttal": "2026-09-28 to 2026-10-11",
+      "notification": "2026-11-06"
+    },
+    "latex_template": "HPCA 2027 LaTeX template (IEEEtran conference, IEEEtranS.bst). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conf.researchr.org/track/hpca-2027/hpca-2027-main-conference",
+    "sigarch_cfp_url": "https://www.sigarch.org/call-contributions/hpca-2027/",
+    "ieee_ai_policy_url": "https://pspb.ieee.org/images/files/PSPB/opsmanual.pdf",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "redirect": "The call says full instructions are at https://2027.hpca-conf.org/call-for-papers/, which returned 404 on 2026-12-18; the researchr track page was used.",
+      "camera_ready": "Camera-ready deadline and page limit are TBA.",
+      "dates_conflict": "The track page header gives 20-24 March 2027; a search snippet of the same page mentioned 30 January - 3 February 2027. The header date was used.",
+      "supplementary": "No rule on supplementary material or appendices other than 'AI use'.",
+      "next_call": "HPCA 2027 deadlines have passed; HPCA 2028 call not found."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-019",
+    "kiise_field": "CS / Arch",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

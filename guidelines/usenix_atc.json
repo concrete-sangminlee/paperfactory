@@ -1,0 +1,129 @@
+{
+  "journal_name": "ACM SIGOPS Annual Technical Conference (ATC), successor of the USENIX Annual Technical Conference",
+  "abbreviation": "ATC",
+  "publisher": "ACM (ACM Open Access proceedings); organized by ACM SIGOPS",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "USENIX ended USENIX ATC after USENIX ATC '25 (Boston, 2025-07-07 to 07-09; announced in https://www.usenix.org/blog/usenix-atc-announcement; https://www.usenix.org/conference/atc26 redirects to atc25). ACM SIGOPS started 'ATC 2026' with 'the same community and scope as before' (Hong Kong, 2026-11-16 to 11-18; paper deadline 2026-06-10). This guideline follows the ATC 2026 call; no ATC 2027 call was posted on 2026-12-18. DOIs 10.1145/*.",
+  "scope": "Practical computer systems: operating systems, runtime systems, parallel and distributed systems, storage, networking, ML for systems and systems for ML, security, virtualization, performance evaluation, reliability, energy, bug finding and troubleshooting.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Typical structure of ATC 2026 papers (acmart sigplan). Long (12 pages) and short (6 pages) submissions plus a separate two-page extended abstract (not published) used in the first review round; an Operational Systems track. Appendices allowed in submissions, not in camera-ready papers.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; the two-page extended abstract is a separate review document.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords at camera-ready (ACM CCS required by the author instructions); count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Long submissions at most 12 pages, short at most 6, including all text, figures, tables and footnotes, excluding references and appendices; plus a 2-page extended abstract (references excluded).",
+    "camera_ready_page_limit": 13,
+    "camera_ready_note": "Camera-ready: 13 pages of technical content (7 for short papers), up to 14 if the shepherd approves; references excluded; no appendices.",
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 6 ATC 2026 papers (arXiv copies in acmart sigplan format, comments state acceptance at SIGOPS ATC 2026): 8639-9744 (median 9257.5) words before References (extracted-PDF count incl. captions, tables and figure text). 7,500 is a floor near the lower end.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 35,
+    "minimums_note": "Sample of 6 ATC 2026 papers (arXiv copies in acmart sigplan format, comments state acceptance at SIGOPS ATC 2026): figures 4-22 (median 15), tables 1-6 (median 3), references 37-74 (median 60). Per paper: D-Pingmesh: Dynamic Probing and Fault Localization for Reconfigurable Datacenter Networks (https://arxiv.org/abs/2610.29787): 8,639 words, 13 figures, 1 tables, 37 references; gKSM: GPU Memory Deduplication at Driver Layer for Serverless LLM Inference (https://arxiv.org/abs/2610.25219): 9,428 words, 17 figures, 2 tables, 64 references; ELDR: Expert-Locality-Aware Decode Routing for PD-Disaggregated MoE Serving (https://arxiv.org/abs/2607.00466): 8,671 words, 19 figures, 3 tables, 46 references; PrefixFlow: Training-Time KV Caching for Schedule-Level Prefix Reuse in LLM RL Training (https://arxiv.org/abs/2606.01143): 9,119 words, 11 figures, 3 tables, 56 references; NosRacer: Dynamic Detection of Race Conditions in On-Device Network Operating Systems (https://arxiv.org/abs/2610.11875): 9,396 words, 4 figures, 6 tables, 64 references; Scaling LLM Agent Tool Access: The MCP Gateway (https://arxiv.org/abs/2607.15593): 9,744 words, 22 figures, 6 tables, 74 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[28] Leslie Lamport. 1978. Time, Clocks, and the Ordering of Events in a Distributed System. Commun. ACM 21, 7 (1978), 558–565."
+    ],
+    "examples_note": "[28] and [48] from 'NosRacer' (arXiv 2610.11875v3), [8] from 'D-Pingmesh' (arXiv 2610.29787v1). The renderer `acm` reproduces all three verbatim. Not stored: entries that print a DOI, because current acmart prints 'doi:10.xxxx/...' while the renderer prints 'https://doi.org/10.xxxx/...' (e.g. '[25] M. Mitzenmacher. 2001. ... doi:10.1109/71.963420' in ELDR), and entries with a month inside the parentheses ('(Nov. 2024)'), which the renderer drops. Crossref stores the Eraser title as 'Eraser' with the rest as subtitle. Dropped Savage et al. 1997 (10.1145/265924.265927): PaperFactory's parser cannot read it, so it fails the cross-style round-trip test. Dropped Dempster et al. 1977 (10.1111/j.2517-6161.1977.tb01600.x): the journal name does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/359545.359563"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in ATC 2026 arXiv PDFs: 'Figure N.' (85) and 'Table N.' (15) (acmart sigplan). Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; two rounds (two-page extended abstract read by two reviewers, then 3-4 full reviews); early rejection; author response; conditional acceptance with shepherding",
+    "checklist": null,
+    "checklist_note": "No paper checklist. Resubmissions give a summary of changes (about one page) on the submission form; artifact evaluation after acceptance.",
+    "ai_declaration_section": null,
+    "ai_declaration_note": "Attestation in HotCRP; ACM authorship policy also applies to the published paper.",
+    "supplementary": "Optional appendix after the references in the submission (not central to the contributions); no appendices in the camera-ready.",
+    "dual_submission": "No simultaneous submission or previously published work; workshop versions allowed with significant new content; arXiv, technical reports, talks and social media explicitly permitted, but a known system name must be anonymized.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "paper_and_extended_abstract": "2026-06-10",
+      "early_rejection": "2026-08-01",
+      "notification": "2026-09-18",
+      "camera_ready": "2026-10-16"
+    },
+    "ai_policy": "ATC 2026: authors must not submit papers produced entirely or substantively by generative AI and must provide a statement attesting to that in HotCRP. As an ACM publication, the ACM Policy on Authorship applies (disclose generative-AI use; AI cannot be an author). PaperFactory drafts manuscript text with an AI model; a paper whose text is wholly or substantively generated by AI is not allowed here, so the authors must write the text themselves and use generated material at most as notes or for editing.",
+    "latex_template": "ACM acmart sigplan: \\documentclass[sigplan,10pt]{acmart} with \\renewcommand\\footnotetextcopyrightpermission[1]{} and \\settopmatter{printfolios=true} for submission. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_text_prohibited": true,
+    "ai_text_rule": "ATC 2026: authors must not submit papers produced entirely or substantively by generative AI and must provide a statement attesting to that in HotCRP."
+  },
+  "rule_sources": {
+    "guide_url": "https://atc.sigops.org/2026/cfp.html",
+    "author_instructions_url": "https://atc.sigops.org/2026/authors.html",
+    "usenix_end_announcement_url": "https://www.usenix.org/blog/usenix-atc-announcement",
+    "usenix_legacy_statement_url": "https://www.usenix.org/blog/preserving-legacy-usenix-atc",
+    "last_usenix_call_url": "https://www.usenix.org/conference/atc25/call-for-papers",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "kiise_mapping": "KIISE list 2024-S-064 names 'USENIX Annual Technical Conference', which ended in 2025. Whether KIISE carries the S grade over to ACM SIGOPS ATC is not stated; the next KIISE revision should be checked. The key 'usenix_atc' is kept for the KIISE entry; the coordinator may prefer a key such as 'atc'.",
+      "next_call": "No ATC 2027 call (https://atc.sigops.org/2027/cfp.html returned 404 on 2026-12-18).",
+      "usenix_name_statement": "USENIX's statement asks any event reusing the 'ATC' name to keep USENIX ATC's ideals (e.g. free open access); ATC 2026 publishes under ACM Open Access with APCs for non-member institutions.",
+      "acm_policy_text": "ACM authorship policy page returned 403 on 2026-12-18; wording not re-read.",
+      "sample_source": "Papers sampled from arXiv versions (ACM DL returned 403); camera-ready formatting may differ."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-064",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed). The KIISE entry names USENIX ATC, which ended in 2025; the grade is recorded for the successor ACM SIGOPS ATC pending a KIISE revision."
+  }
+}

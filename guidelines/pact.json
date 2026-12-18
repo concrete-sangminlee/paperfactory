@@ -1,0 +1,133 @@
+{
+  "journal_name": "International Conference on Parallel Architectures and Compilation Techniques (PACT)",
+  "abbreviation": "PACT",
+  "publisher": "ACM and IEEE (accepted papers in both the ACM Digital Library and IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: PACT 2026, Chicago, IL, October 19-22, 2026; abstracts 2026-04-17 (extended to 04-23), papers 2026-04-24 (extended to 04-30). PACT 2026 papers use the ACM sigconf format; PACT 2025 papers were in IEEE format. No PACT 2027 call found.",
+  "scope": "Parallel architectures and compilation: multicore, heterogeneous and accelerator architectures (AI accelerators, near-data processing), compilers and ML compilers, runtime systems, I/O, resilience, parallel programming languages and applications; 2026 emphasizes AI-centric computing. Tools and Practical Experience (TPE) papers carry a 'TPE:' title prefix.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "References",
+      "Artifact Appendix"
+    ],
+    "sections_note": "ACM 8.5 x 11 in double-column sigconf format (ACM Author Gateway templates). The section list is the usual structure of sampled PACT 2026 papers; an Artifact Appendix (up to 2 pages) is allowed in the camera-ready version for evaluated artifacts.",
+    "abstract_word_limit": 299,
+    "abstract_note": "Call: 'Papers must include an abstract of under 300 words' (stored as 299).",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords at camera-ready; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Submission: at most 10 pages excluding references, ACM 8.5 x 11 in double-column, 9 pt, text box no larger than 7.15 x 9 in. The SIGARCH listing says 12 pages; the official call's 12 pages is the camera-ready limit.",
+    "camera_ready_page_limit": 12,
+    "camera_ready_page_limit_note": "12 pages excluding references, plus an optional 2-page Artifact Appendix.",
+    "min_body_words": 7000,
+    "min_body_words_note": "Sampled 4 PACT 2026 papers (ACM sigconf, arXiv copies): 7,847-10,054 words before References (median 9,018), extracted-PDF count incl. captions and table text. A 2-page poster (2611.08526) was excluded.",
+    "min_figures": 10,
+    "min_tables": 2,
+    "min_references": 35,
+    "minimums_note": "Sample of 4 PACT 2026 papers: figures 12-18 (median 16), tables 3-7 (median 5), references 40-112 (median 48). Papers: https://arxiv.org/abs/2609.22335, https://arxiv.org/abs/2609.31551, https://arxiv.org/abs/2610.05123, https://arxiv.org/abs/2610.30448.",
+    "anonymous_review": true,
+    "poster_page_limit": 2
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf)",
+    "template_url": "https://authors.acm.org/proceedings/production-information/taps-production-workflow",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "margins": null,
+    "line_spacing": "single",
+    "file_format": "PDF",
+    "formatting_note": "Figures and graphs must be readable without magnification. Font family is the acmart default, not stated by the call. As researched: font: Linux Libertine (acmart); margins: text box at most 7.15 x 9 in (18.2 x 22.9 cm)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered, alphabetical",
+    "renderer": "acm",
+    "renderer_note": "Renderer `acm` prints a known DOI as 'https://doi.org/10....'. acmart 2.x (ACM-Reference-Format.bst v2.2, shipped e.g. in the ISCA 2027 kit) prints 'doi:10....' (linked), as seen in most ASPLOS 2026, ISCA 2025, DAC 2026 and PACT 2026 lists; older kits (bst v2.1, e.g. the MICRO 2026 kit) print 'https://doi.org/...'. references.renderer_options {\"doi_format\": \"doi:{doi}\"} gives the 'doi:' form; it is not set here because the stored examples print 'https://doi.org/'.",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[12] James W. Cooley, Peter A. W. Lewis, and Peter D. Welch. 1969. The Fast Fourier Transform and Its Applications. IEEE Transactions on Education 12, 1 (1969), 27–34. https://doi.org/10.1109/TE.1969.4320436",
+      "[42] Yann LeCun, Yoshua Bengio, and Geoffrey E. Hinton. 2015. Deep Learning. Nature 521, 7553 (2015), 436–444.",
+      "[6] Burton H. Bloom. 1970. Space/Time Trade-offs in Hash Coding with Allowable Errors. Commun. ACM 13, 7 (1970), 422–426."
+    ],
+    "examples_note": "From PACT 2024 ACM-format papers: [12] 'SZKP' (https://arxiv.org/abs/2408.05890); [42] and [6] 'Trimma' (https://arxiv.org/abs/2402.16343). The PACT 2026 lists print DOIs as 'doi:10....' (e.g. [43] Shreedhar and Varghese in EAServe, https://arxiv.org/abs/2609.31551), which renderer `acm` does not reproduce, and one PACT 2026 paper (2610.30448) uses a different surname-first ACM variant. Not stored: [45] Lee et al. 'CLOCK-DWF' (title hyphenation lost in the PDF text).",
+    "example_dois": [
+      "10.1109/te.1969.4320436",
+      "10.1038/nature14539",
+      "10.1145/362686.362692"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf: 'Figure N:' (66/66) and 'Table N:' (20/20) in the PACT 2026 sample.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; rebuttal period; non-accepted papers considered for 2-page posters unless opted out",
+    "checklist": null,
+    "ai_declaration_section": null,
+    "ai_policy": null,
+    "ai_policy_note": "The PACT 2026 call has no generative-AI rule; it only says authors agree to all ACM and IEEE publication policies (both include AI-disclosure rules).",
+    "supplementary": "A single anonymized PDF with additional proofs, results or datasets; reviewers need not consult it.",
+    "dual_submission": "Original material not previously published or under review elsewhere; workshops without copyrighted proceedings allowed; arXiv/technical reports permitted but authors should not publicize or upload the submitted version during review.",
+    "submission_system": "HotCRP (https://pact26.hotcrp.com)",
+    "deadlines": {
+      "abstract": "2026-04-23 (extended from 2026-04-17)",
+      "paper": "2026-04-30 (extended from 2026-04-24)",
+      "rebuttal": "2026-07-19 to 2026-07-23",
+      "notification": "2026-08-05",
+      "camera_ready": "2026-09-16"
+    },
+    "artifact_evaluation": "Encouraged for accepted papers (submission 2026-08-03 to 08-10); ACM badges; optional 2-page Artifact Appendix.",
+    "orcid_required": true,
+    "latex_template": "ACM acmart (sigconf) from the ACM Author Gateway. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://pact2026.github.io/submit",
+    "sigarch_cfp_url": "https://www.sigarch.org/call-contributions/pact-2026/",
+    "acm_policies_url": "https://www.acm.org/publications/policies",
+    "ieee_policies_url": "https://ieeexplore.ieee.org/Xplorehelp/author-center/publishing-policies",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_limit_conflict": "Official call: 10 pages (submission), 12 (camera-ready); SIGARCH listing: 12 pages. 10 is stored.",
+      "ai_policy": "No venue-specific AI disclosure rule; ACM authorship policy would apply to ACM-format proceedings (not confirmed by the call).",
+      "next_call": "PACT 2027 call not found (pact2027.github.io returned 404).",
+      "examples_year": "Reproducible examples are from PACT 2024 (older 'https://doi.org/' form); PACT 2026 lists use 'doi:'."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-042",
+    "kiise_field": "CS / Arch",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

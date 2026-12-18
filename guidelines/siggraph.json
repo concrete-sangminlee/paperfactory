@@ -1,0 +1,124 @@
+{
+  "journal_name": "ACM SIGGRAPH Conference on Computer Graphics and Interactive Techniques (SIGGRAPH) — Technical Papers",
+  "abbreviation": "SIGGRAPH",
+  "publisher": "ACM SIGGRAPH (Journal Papers: ACM Transactions on Graphics; Conference Papers: SIGGRAPH Conference Papers proceedings)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: SIGGRAPH 2027 Technical Papers (Anaheim, 2027-08-08 to 08-12; submission form 2027-01-21, paper 2027-01-28). Single submission track: accepted as a Journal Paper (SIGGRAPH issue of ACM TOG, a journal series) or as a Conference Paper (SIGGRAPH Conference Papers, ACM DL). DOIs 10.1145/*.",
+  "scope": "Computer graphics and interactive techniques: animation, simulation, imaging, geometry, modeling, rendering, HCI, VR/AR, fabrication, visualization, graphics for AI and AI for graphics. Civil-engineering fit: structural/physics simulation, geometry processing, 3D reconstruction, computational fabrication.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Results",
+      "Evaluation",
+      "Limitations",
+      "Conclusion",
+      "References"
+    ],
+    "sections_note": "ACM acmart acmtog two-column \\documentclass[acmtog,anonymous,review]{acmart} (acmart 2.21+), all pages numbered with the paper ID. No appendices in the main document for Conference-Paper eligibility; acknowledgements omitted at submission. Extra material goes to supplementary.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; after acceptance a 50-word summary is submitted for the website.",
+    "keywords_count": null,
+    "keywords_note": "acmtog CCS concepts and keywords; expertise keywords are entered by each co-author in the submission system.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "No maximum or minimum length ('typical lengths are between eight and 12 pages, not including references'). Only submissions of at most 9 pages excluding references (figures and tables count, no appendices) can also be accepted as Conference Papers.",
+    "camera_ready_page_limit": null,
+    "camera_ready_note": "Conference Papers: at most 10 pages plus references (one page for authors, affiliations, copyright, acknowledgements). Journal Papers: length changes need referee approval; more than one extra page unlikely.",
+    "min_body_words": 4500,
+    "min_body_words_note": "Sampled 4 SIGGRAPH 2026 papers (arXiv; 2 SIGGRAPH Conference Papers '26, 2 ACM TOG 45(4)): 5,110-9,259 words before References (median 6,008), counted from extracted PDF text including captions and table text.",
+    "min_figures": 5,
+    "min_tables": 2,
+    "min_references": 45,
+    "minimums_note": "Sample of 4 SIGGRAPH 2026 papers (arXiv 2606.23489 and 2607.11644 Conference Papers; 2607.08741 and 2608.30184 TOG): figures 6-11 (median 8.5), tables 2-9 (median 4.5), references 56-105 (median 74; approximate: unnumbered lists counted by year pattern).",
+    "anonymous_review": true,
+    "rebuttal_word_limit": 1000
+  },
+  "formatting": {
+    "template": "ACM acmart acmtog \\documentclass[acmtog,anonymous,review]{acmart} (acmart 2.21 or newer; LuaLaTeX with TeX Live 2025+ recommended)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": null,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); page_size: US Letter in the sampled TOG and Conference Papers PDFs; font_size: not stated"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmtog): author-year, unnumbered",
+    "renderer": "acmtog",
+    "format": "Author-year in brackets: [Holden et al. 2017]",
+    "list_format": "Unnumbered, alphabetical by first author",
+    "examples": [
+      "Daniel Holden, Taku Komura, and Jun Saito. 2017. Phase-functioned neural networks for character control. ACM Transactions on Graphics (TOG) 36, 4 (2017), 1–13.",
+      "Liangchen Song, Anpei Chen, Zhong Li, Zhang Chen, Lele Chen, Junsong Yuan, Yi Xu, and Andreas Geiger. 2023. Nerfplayer: A streamable dynamic scene representation with decomposed neural radiance fields. IEEE Transactions on Visualization and Computer Graphics 29, 5 (2023), 2732–2742."
+    ],
+    "examples_note": "Holden from arXiv 2607.08741 (ARDY, ACM TOG 45(4), SIGGRAPH 2026); Müller and Song from arXiv 2608.30184 (ATGS, ACM TOG 45(4)). The CFP stresses the 'required citation style', including the year-dependent format for prior SIGGRAPH Conference Papers. Dropped Müller et al. 2022 (10.1145/3528223.3530127): PaperFactory's parser cannot read it, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/3072959.3073663",
+      "10.1109/tvcg.2023.3247082"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Fig. N.'/'Table N.' in all sampled SIGGRAPH 2026 papers (acmtog); a teaser figure is common on page 1. Positions per acmart convention.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; four full reviews; rebuttal (1,000 words, plain text)",
+    "checklist": null,
+    "checklist_note": "No checklist. Every co-author must commit to review, enter conflicts and expertise keywords by the upload deadline or the paper is rejected.",
+    "ai_declaration_section": "In the submission (ACM policy)",
+    "supplementary": "Optional video (<= 5 min) and other material (code, data, results) up to 500 MB, anonymized; published in the ACM DL by default; separate review-only materials allowed (e.g., anonymized related papers, cover letter).",
+    "dual_submission": "Claimed contributions not previously published or accepted; no substantially similar manuscript under review elsewhere during the review period; extended conference/workshop papers should go to TOG directly.",
+    "submission_system": "Linklings",
+    "deadlines": {
+      "submission_form": "2027-01-21",
+      "paper": "2027-01-28",
+      "upload_and_conflicts": "2027-01-29",
+      "reviews_released": "2027-03-08",
+      "rebuttal": "2027-03-15"
+    },
+    "ai_policy": "SIGGRAPH 2027: 'the policy requires authors to disclose any use of Generative AI tools in the submission if they are used to generate new content (i.e., beyond the use of grammar corrections). Furthermore, authors are responsible for any misrepresentation, factual inaccuracy, or plagiarism in their submission. Papers containing citations of non-existent material or obvious factual inaccuracies will be immediately rejected when found.' Hidden prompts for reviewers or tools lead to rejection without review.",
+    "latex_template": "ACM acmart acmtog, \\documentclass[acmtog,anonymous,review]{acmart}. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://s2027.siggraph.org/program/technical-papers/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_limit": "No page limit for Journal Papers; page_limit left null (9 pages excluding references only for Conference-Paper eligibility).",
+      "renderer": "acmtog unnumbered author-year list has no PaperFactory renderer (see renderer_gap).",
+      "font_size": "Font size not stated on the CFP page.",
+      "reference_counts": "Reference counts for unnumbered acmtog lists are approximate (year-pattern count)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-053",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference listed by KIISE. Journal Papers appear in ACM Transactions on Graphics; the journal's SCIE/SJR status was not checked here, so wos_index is left null."
+  }
+}
