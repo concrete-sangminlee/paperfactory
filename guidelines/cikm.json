@@ -1,0 +1,121 @@
+{
+  "journal_name": "ACM International Conference on Information and Knowledge Management (CIKM)",
+  "abbreviation": "CIKM",
+  "publisher": "ACM (Proceedings of the ACM International Conference on Information and Knowledge Management)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: CIKM 2026 Full Research Papers (35th CIKM, Rome, 7-11 November 2026; abstract 2026-05-16, paper 2026-05-23). No CIKM 2027 call found on 2026-12-18 (CIKM 2027 is announced for Sydney). DOIs 10.1145/*. Short, applied research and resource tracks have separate calls.",
+  "scope": "Information retrieval, knowledge management and databases: data integration, analytics and machine learning, foundation models, agentic AI for information and knowledge tasks, trustworthy AI, users and interfaces, evaluation, generative AI for data and knowledge management, resource-efficient AI.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "GenAI Usage Disclosure",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM Master Article template, 2-column (sigconf). Mandatory 'GenAI Usage Disclosure' section at the end of the main content and appendix, right before the references (not counted toward the page limit); present in all sampled CIKM '26 papers. CCS concepts and keywords per template.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Full research papers: at most 10 pages including all figures, tables and appendices, plus up to 2 additional pages exclusively for references. Overlength papers are rejected without review. The GenAI Usage Disclosure section is not counted.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 CIKM 2026 full papers (arXiv copies in acmart format): 5,687-7,200 words before References (median 6,826). 5,000 is a conservative floor for 10 pages.",
+    "min_figures": 3,
+    "min_tables": 3,
+    "min_references": 30,
+    "minimums_note": "Sample of 4 CIKM 2026 full papers: figures 3-12 (median 6), tables 5-14 (median 7), references 34-40 (median 38.5). arXiv 2609.39007 (https://arxiv.org/pdf/2609.39007v1), 2610.02345 (https://arxiv.org/pdf/2610.02345v1), 2610.25121 (https://arxiv.org/pdf/2610.25121v1), 2611.04217 (https://arxiv.org/pdf/2611.04217v1).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM Master Article Submission Templates (acmart sigconf, 2-column)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[25] Badih Ghattas, Pierre Michel, and Laurent Boyer. 2017. Clustering nominal data using unsupervised binary decision trees: Comparisons with the state of the art methods. Pattern Recognition 67 (2017), 177–185.",
+      "[39] Nikolaj Tatti. 2024. Explainable decomposition of nested dense subgraphs. Data Mining and Knowledge Discovery 38, 6 (2024), 3621–3642."
+    ],
+    "examples_note": "From 'ExplainCC: Explaining Correlated Clusters by Node Labels' (CIKM 2026), arXiv 2610.38667 (https://arxiv.org/pdf/2610.38667v1). Current acmart (ACM-Reference-Format) prints a DOI as 'doi:10.xxxx/...' at the end of the entry when the BibTeX record has one; renderer `acm` prints 'https://doi.org/10.xxxx/...', so DOI-bearing entries are not reproduced verbatim. The examples below are entries printed without a DOI (DOIs recorded separately in example_dois). All journal entries with DOIs in the four sampled papers used the 'doi:' form, so the examples come from a fifth CIKM '26 paper. Dropped Bertsimas et al. 2021 (Machine Learning; Crossref issued year 2020, so verify-refs would flag the year) and Bouman et al. 2024 (JMLR, no DOI).",
+    "example_dois": [
+      "10.1016/j.patcog.2017.01.031",
+      "10.1007/s10618-024-01053-8"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in all 4 sampled CIKM '26 papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; EasyChair; at least one author per submission must be nominated as reviewer (else desk rejection)",
+    "checklist": null,
+    "checklist_note": "No checklist; authors strongly encouraged to make data and code available to reviewers.",
+    "ai_declaration_section": "GenAI Usage Disclosure (dedicated section before the references, mandatory)",
+    "supplementary": "Appendices count toward the 10 pages; no separate supplementary upload mentioned.",
+    "dual_submission": "Original work not previously published or concurrently submitted to another conference or journal (including another CIKM 2026 track). Non-anonymized preprints allowed but must be disclosed on the EasyChair form, and their title and abstract must be sufficiently distinct from the submission (else desk rejection).",
+    "submission_system": "EasyChair",
+    "deadlines": {
+      "abstract": "2026-05-16",
+      "paper": "2026-05-23",
+      "notification": "2026-08-07",
+      "camera_ready": "2026-08-23"
+    },
+    "ai_policy": "All submissions must comply with the ACM Policy on the use of AI and must include a 'GenAI Usage Disclosure' section at the end of the main content and appendix, right before the references, giving 'full disclosure of all use of GenAI tools in all stages of the research (including the code and data) and the writing'; not counted toward the page limit.",
+    "latex_template": "ACM Master Article Submission Templates (acmart sigconf). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://cikm2026.diag.uniroma1.it/full-research-papers/",
+    "policies_url": "https://cikm2026.diag.uniroma1.it/?p=3812",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/frequently-asked-questions#h-can-i-use-generative-ai-software-tools-to-prepare-my-manuscript",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "cikm_2027": "No CIKM 2027 call posted on 2026-12-18; values are from the CIKM 2026 call (CIKM 2025 allowed 9 pages, 2026 allows 10 + 2 for references).",
+      "camera_ready": "Camera-ready page allowance not stated in the 2026 full-paper call.",
+      "acm_policy_text": "ACM AI policy pages return HTTP 403 to automated fetches; the venue's own wording is recorded."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-008",
+    "kiise_field": "CS / DM",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

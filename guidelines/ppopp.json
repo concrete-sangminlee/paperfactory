@@ -1,0 +1,129 @@
+{
+  "journal_name": "ACM SIGPLAN Annual Symposium on Principles and Practice of Parallel Programming (PPoPP)",
+  "abbreviation": "PPoPP",
+  "publisher": "ACM SIGPLAN (ACM Digital Library, Open Access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: PPoPP 2027 (32nd; paper submission 2026-08-03, closed; co-located with HPCA/CGO/CC 2027, Salt Lake City, 2027-03-20 to 2027-03-24). All accepted papers are published Open Access in the ACM DL (APC or ACM OPEN). DOIs 10.1145/*. Rejected papers become poster candidates (two-page summaries in the proceedings).",
+  "scope": "Parallel and performance programming: theoretical foundations, languages, compilers, runtime systems, tools, applications and practical experience for multicore, heterogeneous, distributed, accelerator, data-center and quantum systems; emerging parallel workloads such as AI and large-scale scientific applications.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "ACM acmart two-column, sigplan option, 10 pt. Appendices are not allowed (supplementary PDF/ZIP instead). Acknowledgments carry the mandatory generative-AI disclosure. acmart adds CCS concepts and keywords at camera-ready.",
+    "abstract_word_limit": 400,
+    "abstract_note": "The submission must include an abstract of 100-400 words (call for papers); PaperFactory applies the 400-word maximum to the paper abstract.",
+    "keywords_count": null,
+    "keywords_note": "acmart asks for CCS concepts and keywords; PPoPP states no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Maximum 10 pages of text and figures, not including references (no page limit for references). Appendices are not allowed. Papers that exceed the length requirement, deviate from the format or are late are rejected. Caption fonts at least 9 pt, fonts in figures/tables at least 8 pt; format checked with tools.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5500,
+    "min_body_words_note": "Sampled 4 PPoPP 2027 papers (arXiv copies in the acmart sigplan format, 11-15 pages): 6,241-7,489 words before References (median 6,907). 5,500 is a floor for 10 two-column pages.",
+    "min_figures": 6,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 4 PPoPP 2027 papers: figures 6-14 (median 10), tables 2-5 (median 5), references 35-46 (median 45). arXiv 2611.04469 (EvoCG), 2610.39216 (PDScope), 2611.32008 (LIBRA), 2605.26599 (tridiagonal eigensolver).",
+    "anonymous_review": true,
+    "abstract_word_minimum": 100
+  },
+  "formatting": {
+    "template": "ACM acmart (sigplan option, 10 pt); Word or other LaTeX templates only if all formatting rules are followed",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (printable on A4 and US Letter)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum in the sampled PDFs); page_size: acmart US Letter observed (612 x 792 pt); the PDF must print on A4 and US Letter"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[16] Jack Choquette, Wishwesh Gandhi, Olivier Giroux, Nick Stam, and Ronny Krashinsky. 2021. NVIDIA A100 tensor core GPU: Performance and innovation. IEEE Micro 41, 2 (2021), 29–35. https://doi.org/10.1109/MM.2021.3061394",
+      "[17] Michael A Clark, Ronald Babich, Kipton Barros, Richard C Brower, and Claudio Rebbi. 2010. Solving lattice QCD systems of equations using mixed precision solvers on GPUs. Computer Physics Communications 181, 9 (2010), 1517–1528. https://doi.org/10.1016/j.cpc.2010.05.002",
+      "[43] Samuel Williams, Andrew Waterman, and David Patterson. 2009. Roofline: An insightful visual performance model for multicore architectures. Commun. ACM 52, 4 (2009), 65–76. https://doi.org/10.1145/1498765.1498785"
+    ],
+    "examples_note": "From 'EvoCG: Self-Evolving Precision Control for Faster Conjugate Gradient' (PPoPP '27), arXiv 2611.04469, acmart output. PPoPP rule: references must list all authors (not et al.) and spell out year and venue rather than only a DOI link; [1] of the same paper ends its author list with 'et al.', against that rule, and is not stored. Other PPoPP '27 papers (LIBRA) print 'doi:10....' (newer acmart), which the 'acm' renderer writes as 'https://doi.org/...'.",
+    "example_dois": [
+      "10.1109/MM.2021.3061394",
+      "10.1016/j.cpc.2010.05.002",
+      "10.1145/1498765.1498785"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigplan prints 'Figure N.'/'Table N.' (observed in PDScope, LIBRA and the eigensolver paper); EvoCG prints 'Figure N:'. Caption fonts at least 9 pt, figure/table fonts at least 8 pt.",
+    "min_font_pt": 8,
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (ACM SIGPLAN review policy); author response period; TPMS may be used for assignment",
+    "checklist": null,
+    "checklist_note": "No checklist. Artifact Evaluation is optional and encouraged for accepted papers.",
+    "ai_policy": "ACM Policy on Authorship: generative AI tools (e.g. ChatGPT, Copilot, Claude) may not be listed as authors. Their use to assist in creating content (text, code, figures, data) is permitted but must be fully disclosed in the Acknowledgments section. Authors are fully responsible for all content, including the accuracy of text, references, data and figures; undisclosed AI-generated content or fabricated references may be desk-rejected or retracted.",
+    "ai_declaration_section": "Acknowledgments",
+    "supplementary": "Supplementary material (proofs, source code) as PDF or ZIP; reviewers look at it at their discretion. Appendices are not allowed in the paper.",
+    "dual_submission": "No explicit rule in the call beyond ACM publication policies; drafts may be posted on the web and presented in talks; author list fixed at submission.",
+    "submission_system": "HotCRP (https://ppopp27-summer.hotcrp.com/)",
+    "deadlines": {
+      "cycle": "PPoPP 2027 (closed)",
+      "paper": "2026-08-03",
+      "author_response": "2026-10-13 to 2026-10-15",
+      "notification": "2026-10-26",
+      "artifact_submission": "2026-11-09",
+      "artifact_notification": "2026-12-14",
+      "final_paper": "TBA on the call page",
+      "conference": "2027-03-20 to 2027-03-24, Salt Lake City"
+    },
+    "latex_template": "ACM acmart (\\documentclass[sigplan,10pt]{acmart}; anonymous review mode). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://ppopp27.sigplan.org/track/PPoPP-2027-papers",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "No camera-ready page limit and no final-paper date (TBA) on the call page.",
+      "response_period": "The dates table says 2026-10-13 to 2026-10-15; the text says October 6-8, 2026.",
+      "acm_policy_text": "acm.org returned HTTP 403; the ACM authorship policy (updated 2026-05-14 per CoNEXT) was not re-read; the PPoPP call's own summary is stored.",
+      "next_cycle": "PPoPP 2028 call not yet posted."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-047",
+    "kiise_field": "CS / HPC",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

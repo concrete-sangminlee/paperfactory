@@ -1,0 +1,127 @@
+{
+  "journal_name": "ACM CHI Conference on Human Factors in Computing Systems (CHI)",
+  "abbreviation": "CHI",
+  "publisher": "ACM SIGCHI (Proceedings of the CHI Conference on Human Factors in Computing Systems, ACM Digital Library)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: CHI 2027 Papers (Pittsburgh, 2027-05-10 to 05-14; submission 2026-09-10, revise-and-resubmit to 2026-12-03, final notification 2026-12-17). All CHI 2027 papers are published under ACM Open (APC USD 500 members / 750 non-members unless the institution is in ACM Open). DOIs 10.1145/*.",
+  "scope": "Human-computer interaction in all areas: interaction techniques, user studies, design research, accessibility, CSCW, human-AI interaction, health, visualization, AR/VR. Civil-engineering fit: interfaces for construction workers and inspectors, human factors of monitoring dashboards, AR on site.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Results",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart; single-column review format \\documentclass[manuscript,review,anonymous]{acmart}; publication version \\documentclass[sigconf]{acmart} through TAPS. Order at the end: acknowledgements, references, appendices. CCS concepts, keywords and figure accessibility descriptions are required at publication. Section headings follow the paper type (study, system, design) and are not prescribed.",
+    "abstract_word_limit": 150,
+    "abstract_note": "'Abstracts on all submissions must be 150 words or fewer.'",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and 'Additional Keywords and Phrases' required at publication; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "No page limit; length is measured in words. 'Submissions between 5000 and 8000 words are encouraged'; under 5,000 words are short papers (same review); average 7,000-8,000 words 'excluding references, figure/table captions, and appendices'; above 12,000 words desk-rejected unless justified.",
+    "word_limit": 12000,
+    "word_limit_note": "Desk-rejection threshold (excluding references, figure/table captions and appendices); 5,000-8,000 words encouraged.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5000,
+    "min_body_words_note": "CHI calls submissions under 5,000 words short papers. Sampled 5 CHI 2026 papers (arXiv, acmart sigconf): 8,463-12,817 words before References (median 10,585), counted from extracted PDF text including captions and table text, so prose is lower. 5,000 follows the CHI short/standard boundary rather than the sample.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 60,
+    "minimums_note": "Sample of 5 CHI 2026 papers (arXiv 2604.17843, 2605.15812, 2606.29808, 2607.00518, 2611.40473): figures 5-12 (median 5), tables 2-10 (median 6), references 73-124 (median 84).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM Primary Article Template (acmart): \\documentclass[manuscript,review,anonymous]{acmart} for review, \\documentclass[sigconf]{acmart} for publication; 1-column Word submission template",
+    "template_url": "https://chi2027.acm.org/chi-publication-formats/",
+    "layout": "single-column (review); two-column after TAPS",
+    "font": "Linux Libertine",
+    "font_size": null,
+    "page_size": "US Letter",
+    "file_format": "PDF (review); LaTeX or Word source to TAPS (publication)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: not stated on the CHI pages"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[29] Bo Hu, Yuanyi Mao, and Ki Joon Kim. 2023. How social anxiety leads to problematic use of conversational AI: The roles of loneliness, rumination, and mind perception. Computers in Human Behavior 145 (2023), 107760.",
+      "[47] Agata Mirowska and Jbid Arsenyan. 2023. Sweet escape: The role of empathy in social media engagement with human versus virtual influencers. International Journal of Human-Computer Studies 174 (2023), 103008."
+    ],
+    "examples_note": "[56] from arXiv 2604.17843 (CHI '26); [29] and [47] from arXiv 2605.15812 (CHI '26). Entries printed without a DOI were chosen because the acm renderer reproduces them verbatim. Most CHI '26 entries end in 'doi:10.xxxx/...' (acmart ACM-Reference-Format), which the acm renderer writes as 'https://doi.org/10.xxxx/...'; that DOI prefix is the only difference found. Dropped Lee and See 2004 (10.1518/hfes.46.1.50.30392): the journal name as printed ('Human factors', lower case) does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1016/j.chb.2023.107760",
+      "10.1016/j.ijhcs.2023.103008"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "CHI publication instructions: 'Tables should have their caption above. Figures and listings should have the caption below.' 'Figure N:'/'Table N:' in the sampled CHI '26 papers. Accessibility descriptions (alt text) required for all figures, including the appendix.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Anonymous (CHI Anonymization Policy); revise-and-resubmit phase for papers above a threshold",
+    "checklist": null,
+    "checklist_note": "No checklist. Short note to reviewers on ethics review context for human-subjects research; ORCID and DBLP field required for all authors; Review Responsibility Policy (four reviewers per submission put forward by the authors).",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Optional video figures (no fixed limit, <= 5 min recommended) and one .zip with a README (survey text, protocols, code, data); all anonymized; the paper must stand alone.",
+    "dual_submission": "Original, not published or under concurrent review elsewhere; closely related concurrent submissions (same study, artifact or dataset) must be uploaded anonymized or the paper is desk-rejected (ACM prior and simultaneous submissions policy).",
+    "submission_system": "PCS (Precision Conference Solutions)",
+    "deadlines": {
+      "paper": "2026-09-10",
+      "resubmission": "2026-12-03",
+      "final_notification": "2026-12-17",
+      "publication_ready": "2027-02-18"
+    },
+    "ai_policy": "CHI 2027: 'Authors must follow the ACM policy on the use of artificial intelligence, such as large language models, in the creation of academic work.' Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).",
+    "latex_template": "ACM acmart, \\documentclass[manuscript,review,anonymous]{acmart} (1-column) for review. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://chi2027.acm.org/authors/papers/",
+    "formats_url": "https://chi2027.acm.org/chi-publication-formats/",
+    "publication_ready_url": "https://chi2027.acm.org/publication-ready-author-instructions/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "acm_policy_text": "acm.org returned a Cloudflare block (403) on this date; the ACM authorship policy wording was not re-read (gist as recorded for kdd).",
+      "chi_2028": "CHI 2028 call not posted; CHI 2027 submission deadline has passed.",
+      "font_size": "Font size of the 1-column review format not stated on the CHI pages.",
+      "min_body_words": "min_body_words 5,000 follows the CHI short-paper boundary, not the sample lower end (8,463)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-007",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

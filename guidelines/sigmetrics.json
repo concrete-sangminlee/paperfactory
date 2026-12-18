@@ -1,0 +1,129 @@
+{
+  "journal_name": "ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Systems (SIGMETRICS)",
+  "abbreviation": "SIGMETRICS",
+  "publisher": "ACM; accepted papers appear in the journal Proceedings of the ACM on Measurement and Analysis of Computing Systems (POMACS)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Three deadlines per year; papers are published in POMACS (journal-like series, 'Proc. ACM Meas. Anal. Comput. Syst., Vol. V, No. N, Article A'). Latest call: SIGMETRICS 2027, part of FCRC, Atlanta, 2027-06-07 to 06-10; winter paper deadline 2027-01-11. DOIs 10.1145/*.",
+  "scope": "Design, modeling, measurement and performance analysis of computer systems; tracks Learning, Measurement & Applied Modeling, Systems, Theory, Operational Systems (queueing, scheduling, networking, cloud, storage, energy, security, quantum and cyber-physical systems).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Model / Methods",
+      "Analysis",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Typical structure of SIGMETRICS 2026 / POMACS papers (acmart acmsmall, single column). The introduction's contribution part carries a short reproducibility paragraph (data, code and artifacts released and where); generative-AI use is disclosed in the Methods section.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; substantive title and abstract required by the registration deadline.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords at camera-ready; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 20,
+    "page_limit_note": "Up to 20 pages of technical content in single-column acmsmall format (including tables and figures), plus unlimited pages for references; an appendix of unlimited length only to justify technical correctness (reviewers need not read it). No changes to margins, spacing or font sizes.",
+    "camera_ready_page_limit": null,
+    "camera_ready_note": "Final POMACS length not stated in the call.",
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 3 SIGMETRICS 2026 / POMACS papers (arXiv copies in acmsmall format): 9518-11596 (median 11060) words before References (extracted-PDF count incl. captions, tables and figure text). 8,000 is a floor near the lower end.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 40,
+    "minimums_note": "Sample of 3 SIGMETRICS 2026 / POMACS papers (arXiv copies in acmsmall format): figures 5-12 (median 10), tables 1-15 (median 3), references 55-86 (median 64). Per paper: Geographical Centralization Resilience in Ethereum's Block-Building Paradigms (POMACS 10(2), Article 39) (https://arxiv.org/abs/2509.21475): 11,596 words, 12 figures, 3 tables, 64 references; Assessing Resilience in Authoritative DNS Infrastructure Supporting Government Services (https://arxiv.org/abs/2512.13946): 11,060 words, 10 figures, 1 tables, 86 references; The Price of Interoperability: Exploring Cross-Chain Bridges and Their Economic Consequences (POMACS 10(2), Article 52) (https://arxiv.org/abs/2604.03083): 9,518 words, 5 figures, 15 tables, 55 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, acmsmall format: \\documentclass[acmsmall, screen, review]{acmart}",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "acmsmall prints on a 6.75 x 10 in page (486 x 720 pt in the sampled PDFs); page_size and margins are PaperFactory defaults because the export offers only A4/US Letter (SOURCES.md, unprescribed formatting). font_size: acmart default; not restated in the call."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[35] Jianhua Lin. 1991. Divergence Measures Based on the Shannon Entropy. IEEE Transactions on Information Theory 37, 1 (1991), 145–151.",
+      "[31] Lucianna Kiffer, Lioba Heimbach, Dennis Trautwein, Yann Vonlanthen, and Oliver Gasser. 2025. Multiple Sides of 36 Coins: Measuring Peer-to-Peer Infrastructure Across Cryptocurrencies. Proceedings of the ACM on Measurement and Analysis of Computing Systems 9, 3 (2025), 1–32.",
+      "[30] Xiaofeng Jia, Zhe Yu, Jun Shao, Rongxing Lu, Guiyi Wei, and Zhenguang Liu. 2023. Cross-chain virtual payment channels. IEEE Transactions on Information Forensics and Security 18 (2023), 3401–3413."
+    ],
+    "examples_note": "[35] and [31] from 'Geographical Centralization Resilience in Ethereum's Block-Building Paradigms' (arXiv 2509.21475v3, POMACS footer), [30] from 'The Price of Interoperability' (arXiv 2604.03083v1). The renderer `acm` reproduces all three verbatim. POMACS lists are numbered [n] with numeric citations in the sampled papers.",
+    "example_dois": [
+      "10.1109/18.61115",
+      "10.1145/3771572",
+      "10.1109/tifs.2023.3281064"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in SIGMETRICS 2026 / POMACS arXiv PDFs (acmsmall): 'Fig. N.' (53) and 'Table N.' (32). Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous (Operational Systems track may name the organization or system); journal-style outcomes: accept with shepherding, reject (12-month ban), resubmit",
+    "checklist": null,
+    "checklist_note": "No checklist; a reproducibility declaration at submission and, if accepted, a short reproducibility paragraph in the introduction; Fall/Winter submissions nominate a senior co-author as reviewer.",
+    "ai_declaration_section": "Methods",
+    "supplementary": "Unlimited appendix in the same PDF, only to justify technical correctness; reviewers need not read it.",
+    "dual_submission": "ACM policy: no simultaneous submissions (including a paper under one-shot revision); preprints on arXiv or personal pages allowed; prior workshop extended abstracts (at most about 6 pages) allowed with substantial new material.",
+    "submission_system": "HotCRP (one site per deadline)",
+    "deadlines": {
+      "summer_paper": "2026-07-10",
+      "fall_paper": "2026-10-09",
+      "fall_notification": "2026-12-09",
+      "winter_abstract": "2027-01-04",
+      "winter_paper": "2027-01-11",
+      "winter_notification": "2027-03-10"
+    },
+    "ai_policy": "SIGMETRICS 2027: generative AI may be used to create content if the submission has no plagiarized, misrepresented or falsified content, the work as a whole represents the authors' own work and contributions rather than primarily the tool's output, and the authors take responsibility for all material; hallucinated content leads to summary rejection. The extent of AI and LLM use must be disclosed in the Methods section (ACM Policy on Authorship).",
+    "latex_template": "ACM acmart acmsmall: \\documentclass[acmsmall, screen, review]{acmart}. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sigmetrics.org/sigmetrics2027/pages/cfp.html",
+    "conference_url": "https://www.sigmetrics.org/sigmetrics2027/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "templates_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_size": "acmsmall pages are 6.75 x 10 in; PaperFactory's Word/PDF export only offers A4 or US Letter, so US Letter is recorded.",
+      "camera_ready": "Final POMACS page allowance not found.",
+      "acm_policy_text": "ACM authorship policy page returned 403 on 2026-12-18; wording not re-read.",
+      "sample_size": "Only 3 papers sampled; two other arXiv copies that claimed SIGMETRICS 2026 acceptance (2601.11696, 2608.14073) were not in acmsmall/ACM-Reference format and were dropped."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-056",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed). Papers appear in the ACM journal POMACS; its indexing was not checked."
+  }
+}

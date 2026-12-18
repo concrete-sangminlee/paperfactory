@@ -1,0 +1,141 @@
+{
+  "journal_name": "Conference of the North American Chapter of the Association for Computational Linguistics (NAACL)",
+  "abbreviation": "NAACL",
+  "publisher": "Association for Computational Linguistics (ACL Anthology, open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: NAACL 2027 (NAACL-HLT 2027, San Francisco, USA, 2027-06-01 to 2027-06-05), reviewed in the ARR October 2026 cycle; commitment deadline 2026-12-23. NAACL 2027 and COLING 2027 share the cycle (one primary venue at commitment). No NAACL was held in 2026; the latest proceedings are NAACL 2025 (ACL Anthology).",
+  "scope": "All areas of computational linguistics and NLP; NAACL 2027 theme track 'Language as a Medium for Agentic Communication'.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Limitations",
+      "Ethical Considerations",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "*ACL two-column A4 style (acl-style-files). Numbered sections ('1 Introduction', '6.1 File Format'). A section titled 'Limitations' is required after the conclusion and before the references (does not count toward the page limit; no new results); papers without it are desk rejected. 'Ethical considerations' is optional and also unpaged. Acknowledgments (unnumbered, immediately before References) are not included in the review version. References come before the lettered appendices ('Appendix A. Title'). No keywords.",
+    "abstract_word_limit": 200,
+    "abstract_note": "ACLPUB formatting guidelines: the abstract 'should be no longer than 200 words', plain text without markup.",
+    "keywords_count": null,
+    "keywords_note": "No keywords in the *ACL template.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "Long papers: up to 8 pages of content (figures and tables included) plus unlimited pages for Limitations, optional Ethical considerations, references and appendices. Short papers: 4 pages. Over-length or missing Limitations section = desk rejection.",
+    "camera_ready_page_limit": 9,
+    "min_body_words": 4500,
+    "min_body_words_note": "Sampled 3 NAACL 2025 long papers (ACL Anthology): 5,262-5,659 words before References (median 5,431). 4,500 leaves room below the sample; ACL/EMNLP use 4,000.",
+    "min_figures": 2,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 3 NAACL 2025 long papers: 2025.naacl-long.50, .300, .550 (https://aclanthology.org/2025.naacl-long.50.pdf etc.): figures 3/2/3, tables 7/6/3, references 53/38/35. pdftotext (raw) of ACL Anthology PDFs; words = alphabetic tokens before the first 'References' heading (includes title, abstract, captions and table text; in two-column output pdftotext can place the end of the conclusion/Limitations after the heading, so counts are slightly low); figures/tables = highest 'Figure N:'/'Table N:' number before References (appendix figures excluded); references = entries matching '. YYYY. ' before the appendix (approximate).",
+    "anonymous_review": true,
+    "short_paper_page_limit": 4
+  },
+  "formatting": {
+    "template": "*ACL style files (LaTeX acl.sty / acl_natbib.bst, or the Word template); modification not allowed",
+    "template_url": "https://github.com/acl-org/acl-style-files",
+    "layout": "two-column",
+    "font": "Times Roman",
+    "font_size": 11,
+    "page_size": "A4",
+    "file_format": "PDF (all fonts embedded)",
+    "margins": "2.5 cm",
+    "line_spacing": "single",
+    "line_numbers": "ruler in the review version; none in the final version",
+    "formatting_note": "From the ACLPUB formatting guidelines: A4 (21 x 29.7 cm), margins 2.5 cm each side, column width 7.7 cm, gap 0.6 cm; Times Roman (Times New Roman or Computer Modern Roman if unavailable); title 15 pt bold, section titles 12 pt bold, text 11 pt single-spaced, captions/abstract/bibliography 10 pt, footnotes 9 pt."
+  },
+  "references": {
+    "style": "ACL Anthology natbib (acl_natbib.bst): author-year, alphabetical",
+    "renderer": "acl",
+    "format": "Author-year: (Gusfield, 1997), Gusfield (1997), (Aho and Ullman, 1972), (Chandra et al., 1981); multiple citations in one pair of parentheses separated by semicolons",
+    "list_format": "Unnumbered, alphabetical by first author; heading 'References' (unnumbered), before the appendices",
+    "doi_required": false,
+    "doi_note": "The ACLPUB guidelines say 'All references are required to contain DOIs of all cited works when possible, or, as a second resort, links to ACL Anthology pages', but acl_natbib prints DOIs/URLs as hyperlinks rather than visible text, and the sampled reference lists show no DOI strings.",
+    "examples": [
+      "Victoria M. Esses, John F. Dovidio, Lynne M. Jackson, and Tamara L. Armstrong. 2001. The Immigration Dilemma: The Role of Perceived Group Competition, Ethnic Prejudice, and National Identity. Journal of Social Issues, 57(3):389–412.",
+      "Shanto Iyengar and Sean J. Westwood. 2015. Fear and Loathing across Party Lines: New Evidence on Group Polarization. American Journal of Political Science, 59(3):690–707."
+    ],
+    "examples_note": "From 'Unmasking Implicit Bias: Evaluating Persona-Prompted LLM Responses in Power-Disparate Social Scenarios' (NAACL 2025, https://aclanthology.org/2025.naacl-long.50.pdf); line breaks joined. Crossref 'issued' for the Iyengar DOI is 2014-12 (online); published-print 2015-07 matches the printed year, so verify-refs may report a year difference. Not stored: Trivedi et al. 2022 (TACL; split by a page break in the PDF text).",
+    "example_dois": [
+      "10.1111/0022-4537.00220",
+      "10.1111/ajps.12152"
+    ],
+    "renderer_note": "Renderer `acl`. acl_natbib.bst prints 'and N others' for a truncated BibTeX author list; PaperFactory stores this as 'et al.', so such entries are not reproduced verbatim."
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "below",
+    "caption_note": "ACLPUB formatting guidelines: 'Figure 1: Caption of the Figure.' and 'Table 1: Caption of the Table.'; 'Captions should be placed below figures/tables, in 10 point roman type.' Figures and tables must be at least one column wide (no wrapped text); vector graphics preferred; grayscale readability strongly encouraged. Many published papers still place table captions above tables.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (two-way anonymized) through ACL Rolling Review (ARR) on OpenReview, then commitment of the reviewed paper to the conference",
+    "checklist": {
+      "name": "Responsible NLP Research Checklist",
+      "url": "https://aclrollingreview.org/responsibleNLPresearch",
+      "mandatory": true,
+      "note": "Answered in the ARR submission form, not as a paper section."
+    },
+    "checklist_note": "Completed as part of the ARR submission form (since February 2024; now a separate form due 48 h after the submission deadline), not as a section of the paper; answers point to paper sections. Incorrect or incomplete checklists can lead to desk rejection. PaperFactory's checklist gate looks for a section with this name, which ARR does not require; the stored checklist object makes that an advisory item only.",
+    "ai_policy": "ARR/ACL Policy on AI Writing Assistance: generative AI tools do not qualify for authorship; their use for writing or coding, and its scope, must be disclosed in the Responsible NLP Checklist, with details in the Acknowledgements section (coding assistance may also be described in README files). Purely linguistic polishing, spell/grammar checking and predictive keyboards need no disclosure; automatically generated low-novelty text must be marked and checked; authors are fully responsible for correctness; prompt injections lead to desk rejection.",
+    "ai_declaration_section": "Acknowledgements (details) + Responsible NLP Checklist (disclosure); acknowledgments are omitted from the anonymous review version",
+    "supplementary": "Appendices after the references (same two-column format) and separate supplementary material (software, data) are allowed but optional for reviewers; the paper must be self-contained; supplementary material must be anonymized.",
+    "dual_submission": "ARR precludes papers under review at a journal or another conference/workshop and anything submitted elsewhere during the ARR review period; commitment counts as being under review; concurrent related submissions by overlapping authors must cite each other and be uploaded anonymized as supplementary material; non-anonymous preprints allowed (no anonymity period since 2024-02-15).",
+    "submission_system": "OpenReview (ARR)",
+    "sustainable_reviewing": "From the October 2026 ARR cycle, submissions are guaranteed review only with a qualified service contributor (max 2 submissions each); caps of 20 submissions per author and 5 as first author; all authors need OpenReview profiles with ORCID.",
+    "latex_template": "*ACL style files (acl-style-files, LaTeX or Word). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "deadlines": {
+      "arr_submission": "2026-10-12",
+      "reviewer_registration_all_authors": "2026-10-12",
+      "meta_reviews_released": "2026-12-18",
+      "commitment": "2026-12-23",
+      "notification": "2027-02-10",
+      "camera_ready": "2027-03-03",
+      "main_conference": "2027-06-01 to 2027-06-05"
+    },
+    "commitment_note": "At commitment authors choose NAACL 2027 or COLING 2027 as primary venue; dual commitment not allowed."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.naacl.org/calls/main_conference_papers/",
+    "arr_cfp_url": "https://aclrollingreview.org/cfp",
+    "formatting_url": "https://acl-org.github.io/ACLPUB/formatting.html",
+    "ai_policy_url": "https://www.aclweb.org/adminwiki/index.php/ACL_Policy_on_Publication_Ethics#Guidelines_for_Generative_Assistance_in_Authorship",
+    "arr_dates_url": "https://aclrollingreview.org/dates",
+    "checklist_url": "https://aclrollingreview.org/responsibleNLPresearch",
+    "naacl_home": "https://2027.naacl.org/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "renderer": "No renderer reproduces the ACL natbib layout (see references.renderer_gap); renderer is null until one is added.",
+      "sample_year": "Sample from NAACL 2025 (no NAACL 2026); NAACL 2027 papers are not yet published.",
+      "checklist_gate": "The Responsible NLP checklist is a submission-form item, not a paper section; the PaperFactory checklist gate would misfire if checklist is kept.",
+      "caption_position": "Table captions stored as below per the ACLPUB rule; many published papers put them above.",
+      "sample_size": "Only 3 NAACL 2025 papers sampled."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-038",
+    "kiise_field": "AI / NLP",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings in the ACL Anthology (DOIs 10.18653/v1/*): no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

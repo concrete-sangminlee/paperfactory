@@ -1,0 +1,120 @@
+{
+  "journal_name": "ACM Symposium on Principles of Distributed Computing (PODC)",
+  "abbreviation": "PODC",
+  "publisher": "ACM (Proceedings of the ACM Symposium on Principles of Distributed Computing, ACM Digital Library, open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: PODC 2027 (Reykjavik University, Iceland, 2027-06-21 to 2027-06-25; abstract 2027-02-02, paper 2027-02-08). DOIs 10.1145/*. Regular papers and brief announcements.",
+  "scope": "Theory, design, analysis, implementation and application of distributed systems and networks: concurrency and verification, distributed graph algorithms, distributed ML, fault tolerance and consensus, blockchains and cryptographic protocols, emerging models.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Authors and affiliations",
+      "Abstract",
+      "Introduction",
+      "Related work",
+      "Model and preliminaries",
+      "Main results",
+      "Conclusion",
+      "References",
+      "AI methodology",
+      "Appendix"
+    ],
+    "sections_note": "Start with title, names and affiliations of all authors and a brief abstract; motivate the problem, discuss prior work, state contributions precisely and explain key ideas within the first couple of pages. References preferably at the end; full proofs may go in an appendix (read at the committee's discretion). Substantive AI use is disclosed in a section at the end of the paper.",
+    "abstract_word_limit": null,
+    "abstract_note": "'a brief abstract summarizing the submission's contributions'; no word limit.",
+    "keywords_count": null,
+    "keywords_note": "No keywords requirement in the call; acmart proceedings require CCS concepts and keywords.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 15,
+    "page_limit_note": "Regular papers: at most 15 pages including title and abstract, excluding references; additional material (even a full version) as an appendix. Brief announcements: at most 5 pages including title, abstract and references (title starts 'Brief Announcement: ').",
+    "camera_ready_page_limit": 10,
+    "camera_ready_note": "Accepted regular papers up to 10 pages, brief announcements up to 3 pages, in two-column ACM proceedings format; a public full version (e.g. arXiv) is required if more space is needed.",
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 PODC 2026 papers (arXiv versions): 5,492-13,612 words before References (median about 10,500); the 5,492 paper places its appendices after the references, so it measures the main body only. 5,000 fits a 15-page main body.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 25,
+    "minimums_note": "PODC 2026 sample (arXiv; proceedings DOIs 10.1145/3796701.*): 2505.19989 From Few to Many Faults: Optimal Adaptive Byzantine Agreement (.3815964) 12,436 words / 2 figures / 1 table / 38 refs; 2605.19157 Meta-Theorems for Cuttable Distributed Problems (.3815958) 5,492 / 1 / 0 / 33; 2502.05591 Round and Resilience-Optimal Approximate Agreement on Trees and Block Graphs (.3815967) 13,612 / 6 / 0 / 41; 2510.19972 New Hardness Results for the LOCAL Model via a Simple Self-Reduction (.3815938) 8,516 / 0 / 1 / 29.",
+    "anonymous_review": false,
+    "brief_announcement_page_limit": 5
+  },
+  "formatting": {
+    "template": "11-pt single-column, or ACM acmart v1.80+ \\documentclass[acmsmall,nonacm]{acmart}; proceedings: two-column ACM format",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": null,
+    "font_size": 11,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: '11-point or larger fonts, in a single-column, single-spaced format with ample spacing throughout and 1-inch margins all around' or acmart acmsmall,nonacm. Page size not stated (null). Font face not prescribed."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[19] Danny Dolev, Ruediger Reischuk, and H Raymond Strong. 1990. Early stopping in Byzantine agreement. Journal of the ACM (JACM) 37, 4 (1990), 720–741.",
+      "[33] Jaikumar Radhakrishnan and Amnon Ta-Shma. 2000. Bounds for dispersers, extractors, and depth-two superconcentrators. SIAM Journal on Discrete Mathematics 13, 1 (2000), 2–24."
+    ],
+    "examples_note": "From 'From Few to Many Faults: Optimal Adaptive Byzantine Agreement' (PODC 2026, acmart acmsmall arXiv copy https://arxiv.org/pdf/2505.19989); line breaks joined. DOIs added from Crossref (not printed). Dropped [8] Boneh et al. and [25] Fischer et al.: current acmart prints 'doi:10.xxxx' and keeps the month '(Sept. 2004)', while `acm` prints 'https://doi.org/10.xxxx' and no month. Other sampled PODC arXiv versions use alphanumeric or SIAM-like styles; the call prescribes no reference style.",
+    "example_dois": [
+      "10.1145/96559.96565",
+      "10.1137/s0895480197329508"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart acmsmall (the submission option) prints 'Fig. N.' and 'Table N.' (8 'Fig. N.', 2 'Table N.' in the sample); the two-column sigconf proceedings print 'Figure N:' / 'Table N:'. Other sampled arXiv versions use 'Figure N:'.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Not anonymous (PODC 2027): names and affiliations required; all submissions posted publicly; rebuttal for all reviewed submissions",
+    "checklist": null,
+    "ai_policy": "PODC 2027: only humans may be authors and they are responsible for accuracy, correctness, originality and references. Substantive AI use must be disclosed at submission and in a section at the end of the paper (tools, affected parts, how used; AI in the research itself described as methodology), e.g. 'AI methodology: We used [Tool Name] to assist with ...'. Minor copy-editing needs no disclosure. Prompt injection is grounds for rejection.",
+    "ai_declaration_section": "Section at the end of the paper ('AI methodology')",
+    "latex_template": "11-pt single-column or ACM acmart (\\documentclass[acmsmall,nonacm]{acmart}); proceedings in two-column ACM format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Appendix (may contain the full version) read at the committee's discretion.",
+    "dual_submission": "No concurrent submission of the same material to journals or conferences with proceedings.",
+    "submission_system": "To be announced (as of 2026-12-18)",
+    "submission_limit": "Each author on at most five regular submissions",
+    "deadlines": {
+      "abstract": "2027-02-02 23:59 AoE",
+      "paper": "2027-02-08 23:59 AoE",
+      "conference": "2027-06-21 to 2027-06-25"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://www.podc.org/podc2027/call-for-papers/",
+    "acm_template_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_size": "Page size not stated for the single-column option.",
+      "doi_form": "acmart prints DOIs as 'doi:10.xxxx'; the `acm` renderer prints 'https://doi.org/10.xxxx' (KDD examples carried no DOIs either).",
+      "sample": "Accepted-paper counts use arXiv versions (ACM DL PDFs returned an HTML challenge page)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-044",
+    "kiise_field": "CS / HPC",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

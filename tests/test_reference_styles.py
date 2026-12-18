@@ -53,7 +53,7 @@ EXAMPLES = list(_examples())
 
 
 def _label_number(text):
-    m = re.match(r"\s*\[?(\d+)[\].]\s", text)
+    m = re.match(r"\s*\[?(\d+)(?:[\].]|(?=\s))\s", text)
     return int(m.group(1)) if m else 1
 
 

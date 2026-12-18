@@ -27,7 +27,10 @@ _DOI_SPAN_RE = re.compile(
 )
 _URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 
-_NUMBERING_RE = re.compile(r"^\s*(?:\[\s*\d{1,4}\s*\]|\(\s*\d{1,4}\s*\)|\d{1,4}\s*[.)])\s*")
+_NUMBERING_RE = re.compile(
+    r"^\s*(?:\[\s*\d{1,4}\s*\]|\(\s*\d{1,4}\s*\)|\d{1,4}\s*[.)]|\d{1,3}\s+(?=[^\W\d_])"
+    r"|\[[^\W\d_]{1,4}\+?\d{2}[a-z]?\])\s*"
+)
 
 _YEAR_RE = re.compile(
     r"(?:(?<![A-Za-z0-9\-\u2010-\u2015/])|(?<=[\s;:]c))"
@@ -159,7 +162,10 @@ def extract_year(ref: str, current_year: int | None = None) -> int | None:
     return candidates[0][0]
 
 
-_LABEL_RE = re.compile(r"^\s*(?:\[\s*(\d{1,4})\s*\]|\(\s*(\d{1,4})\s*\)|(\d{1,4})\s*[.)])\s*")
+_LABEL_RE = re.compile(
+    r"^\s*(?:\[\s*(\d{1,4})\s*\]|\(\s*(\d{1,4})\s*\)|(\d{1,4})\s*[.)]|(\d{1,3})(?=\s+[^\W\d_]))\s*"
+)
+_ALPHA_LABEL_RE = re.compile(r"^\s*\[([^\W\d_]{1,4}\+?\d{2}[a-z]?)\]\s*")
 
 
 def _issue(index, text, ref, severity="error", code="", **extra) -> dict:
@@ -235,17 +241,24 @@ def validate_references(references, guideline: dict, check_style: bool = True) -
 def _style_issues(entries, parsed, guideline) -> list[dict]:
     from utils.reference_styles import order_references, render, style_for_journal
 
-    numbered_entries = sum(1 for _i, text in entries if _LABEL_RE.match(text))
+    numbered_entries = sum(
+        1 for _i, text in entries if _LABEL_RE.match(text) or _ALPHA_LABEL_RE.match(text)
+    )
     variant = "parenthetical" if numbered_entries * 2 < len(entries) else None
     spec = style_for_journal(guideline, variant)
+    alpha = "{alpha}" in spec.label
     publisher = str(guideline.get("publisher", "")).lower()
     severity = "warning" if "elsevier" in publisher else "error"
     issues = []
     labels = []
     for position, (i, text) in enumerate(entries, 1):
         ref = parsed[i]
-        m = _LABEL_RE.match(text)
-        label = int(next(g for g in m.groups() if g)) if m else None
+        if alpha:
+            m = _ALPHA_LABEL_RE.match(text)
+            label = m.group(1) if m else None
+        else:
+            m = _LABEL_RE.match(text)
+            label = int(next(g for g in m.groups() if g)) if m else None
         labels.append((i, label, text))
         if not ref.parsed:
             issues.append(
@@ -283,7 +296,12 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                     expected=expected,
                 )
             )
-        elif spec.label and m and not text.lstrip().startswith(spec.label.format(n=label).strip()):
+        elif (
+            spec.label
+            and m
+            and not alpha
+            and not text.lstrip().startswith(spec.label.format(n=label).strip())
+        ):
             issues.append(
                 _issue(
                     i,
@@ -302,6 +320,8 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                 issues.append(
                     _issue(i, f"Missing list number (expected {position})", text, code="numbering")
                 )
+            elif alpha:
+                continue
             elif label in seen:
                 issues.append(
                     _issue(

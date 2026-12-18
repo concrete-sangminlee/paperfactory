@@ -2,7 +2,13 @@ import datetime
 import os
 
 import pytest
-from _paper_fixtures import GATE_FIELDS, add_citations, ga_required, graphical_abstract_file
+from _paper_fixtures import (
+    GATE_FIELDS,
+    add_citations,
+    ga_required,
+    graphical_abstract_file,
+    passing_paper,
+)
 
 from utils.guidelines import DEFAULT_GUIDELINES_DIR
 from utils.quality_checker import _count_body_words, check_paper, load_guideline, min_references
@@ -180,10 +186,14 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 73 bundled venues (keys from guidelines/)."""
+    """Verify check_paper works with all 138 bundled venues (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
+        if load_guideline(journal_key).get("venue_type") == "conference":
+            result = check_paper(passing_paper(journal_key), journal_key)
+            assert result["passed"] is True, result["critical_failures"]
+            return
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
         n_refs = max(19, min_references(load_guideline(journal_key)))
         extra["references"] = [

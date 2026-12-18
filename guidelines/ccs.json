@@ -1,0 +1,131 @@
+{
+  "journal_name": "ACM Conference on Computer and Communications Security (CCS)",
+  "abbreviation": "CCS",
+  "publisher": "ACM (Proceedings of the ACM SIGSAC Conference on Computer and Communications Security)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: CCS 2026 (33rd), two review cycles (cycle A paper 2026-01-14, cycle B paper 2026-04-29). The CCS 2027 site (Atlanta, 2027-10-11 to 15) only says 'Coming Soon' on 2026-12-18, so the CCS 2026 rules are recorded. Multi-track format (one track chosen at registration with a ~200-word track justification). DOIs 10.1145/*.",
+  "scope": "All real-world aspects of computer security and privacy: software, web, network, usable security and measurement, security and privacy of ML, formal methods, hardware and side channels, cyber-physical systems, applied cryptography, blockchain, privacy and anonymity.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background",
+      "Threat Model",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Discussion",
+      "Related Work",
+      "Conclusion",
+      "References",
+      "Open Science",
+      "Ethical Considerations",
+      "Generative AI Usage",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart sigconf two-column template (unaltered; CCS concepts, keywords, rights/DOI/ISBN and ACM reference format block must be kept). Mandatory appendix 'Open Science' after the 12-page main content and the bibliography; 'Ethical Considerations' appendix required when the work has potential ethical concerns; a 'Generative AI Usage' section (also after the main content and bibliography) is required when AI generated or substantially rewrote substantive content. The middle section names (Background ... Discussion) are the usual pattern in sampled CCS '26 papers, not a CCS rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; the definitive title and abstract must be registered one week before the deadline and must not change in the submitted PDF.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords must be retained (keywords may be updated); count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "At most 12 pages in the ACM sigconf two-column format, excluding the bibliography, well-marked appendices and supplementary material (reviewers need not read appendices). The Open Science, Ethical Considerations and Generative AI Usage sections go after the 12 pages and the bibliography and do not count. Removing whitespace or changing fonts/margins is forbidden.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 5 CCS '26 papers (arXiv copies with the CCS '26 acmart footer): 8,682-12,927 words before References (median 10,486, p25 9,041). Counts include captions and table text and, in arXiv copies, appendix text placed before the bibliography; 8,000 is a floor for a 12-page sigconf paper.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 40,
+    "minimums_note": "Sample of 5 CCS '26 papers: figures 4-16 (median 11), tables 2-10 (median 8), references 43-87 (median 67). Papers: arXiv 2608.05870 (RustGo), 2609.03280 (Long-Range Indirect Control-Flow Prediction ...), 2609.16336 (Illusion of Depth), 2609.26352 (HYDRA), 2610.26174 (PhantomTac).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf), unaltered; CCS 2026 minimal sample-ccs2026.tex",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default; line_spacing: single-spaced template class, not stated as a rule; font and font_size: acmart sigconf defaults (Linux Libertine 9 pt), CCS forbids changing them. CCS sample: https://members.loria.fr/VCortier/files/CCS2026/sample-ccs2026.tex"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[47] Barton P Miller, Lars Fredriksen, and Bryan So. 1990. An empirical study of the reliability of UNIX utilities. Commun. ACM 33, 12 (1990), 32–44.",
+      "[19] Ahmad Hazimeh, Adrian Herrera, and Mathias Payer. 2020. Magma: A groundtruth fuzzing benchmark. Proceedings of the ACM on Measurement and Analysis of Computing Systems 4, 3 (2020), 1–29.",
+      "[77] Robert P Wilson and Monica S Lam. 1995. Efficient context-sensitive pointer analysis for C programs. ACM Sigplan Notices 30, 6 (1995), 1–12."
+    ],
+    "examples_note": "Copied from 'RustGo: Fairly Directed Greybox Fuzzing for Enforcing Rust Memory Safety' (CCS '26), arXiv 2608.05870 (acmart output). All three render verbatim with the `acm` renderer. Recent acmart prints a known DOI as 'doi:10.1109/...' (e.g. PhantomTac [8] '... IEEE Trans. Robotics 26, 1 (2010), 1–20. doi:10.1109/TRO.2009.2033627'), while the `acm` renderer writes 'https://doi.org/10.1109/...'; entries printed with a DOI were therefore dropped. Dropped Fu et al. (printed 2021, Crossref issue year 2022).",
+    "example_dois": [
+      "10.1145/96267.96279",
+      "10.1145/3428334",
+      "10.1145/223428.207111"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention; 'Figure N:' (56) and 'Table N:' (35) captions observed in the 5 sampled CCS '26 papers. Teaser figure optional.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (third-person self-citation; no deanonymizing repositories or funding acknowledgements); decisions accept / minor revision / reject per cycle",
+    "checklist": null,
+    "checklist_note": "No checklist. Mandatory Open Science appendix (artifact locations, anonymous URLs also entered in HotCRP); Ethical Considerations appendix when relevant; track justification statement on HotCRP; all authors' ORCIDs on HotCRP.",
+    "ai_policy": "CCS follows the ACM Policy on Authorship: generative AI may assist but cannot be an author; authors must disclose all uses. Minor editorial use (grammar, spelling, light style) needs a brief statement in the Acknowledgements; AI that generated or substantially rewrote substantive content (text, code, data, experiment descriptions) needs a dedicated 'Generative AI Usage' section after the 12-page main content and the bibliography naming the tools, the parts affected and how the output was validated. Hallucinated citations or fabricated data may be desk rejected as research misconduct; prompt injection may be desk rejected.",
+    "ai_declaration_section": "Acknowledgements (editorial use) or a 'Generative AI Usage' section after the bibliography (substantive use)",
+    "supplementary": "Supplementary material allowed (reviewers not required to read it); artifacts via anonymous hosting (e.g. anonymous.4open.science) with a 3-day grace period in cycle B; artifacts must not change after the artifact deadline.",
+    "dual_submission": "No substantial overlap with published/accepted work or work simultaneously submitted to a journal or a conference/workshop with proceedings; papers rejected in cycle A may not be resubmitted to cycle B (unless desk rejected without reviews); at most 7 submissions per author per cycle; no withdrawal before notification.",
+    "submission_system": "HotCRP (one instance per cycle)",
+    "deadlines": {
+      "cycle_a_abstract": "2026-01-07",
+      "cycle_a_paper": "2026-01-14",
+      "cycle_b_abstract": "2026-04-22",
+      "cycle_b_paper": "2026-04-29",
+      "cycle_b_artifacts": "2026-05-02"
+    },
+    "latex_template": "ACM acmart (sigconf), unaltered; CCS 2026 minimal sample-ccs2026.tex. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sigsac.org/ccs/CCS2026/call-for/call-for-papers.html",
+    "next_edition_url": "https://www.sigsac.org/ccs/CCS2027/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "ccs2027": "CCS 2027 call not posted on 2026-12-18 ('Coming Soon'); page limit, cycles and AI rule may change.",
+      "camera_ready": "The CCS 2026 call states no camera-ready page limit (left null).",
+      "acm_policy_text": "acm.org returned HTTP 403 to automated fetches; the ACM authorship policy (updated 2026-05-14 per the ISSTA 2027 call) was not read directly. The CCS call's own disclosure rule is recorded.",
+      "sample_source": "Sample uses arXiv copies; the ACM DL versions (403 to automated fetch) were not compared."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-006",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "journal_name": "ACM SIGPLAN Symposium on Principles of Programming Languages (POPL)",
+  "abbreviation": "POPL",
+  "publisher": "ACM (Proceedings of the ACM on Programming Languages, PACMPL; Gold Open Access journal)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Papers appear in PACMPL Issue POPL (journal-like series; DOIs 10.1145/*). Latest call: POPL 2027 (PACMPL Issue POPL 2027; submission 2026-07-09, camera ready 2026-11-30; conference 10-16 January 2027, Mexico City). The POPL 2028 call was not yet posted (popl28.sigplan.org did not resolve on 2026-12-18).",
+  "scope": "All aspects of programming languages and programming systems, theoretical and practical: semantics, type systems, verification, program analysis, language design and implementation.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Overview",
+      "Technical Development",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "PACMPL acmsmall single-column. Appendices are not allowed in the main PDF; all appendices go to anonymized supplementary material. Mechanized proofs that are a main contribution should be uploaded with the submission (new for 2027). ACM CCS concepts, keywords and the ACM Reference Format block are produced by acmart.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit in the call or PACMPL template.",
+    "keywords_count": null,
+    "keywords_note": "acmart requires CCS concepts and keywords in the final version; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 25,
+    "page_limit_note": "At most 25 pages of text excluding bibliography, acmsmall (10 pt, 12 pt leading, 5.478 x 7.884 in text block); Word not supported; appendices only as supplementary material.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 accepted papers (PACMPL, ACM acmsmall; arXiv copies of the accepted papers, mostly extended versions with appendices after the references): 8,184-14,177 (median 11,983.5) words before References. 7,500 is set below the lowest sample because the counts include math identifiers and captions.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 15,
+    "minimums_note": "Figures 0-3 (median 3), tables 0-5 (median 0.5), references 18-66 (median 37.5). Per paper: arXiv 2504.12158 'What is a monoid?' (POPL 2026, DOI 10.1145/3776727, 'Version accepted to POPL 2026'): 8,184 words, 3 fig, 1 tab, 18 refs; arXiv 2511.17374 'Characterizing Sets of Theories That Can Be Disjointly Combined' (POPL 2026): 14,177 words, 3 fig, 5 tab, 43 refs; arXiv 2512.00314 'Counting and Sampling Traces in Regular Languages' (POPL 2026, DOI 10.1145/3776723): 12,282 words, 3 fig, 0 tab, 32 refs; arXiv 2512.11762 'The Relative Monadic Metalanguage' (POPL 2026, DOI 10.1145/3776702): 11,685 words, 0 fig, 0 tab, 66 refs. URLs: https://arxiv.org/abs/2504.12158, https://arxiv.org/abs/2511.17374, https://arxiv.org/abs/2512.00314, https://arxiv.org/abs/2512.11762.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart, acmsmall (PACMPL)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart, PACMPL): numeric or author-year",
+    "renderer": "acm",
+    "format": "Numeric [n] or author-year, author's choice ('either author-year (the mandate for final versions in previous years) or numeric'); DOIs encouraged.",
+    "list_format": "Alphabetical by first author; numbered [n] with acmnumeric, unlabelled with acmauthoryear",
+    "examples": [
+      "[28] Greg Nelson and Derek C. Oppen. 1979. Simplification by Cooperating Decision Procedures. ACM Trans. Program. Lang. Syst. 1, 2 (Oct. 1979), 245–257. doi:10.1145/357073.357079",
+      "[29] Derek C. Oppen. 1980. Complexity, convexity and combinations of theories. Theoretical Computer Science 12, 3 (1980), 291–302. doi:10.1016/0304-3975(80)90059-6"
+    ],
+    "examples_note": "Copied from the numbered reference list of arXiv 2511.17374 (POPL 2026, 'Characterizing Sets of Theories That Can Be Disjointly Combined'); line breaks joined, hyphenation at line ends removed. Journal articles with DOIs; every DOI returned 200 from api.crossref.org on 2026-12-18 and utils.reference_verifier.verify_references() reported 'verified' for each entry. All parse with parse_reference() (type article). Dropped Sheng et al. 2022 (10.1007/s10817-022-09625-3): the abbreviation 'J. Automat. Reason.' does not expand back to the same journal, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/357073.357079",
+      "10.1016/0304-3975(80)90059-6"
+    ],
+    "doi_required": false,
+    "renderer_note": "Renderer `acm` with renderer_options: PACMPL lists (acmart ACM-Reference-Format) keep the month in '(Mon. Year)' ('Oct.', 'Sept.', 'March', 'June') and print DOIs as 'doi:10.xxxx/yyyy'. Papers built with an older acmart print 'https://doi.org/...'.",
+    "renderer_options": {
+      "doi_format": "doi:{doi}",
+      "month": true
+    }
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "caption_note": "acmsmall convention: 'Fig. N.' and 'Table N.' observed in the sampled PACMPL 2026 papers; table captions above, figure captions below (acmart)."
+  },
+  "submission_notes": {
+    "review_type": "Full double-blind (identities hidden until conditional acceptance); author response; conditional acceptance with a required revision checked by the original reviewers.",
+    "checklist": null,
+    "checklist_note": "No checklist. Reserve-reviewer registration (TPMS) for one senior author is required (new for 2027).",
+    "ai_declaration_section": null,
+    "supplementary": "Optional, fully anonymized single file (PDF or tarball): proofs, proof scripts, implementations, data; reviewers need not examine it.",
+    "dual_submission": "SIGPLAN Republication Policy and ACM Policy on Plagiarism; concurrent submissions to other conferences, workshops, journals or similar forums are not allowed. Preprints (arXiv) allowed without publicity.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "paper": "2026-07-09",
+      "author_response": "2026-09-07 to 2026-09-10",
+      "notification": "2026-10-05",
+      "revision": "2026-10-26",
+      "final_notification": "2026-11-09",
+      "camera_ready": "2026-11-30"
+    },
+    "ai_policy": "ACM Policy on Authorship (as quoted in the 2027 call): when AI is used to conduct the research (design, data, coding, experiments, analysis, artifacts, figures), the specific use must be described in detail in the methods section; ACM no longer requires disclosure of AI used to assist with writing; all named authors are accountable, and AI-caused integrity problems can lead to rejection or retraction. The POPL 2027 call states: 'ACM no longer requires disclosure of the use of AI in writing a submission and instead places further emphasis on the authors' responsibility for the reliability and correctness of their submissions.'",
+    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://popl27.sigplan.org/track/POPL-2027-popl-research-papers",
+    "sigplan_author_url": "https://www.sigplan.org/Resources/Author/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "republication_policy_url": "http://www.sigplan.org/Resources/Policies/Republication",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "acm_policy_text": "The ACM authorship policy page returned HTTP 403 to automated access; its AI wording is taken from the quotation in the POPL/PLDI/ICFP 2027 calls.",
+      "camera_ready_pages": "No final-version page limit is stated in the POPL 2027 call.",
+      "sample": "Word counts come from arXiv copies (some extended versions); the ACM DL returned HTTP 403.",
+      "next_call": "POPL 2028 call not yet published; deadlines above are for POPL 2027 and have passed."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-046",
+    "kiise_field": "CS / PL",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

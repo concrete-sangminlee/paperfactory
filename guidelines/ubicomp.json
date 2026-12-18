@@ -1,0 +1,123 @@
+{
+  "journal_name": "ACM International Joint Conference on Pervasive and Ubiquitous Computing (UbiComp) — papers in Proc. ACM IMWUT",
+  "abbreviation": "UbiComp",
+  "publisher": "ACM (Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies, IMWUT)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "The UbiComp/ISWC main technical track presents papers published in IMWUT, a journal series with 1 volume and 4 issues a year (March, June, September, December); UbiComp/ISWC 2026 (Shanghai) presented IMWUT 2025 Issue 4 and 2026 Issues 1-3. UbiComp/ISWC 2027 is in Seoul, 2027-10-03 to 10-07. Submission goes to the IMWUT journal system (dl.acm.org/journal/imwut), not to the conference. DOIs 10.1145/*.",
+  "scope": "Ubiquitous, pervasive, mobile and wearable computing: sensing, activity recognition, health, mobile systems, human experiences and social impacts. Civil-engineering fit: wearable sensing of workers, smart buildings, mobile crowdsensing of infrastructure.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Evaluation",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "IMWUT papers use the ACM single-column journal layout (acmart acmsmall, 'Proc. ACM Interact. Mob. Wearable Ubiquitous Technol.' running head in all sampled papers). The IMWUT author guidelines could not be read (dl.acm.org blocked), so section rules are not confirmed.",
+    "abstract_word_limit": null,
+    "abstract_note": "Not confirmed (IMWUT author guidelines not readable on the checked date).",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and 'Additional Key Words and Phrases' in the sampled papers; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "No IMWUT page limit could be confirmed. Sampled IMWUT 2026 papers run 31-46 pages in the single-column layout including references and appendices.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 IMWUT 2026 papers (arXiv, Vol. 10 Issues 3-4): 9,931-12,685 words before References (median 11,794), counted from extracted PDF text including captions and table text.",
+    "min_figures": 1,
+    "min_tables": 0,
+    "min_references": 45,
+    "minimums_note": "Sample of 4 IMWUT 2026 papers (arXiv 2608.03152, 2610.24389, 2611.08795, 2612.08917): figures 1-33 (median 15; the 1-figure paper is an interview study), tables 0-5 (median 2), references 49-77 (median 71.5).",
+    "anonymous_review": true,
+    "anonymous_review_note": "Not confirmed: set to true only because the schema requires a boolean and anonymizing is the safe default; the IMWUT guidelines were not readable. UbiComp/ISWC conference tracks (not IMWUT) use acmart 'anonymous'."
+  },
+  "formatting": {
+    "template": "ACM acmart (journal format, acmsmall) for IMWUT; conference tracks other than IMWUT use sigconf",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": null,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); layout and page size from the sampled IMWUT PDFs (612 x 792 pt, single column); acmsmall not confirmed from an IMWUT page; font_size: not stated"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[39] Chris Stone, Rosie Essery, Joe Matthews, Felix Naughton, Marcus Munafo, Angela Attwood, and Andy Skinner. 2024. Presenting and evaluating a smartwatch-based intervention for smoking relapse (StopWatch): feasibility and acceptability study. JMIR Formative Research 8 (2024), e56999."
+    ],
+    "examples_note": "[22] and [39] from arXiv 2608.03152 (IMWUT 10(3), Article 166); [51] from arXiv 2611.08795 (MotionDecipher, IMWUT 10(4), Article 245). The acm renderer reproduces them verbatim; entries printed with 'doi:10.xxxx/...' render with 'https://doi.org/' instead. UbiComp/ISWC 2025 formatting page: 'UbiComp/ISWC publications use the \"ACM-Reference-Format\" numbered bibliography style.' Dropped Harper and Konstan 2015 (10.1145/2827872): the journal name as printed (lower case) does not survive the other renderers, so it fails the cross-style round-trip test. Dropped Whittle 1996 (10.1016/0167-9457(96)00006-1): the journal name as printed (lower case) does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.2196/56999"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Fig. N.'/'Table N.' in all sampled IMWUT 2026 papers (acmart journal format). Positions per acmart convention.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": null,
+    "checklist": null,
+    "checklist_note": "No checklist found; IMWUT review rules not readable.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": null,
+    "dual_submission": null,
+    "submission_system": "IMWUT journal system (via https://dl.acm.org/journal/imwut)",
+    "deadlines": {
+      "imwut_quarterly": "February 1, May 1, November 1 (as stated in the UbiComp/ISWC 2025 ISWC Author's Guide; not confirmed on an IMWUT page)"
+    },
+    "ai_policy": "Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors). (ACM-wide policy; no IMWUT-specific text was readable.)",
+    "latex_template": "ACM acmart journal format (acmsmall) as in published IMWUT papers. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.ubicomp.org/ubicomp-iswc-2026/imwut-papers/",
+    "imwut_url": "https://dl.acm.org/journal/imwut",
+    "conference_url": "https://www.ubicomp.org/ubicomp-iswc-2027/",
+    "deadline_source_url": "https://ubicomp.hosting.acm.org/ubicompiswc2025_wp/?p=1597",
+    "formatting_url": "https://ubicomp.hosting.acm.org/ubicompiswc2025_wp/?p=1587",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "imwut_guidelines": "dl.acm.org (IMWUT author guidelines) returned a Cloudflare 403 to both curl and WebFetch; page limit, anonymity, abstract limit, template option and supplementary rules are unconfirmed.",
+      "deadlines": "IMWUT deadlines (Feb 1, May 1, Nov 1) come from a UbiComp/ISWC 2025 page, not from IMWUT; an older page listed four deadlines (Feb/May/Aug/Nov 15).",
+      "anonymous_review": "anonymous_review set to true without confirmation (schema requires a boolean); confirm IMWUT anonymization rules.",
+      "acm_policy_text": "ACM authorship policy wording not re-read (acm.org blocked)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-062",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "KIISE 2024 note: 상향 (upgraded to S). Papers are published in Proc. ACM IMWUT (journal series); its index status was not checked here, so wos_index is left null."
+  }
+}

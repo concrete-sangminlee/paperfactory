@@ -1,0 +1,133 @@
+{
+  "journal_name": "ACM International Conference on emerging Networking EXperiments and Technologies (CoNEXT)",
+  "abbreviation": "CoNEXT",
+  "publisher": "ACM (Proceedings of the ACM on Networking, PACMNET; ACM Digital Library, Open Access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Journal-like series: accepted papers are published in the Proceedings of the ACM on Networking (PACMNET) and presented at CoNEXT. Latest call: CoNEXT 2027, two cycles (December: registration 2026-11-27, submission 2026-12-04, June 2027 PACMNET issue; June: registration 2027-05-28, submission 2027-06-04, December 2027 issue). One-shot major revision option. DOIs 10.1145/*.",
+  "scope": "Emerging computer networks and their applications: architectures, measurements and modeling, protocols, mobile and wireless, datacenter and cloud networking, in-network computing/NFV/SDN, ML/LLMs for networking, networks for AI, IoT, security and privacy, reliability, sustainability, reproducibility.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Ethics",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Single-column ACM acmsmall, 10 pt (\\documentclass[acmsmall,anonymous,review]{acmart}). A statement or subsection on ethical issues is mandatory (papers without it may be rejected). A separate AI-usage disclosure section, if any, goes in the body (e.g. after the conclusion and ethics statement), not the appendix. Artifact release plans are summarized in the appendix.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "acmart asks for CCS concepts and keywords; CoNEXT states no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 16,
+    "page_limit_note": "Long papers: at most 16 pages of main content, up to 4 pages of appendices, unlimited references. Short papers: at most 10 pages, up to 2 pages of appendices. Authors may get up to two extra pages to address reviews.",
+    "camera_ready_page_limit": 18,
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 CoNEXT/PACMNET papers (arXiv copies in acmsmall): 5,637-11,061 words before References (median 7,851). 5,000 covers the short-paper sample (QUIC Steps); long papers run longer.",
+    "min_figures": 5,
+    "min_tables": 1,
+    "min_references": 30,
+    "minimums_note": "Sample: figures 6-11 (median 8.5), tables 1-11 (median 1.5), references 33-51 (median 45.5). arXiv 2610.21069 (CoNEXT 2026, PACMNET 4(CoNEXT4)), 2510.19322 (SWOT, PACMNET 4(CoNEXT2)), 2402.05709 (Nostr, CoNEXT '25), 2505.09222 (QUIC Steps, PACMNET 3(CoNEXT2), 14 pages).",
+    "anonymous_review": true,
+    "short_paper_page_limit": 10
+  },
+  "formatting": {
+    "template": "ACM acmart acmsmall (single column, 10 pt): \\documentclass[acmsmall,anonymous,review]{acmart}",
+    "template_url": "https://www.overleaf.com/latex/templates/association-for-computing-machinery-acm-small-standard-format-template/sksvmbxyfhnw",
+    "layout": "single-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF; .bbl bibliography source also required (new in 2027)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; page_size: acmsmall prints on a 6.75 x 10 in trim (486 x 720 pt observed in the sampled PACMNET PDFs); PaperFactory's Word/PDF export supports only A4 and US Letter, so US Letter is stored; camera-ready preparation is handled by Sheridan"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[3] Siamak Azodolmolky, Mirosław Klinkowski, Eva Marin, Davide Careglio, Josep Solé Pareta, and Ioannis Tomkos. 2009. A Survey on Physical Layer Impairments Aware Routing and Wavelength Assignment Algorithms in Optical Networks. Computer Networks 53, 7 (2009), 926–944.",
+      "[14] Roger Koenker and Gilbert Bassett. 1978. Regression Quantiles. Econometrica 46, 1 (1978), 33–50.",
+      "[18] Barbara Guidi, Andrea Michienzi, and Laura Ricci. 2021. A Graph-Based Socioeconomic Analysis of Steemit. IEEE Transactions on Computational Social Systems 8, 2 (2021), 365–376. https://doi.org/10.1109/TCSS.2020.3042745"
+    ],
+    "examples_note": "[3] and [14] from 'Probabilistic Optical-Layer Surrogate for Risk-Aware Control-Plane Decision Making' (CoNEXT 2026, PACMNET 4(CoNEXT4)), arXiv 2610.21069; [18] from the Nostr paper (CoNEXT '25), arXiv 2402.05709. [3] and [14] print no DOI (DOIs found on Crossref). The same 2026 paper prints DOIs as 'doi:10....' (newer acmart), which the 'acm' renderer writes as 'https://doi.org/...'; those entries are not stored. From 2027 the .bbl file is submitted so references can be checked for fabricated entries.",
+    "example_dois": [
+      "10.1016/j.comnet.2008.11.014",
+      "10.2307/1913643",
+      "10.1109/TCSS.2020.3042745"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart acmsmall prints 'Fig. N.' below figures and 'Table N.' above tables (observed in the sampled PACMNET papers 2610.21069, 2510.19322, 2505.09222, 2402.05709).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous; multiple rounds with early reject; accept, reject or one-shot major revision (about two months, same reviewers)",
+    "checklist": null,
+    "checklist_note": "No checklist; mandatory ethics statement. Optional ACM reproducibility badges (opt in before the submission deadline).",
+    "ai_policy": "CoNEXT follows the ACM Policy on Authorship (updated 2026-05-14; CoNEXT text updated 2026-11-26): if AI tools (e.g. coding agents) were used in conducting the research, the paper must clearly describe their use, including artifacts relevant to the conclusions (code, datasets, charts or figures relying on AI tools), e.g. stating in the implementation section that the system was developed with AI coding agents. A separate AI usage disclosure section must be in the body, not the appendix. ACM no longer requires disclosure of AI used to assist with writing. Authors are fully responsible for the content.",
+    "ai_declaration_section": "Body text (e.g. implementation section, or an AI usage disclosure section after the conclusion and ethics statement)",
+    "supplementary": "Appendices inside the PDF (long 4 pages, short 2 pages); artifact release summary in the appendix; artifact evaluation for ACM badges.",
+    "dual_submission": "Under review until a final decision (including during a one-shot revision); papers rejected at any stage may not be resubmitted to any CoNEXT deadline within 12 months of the initial submission; non-peer-reviewed preprints allowed without advertising.",
+    "submission_system": "HotCRP (https://conext27-winter.hotcrp.com, https://conext27-june.hotcrp.com)",
+    "deadlines": {
+      "cycle": "CoNEXT 2027",
+      "december_registration": "2026-11-27",
+      "december_submission": "2026-12-04",
+      "december_notification": "2027-03-31",
+      "december_camera_ready": "2027-04-30",
+      "june_registration": "2027-05-28",
+      "june_submission": "2027-06-04",
+      "june_notification": "2027-09-10",
+      "june_camera_ready": "2027-10-11"
+    },
+    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,anonymous,review]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conferences.sigcomm.org/co-next/2027/#!/cfp",
+    "cfp_partial_url": "https://conferences.sigcomm.org/co-next/2027/partials/cfp.html",
+    "submission_url": "https://conferences.sigcomm.org/co-next/2027/partials/submission.html",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "acm_policy_text": "acm.org returned HTTP 403; the ACM authorship policy is summarized from the CoNEXT call.",
+      "conference_dates": "CoNEXT 2027 venue and dates not stated in the call.",
+      "camera_ready_limit": "18 = 16 + up to two extra pages to address reviews (long papers); short papers would be 12.",
+      "sample": "2402.05709 and 2505.09222 are 2025 papers; only two 2026 PACMNET papers were sampled."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-009",
+    "kiise_field": "CS / Net",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

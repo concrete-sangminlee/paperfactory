@@ -1,0 +1,123 @@
+{
+  "journal_name": "IEEE International Symposium on Mixed and Augmented Reality (ISMAR)",
+  "abbreviation": "ISMAR",
+  "publisher": "IEEE / IEEE VGTC (TVCG special issue for journal papers; ISMAR conference proceedings, IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: ISMAR 2026 (Bari, 2026-10-05 to 10-09; abstract 2026-03-09, paper 2026-03-16, closed). The ISMAR 2027 site (Kobe, 2027-10-11 to 10-15) has no call yet. Unified review: TVCG journal paper (journal series) or ISMAR conference paper. DOIs 10.1109/*.",
+  "scope": "Augmented, mixed and virtual reality: tracking and registration, displays, interaction, perception, avatars, telepresence, immersive analytics, applications (industrial, medical, cultural heritage). Civil-engineering fit: AR for construction and inspection, on-site registration of BIM, digital twins.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "User Study",
+      "Results",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "IEEE VGTC conference style (two-column) for all submissions; the TVCG journal-track template must not be used at submission. All submissions must show an explicit connection to AR, MR or VR.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated in the call.",
+    "keywords_count": null,
+    "keywords_note": "VGTC 'Index Terms' after the abstract; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "'The submission's main body may be 4-9 pages in length. Total length, including references, should not exceed 11 pages. Review papers can request one additional page for references.'",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5500,
+    "min_body_words_note": "Sampled 4 ISMAR 2026 papers (arXiv; 3 TVCG, 1 conference track): 6,561-8,199 words before References (median 7,654), counted from extracted PDF text including captions and table text.",
+    "min_figures": 6,
+    "min_tables": 0,
+    "min_references": 50,
+    "minimums_note": "Sample of 4 ISMAR 2026 papers (arXiv 2607.28583, 2608.05570, 2610.16277, 2610.18183): figures 8-10 (median 9), tables 0-8 (median 2), references 56-74 (median 64.5).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Computer Society VGTC conference style (vgtc_conference_latex or vgtc_conference_word .dotx)",
+    "template_url": "https://tc.computer.org/vgtc/publications/conference/",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": null,
+    "line_spacing": "single",
+    "formatting_note": "VGTC conference style: columns 3.33 in, gutter 0.34 in, body 9 pt Times on 10 pt leading, references 8 pt on 9.5 pt leading, paper size 8.5 x 11 in; margins not read (left null). As researched: font: Times (body); Helvetica/Arial (headings)."
+  },
+  "references": {
+    "style": "IEEE VGTC (abbrv-doi BibTeX): numbered",
+    "renderer": "vgtc",
+    "format": "Numeric in square brackets: [32]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[46] A. Mottelson, A. Muresan, K. Hornbæk, and G. Makransky. A systematic review and meta-analysis of the effectiveness of body ownership illusions in virtual reality. ACM Transactions on Computer-Human Interaction, 30(5):1–42, 2023. doi: 10.1145/3590767",
+      "[53] J. Zhang, E. Langbehn, D. Krupke, N. Katzakis, and F. Steinicke. Detection thresholds for rotation and translation gains in 360° video-based telepresence systems. IEEE Transactions on Visualization and Computer Graphics, 24(4):1671–1680, 2018. doi: 10.1109/TVCG.2018.2793679"
+    ],
+    "examples_note": "[32] and [46] from arXiv 2610.16277 (FlowAvatar, ISMAR 2026 conference track); [53] from arXiv 2608.05570 (ISMAR 2026, TVCG). Trailing back-reference page numbers removed. Dropped Kilteni et al. (10.1162/PRES_a_00124): the colon in 'Presence: Teleoperators and Virtual Environments', so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/3590767",
+      "10.1109/TVCG.2018.2793679"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "VGTC conference style ('Figure:'/'Table:' with a colon; figure captions below, table captions above). TVCG camera-ready versions use 'Fig. N:'.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Anonymous (double-blind); single review cycle with rebuttal; desk rejection possible at all stages",
+    "checklist": null,
+    "checklist_note": "No checklist. Authors agree to the ISMAR 2026 Code of Conduct.",
+    "ai_declaration_section": "Acknowledgments (IEEE policy)",
+    "supplementary": null,
+    "dual_submission": null,
+    "submission_system": "PCS (Precision Conference Solutions)",
+    "deadlines": {
+      "abstract": "2026-03-09",
+      "paper": "2026-03-16",
+      "rebuttal": "2026-05-31",
+      "final_notification": "2026-06-22",
+      "camera_ready": "2026-07-21"
+    },
+    "ai_policy": "ISMAR 2026: IEEE: 'the use of content generated by artificial intelligence (AI) in an article (including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section of any article submitted to an IEEE publication. The AI system used shall be identified, and specific sections of the article that use AI-generated content shall be identified and accompanied by a brief explanation regarding the level at which the AI system was used to generate the content.'",
+    "latex_template": "IEEE VGTC conference style (vgtc_conference_latex, https://github.com/ieeevgtc/vgtc_conference_latex/releases). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.ieeeismar.net/2026/call-for-papers/",
+    "next_year_url": "https://www.ieeeismar.net/2027/",
+    "template_url": "https://tc.computer.org/vgtc/publications/conference/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "ismar_2027": "ISMAR 2027 call not posted; 2026 deadlines have passed.",
+      "author_guidelines": "The separate ISMAR 2026 Author Guidelines page (supplementary material, dual submission, camera-ready) was not read; supplementary and dual_submission left null.",
+      "renderer": "VGTC abbrv-doi list format has no exact PaperFactory renderer (see renderer_gap)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-029",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference listed by KIISE. Journal papers appear in IEEE TVCG; its SCIE/SJR status was not checked here, so wos_index is left null."
+  }
+}

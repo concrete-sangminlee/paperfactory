@@ -19,7 +19,7 @@ def _isolate_runs_dir(tmp_path_factory, monkeypatch):
     Any ``PAPERFACTORY_*`` variable set in the developer's shell (a custom
     guidelines folder, a runs folder, a cache folder, a User-Agent ...) except the
     :data:`TEST_SWITCHES` is removed, so the suite
-    always sees exactly the 73 bundled venues; pipeline runs and the Crossref
+    always sees exactly the 138 bundled venues; pipeline runs and the Crossref
     cache go to fresh temporary folders.
     """
     for name in [n for n in os.environ if n.upper().startswith("PAPERFACTORY_")]:

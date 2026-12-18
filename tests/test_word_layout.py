@@ -1,4 +1,4 @@
-"""tst-04: the Word export follows each journal's guideline, for all 73 venues.
+"""tst-04: the Word export follows each journal's guideline, for all 138 venues.
 
 One complete manuscript is exported per journal and the .docx is opened with
 python-docx.  Every expectation is derived from the bundled guideline with logic
@@ -13,7 +13,7 @@ import os
 import re
 
 import pytest
-from _paper_fixtures import passing_paper
+from _paper_fixtures import passing_paper, venue_figures
 from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches
@@ -58,8 +58,9 @@ def exported(tmp_path_factory, figs):
     def get(journal):
         if journal not in cache:
             out = tmp_path_factory.mktemp(f"docx_{journal}")
-            paper = _paper(journal, figs[:7])
-            path = generate_word(paper, journal, figures=list(figs[:7]), output_dir=str(out))
+            files = venue_figures(figs, journal)
+            paper = _paper(journal, files)
+            path = generate_word(paper, journal, figures=files, output_dir=str(out))
             cache[journal] = (paper, Document(path), path)
         return cache[journal]
 
@@ -75,6 +76,24 @@ def _index(texts, text, start=0):
         if texts[i] == text:
             return i
     raise AssertionError(f"{text[:60]!r} not found")
+
+
+GENERATOR_DEFAULTS = {
+    "page_size": "US Letter",
+    "margins": "1 inch",
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+}
+
+
+def _formatting(journal):
+    """The guideline's formatting with unset (null) values replaced by the generator defaults."""
+    fmt = dict(load_guideline(journal)["formatting"])
+    for name, default in GENERATOR_DEFAULTS.items():
+        if fmt.get(name) is None:
+            fmt[name] = default
+    return fmt
 
 
 def _expected_margin_inches(margins: str) -> float:
@@ -111,7 +130,7 @@ def _heading_format(journal):
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_page_size_and_margins(journal, exported):
     _, doc, _ = exported(journal)
-    fmt = load_guideline(journal)["formatting"]
+    fmt = _formatting(journal)
     section = doc.sections[0]
     if fmt["page_size"] == "A4":
         expected = (Cm(21.0), Cm(29.7))
@@ -139,7 +158,7 @@ def test_page_and_line_numbers(journal, exported):
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_font_and_line_spacing(journal, exported):
     paper, doc, _ = exported(journal)
-    fmt = load_guideline(journal)["formatting"]
+    fmt = _formatting(journal)
     font = re.split(r"\s+or\s+|,", fmt["font"])[0].strip()
     normal = doc.styles["Normal"].font
     assert normal.name == font and normal.size.pt == fmt["font_size"]
@@ -169,7 +188,7 @@ def test_heading_case_numbering_and_style(journal, exported):
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_title_authors_affiliations(journal, exported):
     paper, doc, _ = exported(journal)
-    size = load_guideline(journal)["formatting"]["font_size"]
+    size = _formatting(journal)["font_size"]
     texts = _texts(doc)
     t = _index(texts, paper["title"])
     title = doc.paragraphs[t]
@@ -238,7 +257,11 @@ def test_declarations_present_and_ai_before_references(journal, exported):
     ):
         assert texts.count(text) == 1, text
     first_ref = _index(texts, paper["references"][0])
-    assert _index(texts, paper["ai_declaration"]) < first_ref
+    sections = [str(s).lower() for s in load_guideline(journal)["manuscript_structure"]["sections"]]
+    ai_after_refs = "generative ai usage" in sections and sections.index(
+        "generative ai usage"
+    ) > sections.index("references")
+    assert (_index(texts, paper["ai_declaration"]) > first_ref) is ai_after_refs
     assert _index(texts, paper["conflict_of_interest"]) < first_ref
     if "elsevier" in load_guideline(journal)["publisher"].lower():
         between = texts[_index(texts, paper["ai_declaration"]) + 1 : first_ref]
@@ -316,19 +339,22 @@ def test_figures_embedded_with_captions(journal, exported):
     caption_list = "listed" in caption_pos or (
         "separate" in caption_pos and "caption" not in placement
     )
-    assert len(doc.inline_shapes) == 7
+    n_figs = len(paper["figure_captions"])
+    assert len(doc.inline_shapes) == n_figs
     texts = _texts(doc)
     paragraphs = doc.paragraphs
     pictures = [i for i, p in enumerate(paragraphs) if _is_picture(p)]
-    assert len(pictures) == 7
-    expected = [_caption_text(ft["figure_caption_style"], n, f"Caption {n}.") for n in range(1, 8)]
+    assert len(pictures) == n_figs
+    expected = [
+        _caption_text(ft["figure_caption_style"], n, f"Caption {n}.") for n in range(1, n_figs + 1)
+    ]
     assert not any("not found" in t or "could not be embedded" in t for t in texts)
     assert "below" in caption_pos
     assert [texts[i + 1] for i in pictures] == expected
     if caption_list:
         start = _index(texts, expected[0])
         assert start < pictures[0]
-        assert texts[start : start + 7] == expected
+        assert texts[start : start + n_figs] == expected
         assert "caption" in texts[start - 1].lower()
     else:
         assert texts.count(expected[0]) == 1

@@ -118,6 +118,8 @@ class StyleSpec:
     bare_article_number: bool = False
     italic_journal: bool = False
     page_dash: str = _EN
+    doi_format: str = ""
+    month: bool = False
 
     @property
     def numbered(self) -> bool:
@@ -270,6 +272,31 @@ STYLES: dict[str, StyleSpec] = {
         "acm", "ACM Reference Format numbered alphabetical", family="author_date",
         label="[{n}] ", journal_form="asis", italic_journal=True,
     ),
+    "acmtog": StyleSpec(
+        "acmtog", "ACM Reference Format author-year (acmtog)", family="author_date",
+        label="", journal_form="asis", italic_journal=True,
+    ),
+    "ieeetran": StyleSpec("ieeetran", "IEEEtran numbered, every author listed"),
+    "acl": StyleSpec(
+        "acl", "ACL Anthology natbib author-year", family="author_date", label="",
+        journal_form="asis", italic_journal=True,
+    ),
+    "lipics": StyleSpec(
+        "lipics", "LIPIcs numbered alphabetical", family="author_date", label="{n} ",
+        journal_form="asis", italic_journal=True, doi_format="doi:{doi}.",
+    ),
+    "alpha": StyleSpec(
+        "alpha", "BibTeX alpha / alphaurl", family="author_date", label="[{alpha}] ",
+        journal_form="asis", italic_journal=True, doi_format="doi:{doi}.",
+    ),
+    "vgtc": StyleSpec(
+        "vgtc", "IEEE VGTC abbrv-doi numbered alphabetical", family="author_date",
+        label="[{n}] ", journal_form="asis", italic_journal=True, doi_format="doi: {doi}",
+    ),
+    "oup": StyleSpec(
+        "oup", "Oxford University Press (Bioinformatics) author-year", family="author_date",
+        label="", journal_form="iso_nodots", include_issue=False, max_authors=3,
+    ),
     "numbered": StyleSpec("numbered", "Generic numbered", page_dash="-"),
     "author_date": StyleSpec(
         "author_date", "Generic author-date", family="author_date", label="", page_dash="-"
@@ -322,6 +349,12 @@ def _style_from_guideline(guideline: dict, variant: str | None = None) -> StyleS
     if key == "elsevier_with_titles":
         changes["include_issue"] = bool(re.search(r"\(Issue\)", rules))
         changes["italic_journal"] = bool(re.search(r"journal names in italics", rules, re.I))
+    options = refs.get("renderer_options") or {}
+    if isinstance(options, dict):
+        if isinstance(options.get("doi_format"), str):
+            changes["doi_format"] = options["doi_format"]
+        if isinstance(options.get("month"), bool):
+            changes["month"] = options["month"]
     examples = [str(e) for e in refs.get("examples") or []]
     if spec.numbered and examples:
         if all(re.match(r"\d+\.\s", e) for e in examples):
@@ -2273,14 +2306,17 @@ def _r_ieee(ref: Reference, spec: StyleSpec) -> list[Run]:
         [5] J. Zhu and P. R. Kinget, “Title,” IEEE JSSC, vol. 51, no. 12, pp. 3137-3151, 2016.
         [1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: 10.1109/....
 
-    Spaced initials, the first author + "et al." for three or more, the venue as written,
+    ``ieeetran`` (NDSS, S&P, ICSE ...) lists every author with ``, and`` before the last
+    of three or more.  Spaced initials, the first author + "et al." for three or more
+    (``ieee``), the venue as written,
     ``vol., no., pp., year`` and a plain ``doi:`` when one is known (the VLSI template
     requires it).  An entry printed without a title (VLSI, IEDM) stays without one.
     """
     out = _Out()
     authors, et_al = _authors(ref, spec)
     names = [_name(a, "initials_first_spaced") for a in authors]
-    head = _join(names, ", ", " and ")
+    serial = spec.renderer == "ieeetran" and len(names) > 2
+    head = _join(names, ", ", ", and " if serial else " and ")
     if et_al:
         head = f"{head} et al." if head else "et al."
     if not head and ref.type in ("standard", "report", "book", "web"):
@@ -2330,9 +2366,12 @@ def _r_natbib(ref: Reference, spec: StyleSpec) -> list[Run]:
     three or more authors, the journal in italics, ``Volume(Issue):pages`` and the year
     last.  Proceedings read ``In Booktitle, pages a–b, year`` (``pp.`` for ICLR and ICML).
     The lists print no DOI; a known DOI follows the entry (kept for verification).
+    ``acl`` moves the year after the authors (``Name Surname. 2021. Title.``); ``vgtc``
+    spaces the initials; ``lipics``, ``alpha`` and ``vgtc`` print the DOI as their
+    ``doi_format`` says (``doi:X.`` / ``doi: X``).
     """
     out = _Out()
-    fmt = "family_spaced" if spec.renderer == "icml" else "full"
+    fmt = {"icml": "family_spaced", "vgtc": "initials_first_spaced"}.get(spec.renderer, "full")
     names = [_name(a, fmt) for a in ref.authors]
     if spec.renderer == "icml" and len(names) == 2 and not ref.et_al:
         head = " and ".join(names)
@@ -2342,15 +2381,22 @@ def _r_natbib(ref: Reference, spec: StyleSpec) -> list[Run]:
         head = ref.number or ref.publisher
     if head:
         out.add(_sentence(head) + " ")
-    out.add(_sentence(ref.title))
     year = ref.year + ref.year_suffix
+    if spec.renderer == "acl":
+        out.add(f"{year}. " if year else "")
+        year = ""
+    out.add(_sentence(ref.title))
     page = _pages(ref.pages, spec.page_dash) or ref.article_number
     if ref.type == "article" and ref.container:
         out.add(" ").add(_journal(ref, spec.journal_form), "i")
         loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
         if loc and page:
             loc += f":{page}"
-        out.add(", " + ", ".join(b for b in (loc or page, year) if b) + ".")
+        tail = ", ".join(b for b in (loc or page, year) if b)
+        if tail:
+            out.add(f", {tail}.")
+        else:
+            out.end()
     elif ref.container and ref.type in ("conference", "chapter"):
         word = "pages" if spec.renderer == "cvf" else "pp."
         bits = [f"In {ref.container}", f"{word} {page}" if page else ""]
@@ -2362,9 +2408,16 @@ def _r_natbib(ref: Reference, spec: StyleSpec) -> list[Run]:
     else:
         bits = [details_text(ref, with_year=False), year]
         out.add(" " + _sentence(", ".join(b for b in bits if b)))
-    if ref.link:
-        out.add(f" {ref.link}")
+    _link(out, ref, spec)
     return out.runs
+
+
+def _link(out: _Out, ref: Reference, spec: StyleSpec) -> None:
+    """The DOI as the style prints it (``doi_format``), else the DOI or URL link."""
+    if ref.doi and spec.doi_format:
+        out.add(" " + spec.doi_format.format(doi=ref.doi))
+    elif ref.link:
+        out.add(f" {ref.link}")
 
 
 def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
@@ -2374,7 +2427,8 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
         Journal of Robotics Research **32**(11), 1231–1237 (2013)
 
     Surname and compact initials separated by commas (no "and"), a colon, the journal
-    as written with the volume in bold, ``(Issue), pages (Year)`` and no final period.
+    as written with the volume in bold, ``(Issue), pages (Year)`` and no final period;
+    a DOI follows as ``(Year). https://doi.org/...``.
     Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``.
     """
     out = _Out()
@@ -2405,8 +2459,10 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
         if details:
             out.add(f" {details}")
         out.add(f" {year}" if year else "")
-    if ref.link:
-        out.add(f" {ref.link}")
+    if ref.doi:
+        out.add(f". {ref.doi_url}" if out.text else ref.doi_url)
+    elif ref.url:
+        out.add(f" {ref.url}")
     return out.runs
 
 
@@ -2457,7 +2513,8 @@ def _r_acm(ref: Reference, spec: StyleSpec) -> list[Run]:
 
     Given names first, the year after the authors and again after ``Volume, Issue``, the
     journal in italics and the DOI link when known.  Proceedings read
-    ``In Booktitle. Publisher, Place, pages``.
+    ``In Booktitle. Publisher, Place, pages``.  ``acmtog`` is the same list unnumbered;
+    ``month`` keeps ``(Oct. 1979)`` and ``doi_format`` prints ``doi:10...`` (PACMPL).
     """
     out = _Out()
     names = [_name(a, "full") for a in ref.authors]
@@ -2474,7 +2531,8 @@ def _r_acm(ref: Reference, spec: StyleSpec) -> list[Run]:
     if ref.type == "article" and ref.container:
         out.add(" ").add(_journal(ref, spec.journal_form), "i")
         loc = ref.volume + (f", {ref.issue}" if ref.issue else "")
-        loc += f" ({year})" if year else ""
+        month = f"{ref.month} " if spec.month and ref.month else ""
+        loc += f" ({month}{year})" if year else ""
         out.add(" " + ", ".join(b for b in (loc.strip(), page) if b) + ".")
     elif ref.container and ref.type in ("conference", "chapter"):
         out.add(f" In {_sentence(ref.container)}")
@@ -2485,8 +2543,7 @@ def _r_acm(ref: Reference, spec: StyleSpec) -> list[Run]:
         details = details_text(ref, with_year=False)
         if details:
             out.add(" " + _sentence(details))
-    if ref.link:
-        out.add(f" {ref.link}")
+    _link(out, ref, spec)
     return out.runs
 
 
@@ -2531,7 +2588,7 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
     """Render one reference (string or :class:`Reference`) as styled runs, with its label."""
     spec = style_for_journal(style)
     ref = parse_reference(ref)
-    label = spec.label.format(n=number) if spec.label else ""
+    label = spec.label.format(n=number, alpha=_alpha_label(ref)) if spec.label else ""
     if not ref.parsed:
         return ([(label, "")] if label else []) + _unparsed(ref)
     renderer = {
@@ -2569,6 +2626,13 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "sage_vancouver": lambda r: _r_sage_vancouver(r, spec),
         "chicago_author_date": lambda r: _r_chicago_author_date(r, spec),
         "ieee": lambda r: _r_ieee(r, spec),
+        "ieeetran": lambda r: _r_ieee(r, spec),
+        "acl": lambda r: _r_natbib(r, spec),
+        "lipics": lambda r: _r_natbib(r, spec),
+        "alpha": lambda r: _r_natbib(r, spec),
+        "vgtc": lambda r: _r_natbib(r, spec),
+        "acmtog": lambda r: _r_acm(r, spec),
+        "oup": lambda r: _r_elsevier_vancouver(r, spec),
         "cvf": lambda r: _r_natbib(r, spec),
         "iclr": lambda r: _r_natbib(r, spec),
         "icml": lambda r: _r_natbib(r, spec),
@@ -2578,6 +2642,19 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
     }[spec.renderer]
     runs = renderer(ref)
     return ([(label, "")] if label else []) + runs
+
+
+def _alpha_label(ref: Reference) -> str:
+    """BibTeX alpha label: 'Bom65' (one author), 'BDS22' (two to four), 'GHL+18' (more)."""
+    families = [a.family or a.literal for a in ref.authors if a.family or a.literal]
+    if not families:
+        families = [ref.number or ref.publisher or ref.title]
+    if len(families) == 1 and not ref.et_al:
+        head = re.sub(r"\W", "", families[0])[:3]
+    else:
+        head = "".join(f[:1] for f in families[: 3 if len(families) > 4 else 4])
+        head += "+" if len(families) > 4 or ref.et_al else ""
+    return head + ref.year[-2:] + ref.year_suffix
 
 
 def render(ref, style, number: int = 1, markup: bool = False) -> str:
@@ -2618,6 +2695,8 @@ def order_references(refs: list[Reference], spec: StyleSpec) -> list[int]:
     """Indices of *refs* in list order: alphabetical for author-date styles."""
     if spec.numbered:
         return list(range(len(refs)))
+    if spec.renderer == "alpha":
+        return sorted(range(len(refs)), key=lambda i: (_alpha_label(refs[i]).casefold(), i))
     return sorted(range(len(refs)), key=lambda i: (_sort_key(refs[i]), i))
 
 

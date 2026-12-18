@@ -1,0 +1,123 @@
+{
+  "journal_name": "IEEE/ACM International Conference on Automated Software Engineering (ASE)",
+  "abbreviation": "ASE",
+  "publisher": "IEEE / ACM (ASE proceedings in the IEEE format)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ASE 2027 Research Papers (El Paso, 2027-10-24 to 28; abstract 2027-03-04, paper 2027-03-10). Minimums sampled from ASE 2025 (40th) papers, also in the IEEE format.",
+  "scope": "Automated software engineering: automation of analysis, design, implementation, testing and maintenance of large software systems; AI and SE; program analysis, testing, repair, synthesis, empirical studies of automation.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Background",
+      "Approach",
+      "Evaluation",
+      "Discussion",
+      "Threats to Validity",
+      "Related Work",
+      "Conclusion",
+      "Data Availability",
+      "References"
+    ],
+    "sections_note": "IEEE conference template (IEEEtran 10pt conference, no compsoc). A 'Data Availability' section after the Conclusion is requested (not counted toward the page limit). Acknowledgements should be avoided at submission. Middle section names are the usual pattern in sampled ASE 2025 papers, not an ASE rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; title/abstract registered at the abstract deadline (placeholders not allowed; may be augmented at full submission).",
+    "keywords_count": null,
+    "keywords_note": "IEEEtran 'Index Terms' common in ASE 2025 papers; not required by the call.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "At most 10 pages of main text including all figures, tables and appendices; up to 2 additional pages containing references and the data availability statement. Non-compliant papers are desk-rejected; the HotCRP format checker is recommended.",
+    "camera_ready_page_limit": 11,
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 5 ASE 2025 research papers (arXiv copies in IEEE format): 8,388-9,543 words before References (median 8,707, p25 8,536), extracted-PDF count incl. captions and table text. 7,500 is a floor for 10 two-column pages.",
+    "min_figures": 3,
+    "min_tables": 3,
+    "min_references": 40,
+    "minimums_note": "Sample of 5 ASE 2025 papers: figures 3-12 (median 7), tables 3-8 (median 5), references 48-78 (median 50). Papers: arXiv 2510.00532 (LSPFuzz), 2510.01994 (Clarifying Semantics of In-Context Examples for Unit Test Generation), 2510.07604 (RustAssure), 2510.13078 (ADPerf), 2601.14912 (AlertGuardian). Short 4-6 page ASE 2025 papers found in the same arXiv search were excluded.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Conference Proceedings template (\\documentclass[10pt,conference]{IEEEtran}, without compsoc/compsocconf)",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: title 24 pt, full text 10 pt, IEEEtran conference without compsoc. page_size: not stated (IEEE offers Letter and A4); US Letter recorded as the IEEEtran default. font: IEEEtran default, not stated; margins: set by IEEEtran, not read; PaperFactory default."
+  },
+  "references": {
+    "style": "IEEEtran: numbered in citation order",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[50] Z. M. Jiang and A. E. Hassan, “A survey on load testing of large-scale software systems,” IEEE Transactions on Software Engineering, vol. 41, no. 11, pp. 1091–1118, 2015.",
+      "[10] J. M. Zhang, M. Harman, L. Ma, and Y. Liu, “Machine learning testing: Survey, landscapes and horizons,” IEEE Transactions on Software Engineering, vol. 48, no. 1, pp. 1–36, 2022.",
+      "[6] Z. Xiong, H. Xu, W. Li, and Z. Cai, “Multi-source adversarial sample attack on autonomous vehicles,” IEEE Transactions on Vehicular Technology, vol. 70, no. 3, pp. 2822–2835, 2021."
+    ],
+    "examples_note": "All three from 'ADPerf: Investigating and Testing Performance in Autonomous Driving Systems' (ASE 2025, arXiv 2510.13078). [50] (two authors) renders verbatim with `ieee` given en-dash examples; [10] and [6] (four authors) do not (see renderer_gap).",
+    "example_dois": [
+      "10.1109/tse.2015.2445340",
+      "10.1109/tse.2019.2962027",
+      "10.1109/tvt.2021.3061065"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": "TABLE {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran conference captions with Roman table numbers; in the 5 sampled ASE 2025 papers 'Fig. N:' (22), 'Fig. N.' (11), 'TABLE N:' (6) and 'TABLE N' on its own line (7).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous; early rejection, author response, accept / major revision (up to four weeks, concrete criteria) / reject",
+    "checklist": null,
+    "checklist_note": "No checklist. Data Availability section after the Conclusion (not counted); IEEE policy on research involving humans applies.",
+    "ai_policy": "ASE follows the IEEE Policy on Authorship and the Use of Generative AI Tools: 'The use of content generated by artificial intelligence (AI) in an article (including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section of any article submitted to an IEEE publication.' The AI system and the sections using AI-generated content must be identified with a brief explanation; AI use for editing and grammar is outside the policy (disclosure recommended, not required).",
+    "ai_declaration_section": "Acknowledgments (IEEE policy)",
+    "supplementary": "Supplementary material may be published anonymously before submission and referenced by DOI (scrubbed of identifying history/metadata).",
+    "dual_submission": "Not published elsewhere and not under review or submitted elsewhere while considered for ASE 2027 (ACM plagiarism policy and IEEE plagiarism FAQ); chairs may share submission lists with other PCs and use plagiarism detection.",
+    "submission_system": "HotCRP (https://ase2027.hotcrp.com)",
+    "deadlines": {
+      "abstract": "2027-03-04",
+      "paper": "2027-03-10",
+      "initial_notification": "2027-06-10",
+      "major_revision": "2027-07-08",
+      "camera_ready": "2027-08-11"
+    },
+    "latex_template": "IEEE conference template (\\documentclass[10pt,conference]{IEEEtran}, no compsoc). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conf.researchr.org/track/ase-2027/ase-2027-research-track",
+    "ieee_ai_policy_url": "https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "sample": "Sample uses arXiv copies of ASE 2025 papers; IEEE Xplore versions were not compared.",
+      "proceedings_publisher": "The ASE 2027 call names IEEE policies and the IEEE Digital Library; ACM co-sponsorship of the proceedings was not checked."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-003",
+    "kiise_field": "CS / SE",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}
