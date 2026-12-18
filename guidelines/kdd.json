@@ -1,0 +1,119 @@
+{
+  "journal_name": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+  "abbreviation": "KDD",
+  "publisher": "ACM (Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Two submission cycles. Latest call: KDD 2027 Research Track (cycle 1 paper 2026-07-26; cycle 2 paper 2027-01-25). KDD 2026 was held in Jeju, Korea. DOIs 10.1145/*. KDD also has an Applied Data Science (ADS) track not checked here.",
+  "scope": "Data mining and knowledge discovery: graph mining, time series, spatio-temporal data, recommendation, anomaly detection, scalable ML; urban computing and infrastructure applications.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart sigconf two-column template ('\\documentclass[sigconf,anonymous,review]{acmart}'); ACM CCS concepts and keywords per template; optional ethics section; appendix in the same PDF.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; placeholder abstracts forbidden.",
+    "keywords_count": null,
+    "keywords_note": "acmart requires CCS concepts and keywords at camera-ready; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "Up to 8 content pages, followed by references and an optional appendix with no page limit (submission). Resubmissions add a 1-page summary of changes as page 1 (not counted).",
+    "camera_ready_page_limit": 9,
+    "min_body_words": 4000,
+    "min_body_words_note": "Sampled 4 KDD 2026 papers (arXiv copies in acmart format): 3,568-5,969 words before References (median 5,460). Small sample; 4,000 is a conservative floor for 8-9 content pages.",
+    "min_figures": 3,
+    "min_tables": 2,
+    "min_references": 25,
+    "minimums_note": "Sample of 4 KDD 2026 papers: figures 3-6 (median 4), tables 3 each, references 22-49 (median 37.5).",
+    "anonymous_review": true,
+    "camera_ready_total_pages": 12
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf), Word Interim Template allowed",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[8] Shengchao Hu, Li Shen, Ya Zhang, Yixin Chen, and Dacheng Tao. 2024. On transforming reinforcement learning with transformers: The development trajectory. IEEE Transactions on Pattern Analysis and Machine Intelligence 46, 12 (2024), 8580–8599.",
+      "[10] Longyang Huang, Botao Dong, and Weidong Zhang. 2024. Efficient offline reinforcement learning with relaxed conservatism. IEEE Transactions on Pattern Analysis and Machine Intelligence 46, 8 (2024), 5260–5272."
+    ],
+    "examples_note": "From 'CEDAR: Controlled and Event-Driven Demand Forecasting via Residual Decomposition' (KDD '26, Jeju), arXiv 2608.25871 (acmart output; the ACM DL version may add DOI URLs). ACM DL was not fetched. Dropped Lim et al. 2021 (journal printed in lower case, 'International journal of forecasting', which the other renderers' parsers do not read as a journal).",
+    "example_dois": [
+      "10.1109/tpami.2024.3408271",
+      "10.1109/tpami.2024.3364844"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in KDD '26 papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; OpenReview; accepted papers' reviews become public",
+    "checklist": null,
+    "checklist_note": "No checklist; ethics section encouraged when appropriate; anonymized code repository highly recommended.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Only the appendix inside the single PDF; no separate supplementary upload.",
+    "dual_submission": "No work under review/accepted/published at venues with proceedings; preprints allowed (anonymized, need not cite); rejected-after-review papers may not be resubmitted to the next cycle.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "cycle1_paper": "2026-07-26",
+      "cycle2_abstract": "2027-01-18",
+      "cycle2_paper": "2027-01-25"
+    },
+    "ai_policy": "Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).",
+    "latex_template": "ACM acmart (sigconf), Word Interim Template allowed. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://kdd2027.kdd.org/research-track-call-for-papers/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "acm_policy_text": "ACM authorship policy wording not re-read on this date.",
+      "ads_track": "Applied Data Science track rules (often a better fit for civil-engineering applications) not checked.",
+      "sample_size": "Only 4 KDD '26 papers sampled (arXiv)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-032",
+    "kiise_field": "CS / DM",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

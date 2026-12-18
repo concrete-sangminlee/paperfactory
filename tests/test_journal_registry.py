@@ -31,7 +31,7 @@ from utils.guidelines import (
     resolve_journal_key,
     validate_guideline,
 )
-from utils.quality_checker import check_paper
+from utils.quality_checker import check_paper, min_figures
 from utils.submission_utils import submission_checklist
 
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
@@ -132,7 +132,7 @@ class TestEnvironmentIsolation:
 
 
 def test_eighteen_bundled_journals():
-    assert len(BUNDLED) == 62
+    assert len(BUNDLED) == 73
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -150,8 +150,9 @@ def test_complete_paper_passes_every_journal(journal, figs):
 @pytest.mark.parametrize("journal", BUNDLED)
 def test_incomplete_paper_fails_every_journal(journal, figs):
     """The same paper with one figure file too few is rejected by every journal."""
-    paper = passing_paper(journal, figure_captions=[f"Fig. {i}." for i in range(1, 6)])
-    result = check_paper(paper, journal, figures=figs[:5])
+    n = min_figures(load_guideline(journal)) - 1
+    paper = passing_paper(journal, figure_captions=[f"Fig. {i}." for i in range(1, n + 1)])
+    result = check_paper(paper, journal, figures=figs[:n])
     assert result["passed"] is False
     assert "figure_count" in result["critical_failures"]
 
@@ -164,6 +165,7 @@ def test_list_journals_fields_match_raw_json(key):
     assert entry == {
         "key": key,
         "name": raw["journal_name"],
+        "venue_type": raw.get("venue_type", "journal"),
         "abbreviation": raw["abbreviation"],
         "publisher": raw["publisher"],
         "reference_style": raw["references"]["style"],
@@ -175,6 +177,7 @@ def test_list_journals_fields_match_raw_json(key):
         "wos_index": raw.get("indexing", {}).get("wos_index"),
         "kci": raw.get("indexing", {}).get("kci"),
         "kci_level": raw.get("indexing", {}).get("kci_level"),
+        "kiise_grade": raw.get("indexing", {}).get("kiise_grade"),
         "sjr_year": raw.get("indexing", {}).get("sjr", {}).get("year"),
         "sjr_quartile": raw.get("indexing", {}).get("sjr", {}).get("best_quartile"),
         "sjr_categories": raw.get("indexing", {}).get("sjr", {}).get("categories", {}),
@@ -195,7 +198,7 @@ def test_list_journals_reports_graphical_abstract_requirement(tmp_path, monkeypa
     assert entry["graphical_abstract_required"] is True
     assert entry["highlights_required"] is False and entry["highlights_recommended"] is True
     assert entry["word_limit"] == 7000 and entry["name"] == "GA Journal"
-    assert len(list_journals()) == 63
+    assert len(list_journals()) == 74
 
 
 def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):

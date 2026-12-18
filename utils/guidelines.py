@@ -241,6 +241,7 @@ def list_journals(skipped: list | None = None) -> list[dict]:
             {
                 "key": key,
                 "name": g.get("journal_name", key),
+                "venue_type": g.get("venue_type", "journal"),
                 "abbreviation": g.get("abbreviation", ""),
                 "publisher": g.get("publisher", ""),
                 "reference_style": g.get("references", {}).get("style", ""),
@@ -295,17 +296,32 @@ def validate_guideline(guideline: dict) -> list[str]:
             not isinstance(sections, list) or not all(isinstance(s, str) for s in sections)
         ):
             issues.append("manuscript_structure.sections must be a list of strings")
-        for key in ("abstract_word_limit", "abstract_word_recommended_minimum", "word_limit"):
+        for key in (
+            "abstract_word_limit",
+            "abstract_word_recommended_minimum",
+            "word_limit",
+            "page_limit",
+            "min_body_words",
+        ):
             value = ms.get(key)
             if value is not None and (
                 not isinstance(value, int) or isinstance(value, bool) or value <= 0
             ):
                 issues.append(f"manuscript_structure.{key} must be a positive integer")
+        for key in ("min_figures", "min_tables", "min_references"):
+            value = ms.get(key)
+            if value is not None and (
+                not isinstance(value, int) or isinstance(value, bool) or value < 0
+            ):
+                issues.append(f"manuscript_structure.{key} must be a non-negative integer")
+        if "page_limit_note" in ms and not isinstance(ms["page_limit_note"], str):
+            issues.append("manuscript_structure.page_limit_note must be a string")
         for key in (
             "highlights_required",
             "highlights_recommended",
             "graphical_abstract_required",
             "practical_applications_required",
+            "anonymous_review",
         ):
             if key in ms and not isinstance(ms[key], bool):
                 issues.append(f"manuscript_structure.{key} must be true or false")
@@ -326,6 +342,14 @@ def validate_guideline(guideline: dict) -> list[str]:
     for key in ("formatting", "figures_tables", "submission_notes"):
         if key in guideline and not isinstance(guideline[key], dict):
             issues.append(f"{key} must be an object")
+    if guideline.get("venue_type", "journal") not in VENUE_TYPES:
+        issues.append(f"venue_type must be one of {', '.join(VENUE_TYPES)}")
+    notes = guideline.get("submission_notes")
+    checklist = notes.get("checklist") if isinstance(notes, dict) else None
+    if checklist is not None and not (
+        isinstance(checklist, dict) and isinstance(checklist.get("name"), str)
+    ):
+        issues.append("submission_notes.checklist must be an object with a name")
 
     if "indexing" in guideline:
         issues.extend(_indexing_issues(guideline["indexing"]))
@@ -336,6 +360,8 @@ def validate_guideline(guideline: dict) -> list[str]:
 WOS_INDEXES = ("SCI", "SCIE", "ESCI", "none")
 SJR_QUARTILES = ("Q1", "Q2", "Q3", "Q4")
 KCI_LEVELS = ("우수등재", "등재", "등재후보")
+KIISE_GRADES = ("S", "A")
+VENUE_TYPES = ("journal", "conference")
 
 
 def _indexing_issues(ix) -> list[str]:
@@ -363,14 +389,19 @@ def _indexing_issues(ix) -> list[str]:
             issues.append("indexing.sjr.best_quartile must be the best category quartile")
     if ix.get("kci_level") is not None and ix["kci_level"] not in KCI_LEVELS:
         issues.append(f"indexing.kci_level must be one of {', '.join(KCI_LEVELS)}")
-    for key in ("source", "wos_source", "kci_source", "checked_on", "note"):
+    if ix.get("kiise_grade") is not None:
+        if ix["kiise_grade"] not in KIISE_GRADES:
+            issues.append(f"indexing.kiise_grade must be one of {', '.join(KIISE_GRADES)}")
+        if not ix.get("kiise_source"):
+            issues.append("indexing.kiise_grade needs indexing.kiise_source")
+    for key in ("source", "wos_source", "kci_source", "kiise_source", "checked_on", "note"):
         if key in ix and not isinstance(ix[key], str):
             issues.append(f"indexing.{key} must be a string")
     return issues
 
 
 def journal_indexing(guideline: dict) -> dict:
-    """Indexing summary of a guideline: Web of Science index, KCI, SJR year and quartile.
+    """Indexing summary of a guideline: WoS index, KCI, KIISE grade, SJR year and quartile.
 
     Missing data stays ``None``; nothing is inferred from the journal name.
     """
@@ -380,6 +411,7 @@ def journal_indexing(guideline: dict) -> dict:
         "wos_index": ix.get("wos_index"),
         "kci": ix.get("kci"),
         "kci_level": ix.get("kci_level"),
+        "kiise_grade": ix.get("kiise_grade"),
         "sjr_year": sjr.get("year"),
         "sjr_quartile": sjr.get("best_quartile"),
         "sjr_categories": dict(sjr.get("categories") or {}),

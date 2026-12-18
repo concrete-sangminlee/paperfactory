@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import Enum
 
-from utils.guidelines import PROJECT_ROOT, resolve_journal_key
+from utils.guidelines import PROJECT_ROOT, load_guideline, resolve_journal_key
 
 RUNS_DIR_ENV = "PAPERFACTORY_RUNS_DIR"
 DEFAULT_RUNS_DIR = os.path.join(PROJECT_ROOT, "outputs", "papers")
@@ -557,13 +557,14 @@ def _items(value, *keys) -> list:
 
 
 def _gate_literature(pipeline: PaperPipeline, values: dict) -> list[str]:
-    from utils.quality_checker import MIN_RECENT_RATIO, MIN_REFERENCES, RECENT_YEARS
+    from utils.quality_checker import MIN_RECENT_RATIO, RECENT_YEARS, min_references
     from utils.reference_utils import extract_year
 
     refs = values["references"]
     issues = []
-    if len(refs) < MIN_REFERENCES:
-        issues.append(f"{len(refs)} references (Step 1 needs at least {MIN_REFERENCES})")
+    minimum = min_references(load_guideline(pipeline.state.journal_key))
+    if len(refs) < minimum:
+        issues.append(f"{len(refs)} references (Step 1 needs at least {minimum})")
     if refs:
         year = _dt.date.today().year
         years = [extract_year(r if isinstance(r, str) else json.dumps(r), year) for r in refs]
@@ -577,7 +578,7 @@ def _gate_literature(pipeline: PaperPipeline, values: dict) -> list[str]:
 
 
 def _gate_design(pipeline: PaperPipeline, values: dict) -> list[str]:
-    from utils.quality_checker import MIN_FIGURES, MIN_TABLES
+    from utils.quality_checker import min_figures, min_tables
 
     design = values["research_design"]
     if not design:
@@ -585,22 +586,24 @@ def _gate_design(pipeline: PaperPipeline, values: dict) -> list[str]:
     issues = []
     if not (design.get("novelty") or design.get("novelty_statement")):
         issues.append("research_design has no 'novelty' statement")
-    n_fig = len(_items(design, "figures", "figure_plan"))
-    if n_fig < MIN_FIGURES:
-        issues.append(f"{n_fig} planned figures in research_design['figures'] (min {MIN_FIGURES})")
-    n_tab = len(_items(design, "tables", "table_plan"))
-    if n_tab < MIN_TABLES:
-        issues.append(f"{n_tab} planned tables in research_design['tables'] (min {MIN_TABLES})")
+    guideline = load_guideline(pipeline.state.journal_key)
+    n_fig, min_fig = len(_items(design, "figures", "figure_plan")), min_figures(guideline)
+    if n_fig < min_fig:
+        issues.append(f"{n_fig} planned figures in research_design['figures'] (min {min_fig})")
+    n_tab, min_tab = len(_items(design, "tables", "table_plan")), min_tables(guideline)
+    if n_tab < min_tab:
+        issues.append(f"{n_tab} planned tables in research_design['tables'] (min {min_tab})")
     return issues
 
 
 def _gate_code(pipeline: PaperPipeline, values: dict) -> list[str]:
-    from utils.quality_checker import MIN_FIGURES, file_exists
+    from utils.quality_checker import file_exists, min_figures
 
     figures = values["figure_paths"]
     issues = []
-    if len(figures) < MIN_FIGURES:
-        issues.append(f"{len(figures)} figure_paths (Step 3 needs at least {MIN_FIGURES})")
+    minimum = min_figures(load_guideline(pipeline.state.journal_key))
+    if len(figures) < minimum:
+        issues.append(f"{len(figures)} figure_paths (Step 3 needs at least {minimum})")
     missing = [str(p) for p in figures if not file_exists(p)]
     if missing:
         issues.append(f"figure file(s) not found: {', '.join(missing)}")

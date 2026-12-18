@@ -12,7 +12,7 @@ Examples::
     paperfactory export --paper paper.json --journal jweia --format docx latex pdf
     paperfactory finalize --run-id RUN_ID --online      # Step 5 gate, exports, report
     paperfactory revision init --paper paper.json --comments comments.json
-    paperfactory journals [--q1] [--index SCI+SCIE] [--json]
+    paperfactory journals [--q1] [--index SCI+SCIE] [--kiise S] [--json]
 
 Every command exits with status 0 on success, 1 on a user/input error and,
 with ``--strict``, 1 when a quality gate fails — so the CLI is safe to use in
@@ -1494,12 +1494,19 @@ def cmd_journals(args) -> int:
     elif index:
         wanted = ("SCI", "SCIE") if index == "SCI+SCIE" else (index,)
         journals = [j for j in journals if j.get("wos_index") in wanted]
+    kiise = getattr(args, "kiise", None)
+    if kiise:
+        journals = [j for j in journals if j.get("kiise_grade") == kiise]
     if args.json:
         _print_json(journals)
         return EXIT_OK
     for j in journals:
         kci = " ".join(t for t in ("KCI", j.get("kci_level")) if t) if j.get("kci") else None
         tags = [t for t in (j.get("wos_index"), kci) if t]
+        if j.get("venue_type") == "conference":
+            tags.insert(0, "conference")
+        if j.get("kiise_grade"):
+            tags.append(f"KIISE {j['kiise_grade']}")
         if j.get("sjr_quartile"):
             tags.append(f"SJR {j['sjr_year']} {j['sjr_quartile']}")
         tag = f"  [{', '.join(tags)}]" if tags else ""
@@ -2002,6 +2009,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--index",
         choices=["SCI", "SCIE", "SCI+SCIE", "ESCI", "KCI"],
         help="Only journals in this index (SCI+SCIE: either Web of Science citation index)",
+    )
+    p.add_argument(
+        "--kiise",
+        choices=["S", "A"],
+        help="Only venues of this grade in the KIISE list of excellent SW conferences",
     )
 
     return parser

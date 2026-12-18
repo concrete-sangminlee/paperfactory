@@ -1,0 +1,119 @@
+{
+  "journal_name": "Conference on Neural Information Processing Systems (NeurIPS)",
+  "abbreviation": "NeurIPS",
+  "publisher": "NeurIPS Foundation (Advances in Neural Information Processing Systems; proceedings.neurips.cc)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: NeurIPS 2026 (abstract 2026-05-04, full paper 2026-05-06).",
+  "scope": "Machine learning and AI: deep learning, probabilistic methods, optimization, reinforcement learning, theory, applications (including physical sciences and engineering).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References",
+      "Technical Appendices",
+      "NeurIPS Paper Checklist"
+    ],
+    "sections_note": "Single-column NeurIPS style. Acknowledgments omitted at submission (ack environment hides them). The checklist follows the references (and optional appendix) and must not be removed.",
+    "abstract_word_limit": null,
+    "abstract_note": "Abstract must be one paragraph (style file); no word limit.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "Main text limited to 9 content pages including all figures and tables; acknowledgments, references, checklist and optional technical appendices do not count. Over-length papers are not reviewed. Max PDF 50 MB.",
+    "camera_ready_page_limit": 10,
+    "min_body_words": 3500,
+    "min_body_words_note": "Sampled 8 NeurIPS 2025 main-track papers: 3,881-5,501 words before References (median 4,420, p25 4,268), extracted-PDF count incl. captions/tables.",
+    "min_figures": 3,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 8 NeurIPS 2025 papers: figures 0-6 (median 3.5; theory papers have none), tables 0-4 (median 2), references 9-113 (median 65). Values are floors for an empirical application paper.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "neurips_2026.sty (LaTeX only; Word template discontinued)",
+    "template_url": "https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip",
+    "layout": "single-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "line_numbers": "added in the anonymous submission",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by neurips_2026.sty, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "Free choice, consistent (natbib loaded by default); PaperFactory uses the numbered natbib form with full given names seen in NeurIPS 2025 papers",
+    "renderer": "cvf",
+    "format": "Any consistent style; PaperFactory: numbered [n]",
+    "list_format": "As chosen; must be consistent",
+    "examples": [
+      "[4] Jürgen Schmidhuber. Learning to control fast-weight memories: An alternative to dynamic recurrent networks. Neural Computation, 4(1):131–139, 1992."
+    ],
+    "examples_note": "[4] from 'Blending Complementary Memory Systems in Hybrid Quadratic-Linear Transformers' (https://proceedings.neurips.cc/paper_files/paper/2025/file/009e57699fe159424167f3693453e5dd-Paper-Conference.pdf); [7],[3] from 'E2Former' (https://proceedings.neurips.cc/paper_files/paper/2025/file/21f7b745f73ce0d1f9bcea7f40b1388e-Paper-Conference.pdf). One sampled NeurIPS 2025 paper printed 'doi: 10.1017/S0263574799271172' for 'Robot learning' (Robotica 1999) but Crossref resolves that DOI to a book review - printed DOIs need verify-refs too. Dropped Batzner et al. 2022 and Bannwarth et al. 2019 (journals printed in lower case, 'Nature communications' and 'Journal of chemical theory and computation', which the other renderers' parsers do not read as journals).",
+    "example_dois": [
+      "10.1162/neco.1992.4.1.131"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Style file: figure number and caption after the figure; table title before the table; captions lower case except first word and proper nouns; no vertical rules (booktabs). 'Figure N:'/'Table N:' observed.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (violations desk-rejected)",
+    "checklist": {
+      "name": "NeurIPS Paper Checklist",
+      "url": "https://neurips.cc/public/guides/PaperChecklist",
+      "mandatory": true,
+      "note": "Included in the template (checklist.tex) after references/appendix; 'The papers not including the checklist will be desk rejected.' Answers are published with the paper; does not count toward the page limit."
+    },
+    "llm_policy": "Describe LLM/agent use in the experimental setup if it is an important, original or non-standard component; editing/spell-check/basic code assistance need not be documented; LLMs cannot be authors; prompt injection prohibited.",
+    "ai_declaration_section": "Checklist / experimental setup (no separate section)",
+    "supplementary": "Technical appendices after references in the same PDF (no page limit); one anonymized ZIP up to 100 MB for code/data/videos; same deadline as the paper.",
+    "dual_submission": "No concurrent archival submission; non-archival workshops allowed; violations desk-rejected.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "abstract": "2026-05-04",
+      "paper": "2026-05-06"
+    },
+    "latex_template": "neurips_2026.sty (LaTeX only; Word template discontinued). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://neurips.cc/Conferences/2026/CallForPapers",
+    "handbook_url": "https://neurips.cc/Conferences/2026/MainTrackHandbook",
+    "kit_url": "https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Handbook grants one extra content page (10) but another sentence mentions combining 'All 10 pages'; treat 10 as the camera-ready content limit.",
+      "reference_style": "No mandated style; PaperFactory should pick one consistent style per paper."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-040",
+    "kiise_field": "AI / ML",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}
