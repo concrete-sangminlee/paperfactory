@@ -81,6 +81,11 @@ EXPECTED_ALIASES = {
         "Korean Journal of Construction Engineering and Management (한국건설관리학회 논문집)",
     ),
     "weik": ("jweik", "Journal of the Wind Engineering Institute of Korea (한국풍공학회지)"),
+    "ksre": ("ijhe", "International Journal of Highway Engineering (한국도로학회논문집)"),
+    "kta": (
+        "jktua",
+        "Journal of Korean Tunnelling and Underground Space Association (한국터널지하공간학회 논문집)",
+    ),
 }
 
 
@@ -127,7 +132,7 @@ class TestEnvironmentIsolation:
 
 
 def test_eighteen_bundled_journals():
-    assert len(BUNDLED) == 56
+    assert len(BUNDLED) == 62
 
 
 @pytest.mark.parametrize("journal", BUNDLED)
@@ -190,7 +195,7 @@ def test_list_journals_reports_graphical_abstract_requirement(tmp_path, monkeypa
     assert entry["graphical_abstract_required"] is True
     assert entry["highlights_required"] is False and entry["highlights_recommended"] is True
     assert entry["word_limit"] == 7000 and entry["name"] == "GA Journal"
-    assert len(list_journals()) == 57
+    assert len(list_journals()) == 63
 
 
 def test_list_journals_collects_skipped_files(tmp_path, monkeypatch):

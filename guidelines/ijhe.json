@@ -1,0 +1,133 @@
+{
+  "journal_name": "International Journal of Highway Engineering (한국도로학회논문집)",
+  "abbreviation": "Int. J. Highw. Eng.",
+  "publisher": "Korean Society of Road Engineers (KSRE)",
+  "language": "Korean",
+  "publisher_note": "pISSN 1738-7159, eISSN 2287-3678; bimonthly, published on the 15th of even months. Manuscripts are written in Korean or English. DOIs use the prefix 10.7855 (e.g. 10.7855/IJHE.2026.28.4.035) and are registered with Crossref.",
+  "scope": "Road and airport engineering: pavement materials and design, pavement management, geotechnics of roads, traffic and transportation engineering, road safety and road structures.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "References",
+      "Notation",
+      "Appendices"
+    ],
+    "sections_note": "논문투고규정 3.2: '① 제목(국문 및 영문) ② 저자명(국문 및 영문) ③ Abstract(영문) ④ 본문 ⑤ Conclusions(영문) ⑥ 감사의 글(필요한 경우) ⑦ References (영문) ⑧ 기호(필요한 경우) ⑨ 부록(필요한 경우)'. The body has 서론 as chapter 1 and 결론 as the last chapter; an English 'Conclusions' is also written. English titles in title case (articles, prepositions and conjunctions lower case). At least one author must be a regular KSRE member; the number of authors is not limited.",
+    "abstract_word_limit": 200,
+    "abstract_language": "en",
+    "abstract_note": "'150-200 단어 정도의 분량으로 영문으로 … 작성한다. 요지는 수식을 포함하지 않으며 그 자체로서 완성된 문단이어야 한다 … 도표, 수식 및 참고문헌 등에 대한 인용을 포함하지 않도록 한다.' Only an English abstract is required. The gate applies 200 words to the English abstract (abstract_en for a Korean manuscript).",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. The journal limits research papers to 16 printed pages (about 24,000 characters).",
+    "length_note": "'연구논문은 16쪽 (약 24,000자)이내, 기술노트는 4쪽(약 6,000자)이내' including figures and photographs; longer papers need the editorial board's consent, the author pays the extra pages, and the excess may not pass 50%.",
+    "keywords_count": "4-6",
+    "keywords_note": "'영문으로 핵심용어(Keywords)를 4～6개 제시한다.' Published papers separate keywords with commas.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "'그림 및 사진은 제목과 내용을 영문으로 제시한다'; '표는 제목과 내용을 영문으로 제시한다'; 'References (영문)'; '모든 참고문헌은 영문표기를 원칙으로 한다.'",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections 1., 1.1, 1.1.1 for chapters, sections and subsections (Korean headings in Korean papers)"
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": 1.5,
+    "margins": "Not stated (set by the printer)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP or Word file submitted through the KSRE online system",
+    "page_size_note": "No font, spacing or margins are written in the rules. PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing."
+  },
+  "references": {
+    "style": "KSRE author-date (alphabetical)",
+    "renderer": "ijhe",
+    "format": "Author-date at the end of the sentence: '(정조, 1800)'; English papers 'Lee and Kim', 'Yoder et al.'; Korean papers '정약용 등', 'Kennedy 등'; 'Kim(1993a)' for the same author and year",
+    "list_format": "Alphabetical by first author's surname, then second author (single authors first), then date and title; unnumbered, in English",
+    "examples": [
+      "Lawshe, C. H. (1975). \"A quantitative approach to content validity.\" Personnel Psychology, Vol. 28, No. 4, pp. 563-575, https://doi.org/10.1111/j.1744-6570.1975.tb01393.x",
+      "Martilla, J. A. and James, J. C. (1977). \"Importance-performance analysis.\" Journal of Marketing, Vol. 41, No. 1, pp. 77-79.",
+      "Nunnally, J. C. (1978). Psychometric theory, 2nd Ed., McGraw-Hill, New York, N.Y.",
+      "Yun, I., Park, S., Oh, B., and Oh, Y. (2011). \"Study of the effect of the point-to-point speed enforcement system using a comparison-group method.\" International Journal of Highway Engineering, Vol. 13, No. 4, pp. 177-185 (in Korean), https://doi.org/10.7855/IJHE.2011.13.4.177"
+    ],
+    "formatting_rules": "Surname, I. I., Surname, I. I., and Surname, I. I. (Year). \"Title in sentence case.\" Journal Name, Vol. V, No. N, pp. a-b. Two authors 'Surname, I. I. and Surname, I. I.'; all authors up to six, seven or more 'Paik et al.'. Books 'Title, Edition, Publisher, Place.'; theses 'Title, Ph.D. Dissertation, University, Place.' Journal, proceedings, book, thesis and report titles in italics. A non-English work ends with '(in Korean)'. Article numbers are written bare ('Vol. 14, No. 17, 7792.').",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Figures and tables on separate sheets; their number and title are written where they belong in the text",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "70 mm",
+      "double_column": "150 mm"
+    },
+    "figure_widths_note": "'인쇄된 지면에서 각 그림의 폭은 7cm(1단)를 기준으로 한다'; the double-column width is not stated (PaperFactory's estimate).",
+    "color_note": "English titles in title case ('Table 1. Material Properties of Pavement Layers'), numbered in order of mention regardless of chapter, panels (a), (b). Colour printing at the author's cost; photographs at least 3 x 4 inches. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "On their own line, numbered at the right in order of mention",
+    "terminology": "Footnotes are marked with superscript numbers in parentheses and written at the foot of the page.",
+    "ethical_requirements": "KSRE 연구윤리규정 (fabrication, falsification, plagiarism, duplicate submission and publication, improper authorship); co-authors who are close relatives must be declared (제10조).",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the KSRE rules (checked 2026-12-18). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper",
+      "Technical Note",
+      "Discussion"
+    ],
+    "review_type": "Peer review",
+    "open_access": "Free access on the journal site. Publication fee 200,000 KRW (urgent review 500,000 KRW); no submission fee since July 2023.",
+    "submission_system": "https://www.ksre.or.kr (논문투고/심사)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.ksre.or.kr/sub_html/sub01_05_03.html",
+    "checked_on": "2026-12-18",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The rules give 150-200 words; 2026 abstracts read on KoreaScholar run to about 220 words. The gate enforces 200 words on the English abstract only.",
+      "reference_format": "The rules (revised 2012) and the 2026 lists deposited with Crossref agree on spaced initials, quoted titles and 'Vol. V, No. N, pp. a-b', but the deposited lists vary (some omit the quotation marks or the serial comma, or add the publisher). The journal's own site (www.ijhe.or.kr) could not be read because of a bot check, so the printed PDFs were not compared.",
+      "doi": "Printed lists rarely carry DOIs; the DOI after the entry (', https://doi.org/...') is PaperFactory's choice so that verify-refs can check it.",
+      "competing_interests": "No conflict-of-interest statement is requested; none is gated.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L2742"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "등재",
+    "kci_source": "https://www.ksre.or.kr/sub_html/sub03_01.html",
+    "checked_on": "2026-12-18"
+  }
+}

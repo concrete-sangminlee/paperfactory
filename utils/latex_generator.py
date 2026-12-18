@@ -108,10 +108,16 @@ _DOCUMENT_CLASSES = {
     "jkosham": "article",
     "kjcem": "article",
     "jweik": "article",
+    "ijhe": "article",
+    "jktua": "article",
     "ijcsm": "article",
     "ijss": "article",
     "scs": "article",
     "sem": "article",
+    "was": "article",
+    "cac": "article",
+    "eas": "article",
+    "sss": "article",
     "buildings_mdpi": "article",
 }
 

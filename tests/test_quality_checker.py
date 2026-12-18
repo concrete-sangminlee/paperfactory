@@ -180,12 +180,12 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 56 bundled journals (keys from guidelines/)."""
+    """Verify check_paper works with all 62 bundled journals (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
-        if journal_key in ("jkssc", "scs", "sem"):
+        if journal_key in ("jkssc", "scs", "sem", "was", "cac", "eas", "sss"):
             extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
         if ga_required(journal_key):
             extra["graphical_abstract"] = graphical_abstract_file(journal_key)
