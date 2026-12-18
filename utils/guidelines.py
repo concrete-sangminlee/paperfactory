@@ -350,6 +350,19 @@ def validate_guideline(guideline: dict) -> list[str]:
         isinstance(checklist, dict) and isinstance(checklist.get("name"), str)
     ):
         issues.append("submission_notes.checklist must be an object with a name")
+    if isinstance(notes, dict) and "ai_text_prohibited" in notes:
+        if not isinstance(notes["ai_text_prohibited"], bool):
+            issues.append("submission_notes.ai_text_prohibited must be true or false")
+        elif notes["ai_text_prohibited"] and not isinstance(notes.get("ai_text_rule"), str):
+            issues.append("submission_notes.ai_text_prohibited needs submission_notes.ai_text_rule")
+    options = refs.get("renderer_options") if isinstance(refs, dict) else None
+    if options is not None and not (
+        isinstance(options, dict)
+        and set(options) <= {"doi_format", "month"}
+        and isinstance(options.get("doi_format", ""), str)
+        and isinstance(options.get("month", False), bool)
+    ):
+        issues.append("references.renderer_options may set doi_format (text) and month (bool)")
 
     if "indexing" in guideline:
         issues.extend(_indexing_issues(guideline["indexing"]))

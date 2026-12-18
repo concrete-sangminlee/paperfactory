@@ -145,7 +145,8 @@ def check_paper(
         ``conflict_of_interest``, ``ai_declaration``, ``novelty_statement``,
         ``limitations`` / ``comparisons`` (lists from Step 4) and
         ``ai_generated_figures`` (paths of AI-generated images, e.g. PaperBanana
-        output).
+        output) and ``text_authorship`` (``"human"`` when the authors wrote the
+        text, required by venues that ban AI-written text).
     journal_key:
         Key matching a journal guideline (e.g. "jweia").
     figures:
@@ -620,6 +621,22 @@ def check_paper(
             "authors must rewrite it so that AI was used for language improvement only.",
             value=ai["note"],
         )
+    if ai["text_prohibited"]:
+        human = str(paper_content.get("text_authorship") or "").strip().lower() == "human"
+        add(
+            "ai_text_policy",
+            human,
+            SEVERITY_CRITICAL,
+            "AI-written text: "
+            + (
+                "the authors state they wrote the text (text_authorship: human)"
+                if human
+                else "this venue does not accept text written by generative AI — "
+                f"{ai['text_rule'] or ai['note']} The authors must write the manuscript "
+                "themselves and then set text_authorship to 'human'."
+            ),
+            value=human,
+        )
     if ai["artwork_forbidden"]:
         ai_figs = [str(p) for p in list_of(paper_content.get("ai_generated_figures"))]
         add(
@@ -965,7 +982,8 @@ def journal_requirements(guideline: dict) -> dict:
     (``"required"``, ``"recommended"`` or ``None``), ``data_availability``
     (``"required"``, ``"encouraged"`` or ``None``), ``competing_interests``
     (section name or ``""``), ``ai_declaration`` (dict: required, where, note,
-    language_only, artwork_forbidden, artwork_note), ``novelty_statement`` and
+    language_only, artwork_forbidden, artwork_note, text_prohibited, text_rule),
+    ``novelty_statement`` and
     ``research_significance`` (dict: required, max_words; the novelty statement
     also has ``exclusive``, True when the note says "less than N words"),
     ``max_word_equivalents``, ``max_pages_single_spaced``, ``title_rule``
@@ -1023,6 +1041,8 @@ def journal_requirements(guideline: dict) -> dict:
         "artwork_forbidden": artwork_forbidden,
         "artwork_note": artwork_note
         or ("Generative AI for artwork not permitted." if artwork_forbidden else ""),
+        "text_prohibited": notes.get("ai_text_prohibited") is True,
+        "text_rule": text_of(notes.get("ai_text_rule")).strip(),
     }
 
     nov_note = text_of(ms.get("novelty_statement_note"))

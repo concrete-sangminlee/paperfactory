@@ -163,12 +163,33 @@ def graphical_abstract_file(journal: str) -> str:
     return path
 
 
-def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 73 bundled venues).
+def n_figures(journal: str) -> int:
+    """How many figures :func:`passing_paper` lists for *journal*: seven or the venue minimum."""
+    from utils.guidelines import load_guideline
+    from utils.quality_checker import min_figures
 
-    Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
-    the paper itself lists seven captions.
+    return max(7, min_figures(load_guideline(journal)))
+
+
+def venue_figures(figs: list[str], journal: str) -> list[str]:
+    """``n_figures(journal)`` figure files in the folder of the shared *figs* fixture."""
+    return figure_files(os.path.dirname(figs[0]), n_figures(journal))
+
+
+def passing_paper(journal="eng_structures", cite=True, **overrides):
+    """A paper that passes every critical gate of *journal* (all 138 bundled venues).
+
+    Pass ``venue_figures(figs, journal)`` (``n_figures(journal)`` files) to
+    ``check_paper``; the paper lists that many captions and stretches its body to
+    the venue's ``min_body_words``.
     """
+    from utils.citation_check import _expected_system
+    from utils.guidelines import load_guideline
+    from utils.quality_checker import min_body_words
+
+    guideline = load_guideline(journal)
+    extra_words = max(0, min_body_words(guideline) - 6000)
+    n_figs = n_figures(journal)
     base = {
         **GATE_FIELDS,
         "title": "Machine Learning Prediction of Wind Pressure on Low-Rise Roofs",
@@ -192,12 +213,12 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
                 "content": "Table 1 and Fig. 1 compare the RMSE; the proposed model outperforms "
                 "the baseline. " + " ".join(["result"] * 1800),
             },
-            {"heading": "DISCUSSION", "content": " ".join(["discussion"] * 700)},
+            {"heading": "DISCUSSION", "content": " ".join(["discussion"] * (700 + extra_words))},
             {"heading": "CONCLUSIONS", "content": " ".join(["text"] * 600)},
         ],
         "tables": real_tables(3),
         "references": journal_references(journal),
-        "figure_captions": [f"Fig. {i}. Caption {i}." for i in range(1, 8)],
+        "figure_captions": [f"Fig. {i}. Caption {i}." for i in range(1, n_figs + 1)],
         "data_availability": "Data will be made available on request.",
     }
     if journal == "aci_sj":
@@ -216,9 +237,9 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
         base["graphical_abstract"] = graphical_abstract_file(journal)
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."
+    if guideline["submission_notes"].get("ai_text_prohibited"):
+        base["text_authorship"] = "human"
     base.update(overrides)
-    from utils.citation_check import _expected_system
-    from utils.guidelines import load_guideline
 
-    author_date = _expected_system(load_guideline(journal)) == "author_date"
+    author_date = _expected_system(guideline) == "author_date"
     return add_citations(base, author_date=author_date) if cite else base

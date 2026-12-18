@@ -1,0 +1,122 @@
+{
+  "journal_name": "ACM International Conference on Mobile Systems, Applications, and Services (MobiSys)",
+  "abbreviation": "MobiSys",
+  "publisher": "ACM SIGMOBILE (Proceedings of the Annual International Conference on Mobile Systems, Applications and Services, ACM DL)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: MobiSys 2027 (Ho Chi Minh City, 2027-06-21 to 25; CFP updated 2026-09-28). Abstract 2026-11-27, paper 2026-12-04, camera-ready 2027-04-14. Single-blind since 2026. Each accepted paper gets a one-page public review in the proceedings. ACM Open Access. DOIs 10.1145/*.",
+  "scope": "Mobile systems, applications and services: mobile OS and software, energy, on-device ML, HCI, security and privacy, wearables, vehicular/robotic/drone systems, XR, sensing, wireless systems, deployments and datasets.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart sigconf two-column ('\\documentclass[sigconf,10pt]{acmart}'); author names, affiliations and contact information appear on the manuscript (single-blind). Section names follow sampled papers. Emerging Ideas track papers start the title with '[Emerging Ideas]'.",
+    "abstract_word_limit": null,
+    "abstract_note": "No maximum; the registered abstract must be meaningful and at least 100 words.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Main content at most twelve single-spaced numbered pages including figures and tables; appendix and references are unlimited and not counted (reviewers need not read the appendix). Any material intended for review beyond 12 pages leads to no review.",
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 MobiSys 2026 papers (arXiv copies): words 8,140-8,967 (median 8,323) before References (extracted-PDF count incl. title, abstract, captions and table text). 7,500 is a floor near the low end.",
+    "min_figures": 8,
+    "min_tables": 0,
+    "min_references": 50,
+    "minimums_note": "Sample: Physical Self-Supervised Learning (MobiSys '26), https://arxiv.org/abs/2607.18361: 8,258 words, 20 figures, 5 tables, 90 references (acmart, 15 pp.); Fine-grained Soundscape Control (MobiSys '26), https://arxiv.org/abs/2603.00395: 8,967 words, 10 figures, 4 tables, 66 references (acmart, 21 pp. incl. appendix); OrbitTransit (MobiSys '26), https://arxiv.org/abs/2604.04368: 8,140 words, 21 figures, 0 tables, 75 references (17 pp.); Needle in a Haystack (MobiSys '26), https://arxiv.org/abs/2603.29187: 8,388 words, 25 figures, 0 tables, 68 references (acmart, 14 pp.). Range: words 8,140-8,967 (median 8,323), figures 10-25 (median 20.5), tables 0-5 (median 2), references 66-90 (median 71.5).",
+    "anonymous_review": false
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf, 10pt)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": null,
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "text_block": "columns 9.25 x 3.33 in with 0.33 in gap, at most 55 lines per column",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: not stated (acmart default Linux Libertine)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[5] Zhicheng Chen, Zhenzhe Qu, Nicholas Xiong, Anfeng Liu, Mianxiong Dong, Tian Wang, and Shaobo Zhang. 2024. UITDE: A UAV-assisted intelligent true data evaluation method for ubiquitous IoT systems in intelligent transportation of smart city. IEEE Transactions on Intelligent Transportation Systems 25, 8 (2024), 9597–9607.",
+      "[45] Wenxin Liu, David Caruso, Eddy Ilg, Jing Dong, Anastasios I Mourikis, Kostas Daniilidis, Vijay Kumar, and Jakob Engel. 2020. Tlio: Tight learned inertial odometry. IEEE Robotics and Automation Letters 5, 4 (2020), 5653–5660."
+    ],
+    "examples_note": "[5] from 'Needle in a Haystack' (MobiSys '26), https://arxiv.org/abs/2603.29187; [45] from 'Physical Self-Supervised Learning' (MobiSys '26), https://arxiv.org/abs/2607.18361 (title printed in lower case 'Tlio' as in the source). Renderer 'acm' reproduces these examples exactly. acmart v2.x prints DOIs as 'doi:10.xxxx/...' while the renderer writes 'https://doi.org/10.xxxx/...' (older acmart output), so examples with printed DOIs are not stored. Dropped Ahmed and Tahir (printed 2016, Crossref issued 2017, 10.1109/tits.2016.2627536) to avoid a year mismatch in verify-refs.",
+    "example_dois": [
+      "10.1109/tits.2024.3373411",
+      "10.1109/lra.2020.3007421"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention; 'Figure N:'/'Table N:' observed (two of the four sampled papers have no tables).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Single-blind (author names, affiliations and contact information on the manuscript); early rejection, 500-word rebuttal, conditional accept with anonymous shepherding; one-page public review for accepted papers; HotCRP",
+    "checklist": null,
+    "checklist_note": "No checklist. Ethics review (IRB or similar) certification required for human-subject work; optional summary of previous reviews for resubmissions.",
+    "ai_declaration_section": "In the paper text: LLM-generated text must be clearly identified where it appears (no fixed section)",
+    "supplementary": "Unlimited appendix after the main content (not counted, read at reviewers' discretion); artifact evaluation after acceptance (optional, ACM badges).",
+    "dual_submission": "No overlap with work under review elsewhere; overlap with an earlier paper only if it was a published workshop paper and the submission adds significant new contributions; arXiv/technical reports allowed (different system names recommended, no publicity).",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "abstract": "2026-11-27",
+      "paper": "2026-12-04",
+      "notification": "2027-03-06",
+      "camera_ready": "2027-04-14"
+    },
+    "ai_policy": "'Any text in submissions that is generated using large-scale language models (LLMs), such as ChatGPT, Claude, or Google Gemini, must be clearly identified by the authors in the submitted paper. This policy does not apply to using LLMs for editing or proofreading the author's own text.' Hidden text that encourages LLMs to review favourably is forbidden; see the ACM Policy on Authorship.",
+    "latex_template": "ACM acmart sigconf ('\\documentclass[sigconf,10pt]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.sigmobile.org/mobisys/2027/call_for_papers/",
+    "home_url": "https://www.sigmobile.org/mobisys/2027/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready page limit not stated in the CFP.",
+      "sample": "OrbitTransit arXiv copy (https://arxiv.org/abs/2604.04368) prints references without '(Year)' after the volume, i.e. not the final acmart output.",
+      "font": "Only font size (>= 10 pt) is fixed."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-037",
+    "kiise_field": "CS / Net",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

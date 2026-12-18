@@ -1,0 +1,120 @@
+{
+  "journal_name": "International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR)",
+  "abbreviation": "SIGIR",
+  "publisher": "ACM (Proceedings of the International ACM SIGIR Conference on Research and Development in Information Retrieval)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: SIGIR 2027 Full Papers Track (50th SIGIR, San Jose, California, 19-24 July 2027; abstract 2027-01-14, paper 2027-01-21). DOIs 10.1145/*. Short, resource, reproducibility, perspectives, low-resource-environment, demo and industry tracks have separate calls (not checked).",
+  "scope": "Information retrieval and access: search and ranking, efficiency, recommender systems, foundation models for IR, agentic and conversational IR, generative information access, humans and interfaces, evaluation, FATES, multimodal and domain-specific IR.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart sigconf ('\\documentclass[sigconf,natbib=true,anonymous=true]{acmart}'); 'ACM's CCS concepts and keywords are required for review.' Generative-AI disclosure in a dedicated section (e.g., Acknowledgements), not counted toward the page limit. Appendices count toward the 9 pages.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "CCS concepts and keywords required for review; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "At most 9 pages including figures, tables, proofs, appendixes, acknowledgments and any content except references, with unrestricted space for references. Any content other than references after page 9 is a desk-rejection reason. The generative-AI disclosure does not count toward the page limit.",
+    "camera_ready_page_limit": 10,
+    "min_body_words": 4500,
+    "min_body_words_note": "Sampled 4 SIGIR 2026 full papers (arXiv copies in acmart format): 5,765-7,568 words before References (median 6,143). Small sample; 4,500 is a conservative floor for 9 pages.",
+    "min_figures": 3,
+    "min_tables": 1,
+    "min_references": 20,
+    "minimums_note": "Sample of 4 SIGIR 2026 full papers: figures 3-9 (median 6), tables 0-13 (median 4.5; a reproducibility paper and a click-model paper had no tables), references 22-64 (median 37.5). arXiv 2605.27105 (https://arxiv.org/pdf/2605.27105v2), 2607.06765 (https://arxiv.org/pdf/2607.06765v1), 2607.18712 (https://arxiv.org/pdf/2607.18712v1), 2610.02572 (https://arxiv.org/pdf/2610.02572v1). Two 5-6-page SIGIR '26 short papers found by the same search were excluded.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (sigconf, natbib=true, anonymous=true), Word Interim Template or Overleaf allowed",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[24] Kalervo Järvelin and Jaana Kekäläinen. 2002. Cumulated gain-based evaluation of IR techniques. ACM Transactions on Information Systems (TOIS) 20, 4 (2002), 422–446.",
+      "[44] Harrie Oosterhuis. 2023. Doubly robust estimation for correcting position bias in click feedback for unbiased learning to rank. ACM Transactions on Information Systems 41, 3 (2023), 1–33."
+    ],
+    "examples_note": "From 'An Epistemic Position-Based Click Model' (SIGIR '26), arXiv 2607.18712 (https://arxiv.org/pdf/2607.18712v1). Current acmart (ACM-Reference-Format) prints a DOI as 'doi:10.xxxx/...' at the end of the entry when the BibTeX record has one; renderer `acm` prints 'https://doi.org/10.xxxx/...', so DOI-bearing entries are not reproduced verbatim. The examples below are entries printed without a DOI (DOIs recorded separately in example_dois). Dropped Blanchard et al. 2021 (IMA J. Numer. Anal.; Crossref issued year is 2020, so verify-refs would flag the year) and Hüllermeier & Waegeman 2021 (journal printed in lower case, 'Machine learning').",
+    "example_dois": [
+      "10.1145/582415.582418",
+      "10.1145/3569453"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in all sampled SIGIR '26 papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous; OpenReview; at least three PC members and a senior PC member; reciprocal reviewing (one nominated author per submission reviews five papers)",
+    "checklist": null,
+    "checklist_note": "No mandatory checklist; the call links an optional 'brief checklist to strengthen an IR paper' (https://sigir.org/sigir2022/checklist-to-strengthen-an-ir-paper/). New for 2027: a Chair for Integrity and Robustness runs automated integrity checks. Code/data links only through anonymous repositories.",
+    "ai_declaration_section": "Dedicated section, e.g. Acknowledgements (not counted toward the page limit)",
+    "supplementary": "Appendices count toward the 9 pages; code and artifacts may be linked through anonymous repositories (e.g., anonymous.4open.science). No separate supplementary upload mentioned.",
+    "dual_submission": "Not published or accepted elsewhere and not under review at another venue, including other SIGIR 2027 tracks; preprints (arXiv), web drafts and talks allowed; dual submissions referred to the ACM Ethics & Plagiarism Committee and desk-rejected.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "abstract": "2027-01-14",
+      "paper": "2027-01-21",
+      "notification": "2027-04-05",
+      "camera_ready": "2027-04-30"
+    },
+    "ai_policy": "'Any use of generative AI to create content, such as text, tables, figures, code, data or citations, must be fully disclosed in a dedicated section (e.g. the Acknowledgements), saying which tool was used and for what.' Basic editing tools (spelling, grammar, translation) need not be disclosed; 'If in doubt, authors should disclose.' AI tools may not be authors. The disclosure does not count toward the page limit.",
+    "latex_template": "ACM acmart ('\\documentclass[sigconf,natbib=true,anonymous=true]{acmart}'), Word Interim Template allowed. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://sigir2027.org/pages/submit-full.html",
+    "policies_url": "https://sigir2027.org/pages/policies.html",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/frequently-asked-questions#h-can-i-use-generative-ai-software-tools-to-prepare-my-manuscript",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "abstract_limit": "No abstract length rule found in the full-paper call.",
+      "sample_size": "Only 4 SIGIR '26 full papers sampled (arXiv); SIGIR 2027 papers are not yet published.",
+      "min_tables": "Two of four sampled full papers had no tables; min_tables 1 is a PaperFactory floor, not a venue rule."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-055",
+    "kiise_field": "CS / DM",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

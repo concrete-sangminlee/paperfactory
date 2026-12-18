@@ -1,0 +1,124 @@
+{
+  "journal_name": "ACM Symposium on User Interface Software and Technology (UIST)",
+  "abbreviation": "UIST",
+  "publisher": "ACM SIGCHI / SIGGRAPH (UIST proceedings, ACM Digital Library)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest full call: UIST 2026 (Detroit; paper 2026-03-31). The UIST 2027 site (Vienna, 2027-10-26 to 10-29) lists only the paper deadlines (abstract 2027-03-31, paper 2027-04-07, supplementary 2027-04-09, 17:00 Vienna time); other rules here are from the UIST 2026 call. ACM Open from 2026. DOIs 10.1145/*.",
+  "scope": "User interface software and technology: interaction techniques, input/output devices, fabrication, AR/VR, toolkits, human-centered AI interfaces. Civil-engineering fit: interactive tools for inspection, AR guidance, sensing interfaces.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "System",
+      "Evaluation",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "ACM acmart two-column \\documentclass[sigconf,review,anonymous]{acmart}; acknowledgements count toward the page limit; references and appendices (any format) follow and are excluded.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; the abstract (title, author list) is due one week before the paper.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "UIST 2026: standard papers 10 pages or short papers 5 pages in the 2-column format; references and appendices excluded; acknowledgements count. Over-length submissions are desk-rejected.",
+    "camera_ready_page_limit": 11,
+    "camera_ready_note": "After conditional acceptance authors may add up to 10% (1 page for standard papers, 0.5 page for short papers) to address reviewers.",
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 UIST 2026 papers (arXiv, acmart sigconf): 5,723-8,272 words before References (median 8,147), counted from extracted PDF text including captions and table text. 5,000 sits below the sample minimum for a 10-page paper.",
+    "min_figures": 6,
+    "min_tables": 1,
+    "min_references": 50,
+    "minimums_note": "Sample of 4 UIST 2026 papers (arXiv 2608.26715, 2610.26338, 2610.40653, 2611.02599): figures 7-9 (median 8), tables 1-2 (median 1), references 56-92 (median 79.5).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart \\documentclass[sigconf,review,anonymous]{acmart}; ACM Word submission template (2-column)",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF (< 20 MB); source to TAPS after acceptance",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: acmart sigconf default (as for kdd), not stated on the UIST pages"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[4] Jonas Auda, Uwe Gruenefeld, Sarah Faltaous, Sven Mayer, and Stefan Schneegass. 2023. A scoping survey on cross-reality systems. Comput. Surveys 56, 4 (2023), 1–38.",
+      "[1] Ido Arev, Hyun Soo Park, Yaser Sheikh, Jessica Hodgins, and Ariel Shamir. 2014. Automatic editing of footage from multiple social cameras. ACM Transactions on Graphics (TOG) 33, 4 (2014), 1–11."
+    ],
+    "examples_note": "[4] and [71] from arXiv 2610.26338 (SplatXR, UIST 2026); [1] from arXiv 2610.40653 (Micro-Edits, UIST '26). The acm renderer reproduces them verbatim. Entries printed with 'doi:10.xxxx/...' are rendered with 'https://doi.org/' instead (only difference). Crossref dates DXR to 2019 (issue year) while the list prints 2018. The UIST call warns that 'different citation styles' may lead to desk rejection. Dropped Sicat et al. (10.1109/tvcg.2018.2865152): the journal name does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1145/3616536",
+      "10.1145/2601097.2601198"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf convention; 'Figure N:'/'Table N:' in the sampled UIST 2026 papers. Alt text for all figures and tables due with the materials deadline.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Anonymous (authors removed from paper, video and supplementary material; own work cited in the third person with full reference); rebuttal",
+    "checklist": null,
+    "checklist_note": "No checklist. Mandatory 30-second video preview after acceptance; alt text and video subtitles required.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Optional video (<= 5 min, 1080p/4K MP4 H.264, < 250 MB, subtitles .srt/.sbv) and supplementary material; all files < 300 MB; due 9 days after the paper.",
+    "dual_submission": "Original; not published or under concurrent review at another peer-reviewed venue; closely related concurrent submissions must be declared in PCS; non-archival work (arXiv, CHI extended abstracts, UIST posters/demos) does not count as published.",
+    "submission_system": "PCS (Precision Conference Solutions)",
+    "deadlines": {
+      "abstract": "2027-03-31",
+      "paper": "2027-04-07",
+      "supplementary": "2027-04-09"
+    },
+    "ai_policy": "UIST 2026: 'authors should avoid generating content using AI agents (e.g., LLMs such as ChatGPT or similar), but the usage of these tools is allowed for editing and checking the author's own text.' Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).",
+    "latex_template": "ACM acmart, \\documentclass[sigconf,review,anonymous]{acmart} (2-column). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://uist.acm.org/2026/cfp",
+    "author_guide_url": "https://uist.acm.org/2026/author-guide/",
+    "deadlines_url": "https://uist.acm.org/2027/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "uist_2027_call": "Only the UIST 2027 deadlines are posted; page limits, anonymity, AI and supplementary rules are from the UIST 2026 call and may change.",
+      "deadline_time_zone": "UIST 2027 deadlines are 17:00 Vienna time (UIST 2026 used 23:59 AoE).",
+      "acm_policy_text": "acm.org returned a Cloudflare block (403); ACM authorship policy wording not re-read."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-063",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

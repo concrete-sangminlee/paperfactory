@@ -1,0 +1,122 @@
+{
+  "journal_name": "International Cryptology Conference (CRYPTO)",
+  "abbreviation": "CRYPTO",
+  "publisher": "IACR; proceedings in Springer Lecture Notes in Computer Science (Advances in Cryptology – CRYPTO)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: Crypto 2027 (Santa Barbara, 2027-08-16 to 2027-08-19; mandatory registration 2027-02-04, submission 2027-02-11). Posted 2026-12-15 with substantive policy changes (IACR generative-AI policy, designated author, optional common AI review). Proceedings DOIs 10.1007/978-3-032-*.",
+  "scope": "Any cryptographic topic: foundations and mathematics, design and analysis of primitives and protocols, secure implementation, applied cryptography.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Technical overview",
+      "Preliminaries",
+      "Main body",
+      "References",
+      "Appendix / supplementary material"
+    ],
+    "sections_note": "Submissions begin with a title, a short abstract, an introduction and a technical overview containing the main ideas (call for papers); the submission page also asks for a list of keywords. Introduction readable by non-experts. Clearly marked supplementary material may follow the main body. IACR AI-use designation displayed in the article.",
+    "abstract_word_limit": null,
+    "abstract_note": "'a short abstract'; no word limit.",
+    "keywords_count": null,
+    "keywords_note": "Submission page: 'a short abstract, and a list of keywords'; no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 30,
+    "page_limit_note": "Main body at most 30 pages in Springer LNCS format, excluding bibliography; any amount of clearly marked supplementary material (appendix or separate files) that reviewers need not read. Do not modify LNCS fonts, sizes or margins; page numbers required.",
+    "camera_ready_page_limit": 30,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 CRYPTO 2025 papers (arXiv full versions): 10,152-25,233 words before References (median about 17,600); the one in LNCS layout (32 pages) has 10,152. 8,000 suits a 30-page LNCS main body.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 20,
+    "minimums_note": "CRYPTO 2025 sample (LNCS DOIs from Crossref, PDFs from arXiv): 2502.12491 PKE and ABE with Collusion-Resistant Secure Key Leasing (10.1007/978-3-032-01881-6_2) 25,233 words / 0 figures / 1 table / 53 refs; 2502.15629 Computationally Differentially Private Inner-Product Protocols Imply Oblivious Transfer (978-3-032-01884-7_6) 12,861 / 0 / 0 / 33; 2504.01230 Highway to Hull (978-3-032-01855-7_9) 10,152 / 2 / 0 / 30; 2502.07159 Pseudorandomness Properties of Random Reversible Circuits (978-3-032-01855-7_21) 22,372 / 3 / 0 / 25.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "Springer LNCS (llncs class), LaTeX required; BibTeX splncs04 strongly recommended; CryptoBib encouraged",
+    "template_url": "https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines",
+    "layout": "single-column",
+    "font": "Computer Modern",
+    "font_size": 10,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": null,
+    "line_spacing": "single",
+    "formatting_note": "LNCS defaults must not be changed; page numbers required (\\pagestyle{plain}). font/font_size: llncs default (10 pt Computer Modern), not restated by Crypto. Page size and margins set by llncs (null)."
+  },
+  "references": {
+    "style": "Springer LNCS (splncs04): numbered",
+    "renderer": "lncs",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author (splncs04)",
+    "examples": [
+      "14. Grochow, J., Qiao, Y.: On the complexity of isomorphism problems for tensors, groups, and polynomials I: tensor isomorphism-completeness. SIAM J. Comput. 52(2), 568–617 (2023)",
+      "17. Leon, J.: Computing automorphism groups of error-correcting codes. IEEE Trans. Inform. Theory 28(3), 496–511 (1982)"
+    ],
+    "examples_note": "From 'Highway to Hull: An Algorithm for Solving the General Matrix Code Equivalence Problem' (CRYPTO 2025, LNCS layout, https://arxiv.org/pdf/2504.01230); line breaks joined. `lncs` reproduces all three verbatim. DOIs added from Crossref (not printed). Three of four sampled arXiv versions use alphanumeric labels; splncs04 is only 'strongly recommended'. Dropped Brooksbank et al. (10.1090/tran/7884): the abbreviation 'Trans. Amer. Math. Soc.' does not expand back to the same journal, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1137/21m1441110",
+      "10.1109/tit.1982.1056498"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "LNCS (llncs) convention 'Fig. N.' / 'Table N.'; the CRYPTO arXiv sample has few captions (one 'Figure N:' in a non-LNCS full version), so the style is the llncs default, confirmed in the EUROCRYPT 2026 LNCS sample.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Anonymous (blind refereeing); authors known to PC chairs only; prescreening, two review rounds with author response",
+    "checklist": null,
+    "ai_policy": "Crypto 2027 follows the IACR generative-AI policy (revised 2026-11-10): authors must be human; at submission authors classify AI use as 'Predominantly AI-generated work', 'Substantial AI contribution' or 'Limited or no AI contribution' (the designation is displayed in the article) and choose whether reviewers may upload the manuscript to AI tools; detailed description of AI use (model, version, prompts) strongly encouraged. A single independent AI review may be added unless 'No AI upload' is chosen.",
+    "ai_declaration_section": "IACR AI-use designation displayed prominently in the article, plus a description of AI use",
+    "latex_template": "Springer LNCS (llncs), unmodified defaults, \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Any amount of clearly marked supplemental material (appendix or separate files); reviewers not required to read it.",
+    "dual_submission": "No substantial duplication of published work or parallel submission to a journal or conference/workshop with proceedings; IACR irregular-submission policy enforced.",
+    "submission_system": "HotCRP (link on the Crypto 2027 submission page)",
+    "submission_limit": "Co-author on at most 5 papers; designated author on at most 2",
+    "deadlines": {
+      "registration": "2027-02-04 23:59 AoE",
+      "paper": "2027-02-11 23:59 AoE",
+      "first_round_notification": "2027-03-28",
+      "rebuttal": "2027-04-04",
+      "notification": "2027-05-07",
+      "final_version": "2027-06-08",
+      "conference": "2027-08-16 to 2027-08-19"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://crypto.iacr.org/2027/callforpapers.php",
+    "submission_page": "https://crypto.iacr.org/2027/papersubmission.php",
+    "iacr_ai_policy_url": "https://iacr.org/policy/AIPolicy.html",
+    "iacr_author_guidelines": "https://iacr.org/docs/author.pdf",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_rule_wording": "The call says 'main body at most 30 pages, excluding bibliography'; the submission page says '30 pages excluding any auxiliary supporting material' and lists the appendix before the references 'within 30 pages'. The call (posted 2026-12-15) is taken as current.",
+      "policy_revision": "The call notes the IACR AI policy may be revised again after 2026-11-11.",
+      "sample": "Accepted-paper counts use arXiv full versions (Springer LNCS chapters not open access; ePrint PDFs behind a Cloudflare challenge)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-010",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "journal_name": "IEEE Real-Time Systems Symposium (RTSS)",
+  "abbreviation": "RTSS",
+  "publisher": "IEEE (IEEE Xplore; sponsored by the IEEE Technical Committee on Real-Time Systems, TCRTS)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest posted call: RTSS 2026 (47th; Yokohama, 2026-12-09 to 2026-12-11; abstract 2026-05-21, paper 2026-05-26). RTSS 2027 (48th, Naples, 2027-11-30 to 2027-12-03) has a site but its call and dates are 'coming soon'/TBD. Two tracks: Track 1 Real-Time Systems and Foundations, Track 2 Design and Applications.",
+  "scope": "All aspects of real-time systems (theory, design, analysis, implementation, verification, evaluation); every submission must explicitly address real-time requirements (deadlines, response-time bounds, tail latency, stochastic timeliness); AI for real-time systems and real-time systems for AI, CPS, HW-SW integration, IoT.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "System Model",
+      "Approach",
+      "Analysis",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "IEEE conference template. Submissions must explicitly address real-time requirements. Acknowledgments carry the TCRTS generative-AI disclosure. Literature-only surveys are out of scope; empirical surveys are welcome.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; abstracts registered before the paper deadline (placeholder abstracts were withdrawn in 2026).",
+    "keywords_count": null,
+    "keywords_note": "No keyword rule stated (IEEEtran offers Index Terms).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "The main body is limited to 11 pages of technical content, with additional pages permitted for acknowledgements and bibliography only.",
+    "camera_ready_page_limit": 12,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 RTSS 2026 papers (arXiv copies in IEEEtran, 13-14 pages): 9,142-10,622 words before References (median 9,237). 8,000 is a floor for 11 two-column pages.",
+    "min_figures": 2,
+    "min_tables": 1,
+    "min_references": 30,
+    "minimums_note": "Sample of 4 RTSS 2026 papers: figures 2-11 (median 4.5), tables 1-10 (JENGA has one table; median 6), references 36-69 (median 49). arXiv 2610.03796 (ProsaBuddy, best paper), 2609.01077 (JENGA), 2609.01032 (MITL synthesis), 2607.27626 (peak AoI safety). Theory-heavy papers have few figures, so the figure and table floors are low.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE conference template (IEEEtran conference mode)",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; font, font_size: IEEEtran conference default (Times 10 pt, NimbusRomNo9L in the sampled PDFs), not stated by RTSS; page_size: US Letter observed in the sampled RTSS 2026 PDFs, not stated"
+  },
+  "references": {
+    "style": "IEEE (IEEEtran): numbered in order of citation",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[2] M. Günzel and J.-J. Chen, “Correspondence article: Counterexample for suspension-aware schedulability analysis of EDF scheduling,” Real-Time Systems, vol. 56, no. 4, pp. 490–493, 2020.",
+      "[40] M. Hassan and R. Pellizzoni, “Bounding DRAM Interference in COTS Heterogeneous MPSoCs for Mixed Criticality Systems,” IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, vol. 37, no. 11, pp. 2323–2336, 2018.",
+      "[7] V. Tripathi and E. Modiano, “A whittle index approach to minimizing functions of age of information,” IEEE/ACM Transactions on Networking, vol. 32, no. 6, pp. 5144–5158, 2024."
+    ],
+    "examples_note": "[2] from 'ProsaBuddy' (RTSS 2026, arXiv 2610.03796); [40] from 'JENGA' (RTSS 2026, arXiv 2609.01077); [7] from 'Real-Time Hard Peak Age-of-Information Safety with No-Regret Learning' (RTSS 2026, arXiv 2607.27626). The 'ieee' renderer reproduces IEEEtran entries with one or two authors and entries printed as 'First et al.'; the sampled RTAS/RTSS papers list every author with a serial comma ('A, B, and C'), which the renderer prints as 'A et al.' (max_authors 2) without the serial comma, so entries with three or more listed authors are not stored as examples. JENGA [34] Bloomfield and Lala (IEEE Security & Privacy 2013, 10.1109/msp.2013.95) also renders and verifies but is not stored.",
+    "example_dois": [
+      "10.1007/s11241-020-09353-0",
+      "10.1109/tcad.2018.2857379",
+      "10.1109/tnet.2024.3452006"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {roman}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran: 'Fig. N.' below figures, 'TABLE I' above tables (observed in RTSS 2026 papers).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous (TCRTS Double-Anonymous Submission Requirements); RTSS 2026 used a staged (two-round) review with rebuttal and conditional acceptance with shepherding",
+    "checklist": null,
+    "checklist_note": "No checklist. Optional Artifact Evaluation for accepted papers.",
+    "ai_policy": "IEEE rules on AI-generated text and the IEEE TCRTS Transparency Policy ('Responsible Use of Generative-AI'): generative-AI tools are not authors; tools that can synthesize text, suggest arguments, insert citations, rewrite sections or create diagrams/images must be supervised and their use disclosed in the acknowledgments, naming the tools and cross-referencing the paragraphs, sections, figures and research artifacts (e.g. code) they helped create; all factual claims must be verified by humans. Pure editing tools (spell/grammar checking, sentence rephrasing, translation) need no attribution.",
+    "ai_declaration_section": "Acknowledgments",
+    "supplementary": "Supplementary materials and artifacts (code, proofs, data, short videos) up to 600 MB as a ZIP through the submission form, anonymous, not published afterwards; not a way to add an arbitrary-length appendix.",
+    "dual_submission": "Original work not previously published or concurrently submitted; workshop papers with a DOI need at least 30% new material; accepted papers must be presented in person (no pre-recorded talks) or are left out of the proceedings.",
+    "submission_system": "HotCRP (https://rtss26.hotcrp.com/)",
+    "deadlines": {
+      "cycle": "RTSS 2026 (passed; RTSS 2027 dates TBD)",
+      "abstract": "2026-05-21",
+      "paper": "2026-05-26",
+      "artifact": "2026-08-21",
+      "conference": "2026-12-09 to 2026-12-11, Yokohama",
+      "next_conference": "RTSS 2027: 2027-11-30 to 2027-12-03, Naples"
+    },
+    "latex_template": "IEEE conference template (IEEEtran, conference mode). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://2026.rtss.org/submissions/cfp/",
+    "submission_rules_url": "https://2026.rtss.org/submissions/submission/",
+    "next_edition_url": "https://2027.rtss.org/author-info/",
+    "tcrts_transparency_url": "https://cmte.ieee.org/tcrts/conferences/transparency/",
+    "tcrts_anonymity_url": "https://cmte.ieee.org/tcrts/double-anonymous-submission-requirements/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "RTSS 2027 call for papers not yet posted ('coming soon'); RTSS 2026 rules are stored.",
+      "font": "RTSS states only 'IEEE conference template'; Times 10 pt is the IEEEtran conference default.",
+      "camera_ready_use": "TCRTS: the two extra camera-ready pages may only be used to address reviewer comments."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-049",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

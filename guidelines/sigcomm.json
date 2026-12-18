@@ -1,0 +1,124 @@
+{
+  "journal_name": "ACM Conference on Applications, Technologies, Architectures, and Protocols for Computer Communication (SIGCOMM)",
+  "abbreviation": "SIGCOMM",
+  "publisher": "ACM SIGCOMM; from 2027 accepted papers are published in the SIGCOMM issue of Proceedings of the ACM on Networking (PACMNET)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: SIGCOMM 2027 (Bangkok, 2027-08-08 to 12), single deadline 2027-02-02 AoE (posted 2026-10-19). Journal-series publication in PACMNET; minor-revision acceptances are officially published 2027-07-18. Research and experience tracks ('Experience:' title prefix). Up to 8 submissions per author. DOIs 10.1145/*.",
+  "scope": "Networking and networked systems: all network types and technologies, architecture, hardware/software, virtualization, mobility, performance, security, verification, measurement, economics, AI/ML for networking.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Ethics",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "acmart two-column 10 pt; the official instructions recommend '\\documentclass[sigplan,review]' and provide a template. The author block must state the paper number and page counts, e.g. 'Paper #N, 12 pages body, 14 pages total'. An ethics statement appears in sampled papers when relevant.",
+    "abstract_word_limit": 200,
+    "abstract_note": "'You must provide an abstract, and it should be of no more than 200 words.'",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Paper body (all content before references and appendices) at most twelve single-spaced two-column pages including figures and tables, followed by unlimited references and optional appendices (not required reading; claims may not depend on appendix experiments). Pre-reference content over 12 pages is not reviewed. Pages must be numbered; PDF under 15 MB.",
+    "min_body_words": 8500,
+    "min_body_words_note": "Sampled 4 SIGCOMM 2026 papers (arXiv copies; 2026 was the last year before PACMNET): words 9,394-10,452 (median 10,072) before References (extracted-PDF count incl. title, abstract, captions and table text). 8,500 is a floor near the low end.",
+    "min_figures": 10,
+    "min_tables": 2,
+    "min_references": 60,
+    "minimums_note": "Sample: EPIC (SIGCOMM '26), https://arxiv.org/abs/2605.18683: 10,063 words, 17 figures, 6 tables, 92 references (acmart, 12 pp. body, 28 pp. total); DynamiQ (SIGCOMM '26), https://arxiv.org/abs/2602.08923: 9,394 words, 18 figures, 7 tables, 94 references (acmart, 17 pp.); MonkeyTree (SIGCOMM '26), https://arxiv.org/abs/2602.08296: 10,452 words, 17 figures, 3 tables, 75 references (acmart, 16 pp.); Presto (SIGCOMM '26), https://arxiv.org/abs/2504.19058: 10,082 words, 14 figures, 3 tables, 107 references (19 pp.). Range: words 9,394-10,452 (median 10,072), figures 14-18 (median 17), tables 3-7 (median 4.5), references 75-107 (median 93).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart (official SIGCOMM 2027 template; '\\documentclass[sigplan,review]' recommended)",
+    "template_url": "https://conferences.sigcomm.org/sigcomm/2027/submission/",
+    "layout": "two-column",
+    "font": null,
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "text_block": "columns 9.25 x 3.33 in with 0.33 in gap, at most 55 lines per column",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: standard embedded fonts required, typeface not stated"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[35] Renuga Kanagavelu, Bu-Sung Lee, Nguyen The Dat Le, Luke Ng Mingjie, and Khin Mi Mi Aung. 2014. Virtual machine placement with two-path traffic routing for reduced congestion in data center networks. Computer Communications 53 (2014), 1–12. https://doi.org/10.1016/j.comcom.2014.07.009",
+      "[17] Jin Fang, Gongming Zhao, Hongli Xu, Changbo Wu, and Zhuolong Yu. 2023. GRID: Gradient routing with in-network aggregation for distributed training. IEEE/ACM Transactions on Networking 31, 5 (2023), 2267–2280.",
+      "[34] Gil Einziger, Benny Fellman, Roy Friedman, and Yaron Kassner. 2018. Ice buckets: Improved counter estimation for network measurement. IEEE/ACM Transactions on Networking 26, 3 (2018), 1165–1178."
+    ],
+    "examples_note": "[35] from MonkeyTree (SIGCOMM '26), https://arxiv.org/abs/2602.08296 (older acmart output with https://doi.org/ DOIs); [17] from EPIC, https://arxiv.org/abs/2605.18683; [34] from DynamiQ, https://arxiv.org/abs/2602.08923. Renderer 'acm' reproduces all three. Dropped ACCL (IEEE Micro 41, 5 (Sept. 2021)) because the renderer omits the month in '(Sept. 2021)'; Presto prints 'doi:10.xxxx' DOIs, which the renderer writes as https://doi.org/.",
+    "example_dois": [
+      "10.1016/j.comcom.2014.07.009",
+      "10.1109/tnet.2023.3244794",
+      "10.1109/tnet.2018.2822734"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Figure N:'/'Table N:' in three sampled SIGCOMM '26 papers; Presto prints 'Figure N.'/'Table N.' (sigplan-style). Labels in graphs must stay legible.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; collaborative reviewing with a single consensus review; no author response; all acceptances conditional on shepherd approval (minor/major revision); reciprocal reviewer required; HotCRP",
+    "checklist": null,
+    "checklist_note": "No checklist. Ethical issues must be described on the submission form; compliance with the ACM authorship/generative-AI policy is stated on the submission form; ORCID required at submission.",
+    "ai_declaration_section": "Submission form statement of compliance with the ACM Policy on Authorship (disclosure per ACM, e.g. acknowledgments)",
+    "supplementary": "Optional appendices after the references (may include anonymized videos, datasets, code); shepherds review appendices and must approve their necessity.",
+    "dual_submission": "No previously published work or simultaneous submission; technical reports/arXiv allowed; extended workshop papers need an anonymized self-citation and an explanation of differences.",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "paper": "2027-02-02",
+      "minor_revision_publication": "2027-07-18"
+    },
+    "ai_policy": "'Authors should consult the ACM Policy on Authorship when it comes to the use of generative AI. Authors will be required to state their compliance with this policy on the submission form.'",
+    "latex_template": "ACM acmart with the SIGCOMM 2027 template ('\\documentclass[sigplan,review]'); Banal script for format checks. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conferences.sigcomm.org/sigcomm/2027/cfp/",
+    "submission_url": "https://conferences.sigcomm.org/sigcomm/2027/submission/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "template_class": "Instructions name '\\documentclass[sigplan,review]' (sigplan is normally a SIGPLAN format); the downloadable template was not opened.",
+      "pacmnet_format": "Camera-ready format and length in PACMNET not stated; samples are SIGCOMM '26 conference-proceedings copies.",
+      "abstract_registration": "No separate abstract-registration date found on the 2027 pages.",
+      "journal_option": "Journal-only option for major-revision papers: journal not yet named (details promised in January 2027)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-052",
+    "kiise_field": "CS / Net",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

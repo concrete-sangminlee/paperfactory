@@ -1,0 +1,128 @@
+{
+  "journal_name": "IEEE/ACM International Conference on Software Engineering (ICSE)",
+  "abbreviation": "ICSE",
+  "publisher": "IEEE / ACM (ICSE proceedings; ICSE 2027 uses the IEEE format)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ICSE 2027 Research Track (Dublin, 2027-04-25 to 05-01), single submission cycle (abstract 2026-06-23, paper 2026-06-30). The call states 'IEEE format is being used this year, whereas last year it was ACM format' (ICSE 2026 used ACM). Minimums were therefore sampled from ICSE 2025 papers, which also used the IEEE format.",
+  "scope": "All of software engineering (quantitative, qualitative and mixed methods): AI for SE and SE for AI, testing and analysis, evolution and maintenance, human and social aspects, requirements and design, dependability, security, empirical SE.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Background",
+      "Approach",
+      "Evaluation",
+      "Results",
+      "Discussion",
+      "Threats to Validity",
+      "Related Work",
+      "Conclusion",
+      "Data Availability",
+      "References"
+    ],
+    "sections_note": "IEEE conference template (IEEEtran 10pt conference, no compsoc). Appendices count toward the 10 pages. Open Science policy: give artifact access instructions in the paper or justify non-sharing; a 'Data Availability' section is one way to do this, not a named ICSE requirement. Middle section names (Approach ... Threats to Validity) are the usual pattern in sampled ICSE 2025 papers, not an ICSE rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; the abstract must be registered by 2026-06-23 (mandatory).",
+    "keywords_count": null,
+    "keywords_note": "IEEEtran 'Index Terms' block is common in ICSE 2025 papers; not required by the call.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "At most 10 pages of main text inclusive of all figures, tables and appendices, plus 2 pages containing only references. Alterations of spacing or font size may lead to desk rejection.",
+    "camera_ready_page_limit": 11,
+    "min_body_words": 7000,
+    "min_body_words_note": "Sampled 5 ICSE 2025 research papers (arXiv copies in IEEE format): 7,589-9,934 words before References (median 8,577, p25 7,838), extracted-PDF count incl. captions and table text. 7,000 is a floor for 10 two-column pages.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 40,
+    "minimums_note": "Sample of 5 ICSE 2025 papers: figures 0-12 (median 6; the 0 is a caption-extraction failure in 2503.12309, whose captions are not extractable text), tables 2-13 (median 6), references 41-82 (median 59). Papers: arXiv 2502.15830 (Show Me Your Code! Kill Code Poisoning ...), 2503.12309 (How Scientists Use Jupyter Notebooks ...), 2503.12873 (SeeAction), 2504.15474 (Agent for User: Testing Multi-User Interactive Features in TikTok), 2505.07768 (Enhancing Code Generation via Bidirectional Comment-Level Mutual Grounding).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Conference Proceedings template (\\documentclass[10pt,conference]{IEEEtran}, without compsoc/compsocconf)",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: title 24 pt, full text 10 pt, IEEEtran conference without compsoc options. page_size: not stated in the call (IEEE offers Letter and A4 templates); US Letter recorded as the IEEEtran default. font: IEEEtran default (Times), not stated; margins: set by IEEEtran, not read; PaperFactory default."
+  },
+  "references": {
+    "style": "IEEEtran: numbered in citation order",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[23] A. Hindle, E. T. Barr, M. Gabel, Z. Su, and P. T. Devanbu, “On the naturalness of software,” Communications of the ACM, vol. 59, no. 5, pp. 122–131, 2016.",
+      "[3] B. E. Granger and F. Pérez, “Jupyter: Thinking and Storytelling with Code and Data,” Computing in Science & Engineering, vol. 23, no. 2, pp. 7–14, 2021.",
+      "[35] D. E. Knuth, “Literate Programming,” The Computer Journal, vol. 27, no. 2, pp. 97–111, 1984."
+    ],
+    "examples_note": "[23] from 'Show Me Your Code! Kill Code Poisoning: A Lightweight Method Based on Code Naturalness' (ICSE 2025, arXiv 2502.15830); [3] and [35] from 'How Scientists Use Jupyter Notebooks: Goals, Quality Attributes, and Opportunities' (ICSE 2025, arXiv 2503.12309). [3] and [35] are one-/two-author entries that `ieee` reproduces given en-dash examples; [23] (five authors) does not (see renderer_gap). ICSE 2025 papers are used because ICSE 2027 returns to the IEEE format.",
+    "example_dois": [
+      "10.1145/2902362",
+      "10.1109/mcse.2021.3059263",
+      "10.1093/comjnl/27.2.97"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran conference: 'Fig. N.' (default) or 'Fig. N:' (caption package) and Roman-numbered 'TABLE I' above tables; in the 5 sampled ICSE 2025 papers 'Fig. N:' (17), 'Fig. N.' (9), 'TABLE N:' (13), 'TABLE N' on its own line (10).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous (author names omitted, third-person self-citation, preprints allowed without naming ICSE); single cycle with author response and major revision",
+    "checklist": null,
+    "checklist_note": "No checklist. Open Science policy: artifacts shared by default (supplemental upload or anonymous repository with instructions in the paper) or non-sharing justified; human-participant research follows the ACM policy (declared at submission); ORCIDs needed for publication.",
+    "ai_policy": "Authors conform to IEEE and ACM authorship policies. The call quotes: ACM - generative AI may not be an author; content created with generative AI must be fully disclosed (e.g. in the Acknowledgements), editing/grammar-level use need not be disclosed; IEEE - 'The use of artificial intelligence (AI)-generated text in an article shall be disclosed in the acknowledgements section of any paper submitted to an IEEE Conference or Periodical. The sections of the paper that use AI-generated text shall have a citation to the AI system used to generate the text.' Submissions are checked for hallucinated, fabricated or unverifiable references; confirmed cases are desk-rejected.",
+    "ai_declaration_section": "Acknowledgements (IEEE policy), with citations in the sections that use AI-generated text",
+    "supplementary": "Supplemental material or anonymous repository link for artifacts (Open Science policy); appendices must fit in the 10 pages.",
+    "dual_submission": "Not published elsewhere and not under review or submitted elsewhere while under consideration; chairs may share submission lists with other PCs and use plagiarism detection; resubmitting elsewhere before the final decision without withdrawing violates the policy.",
+    "submission_system": "HotCRP (https://icse2027.hotcrp.com/)",
+    "deadlines": {
+      "abstract": "2026-06-23",
+      "paper": "2026-06-30",
+      "notification": "2026-10-20",
+      "revision": "2026-11-17",
+      "camera_ready": "2026-11-24",
+      "camera_ready_revised": "2027-01-25"
+    },
+    "latex_template": "IEEE conference template (\\documentclass[10pt,conference]{IEEEtran}, no compsoc). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conf.researchr.org/track/icse-2027/icse-2027-research-track",
+    "open_science_url": "https://conf.researchr.org/track/icse-2027/icse-2027-icse-2027-open-science-policies",
+    "ieee_ai_policy_url": "https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "format_switch": "ICSE alternates formats (ICSE 2026 ACM, ICSE 2027 IEEE); recheck for ICSE 2028.",
+      "acm_quote": "The ICSE 2027 call quotes an older ACM wording ('must be fully disclosed'); the ACM policy updated 2026-05-14 (quoted by FSE/ISSTA 2027) no longer requires disclosing writing assistance. acm.org returned HTTP 403 to automated fetches, so the current ACM text was not read directly.",
+      "sample": "Sample uses arXiv copies of ICSE 2025 papers; IEEE Xplore versions were not compared."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-026",
+    "kiise_field": "CS / SE",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

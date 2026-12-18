@@ -1,0 +1,128 @@
+{
+  "journal_name": "IEEE Visualization and Visual Analytics Conference (IEEE VIS)",
+  "abbreviation": "IEEE VIS",
+  "publisher": "IEEE / IEEE VGTC (full papers published in IEEE Transactions on Visualization and Computer Graphics)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: IEEE VIS 2027 Full Papers (abstract 2027-03-21, paper 2027-03-31, supplementary 2027-04-07). Full papers appear in IEEE TVCG (journal series). VIS 2028 will be in Seoul. DOIs 10.1109/*.",
+  "scope": "Visualization and visual analytics: theory, applications, systems and rendering, representations and interaction, data transformations, analytics and decisions (six areas). Civil-engineering fit: visual analytics of monitoring data, simulation and flow visualization, urban data.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Evaluation",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Supplemental Material Index",
+      "Figure Credits",
+      "Acknowledgments",
+      "Author Contributions",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "IEEE VIS TVCG journal template; teaser image on page 1 encouraged. Up to 9 content pages plus 2 pages that may hold only references, the Supplemental Material Index, figure credits and (after review) acknowledgements and an optional author contribution statement. An appendix may follow page 11 in the same PDF.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; the VGTC journal template requires a one-paragraph abstract.",
+    "keywords_count": null,
+    "keywords_note": "Index Terms in the template; reviewer expertise descriptors are chosen in PCS (formerly 'keywords').",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "'Paper length may be up to a maximum of nine (9) pages with additional two (2) pages allowed mainly for references'; non-reference content beyond page 9 may be desk-rejected; more than 11 pages needs justification and TVCG approval.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 6500,
+    "min_body_words_note": "Sampled 4 IEEE VIS 2026 papers (arXiv, TVCG): 7,882-9,779 words before References (median 8,942), counted from extracted PDF text including captions and table text.",
+    "min_figures": 2,
+    "min_tables": 2,
+    "min_references": 45,
+    "minimums_note": "Sample of 4 IEEE VIS 2026 papers (arXiv 2609.33403, 2609.37964, 2610.12371, 2610.34652): figures 2-7 (median 5), tables 2-5 (median 3.5), references 53-77 (median 60).",
+    "anonymous_review": false,
+    "anonymous_review_note": "Single- or double-blind at the authors' choice; double-blind strongly recommended; the second-round revision is single-blind."
+  },
+  "formatting": {
+    "template": "IEEE VIS TVCG journal track template (tvcg-journal-latex / tvcg-journal-word)",
+    "template_url": "https://tc.computer.org/vgtc/publications/journal/",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF (each file <= 300 MB)",
+    "margins": null,
+    "line_spacing": "single",
+    "formatting_note": "VGTC journal style: columns 3.48 in, gutter 0.17 in, body 9 pt Times, title 18 pt Helvetica, paper size 8.5 x 11 in; margins not read (left null). As researched: font: Times (body); Helvetica (title, headings)."
+  },
+  "references": {
+    "style": "IEEE VGTC (abbrv-doi-hyperref BibTeX): numbered, DOIs required",
+    "renderer": "vgtc",
+    "format": "Numeric in square brackets: [39]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[2] F. Amini, N. H. Riche, B. Lee, A. Monroy-Hernandez, and P. Irani. Authoring data-driven videos with DataClips. IEEE Trans. Vis. Comput. Graph., 23(1):501–510, 2017. doi: 10.1109/TVCG.2016.2598647",
+      "[39] A. Satyanarayan, D. Moritz, K. Wongsuphasawat, and J. Heer. Vega-Lite: A grammar of interactive graphics. IEEE Trans. Vis. Comput. Graph., 23(1):341–350, 2017. doi: 10.1109/TVCG.2016.2599030",
+      "[12] H. Bhatia, A. G. Gyulassy, V. Lordi, J. E. Pask, V. Pascucci, and P.-T. Bremer. TopoMS: Comprehensive topological exploration for molecular and condensed-matter systems. Journal of Computational Chemistry, 39(16):936–952, 2018. doi: 10.1002/jcc.25181"
+    ],
+    "examples_note": "[2] and [39] from arXiv 2609.33403 (DataMagic, IEEE VIS 2026); [12] from arXiv 2610.12371 (FeatureZ, IEEE VIS 2026 / TVCG 2027). Trailing back-reference page numbers removed. VIS 2027 requires a hyperlinked DOI for every entry that has one (short DOIs allowed); papers missing many DOIs may be desk-rejected.",
+    "example_dois": [
+      "10.1109/TVCG.2016.2598647",
+      "10.1109/TVCG.2016.2599030",
+      "10.1002/jcc.25181"
+    ],
+    "doi_required": true
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "VGTC journal style: figure captions flush left below, numbered 'Fig.#' (colon in the template-built samples, e.g. 'Fig. 1:'); table titles centered above. Sampled arXiv copies vary ('Fig. N.', 'Figure N:') because some were rebuilt in other layouts.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Single- or double-blind (author's choice, double-blind recommended); at least three reviewers; two rounds (conditional acceptance)",
+    "checklist": null,
+    "checklist_note": "No checklist. Reviewer expertise descriptors, area selection and one external reviewer volunteer slot per paper; optional past reviews and response letter for resubmissions.",
+    "ai_declaration_section": "Supplemental materials (review) and Acknowledgments (publication)",
+    "supplementary": "Editable until 2027-04-07 (videos, code, data, protocols); a 'Supplemental Material Index' section with links only goes in the extra 2 pages; appendices may be combined into the main PDF after page 11.",
+    "dual_submission": "Original, not previously published or concurrently submitted anywhere, in any language or form; no verbatim reuse of published text; prior VIS posters/workshops may be extended with substantial new material.",
+    "submission_system": "PCS (Precision Conference Solutions)",
+    "deadlines": {
+      "abstract": "2027-03-21",
+      "paper": "2027-03-31",
+      "supplementary": "2027-04-07"
+    },
+    "ai_policy": "IEEE VIS 2027: 'According to IEEE guidelines, AI tools (such as LLMs) may be used by authors provided it is disclosed.' Editing and grammar use is outside the policy (disclosure optional); AI-generated research contributions and every AI-generated or AI-edited figure or video must be disclosed to reviewers in the supplemental materials (and mentioned in the paper when integral); at publication the acknowledgements should state 'AI was used in the creation of this paper, see the Supplemental materials for more information.'",
+    "latex_template": "IEEE VIS TVCG journal template (https://github.com/ieeevgtc/tvcg-journal-latex/releases/latest) with abbrv-doi-hyperref.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://ieeevis.org/year/2027/info/call-participation/paper-submission-guidelines",
+    "cfp_url": "https://ieeevis.org/year/2027/info/call-participation/call-for-participation",
+    "template_url": "https://tc.computer.org/vgtc/publications/journal/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "anonymous_review": "anonymous_review set to false because anonymization is optional; PaperFactory users should still anonymize when choosing double-blind.",
+      "camera_ready": "Camera-ready page limit not stated separately (the 9 + 2 page rule describes the post-review sections too).",
+      "renderer": "VGTC abbrv-doi list format has no exact PaperFactory renderer (see renderer_gap).",
+      "min_figures": "min_figures 2 follows one sampled paper (CAPED) with 2 figures; the other three have 5-7."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-069",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference listed by KIISE (as 'VIS'). Full papers appear in IEEE TVCG; its SCIE/SJR status was not checked here, so wos_index is left null."
+  }
+}

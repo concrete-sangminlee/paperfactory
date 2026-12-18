@@ -587,16 +587,21 @@ def _labels(layout: dict, korean: bool = False) -> dict:
     return labels
 
 
-_REFERENCE_LABEL_RE = re.compile(r"^\s*(?:\[\d+\]|\d+[.)])\s")
+_REFERENCE_LABEL_RE = re.compile(
+    r"^\s*(?:\[\d+\]|\d+[.)]|\d{1,3}(?=\s+[^\W\d_])|\[[^\W\d_]{1,4}\+?\d{2}[a-z]?\])\s"
+)
 
 
 def _reference_label_format(journal_key) -> str | None:
-    """List label format ("[{n}] ", "{n}. ") of a labelled reference list, else None."""
+    """List label format ("[{n}] ", "{n}. ") of a numbered reference list, else None.
+
+    Alphanumeric labels ("[KL22]") come from the entry itself, so they get None.
+    """
     try:
         spec = style_for_journal(journal_key)
     except (UnknownJournalError, ValueError):
         return None
-    return spec.label or None
+    return None if "{alpha}" in spec.label else spec.label or None
 
 
 def _block_plain_text(block) -> str:

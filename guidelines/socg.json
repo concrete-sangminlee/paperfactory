@@ -1,0 +1,124 @@
+{
+  "journal_name": "International Symposium on Computational Geometry (SoCG)",
+  "abbreviation": "SoCG",
+  "publisher": "Schloss Dagstuhl - Leibniz-Zentrum für Informatik (LIPIcs, open access); organised by the CG Society",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: SoCG 2027 at CG Week 2027 (Indian Institute of Science, Bengaluru, 2027-06-21 to 2027-06-25; submission deadline 2026-12-02). Proceedings in LIPIcs (SoCG 2026 = LIPIcs vol. 367, DOIs 10.4230/LIPIcs.SoCG.2026.*). Independent of ACM since 2015 (KIISE lists it as 'Annual Symposium on Computational Geometry').",
+  "scope": "Theory and practice of computational problems in a geometric and/or topological setting: geometric algorithms and data structures, complexity, implementation and experiments, discrete and combinatorial geometry, computational topology and TDA, applications. Two tracks: T (Theory) and P (Practice).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "2012 ACM Subject Classification",
+      "Keywords and phrases",
+      "Introduction",
+      "Related work",
+      "Main results",
+      "Conclusion",
+      "References",
+      "AI Statement",
+      "Appendix"
+    ],
+    "sections_note": "Extended abstract: title and short abstract, then a precise problem statement, a summary of results (significance, novelty, impact) and a comparison with related work, followed by details sufficient to judge validity. An 'AI Statement' section goes just below the references when AI tools generated or substantially constructed a major technical contribution. Clearly marked appendix allowed at submission (not counted), not allowed in the final version. Subject classification and keywords lines are part of the LIPIcs front matter (seen in SoCG 2026 papers).",
+    "abstract_word_limit": null,
+    "abstract_note": "'a short abstract'; no word limit. Abstract lines count toward the 500-line limit.",
+    "keywords_count": null,
+    "keywords_note": "LIPIcs front matter has 'Keywords and phrases'; no count given.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "Line limit, not pages: at most 500 lines excluding front matter (title), references and a clearly marked appendix, but including abstract, algorithms, tables and captions (counted by the socg-lipics class). The final version has the same 500-line limit and no appendix. About 15 LIPIcs pages in the SoCG 2026 sample.",
+    "line_limit": 500,
+    "camera_ready_page_limit": null,
+    "min_body_words": 6000,
+    "min_body_words_note": "Sampled 4 SoCG 2026 LIPIcs papers (final versions): 7,318-7,819 words before References (median about 7,440, includes front matter and captions). 6,000 leaves margin for figure-heavy papers within 500 lines.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 20,
+    "minimums_note": "SoCG 2026 sample (LIPIcs vol. 367 PDFs from drops.dagstuhl.de): LIPIcs.SoCG.2026.10 Fast Free Resolutions of Bifiltered Chain Complexes 7,819 words / 15 figures / 2 tables / 26 refs; .25 The Typical Algebraic Shifting of Graphs and Surfaces 7,442 / 3 / 0 / 28; .40 Computing the Intrinsic Delaunay Triangulation of a Closed Polyhedral Surface 7,318 / 4 / 0 / 32; .60 Space-Efficient Approximate Spherical Range Counting in High Dimensions 7,440 / 0 / 1 / 39.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "socg-lipics-v2021.cls (V0.9, 2022-09-19; wrapper around the LIPIcs class) with option 'anonymous'",
+    "template_url": "https://computational-geometry.org/documents/socg-lipics-v2021.cls",
+    "layout": "single-column",
+    "font": null,
+    "font_size": null,
+    "page_size": "A4",
+    "file_format": "PDF",
+    "margins": null,
+    "line_spacing": null,
+    "formatting_note": "LIPIcs author instructions: https://www.dagstuhl.de/en/publishing/series/details/lipics#author. Font, size and margins are set by the LIPIcs class (not read; left null). Page size A4 is the LIPIcs page (pdfinfo of SoCG 2026 PDFs not re-checked for this field)."
+  },
+  "references": {
+    "style": "LIPIcs (plainurl BibTeX style): numbered, alphabetical, DOIs as 'doi:'",
+    "renderer": "lipics",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "16 David Kirkpatrick. Optimal search in planar subdivisions. SIAM Journal on Computing, 12(1):28–35, 1983. doi:10.1137/0212002.",
+      "22 Joseph S.B. Mitchell, David M. Mount, and Christos H. Papadimitriou. The discrete geodesic problem. SIAM Journal on Computing, 16(4):647–668, 1987. doi:10.1137/0216045.",
+      "6 A. Andoni and P. Indyk. Near-optimal hashing algorithms for approximate nearest neighbor in high dimensions. Commun. ACM, 51(1):117–122, 2008. doi:10.1145/1327452.1327494."
+    ],
+    "examples_note": "[16], [22] from LIPIcs.SoCG.2026.40 (https://drops.dagstuhl.de/storage/00lipics/lipics-vol367-socg2026/LIPIcs.SoCG.2026.40/LIPIcs.SoCG.2026.40.pdf); [6] from LIPIcs.SoCG.2026.60. Labels read with pdftotext -layout; line breaks joined.",
+    "example_dois": [
+      "10.1137/0212002",
+      "10.1137/0216045",
+      "10.1145/1327452.1327494"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "LIPIcs prints 'Figure N' / 'Table N' with no colon or period (21 figure and 3 table captions in the sample). Table caption above the table in LIPIcs.SoCG.2026.10; figure position is the LIPIcs default (below), not restated in the call.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Lightweight double-blind (no names, affiliations, funding or e-mails; self-references in third person; anonymous links for software/data; preprints and talks allowed)",
+    "checklist": null,
+    "ai_policy": "SoCG 2027: all authors must be human and are responsible for integrity, accuracy and originality. Authors who use AI tools to generate, derive or substantially construct any major technical contribution must disclose it in a dedicated section titled 'AI Statement' placed just below the references, and in the submission form; the statement stays in the final version and is used only for statistics. Routine assistance (code completion, proofreading, grammar) needs no disclosure. Authors must consent to reviewers' LLM use; ACM retraction policy applies.",
+    "ai_declaration_section": "AI Statement (just below the references)",
+    "latex_template": "socg-lipics-v2021.cls (LIPIcs wrapper) with option 'anonymous'; 500-line limit counted by the class. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Clearly marked appendix or supplemental data (source code, test data, proofs) for full reproducibility; not part of the proceedings. Final versions must put such material in persistent public storage (arXiv, HAL, Zenodo, Software Heritage) and reference it.",
+    "dual_submission": "No results published or accepted in another conference with proceedings, no simultaneous submission to a conference with proceedings (EuroCG allowed, CCCG not), no results accepted by a journal at submission time.",
+    "submission_system": "HotCRP (https://socg27.hotcrp.com/)",
+    "submission_limit": "Each co-author on at most six submissions",
+    "deadlines": {
+      "registration": "2026-11-25 23:59 AoE",
+      "paper": "2026-12-02 23:59 AoE",
+      "notification": "2027-02-05",
+      "final_version": "2027-03-29",
+      "conference": "2027-06-21 to 2027-06-25"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://cgweek27.computational-geometry.org/contribute/",
+    "society_page": "https://computational-geometry.org/cg-week/socg",
+    "lipics_instructions": "https://www.dagstuhl.de/en/publishing/series/details/lipics#author",
+    "reviewing_guidelines": "https://people.inf.ethz.ch/hoffmann/Reviewing_Guidelines_SoCG_2026.pdf",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "page_limit": "page_limit is null because the limit is 500 lines; PaperFactory's page-estimate warning does not apply. A line-count gate is not implemented.",
+      "font_margins": "LIPIcs class font, size and margins not read (null)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-058",
+    "kiise_field": "CS / Alg",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

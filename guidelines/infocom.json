@@ -1,0 +1,121 @@
+{
+  "journal_name": "IEEE International Conference on Computer Communications (INFOCOM)",
+  "abbreviation": "INFOCOM",
+  "publisher": "IEEE Communications Society (IEEE INFOCOM proceedings, IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: IEEE INFOCOM 2027 (Hawaii, 2027-05-24 to 2027-05-27; full paper 2026-07-31, closed; acceptance notification 2026-12-08). Accepted papers require a full-rate registration and in-person presentation by an author.",
+  "scope": "Computer and data communication networks, theory and systems: AI/ML for networking and networking for AI, cellular (6G, O-RAN), edge/cloud, IoT, wireless, mmWave/THz, network security and privacy, SDN/programmable switches, measurement, quantum networking, non-terrestrial networks, vehicular networks and more.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "System Model",
+      "Algorithm Design",
+      "Performance Evaluation",
+      "Conclusion",
+      "Use of AI Disclosure",
+      "References"
+    ],
+    "sections_note": "IEEEtran 1.8 conference template, unmodified. 'Use of AI Disclosure' is required when AI tools affected the research (experiment design, data generation or analysis, simulations, software, figures, datasets) and counts as main text (within the first 9 pages). Papers with human/animal subjects or personal data need an institutional approval statement. No appendices beyond the 9 main-text pages; no extended or technical reports, even anonymous.",
+    "abstract_word_limit": 200,
+    "abstract_note": "A concise abstract of up to 200 words is entered in EDAS as paper metadata; PaperFactory applies the 200-word limit to the paper abstract.",
+    "keywords_count": null,
+    "keywords_note": "IEEEtran Index Terms; no count stated.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 10,
+    "page_limit_note": "Maximum 10 printed pages; the main text (figures, tables, appendices and anything other than references) must be no more than 9 pages, so page 10 holds only references. Non-compliant papers are not reviewed. Must print legibly in black and white; self-contained.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5500,
+    "min_body_words_note": "Sampled 4 INFOCOM 2027 papers (arXiv copies, IEEEtran, 10 pages): 6,376-7,453 words before References (median 6,764). 5,500 is a floor for 9 two-column pages.",
+    "min_figures": 4,
+    "min_tables": 1,
+    "min_references": 25,
+    "minimums_note": "Sample of 4 INFOCOM 2027 papers: figures 4-12 (median 7.5), tables 0-5 (median 4; ELIAS has none), references 28-51 (median 45). arXiv 2612.28163 (BehaveFL), 2612.20180 (PRISMA), 2612.13901 (ELIAS), 2612.23383 (DT-Ops).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Transactions template, unmodified IEEEtran.cls 1.8: \\documentclass[10pt, conference, letterpaper]{IEEEtran}; or the unmodified Word IEEE Transactions template (US letter)",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (text-searchable; author metadata removed)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class (default line spacing required); no LaTeX commands or packages may change line spacing, font sizes, margins, column spacing or fonts"
+  },
+  "references": {
+    "style": "IEEE (IEEEtran): numbered in order of citation",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of citation",
+    "examples": [
+      "[8] P. V. Klaine et al., “A survey of machine learning techniques applied to self-organizing cellular networks,” IEEE Communications Surveys & Tutorials, vol. 19, no. 4, pp. 2392–2431, 2017.",
+      "[23] F. Ahmed et al., “Detecting and localizing end-to-end performance degradation for cellular data services based on TCP loss ratio and round trip time,” IEEE/ACM Transactions on Networking, vol. 25, no. 6, pp. 3709–3722, 2017."
+    ],
+    "examples_note": "From 'PRISMA: Multivariate Anomaly Detection and Root-Cause Diagnosis for Open RAN' (INFOCOM 2027), arXiv 2612.20180, which abbreviates three or more authors to 'First et al.'. The 'ieee' renderer reproduces IEEEtran entries with one or two authors and entries printed as 'First et al.'; the sampled RTAS/RTSS papers list every author with a serial comma ('A, B, and C'), which the renderer prints as 'A et al.' (max_authors 2) without the serial comma, so entries with three or more listed authors are not stored as examples. Dropped PRISMA [48] Pearson 1901: Crossref titles it 'LIII. On lines and planes of closest fit ...' in 'The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science', which does not match the printed 'Philosophical Magazine'.",
+    "example_dois": [
+      "10.1109/comst.2017.2727878",
+      "10.1109/tnet.2017.2761758"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {roman}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran: 'Fig. N.' below figures, 'TABLE I' above tables (observed in BehaveFL; PRISMA prints 'Fig. N:').",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (non-conforming papers rejected without review); automated TPC assignment; early-reject round",
+    "checklist": null,
+    "checklist_note": "No checklist. Open-sourcing data and code via anonymous repositories encouraged (not required for review). At most five submissions per author.",
+    "ai_policy": "IEEE INFOCOM Policy on the Use of Artificial Intelligence: AI use must be responsible, disclosed and consistent with IEEE policy. Use of AI in any part of the research that affects the scientific conclusions (experiment design, data generation, analysis, simulations, software, figures, datasets) must be disclosed in a section titled 'Use of AI Disclosure' within the 9-page main text, naming the AI system, purpose, extent and the validation performed. Routine language editing need not be disclosed. AI cannot be an author; fabricated results or references and undisclosed AI content are prohibited and may lead to rejection or retraction.",
+    "ai_declaration_section": "Use of AI Disclosure (main text)",
+    "supplementary": "Not allowed: the manuscript must be self-contained; no extra material via links (e.g. proofs on Dropbox) and no references to extended or technical reports.",
+    "dual_submission": "Only original papers not published or submitted elsewhere; arXiv preprints and talks allowed (no wide advertising); author list fixed after submission.",
+    "submission_system": "EDAS (https://edas.info/N34810)",
+    "deadlines": {
+      "cycle": "INFOCOM 2027 (closed)",
+      "abstract": "2026-07-24",
+      "paper": "2026-07-31",
+      "early_reject": "2026-10-09",
+      "notification": "2026-12-08",
+      "conference": "2027-05-24 to 2027-05-27, Hawaii"
+    },
+    "latex_template": "IEEEtran.cls 1.8 (\\documentclass[10pt, conference, letterpaper]{IEEEtran}), unmodified. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://infocom2027.ieee-infocom.org/submission-guidelines",
+    "cfp_url": "https://infocom2027.ieee-infocom.org/call-papers",
+    "template_url": "https://www.ieee.org/conferences/publishing/templates.html",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "No camera-ready page limit stated in the submission guidelines (final instructions follow acceptance).",
+      "abstract": "The 200-word limit is stated for the EDAS metadata abstract, not explicitly for the paper."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-027",
+    "kiise_field": "CS / Net",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

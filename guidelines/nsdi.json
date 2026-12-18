@@ -1,0 +1,129 @@
+{
+  "journal_name": "USENIX Symposium on Networked Systems Design and Implementation (NSDI)",
+  "abbreviation": "NSDI",
+  "publisher": "USENIX Association (open-access proceedings); held in cooperation with ACM SIGCOMM and ACM SIGOPS",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Two deadlines per year. Latest call: NSDI '27 (spring paper 2026-04-23, fall paper 2026-09-17, fall notification 2026-12-08). The NSDI '28 call was not posted on 2026-12-18. No DOIs for USENIX papers.",
+  "scope": "Design, implementation and operation of networked and distributed systems: data-center and wide-area networks, cloud, wireless and mobile, network ML systems, operational experience.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Typical structure of NSDI '26 papers. Three tracks (Traditional Research, Frontiers, Operational Systems); the track is stated on the title page. Prescreening reads the Introduction, which should be at most 3 pages. Appendices may follow the references.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit; titles and abstracts registered one week before the paper deadline.",
+    "keywords_count": null,
+    "keywords_note": "No keywords in the USENIX template.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "Submissions and final papers at most 12 pages including footnotes, figures and tables; additional pages allowed for references and for supplementary material in appendices (reviewers need not read them).",
+    "camera_ready_page_limit": 12,
+    "camera_ready_note": "The 12-page limit applies to final papers as well (CFP).",
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 NSDI '26 papers (USENIX open-access PDFs): 8241-9963 (median 8844) words before References (extracted-PDF count incl. captions, tables and figure text). 7,500 is a floor near the lower end.",
+    "min_figures": 8,
+    "min_tables": 1,
+    "min_references": 25,
+    "minimums_note": "Sample of 4 NSDI '26 papers (USENIX open-access PDFs): figures 12-19 (median 16), tables 1-4 (median 1.5), references 25-126 (median 50.5). Per paper: Hierarchical Integration of WebAssembly in Serverless for Efficiency and Interoperability (https://www.usenix.org/system/files/nsdi26-baqershahi.pdf): 8,961 words, 12 figures, 2 tables, 126 references; RollPacker: Taming Long-Tail Rollouts for RL Post-Training with Tail Batching (https://www.usenix.org/system/files/nsdi26-gao-wei.pdf): 9,963 words, 16 figures, 4 tables, 56 references; Express Lane to Efficiency and Reliability: Multi-Dimensional Control in Meta's Express Backbone Network (https://www.usenix.org/system/files/nsdi26-iqbal.pdf): 8,241 words, 16 figures, 1 tables, 25 references; Decoding RSSI Compression in RFID: Dynamic RCS Modeling and Tag-Intrinsic Power Metrics for Reliable Backscatter Networks (https://www.usenix.org/system/files/nsdi26-liu-jia.pdf): 8,727 words, 19 figures, 1 tables, 45 references.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template",
+    "template_url": "https://www.usenix.org/conferences/author-resources/paper-templates",
+    "layout": "two-column",
+    "font": "Times New Roman",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "10-point Times Roman (or similar) on 12-point leading, two columns, text block 7 in x 9 in on 8.5 x 11 in paper (CFP), i.e. about 0.75 in side and 1 in top/bottom margins; PaperFactory's Word export takes one margin value, so the 1-inch default is kept (SOURCES.md, unprescribed formatting). Pages must be numbered; figures legible in black and white."
+  },
+  "references": {
+    "style": "USENIX (BibTeX plain/unsrt via usenix-2020-09.sty): numbered",
+    "renderer": "cvf",
+    "format": "Numeric [n]",
+    "list_format": "Numbered [n]; order follows the BibTeX style the authors pick: alphabetical by first author (plain) and citation order (unsrt) both occur in accepted papers",
+    "examples": [
+      "[16] Roger F. Harrington. Electromagnetic scattering by antennas. IEEE Transactions on Antennas and Propagation, 11(5):595–596, 1963.",
+      "[126] Ziming Zhao, Mingyu Wu, Xujie Cao, Haibo Chen, and Binyu Zang. Flock: Towards multitasking virtual machines for function-as-a-service. IEEE Transactions on Computers, 72(11):3153–3166, 2023.",
+      "[10] Sushant Jain, Alok Kumar, Subhasree Mandal, Joon Ong, Leon Poutievski, Arjun Singh, Subbaiah Venkata, Jim Wanderer, Junlan Zhou, Min Zhu, et al. B4: Experience with a globally-deployed software defined wan. ACM SIGCOMM Computer Communication Review, 43(4):3–14, 2013."
+    ],
+    "examples_note": "[16] from 'Decoding RSSI Compression in RFID' (https://www.usenix.org/system/files/nsdi26-liu-jia.pdf), [126] from 'Hierarchical Integration of WebAssembly in Serverless' (https://www.usenix.org/system/files/nsdi26-baqershahi.pdf), [10] from 'Express Lane to Efficiency and Reliability' (https://www.usenix.org/system/files/nsdi26-iqbal.pdf). The renderer `cvf` reproduces all three verbatim. Crossref stores the B4 title as 'B4' with the rest as subtitle; the B4 entry keeps the authors' 'et al.' after ten names.",
+    "example_dois": [
+      "10.1109/tap.1963.1138078",
+      "10.1109/tc.2023.3288751",
+      "10.1145/2534169.2486019"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in NSDI '26 PDFs: 'Figure N:' (54) and 'Table N:' (6). Figure captions below, table captions above.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (Operational Systems track may keep company and system names); prescreening on the Introduction; one-shot revisions",
+    "checklist": null,
+    "checklist_note": "No paper checklist. At most 8 submissions per author across both deadlines; ethics attestation on the submission form; papers rejected without a one-shot revision may not go to the next deadline.",
+    "ai_declaration_section": null,
+    "ai_declaration_note": "Attestation in HotCRP that all text was primarily human written; no in-paper section required.",
+    "supplementary": "Appendices after the references (reviewers need not read them); the paper must stand alone.",
+    "dual_submission": "Simultaneous submission prohibited (USENIX Conference Submissions Policy); concurrent workshop submission not allowed; arXiv/technical reports allowed with a different title and system name; rejected SIGCOMM papers and extended HotNets papers allowed if notified before the NSDI deadline.",
+    "submission_system": "HotCRP (USENIX submission system)",
+    "deadlines": {
+      "spring_abstract": "2026-04-16",
+      "spring_paper": "2026-04-23",
+      "fall_abstract": "2026-09-10",
+      "fall_paper": "2026-09-17",
+      "fall_notification": "2026-12-08",
+      "fall_final": "2027-03-04"
+    },
+    "ai_policy": "USENIX NSDI '27: authors must not submit papers produced entirely or substantively by generative AI; using AI to write an entire section, including related work or conclusion, violates the policy; authors attest in HotCRP that all text was primarily human written; AI for grammar and clarity is encouraged. PaperFactory drafts manuscript text with an AI model; a paper whose text is wholly or substantively generated by AI is not allowed here, so the authors must write the text themselves and use generated material at most as notes or for editing.",
+    "latex_template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_text_prohibited": true,
+    "ai_text_rule": "USENIX NSDI '27: authors must not submit papers produced entirely or substantively by generative AI; using AI to write an entire section, including related work or conclusion, violates the policy; authors attest in HotCRP that all text was primarily human written."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.usenix.org/conference/nsdi27/call-for-papers",
+    "authorship_policy_url": "https://www.usenix.org/conferences/authorship-policy",
+    "submissions_policy_url": "https://www.usenix.org/conferences/author-resources/submissions-policy",
+    "templates_url": "https://www.usenix.org/conferences/author-resources/paper-templates",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "Both NSDI '27 deadlines have passed; the NSDI '28 call (https://www.usenix.org/conference/nsdi28/call-for-papers) returned 404 on 2026-12-18.",
+      "sample_size": "Only 4 NSDI '26 papers sampled; word counts include figure text."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-066",
+    "kiise_field": "CS / Net",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

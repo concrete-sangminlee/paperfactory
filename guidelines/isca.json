@@ -1,0 +1,129 @@
+{
+  "journal_name": "ACM/IEEE International Symposium on Computer Architecture (ISCA)",
+  "abbreviation": "ISCA",
+  "publisher": "ACM/IEEE (ISCA 2027 uses the ACM sigconf template; co-located with FCRC 2027)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ISCA 2027 (54th), Atlanta, June 5-9, 2027; abstract 2026-11-09, paper 2026-11-16, decisions 2027-03-26. Main and industry tracks. Recent ISCA proceedings alternate between ACM and IEEE; the 2027 template is ACM acmart sigconf (submission format matches camera-ready).",
+  "scope": "Computer architecture: cores, memory systems, accelerators, datacenter and edge systems, interconnects and chiplets, security, energy, reliability, quantum and emerging computing, modeling and simulation. Civil-engineering fit is weak.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Methodology",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "ACM acmart sigconf ('\\documentclass[sigconf, screen, review]{acmart}', \\settopmatter{printfolios=true}, ACM-Reference-Format). The kit has a Keywords block. The section list is the usual structure of sampled ISCA 2025 papers. The title page must carry a banner with the submission number and confidentiality notice. Appendices must fit inside the 11-page limit.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "Keywords block in the ISCA 2027 kit; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "At most 11 pages of single-spaced two-column text, not including references (unlimited). Everything else, including any appendix, must fit in the 11 pages. A resubmission change note (about one page) is uploaded separately and not counted. Phase 0 compliance check desk-rejects format, figure-font, page-limit, anonymity and AI-disclosure violations.",
+    "camera_ready_page_limit": null,
+    "camera_ready_page_limit_note": "Not stated in the ISCA 2027 pages.",
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 ISCA 2025 papers (ACM sigconf, arXiv copies): 9,659-11,676 words before References (median 10,497), extracted-PDF count incl. captions and table text.",
+    "min_figures": 10,
+    "min_tables": 2,
+    "min_references": 50,
+    "minimums_note": "Sample of 4 ISCA 2025 papers: figures 14-17 (median 14), tables 3-4, references 66-134 (median 84.5). ISCA 2026 papers were not sampled. Papers: https://arxiv.org/abs/2503.23076, https://arxiv.org/abs/2504.16339, https://arxiv.org/abs/2505.06901, https://arxiv.org/abs/2505.23073.",
+    "anonymous_review": true,
+    "max_submissions_per_author": 8
+  },
+  "formatting": {
+    "template": "ISCA 2027 ACM LaTeX template (acmart sigconf, screen, review)",
+    "template_url": "https://iscaconf.org/isca2027/submit/ISCA2027_ACM_template.zip",
+    "sample_url": "https://iscaconf.org/isca2027/submit/ISCA2027_ACM_sample_paper.pdf",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "margins": "acmart sigconf defaults (do not modify)",
+    "line_spacing": "single",
+    "file_format": "PDF",
+    "formatting_note": "Guidelines: use the ACM Primary Article Template in sigconf style matching the camera-ready format; do not modify margins, fonts or line spacing; include page numbers. font_size 9 is the sigconf class default, not stated by ISCA. Figures must be legible and distinguishable in grayscale. As researched: font: Linux Libertine (acmart)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered, alphabetical, all authors",
+    "renderer": "acm",
+    "renderer_note": "Renderer `acm` prints a known DOI as 'https://doi.org/10....'. acmart 2.x (ACM-Reference-Format.bst v2.2, shipped e.g. in the ISCA 2027 kit) prints 'doi:10....' (linked), as seen in most ASPLOS 2026, ISCA 2025, DAC 2026 and PACT 2026 lists; older kits (bst v2.1, e.g. the MICRO 2026 kit) print 'https://doi.org/...'. references.renderer_options {\"doi_format\": \"doi:{doi}\"} gives the 'doi:' form; it is not set here because the stored examples print 'https://doi.org/'.",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author; each reference must list all authors (no 'et al.'), otherwise the paper is rejected",
+    "examples": [
+      "[7] Jack Choquette, Wishwesh Gandhi, Olivier Giroux, Nick Stam, and Ronny Krashinsky. 2021. NVIDIA A100 Tensor Core GPU: Performance and Innovation. IEEE Micro 41, 2 (2021), 29–35. https://doi.org/10.1109/MM.2021.3061394",
+      "[30] David A Huffman. 1952. A method for the construction of minimum-redundancy codes. Proceedings of the IRE 40, 9 (1952), 1098–1101.",
+      "[98] Irma Esmer Papazian, Sailesh Kottapalli, Jeff Baxter, Jeff Chamberlain, Geetha Vedaraman, and Brian Morris. 2015. Ivy Bridge server: A converged design. IEEE Micro 35, 2 (2015), 16–25."
+    ],
+    "examples_note": "[7] and [30] from 'Ecco' (ISCA 2025, https://arxiv.org/abs/2505.06901); [98] from 'DX100' (ISCA 2025, https://arxiv.org/abs/2505.23073). ISCA 2025 was the latest ACM-format ISCA sampled; the ISCA 2027 kit's bst v2.2 prints DOIs as 'doi:...'. Not stored: [31] Jeon et al. 'HMC-MAC' (printed 2017, Crossref 2018); [59] Sakaguchi et al. (Crossref title is only 'WinoGrande'); DX100 entries printed with 'doi:'.",
+    "example_dois": [
+      "10.1109/mm.2021.3061394",
+      "10.1109/jrproc.1952.273898",
+      "10.1109/mm.2015.33"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigconf: 'Figure N:' (57 of 58 sampled) and 'Table N:' (15 of 15). Positions are the acmart convention.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; Phase 0 compliance check; three first-round reviews, a fourth for papers that advance; rebuttal/revision period",
+    "checklist": null,
+    "ai_declaration_section": "Acknowledgments",
+    "ai_policy": "ISCA 2027 'Guidelines for Use of Generative AI Tools': refers to the ACM and IEEE authorship policies; generative AI may be used with explicit disclosure of how it was used in the Acknowledgement section; AI cannot be an author; co-authors take full responsibility; editing/grammar use needs no disclosure (recommended). Generative-AI disclosure is part of the Phase 0 desk-reject check.",
+    "supplementary": "Not allowed outside the page limit: all material other than references, including appendices, must fit within 11 pages.",
+    "dual_submission": "Concurrent submission policy in the call: not previously published or accepted in substantially similar form, not under review elsewhere; exceptions for IEEE CAL, arXiv and workshops without archived proceedings (use a different title if on arXiv). Resubmissions from ISCA, HPCA, ASPLOS, MICRO or elsewhere need a change note. At most 8 main-track submissions per author; at least one senior author registers as reserve reviewer.",
+    "submission_system": "HotCRP (https://isca2027.hotcrp.com/)",
+    "deadlines": {
+      "abstract": "2026-11-09",
+      "paper": "2026-11-16",
+      "rebuttal": "2027-02-16 to 2027-03-08",
+      "notification": "2027-03-26"
+    },
+    "artifact_evaluation": "Conducted for accepted papers (encouraged).",
+    "latex_template": "ISCA 2027 ACM LaTeX template (acmart sigconf, screen, review; ACM-Reference-Format). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://iscaconf.org/isca2027/submit/guidelines.php",
+    "cfp_url": "https://iscaconf.org/isca2027/submit/callforpapers.php",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "ieee_ai_policy_url": "https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/#ai-generated-text",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready page limit and publisher of the ISCA 2027 proceedings not stated (template is ACM).",
+      "sample_year": "Minimums and examples come from ISCA 2025 (ACM format); ISCA 2026 papers were not sampled.",
+      "font_size": "font_size 9 is the acmart sigconf default, not an ISCA rule."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-028",
+    "kiise_field": "CS / Arch",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

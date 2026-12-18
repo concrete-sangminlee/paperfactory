@@ -1,0 +1,120 @@
+{
+  "journal_name": "ACM Symposium on Theory of Computing (STOC)",
+  "abbreviation": "STOC",
+  "publisher": "ACM (SIGACT); Proceedings of the Annual ACM Symposium on Theory of Computing, ACM Digital Library (open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: STOC 2027 (Atlanta, part of FCRC 2027, 2027-06-06 to 2027-06-10; paper deadline 2026-11-02). DOIs 10.1145/*. STOC 2027 runs policy experiments: non-anonymous public submissions, mandatory 20-30 minute video, at most five submissions per author.",
+  "scope": "Theory of computation: algorithms, complexity, randomness, cryptography, learning theory, optimization, quantum computing, algorithmic game theory, and foundations of ML, privacy, networks and databases.",
+  "manuscript_structure": {
+    "sections": [
+      "Title page",
+      "Abstract",
+      "Table of contents (optional)",
+      "Introduction",
+      "Overview of techniques",
+      "Preliminaries",
+      "Main results and proofs",
+      "References",
+      "AI methodology statement",
+      "Appendix"
+    ],
+    "sections_note": "Title page with title, names and affiliations of all authors and an abstract of a few paragraphs; within the first twelve pages after the title page a clear presentation of merits, importance relative to prior work and key technical ideas, addressed to a broad TCS audience; complete proofs. An optional table of contents on the page after the title page does not count. References preferably at the very end; the 'AI methodology' statement goes at the end of the paper.",
+    "abstract_word_limit": null,
+    "abstract_note": "'an abstract of a few paragraphs summarizing the paper's contributions'; no word limit.",
+    "keywords_count": null,
+    "keywords_note": "No keywords at submission; acmart (camera-ready) requires CCS concepts and keywords.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": null,
+    "page_limit_note": "No page limit; the full version is encouraged. Material beyond the abstract, table of contents and first twelve pages is read at the committee's discretion. Proceedings version: 12 pages (ACM sigconf).",
+    "camera_ready_page_limit": 12,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 STOC 2026 papers (arXiv full versions): 10,730-20,654 words before References (median about 13,800). 8,000 is a floor below the shortest full version and near a 12-page two-column proceedings paper.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 25,
+    "minimums_note": "STOC 2026 sample (arXiv full versions; proceedings DOIs 10.1145/3798129.*): 2512.19515 Negations Are Powerful Even in Small Depth (.3800911) 14,994 words / 0 figures / 0 tables / 66 refs; 2510.09002 Planar Length-Constrained Minimum Spanning Trees (.3800861) 20,654 / 8 / 0 / 43; 2603.23119 Compressing Dynamic Fully Indexable Dictionaries in Word-RAM (.3800839) 12,588 / 1 / 2 / 43; 2510.00076 Private Learning of Littlestone Classes, Revisited (.3800924) 10,730 / 0 / 0 / 29.",
+    "anonymous_review": false
+  },
+  "formatting": {
+    "template": "Submission: no template (11-pt single-column); camera-ready: ACM acmart v2.16+ \\documentclass[sigconf,screen]{acmart}",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "single-column",
+    "font": null,
+    "font_size": 11,
+    "page_size": "US Letter",
+    "file_format": "PDF (without security restrictions on copying or printing)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: '11-point or larger fonts, in a single-column, single-space (between lines) format with ample spacing throughout and 1-inch margins all around, on letter-size (8 1/2 x 11 inch) paper.' Font face not prescribed (null). Camera-ready is two-column acmart sigconf."
+  },
+  "references": {
+    "style": "BibTeX alpha / alphaurl (alphanumeric labels, recommended for submission); ACM-Reference-Format in the acmart proceedings version",
+    "renderer": "alpha",
+    "format": "Alphanumeric [AFK84] (recommended); numeric accepted",
+    "list_format": "Sorted by label (alpha.bst)",
+    "examples": [
+      "[AFK84] Miklós Ajtai, Michael L. Fredman, and János Komlós. Hash functions for priority queues. Information and Control, 63(3):217–225, 1984."
+    ],
+    "examples_note": "From 'Compressing Dynamic Fully Indexable Dictionaries in Word-RAM' (STOC 2026, https://arxiv.org/pdf/2603.23119); line breaks joined. DOIs added from Crossref (not printed). Dropped [ADS16] Arroyuelo et al. (printed 2016, Crossref issued 2015). ACM DL copies (acmart) could not be fetched. Dropped the Andersson and Thorup 2007 entry (10.1145/1236457.1236460): the ACM article-number page '13–es' is not parsed.",
+    "example_dois": [
+      "10.1016/s0019-9958(84)80015-7"
+    ],
+    "doi_required": false,
+    "renderer_note": "Renderer `alpha` (submission form). The camera-ready (acmart sigconf with ACM-Reference-Format) matches renderer `acm`. ACM article numbers printed as pages ('13–es') are not parsed."
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "No caption rule in the call. 'Figure N:' (9) and 'Table N:' (2) in the STOC 2026 arXiv sample; the same form as acmart sigconf.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Not anonymous (STOC 2027 experiment): names and affiliations of all authors in the submission; all submissions posted publicly; review confidential",
+    "checklist": null,
+    "ai_policy": "STOC 2027: only humans may be authors; use of LLMs or other generative AI tools to generate or materially affect substantive content must be disclosed at submission in an 'AI methodology' statement at the end of the paper (tool and affected parts; methodological use described in the body). Minor copy-editing needs no disclosure; AI use is not weighed in evaluation. Authors are responsible for errors and fabricated ('hallucinatory') references. Authors must consent to reviewers using LLMs on the public submission.",
+    "ai_declaration_section": "AI methodology statement at the end of the paper",
+    "latex_template": "Submission: no template (11-pt single-column letter-size PDF; BibTeX alpha/alphaurl recommended); camera-ready: ACM acmart sigconf (\\documentclass[sigconf,screen]{acmart}, v2.16 or newer). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Mandatory 20-30 minute video explaining the work (due two weeks after the paper deadline; seen only by PC and reviewers). No separate supplementary material; the full version is the submission.",
+    "dual_submission": "SIGACT policy: no work previously published in proceedings or journals or scheduled for publication before July 2027 (Science and Nature excepted); no simultaneous submission to another conference with published proceedings or a journal.",
+    "submission_system": "HotCRP (https://stoc27.hotcrp.com/)",
+    "submission_limit": "At most five submissions per author",
+    "deadlines": {
+      "paper": "2026-11-02 23:59 AoE",
+      "video": "2026-11-16 23:59 AoE (CFP 'Dates' section; the STOC 2027 home page says 2026-11-17)",
+      "notification": "2027-02-01",
+      "camera_ready": "2027-04-01"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://acm-stoc.org/stoc2027/stoc2027-cfp.html",
+    "home_url": "https://acm-stoc.org/stoc2027/",
+    "policy_explanations_url": "https://acm-stoc.org/stoc2027/stoc2027-policy-explanations.pdf",
+    "ai_feedback_url": "https://acm-stoc.org/stoc2027/stoc2027-LLM_feedback.html",
+    "acm_template_url": "https://www.acm.org/publications/proceedings-template",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "video_deadline": "The call gives 2026-11-16 in its dates list and 2026-11-17 at the top; the home page says 2026-11-17.",
+      "renderer_choice": "Submission recommends alpha labels, proceedings use ACM-Reference-Format (`acm`); which one PaperFactory should render is a project decision.",
+      "sample": "Accepted-paper counts use arXiv full versions (ACM DL PDFs returned an HTML challenge page)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-061",
+    "kiise_field": "CS / Alg",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

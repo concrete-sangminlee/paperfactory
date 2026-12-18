@@ -1,0 +1,119 @@
+{
+  "journal_name": "International Conference on the Theory and Applications of Cryptographic Techniques (EUROCRYPT)",
+  "abbreviation": "EUROCRYPT",
+  "publisher": "IACR; proceedings in Springer Lecture Notes in Computer Science (Advances in Cryptology – EUROCRYPT)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: Eurocrypt 2027 (Eindhoven, 2027-04-11 to 2027-04-15; submission deadline 2026-09-17, closed). Proceedings DOIs 10.1007/978-3-032-*.",
+  "scope": "Any cryptographic topic: foundational theory and mathematics, design and analysis of primitives and protocols, secure implementation, applied cryptography; any IACR area-conference topic.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Preliminaries",
+      "Main body",
+      "References",
+      "Supplementary material"
+    ],
+    "sections_note": "Anonymous submission beginning with a title, a short abstract and an introduction that summarises the contributions for a general cryptographic audience and discusses related work; keywords optional. Core technical part in the main body; clearly marked supplementary material may follow.",
+    "abstract_word_limit": null,
+    "abstract_note": "'a short abstract'; no word limit.",
+    "keywords_count": null,
+    "keywords_note": "'There is no requirement to include keywords, but they may be supplied.'",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 27,
+    "page_limit_note": "At most 27 pages excluding references, LNCS format with default margins, line spacing and font (\\documentclass{llncs} with no layout-changing package); page numbers required. Any amount of clearly marked supplementary material may follow the main body (reviewers need not read it).",
+    "camera_ready_page_limit": 30,
+    "min_body_words": 8000,
+    "min_body_words_note": "Sampled 4 EUROCRYPT 2026 papers (full versions on arXiv/HAL): 10,004-18,774 words before References (median about 13,500). 8,000 suits a 27-page LNCS main body.",
+    "min_figures": 0,
+    "min_tables": 0,
+    "min_references": 20,
+    "minimums_note": "EUROCRYPT 2026 sample (LNCS DOIs from Crossref): 2510.06432 Proofs of No Intrusion (10.1007/978-3-032-25291-3_18) 15,937 words / 0 figures / 0 tables / 24 refs; HAL hal-05634406 Solving the Shortest Vector Problem in 2^0.63269n+o(n) Time on Random Lattices (978-3-032-25327-9_4) 10,004 / 2 / 0 / 43; HAL hal-05634621 Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves (978-3-032-25291-3_13) 10,980 / 1 / 8 / 37; HAL lirmm-05396888 Leftover Hash Lemma(s) Over Cyclotomic Rings (978-3-032-25327-9_3) 18,774 (count includes a table of contents) / 0 / 0 / 56.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "Springer LNCS (\\documentclass{llncs}, no other layout or font package), LaTeX2e mandatory; BibTeX splncs04 strongly recommended; CryptoBib encouraged",
+    "template_url": "https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines",
+    "layout": "single-column",
+    "font": "Computer Modern",
+    "font_size": 10,
+    "page_size": null,
+    "file_format": "PDF",
+    "margins": null,
+    "line_spacing": "single",
+    "formatting_note": "Submission page: default margins, line spacing and font; \\pagestyle{plain}; 'References should include DOIs where possible.' font/font_size: llncs default (10 pt Computer Modern), not restated. Page size and margins set by llncs (null)."
+  },
+  "references": {
+    "style": "Springer LNCS (splncs04): numbered; DOIs where possible",
+    "renderer": "lncs",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author (splncs04)",
+    "examples": [
+      "1. Babbush, R., Gidney, C., Berry, D.W., Wiebe, N., McClean, J., Paler, A., Fowler, A., Neven, H.: Encoding electronic spectra in quantum circuits with linear T complexity. Physical Review X 8(4), 041015 (2018). https://doi.org/10.1103/PhysRevX.8.041015",
+      "10. Ekerå, M.: On post-processing in the quantum algorithm for computing short discrete logarithms. Des. Codes Cryptogr. 88(11), 2313–2335 (2020). https://doi.org/10.1007/S10623-020-00783-2"
+    ],
+    "examples_note": "From 'Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves' (EUROCRYPT 2026, LNCS layout, https://inria.hal.science/hal-05634621v1/file/2026-280.pdf); line breaks joined. [1] Babbush et al. and [10] Ekerå print '(2018). https://doi.org/...' with a period before the DOI, which `lncs` now reproduces verbatim. Dropped [19] Gouzien et al. (10.1103/physrevlett.131.040602) and [26] Li et al. (10.1038/srep00260): their journal names are printed in lower case and do not survive the other renderers, so they fail the cross-style round-trip test.",
+    "example_dois": [
+      "10.1103/PhysRevX.8.041015",
+      "10.1007/S10623-020-00783-2"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "'Fig. N.' and 'Table N.' in the LNCS-layout EUROCRYPT 2026 paper (hal-05634621); llncs places table captions above and figure captions below.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Anonymous (no names, affiliations or obvious references); two-round review with rebuttal; early rejects may resubmit elsewhere after round one",
+    "checklist": null,
+    "ai_policy": "Eurocrypt 2027 'AI tool policy' (generally following the ACM policy): generative-AI use to create text, images, tables, code etc. must be disclosed in the acknowledgements or elsewhere prominently, commensurate with the amount generated; grammar/spelling/basic editing stated in the acknowledgements; more extensive editing described (tool version, prompts) in the text, an appendix or supplementary material. Authors remain responsible for all content.",
+    "ai_declaration_section": "Acknowledgements (or prominently elsewhere in the paper)",
+    "latex_template": "Springer LNCS (\\documentclass{llncs}, unmodified), \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Any amount of clearly marked supplementary material after the main body (code as a separate file); reviewers not required to read it; responses to prior IACR reviews encouraged there.",
+    "dual_submission": "No substantial duplication of published or parallel-submitted work (journal or conference/workshop with proceedings); no submission elsewhere before notification; IACR irregular-submission policy enforced.",
+    "submission_system": "HotCRP (closed)",
+    "submission_limit": "At most 6 papers per author",
+    "deadlines": {
+      "paper": "2026-09-17 23:59 AoE",
+      "early_reject_and_rebuttal_start": "2026-11-30",
+      "rebuttal_end": "2026-12-05",
+      "notification": "2027-01-18",
+      "camera_ready": "2027-02-08",
+      "conference": "2027-04-11 to 2027-04-15"
+    }
+  },
+  "rule_sources": {
+    "guide_url": "https://eurocrypt.iacr.org/2027/papersubmission.php",
+    "call_for_papers": "https://eurocrypt.iacr.org/2027/callforpapers.php",
+    "ai_policy_url": "https://eurocrypt.iacr.org/2027/aipolicy.php",
+    "iacr_ai_policy_url": "https://iacr.org/policy/AIPolicy.html",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "ai_policy_versions": "The Eurocrypt 2027 page follows the ACM policy, while the IACR-wide policy (revised 2026-11-10, after the 2026-09-17 deadline) requires a three-level AI designation; which applies to Eurocrypt 2027 camera-ready versions is not stated.",
+      "lncs_doi_period": "`lncs` drops the period between '(Year)' and the DOI URL that splncs04 prints; the call asks for DOIs where possible.",
+      "sample": "Counts use full versions on arXiv/HAL (Springer chapters not open access; ePrint behind a Cloudflare challenge)."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-015",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

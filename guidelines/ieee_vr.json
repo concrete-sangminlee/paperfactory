@@ -1,0 +1,123 @@
+{
+  "journal_name": "IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR)",
+  "abbreviation": "IEEE VR",
+  "publisher": "IEEE / IEEE VGTC (TVCG special issue for journal-track papers; conference papers in IEEE VR proceedings, IEEE Xplore)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: IEEE VR 2027 (Melbourne, 2027-02-27 to 03-03; abstract 2026-08-24, paper 2026-08-31). Unified review: accepted as IEEE TVCG paper (journal series) or as IEEE VR conference paper, or rejected. DOIs 10.1109/*.",
+  "scope": "Virtual, augmented and mixed reality and 3D user interfaces: tracking, displays, haptics, locomotion, perception, presence, avatars, collaboration, immersive analytics, applications. Civil-engineering fit: VR/AR for construction training, BIM visualization, digital twins, inspection.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "User Study",
+      "Results",
+      "Discussion",
+      "Limitations",
+      "Conclusion",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "IEEE VGTC conference style (two-column) for all submissions; do not use the TVCG journal template at submission. Each paper must include an evaluation; human-subjects work must report ethics approval and participant demographics. Appendices count toward the page limit.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; abstract required one week before the paper.",
+    "keywords_count": null,
+    "keywords_note": "VGTC 'Index Terms' (ACM CCS descriptors) after the abstract; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "'Papers should be 4-9 pages of text, figures, and tables, but NOT including references. References should not exceed 2 pages in length.' Minimum 4 full pages; appendices included in the page count; violations are desk-rejected.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 5000,
+    "min_body_words_note": "Sampled 4 IEEE VR 2026 papers (arXiv; 2 TVCG journal track, 2 conference proceedings): 5,909-8,542 words before References (median 8,377), counted from extracted PDF text including captions and table text.",
+    "min_figures": 5,
+    "min_tables": 0,
+    "min_references": 45,
+    "minimums_note": "Sample of 4 IEEE VR 2026 papers (arXiv 2602.00793, 2602.03059, 2603.07627, 2603.19529): figures 5-10 (median 7.5), tables 0-2 (median 0.5), references 52-77 (median 63).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "IEEE Computer Society VGTC conference style (vgtc_conference_latex; Word users: the .dotx file)",
+    "template_url": "https://tc.computer.org/vgtc/publications/conference/",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": null,
+    "line_spacing": "single",
+    "formatting_note": "VGTC conference style: columns 3.33 in, gutter 0.34 in, body 9 pt Times on 10 pt leading, references 8 pt on 9.5 pt leading, paper size 8.5 x 11 in; margins not read (left null). As researched: font: Times (body); Helvetica/Arial (headings)."
+  },
+  "references": {
+    "style": "IEEE VGTC (abbrv-doi BibTeX): numbered",
+    "renderer": "vgtc",
+    "format": "Numeric in square brackets: [21]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[21] J. Grubert, T. Langlotz, S. Zollmann, and H. Regenbrecht. Towards pervasive augmented reality: Context-awareness in augmented reality. IEEE TVCG, 23(6):1706–1724, 2016.",
+      "[17] C. G. Fidalgo, Y. Yan, H. Cho, M. Sousa, D. Lindlbauer, and J. Jorge. A survey on remote assistance and training in mixed reality environments. IEEE TVCG, 29(5):2291–2303, 2023."
+    ],
+    "examples_note": "[21] and [17] from arXiv 2602.03059 (Speech-to-Spatial, IEEE VR 2026 conference paper, 10.1109/VR67842.2026.00045); [14] from arXiv 2603.07627 (IEEE VR 2026, TVCG). Trailing back-reference page numbers removed. The sampled VR 2026 lists print no DOIs. Crossref dates Grubert et al. to 2017 (issue year); the list prints 2016. Dropped Gutierrez and Atkinson (10.1016/j.eswa.2010.11.058): the journal name does not survive the other renderers, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1109/tvcg.2016.2543720",
+      "10.1109/tvcg.2023.3247081"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "VGTC conference style: figures and tables 'should be labelled 'Figure:' or 'Table:' (note the use of a colon not a period)'; figure captions centered below, table captions centered above. TVCG-track camera-ready versions use the journal template ('Fig. N:').",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (desk rejection if not anonymized); two review cycles with revision",
+    "checklist": null,
+    "checklist_note": "No checklist. PCS form: ethics review option, board name, protocol title/number and approval date; participant demographics must be reported; all senior authors must volunteer as reviewers.",
+    "ai_declaration_section": "Acknowledgments (IEEE policy)",
+    "supplementary": "Separate file; videos encouraged and considered for the video proceedings; anonymized.",
+    "dual_submission": "Not previously published (peer-reviewed journal, magazine, book or proceedings, any language) and not simultaneously under consideration elsewhere; arXiv posting allowed but may compromise anonymity; IEEE CrossCheck plagiarism checks.",
+    "submission_system": "PCS (Precision Conference Solutions)",
+    "deadlines": {
+      "abstract": "2026-08-24",
+      "paper": "2026-08-31",
+      "initial_notification": "2026-11-30",
+      "revision": "2026-12-31",
+      "final_notification": "2027-01-07",
+      "camera_ready": "2027-01-12"
+    },
+    "ai_policy": "IEEE VR 2027: IEEE: 'the use of content generated by artificial intelligence (AI) in an article (including but not limited to text, figures, images, and code) shall be disclosed in the acknowledgments section of any article submitted to an IEEE publication. The AI system used shall be identified, and specific sections of the article that use AI-generated content shall be identified and accompanied by a brief explanation regarding the level at which the AI system was used to generate the content.'",
+    "latex_template": "IEEE VGTC conference style (vgtc_conference_latex, https://github.com/ieeevgtc/vgtc_conference_latex/releases). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://ieeevr.org/2027/contribute/papers/",
+    "template_url": "https://tc.computer.org/vgtc/publications/conference/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready page limits not stated in the call (accepted papers follow the camera-ready guidelines).",
+      "renderer": "VGTC abbrv-doi list format has no exact PaperFactory renderer (see renderer_gap).",
+      "abstract_limit": "No abstract word limit stated."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-071",
+    "kiise_field": "CS / CGI",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference listed by KIISE. Journal-track papers appear in IEEE TVCG; its SCIE/SJR status was not checked here, so wos_index is left null."
+  }
+}

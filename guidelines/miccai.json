@@ -1,0 +1,130 @@
+{
+  "journal_name": "International Conference on Medical Image Computing and Computer Assisted Intervention (MICCAI)",
+  "abbreviation": "MICCAI",
+  "publisher": "Springer (Lecture Notes in Computer Science); MICCAI Society open-access versions with reviews",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: MICCAI 2027 (30th MICCAI, New Zealand International Convention Centre, Auckland, 2027-09-27 to 2027-10-01); full manuscript deadline 2027-02-25. Proceedings in Springer LNCS (DOIs 10.1007/978-3-032-*); open-access PDFs and published reviews at papers.miccai.org (latest posted set: MICCAI 2026).",
+  "scope": "Medical image computing and computer-assisted intervention: reconstruction, segmentation, computer-aided diagnosis, multimodal integration, surgical data science, image-guided robotics, trustworthy and fair medical-imaging AI.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Method",
+      "Experiments and Results",
+      "Conclusion",
+      "Acknowledgments",
+      "Disclosure of Interests",
+      "References"
+    ],
+    "sections_note": "Springer LNCS single-column layout with the MICCAI 2027 template (llncs, splncs04). Abstract and keyword sections must not be removed; the pre-anonymized author block must not be edited. Acknowledgments and Disclosure of Interests may be left out of the review version (they count toward the 8 pages if included) and must be added to the final paper. A data use declaration (origin, license, ethics number) is required somewhere in the main text.",
+    "abstract_word_limit": 250,
+    "abstract_note": "Template: 'The abstract should briefly summarize the contents of the paper in 150--250 words.'",
+    "keywords_count": "at least 3",
+    "keywords_note": "'Authors must provide at least 3 keywords.' No maximum stated.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "Up to 8 pages (text incl. title, author section, abstract and keywords; figures, tables, conclusion, acknowledgment and disclaimer) plus up to 2 pages of references. Overlength main body or reference section, or changed margins, spacing, fonts or inline figures/tables, lead to automatic desk rejection.",
+    "camera_ready_page_limit": null,
+    "reference_page_limit": 2,
+    "min_body_words": 2300,
+    "min_body_words_note": "Sampled 5 MICCAI 2026 papers (papers.miccai.org, LNCS, 10-11 pages): 2,496-3,099 words before References (median 2,894). 2,300 is a floor for 8 LNCS pages; it replaces the 6,000-word journal minimum.",
+    "min_figures": 2,
+    "min_tables": 1,
+    "min_references": 20,
+    "minimums_note": "Sample of 5 MICCAI 2026 papers (https://papers.miccai.org/miccai-2026/paper/0024_paper.pdf, 1081, 2015, 2999, 4094): figures 3/2/2/3/4, tables 5/3/1/1/3, references 31/22/31/33/29. Method: pdftotext; words = alphabetic tokens before the References heading (title, abstract, captions and table text included); figures/tables = highest 'Fig. N'/'Table N' caption number; references = highest list number.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "MICCAI 2027 submission template (Springer LNCS llncs class, splncs04.bst; LaTeX or MS Word); no modifications permitted",
+    "template_url": "https://conferences.miccai.org/2027/files/downloads/MICCAI2027_Submission_Template_LaTex.zip",
+    "layout": "single-column",
+    "font": "Computer Modern",
+    "font_size": 10,
+    "page_size": "A4",
+    "file_format": "Searchable PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "font: Computer Modern / LNCS default (llncs class); page_size: LNCS page, printable on A4; margins: LNCS text block set by llncs, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule. Word template: https://conferences.miccai.org/2027/files/downloads/MICCAI2027_Submission_Template_Word.zip"
+  },
+  "references": {
+    "style": "Springer LNCS (splncs04): numbered, alphabetical",
+    "renderer": "lncs",
+    "format": "Numeric in square brackets [12]",
+    "list_format": "Numbered, alphabetical by first author (splncs04 'with alphabetic sorting'); at most 2 pages",
+    "examples": [
+      "9. Lee, J., Yoon, W., Kim, S., Kim, D., Kim, S., So, C.H., Kang, J.: BioBERT: a pre-trained biomedical language representation model for biomedical text mining. Bioinformatics 36(4), 1234–1240 (2020)",
+      "24. Wang, F., Sun, X., Li, J.: Surgical smoke removal via residual swin transformer network. International Journal of Computer Assisted Radiology and Surgery 18(8), 1417–1427 (2023)",
+      "2. Bellec, P., Chu, C., Chouinard-Decorte, F., Benhajali, Y., Margulies, D.S., Craddock, R.C.: The neuro bureau adhd-200 preprocessed repository. Neuroimage 144, 275–286 (2017)"
+    ],
+    "examples_note": "From MICCAI 2026 papers 2015 (Lee), 4094 (Wang) and 2999 (Bellec) at https://papers.miccai.org/miccai-2026/paper/<id>_paper.pdf; line breaks joined. The 'lncs' renderer reproduces all three verbatim (checked with utils.reference_styles.render). Crossref 'issued' for BioBERT is 2019-09 (online); published-print 2020-02 matches the printed year.",
+    "example_dois": [
+      "10.1093/bioinformatics/btz682",
+      "10.1007/s11548-023-02835-z",
+      "10.1016/j.neuroimage.2016.06.034"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in 5 MICCAI 2026 PDFs: 'Fig. N.' (6) and 'Fig. N:' (4), 'Table N.' (5) and 'Table N:' (2); the llncs default is 'Fig. N.'/'Table N.'. Positions follow LNCS (tables above, figures below). Inline (wrapped) figures/tables are a format violation.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; on average 3 reviewers and 1-3 area chairs; rebuttal; reviews and meta-reviews of accepted papers are published",
+    "checklist": null,
+    "checklist_note": "No checklist. Statement of Novelty/Impact (max 500 characters) and Clinical Impact Statement (max 125 characters) are submission-form fields; reproducibility items strongly encouraged.",
+    "ai_policy": "'The use of LLMs (such as but not limited to ChatGPT) is allowed as a general-purpose writing assistance tool.' Authors take full responsibility for content, including LLM output that could be plagiarism or fabrication; LLMs are not eligible for authorship. 'Papers will be desk-rejected if references cannot be verified, or if hidden text is included in the submission.' No disclosure statement is required.",
+    "ai_declaration_section": null,
+    "supplementary": "MICCAI 2027: multimedia only (avi, mp4, wmv in one zip with a README naming the codec); no proofs, extra results, slides or video presentations; PDFs only for anonymized not-yet-published cited papers (incl. concurrent submissions).",
+    "dual_submission": "No published, accepted or under-review substantially similar work (publication = peer-reviewed work longer than 3 pages); arXiv allowed; no similar submission elsewhere 2027-02-25 to 2027-06-11; less than 20% material from prior publications.",
+    "review_obligation": "At least one qualified author must review (one paper per reviewer, up to 3 per area chair); otherwise desk rejection.",
+    "submission_system": "Microsoft CMT (with Toronto Paper Matching System)",
+    "deadlines": {
+      "intention_to_submit": "2027-02-11",
+      "reviewer_application": "2027-02-11",
+      "full_paper_and_supplementary": "2027-02-25",
+      "reviews_and_early_acceptance": "2027-05-06",
+      "rebuttal": "2027-05-07 to 2027-05-13",
+      "final_notification": "2027-06-11",
+      "camera_ready": "2027-05-21 (early accepts) / 2027-06-25",
+      "conference": "2027-09-27 to 2027-10-01"
+    },
+    "latex_template": "MICCAI 2027 submission template (LNCS llncs, splncs04). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://conferences.miccai.org/2027/en/PAPER-SUBMISSION-GUIDELINES.html",
+    "home_url": "https://conferences.miccai.org/2027/en/",
+    "review_process_url": "https://conferences.miccai.org/2027/en/THE-MICCAI-REVIEW-PROCESS.html",
+    "open_access_url": "https://papers.miccai.org/miccai-2026/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready page allowance not stated on the guidelines page (template gives 8 + 2 for submission).",
+      "keywords_max": "Only a minimum of 3 keywords is stated.",
+      "springer_ai_policy": "Springer Nature's own AI policy for LNCS book authors (MICCAI points to the Springer Code of Conduct for Book Authors) was not read.",
+      "sample_size": "Only 5 MICCAI 2026 papers sampled."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-034",
+    "kiise_field": "AI / Bio",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Upgraded to S in the 2024 list (KIISE note '상향'). Conference proceedings (LNCS): no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

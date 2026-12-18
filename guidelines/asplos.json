@@ -1,0 +1,133 @@
+{
+  "journal_name": "ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)",
+  "abbreviation": "ASPLOS",
+  "publisher": "ACM (Proceedings of the ACM International Conference on Architectural Support for Programming Languages and Operating Systems)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ASPLOS 2027 (Heraklion, Crete, Greece, April 11-15, 2027), two cycles: April (paper 2026-04-15) and September (paper 2026-09-09). Papers of each cycle are published in separate volumes ahead of the conference. DOIs 10.1145/*.",
+  "scope": "Multidisciplinary applied computer-systems research spanning computer architecture, programming languages and operating systems (plus networking and storage), judged on four pillars: advancing architecture, OS or PL research, or introducing a new domain that meaningfully pertains to them. Civil-engineering fit is weak: only systems/accelerator work for engineering workloads (e.g., simulation, sensing pipelines).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "Acknowledgments",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "The CFP prescribes no section list; the list is the usual structure of the sampled ASPLOS 2026 papers. acmart sigplan two-column ('\\documentclass[sigplan,anonymous,review,nonacm]{acmart}', abstract before \\maketitle, ACM-Reference-Format). At submission the Acknowledgments section is used only to disclose generative-AI use (it then sits immediately before the References and is not counted). Appendices are allowed after the references. The first two pages must be self-contained (rapid review round).",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; no separate abstract deadline. The rapid review reads only the first two pages.",
+    "keywords_count": null,
+    "keywords_note": "Not required by the CFP; acmart keywords/CCS concepts are added at camera-ready if ACM asks.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "At most 11 pages of single-spaced two-column text including all text, figures, tables and footnotes. Not counted: the acknowledgment section (only for generative-AI disclosure), the references and appendices. 'Squeezing' space (\\vspace, packages) is forbidden and checked visually and automatically. All pages numbered. Resubmissions upload a separate change note (about one page).",
+    "camera_ready_page_limit": 13,
+    "camera_ready_page_limit_note": "Accepted papers and major revisions get +2 pages (13); 1-2 further pages may be purchased.",
+    "min_body_words": 6500,
+    "min_body_words_note": "Sampled 6 ASPLOS 2026 papers (arXiv copies in acmart sigplan): 7,776-9,602 words before References (median 8,525), counted from pdftotext including title, abstract, captions and table text. 6,500 is a floor for an 11-page paper.",
+    "min_figures": 8,
+    "min_tables": 1,
+    "min_references": 35,
+    "minimums_note": "Sample of 6 ASPLOS 2026 papers: figures 10-17 (median 13), tables 1-8 (median 2), references 39-73 (median 54). Papers: https://arxiv.org/abs/2511.10397, https://arxiv.org/abs/2512.00722, https://arxiv.org/abs/2601.19213, https://arxiv.org/abs/2602.12422, https://arxiv.org/abs/2601.17580, https://arxiv.org/abs/2602.17119.",
+    "anonymous_review": true,
+    "rebuttal_word_limit": 800,
+    "rebuttal_note": "No hard limit, but reviewers are not expected to read beyond 800 words; text only in HotCRP."
+  },
+  "formatting": {
+    "template": "ACM acmart (sigplan), options sigplan, anonymous, review, nonacm",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "sample_url": "https://www.asplos-conference.org/wp-content/uploads/2027/sample-sigplan.pdf",
+    "layout": "two-column",
+    "font": "Linux Libertine",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "margins": "top 1 in; bottom 1 in; left 0.75 in; right 0.75 in; column separation 0.333 in",
+    "line_spacing": "single",
+    "file_format": "PDF with numbered pages",
+    "formatting_note": "CFP table: body 10 pt (not 9 pt), abstract 10 pt, section headings 12 pt bold, subsections 10 pt bold, captions 9 pt, text in figures/tables >= 8 pt (preferably >= 9 pt), reference entries 8 pt. Figures should be color-blind friendly. The review option adds line numbers. Font family is the acmart default, not stated by the CFP. As researched: font: Linux Libertine (acmart)."
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered, alphabetical, full names of all authors",
+    "renderer": "acm",
+    "renderer_note": "Renderer `acm` prints a known DOI as 'https://doi.org/10....'. acmart 2.x (ACM-Reference-Format.bst v2.2, shipped e.g. in the ISCA 2027 kit) prints 'doi:10....' (linked), as seen in most ASPLOS 2026, ISCA 2025, DAC 2026 and PACT 2026 lists; older kits (bst v2.1, e.g. the MICRO 2026 kit) print 'https://doi.org/...'. references.renderer_options {\"doi_format\": \"doi:{doi}\"} gives the 'doi:' form; it is not set here because the stored examples print 'https://doi.org/'.",
+    "format": "Numeric [n], hyperlinked to the list",
+    "list_format": "Numbered, alphabetical by first author; full first and last names of every author (no 'et al.'); a link (preferably DOI) for each entry is appreciated",
+    "examples": [
+      "[11] Jack Choquette. 2023. Nvidia hopper h100 gpu: Scaling performance. IEEE Micro 43, 3 (2023), 9–17.",
+      "[39] Tony Nowatzki, Vinay Gangadhar, Karthikeyan Sankaralingam, and Greg Wright. 2017. Domain Specialization Is Generally Unnecessary for Accelerators. IEEE Micro 37, 3 (2017), 40–50. https://doi.org/10.1109/MM.2017.60",
+      "[6] Yu-Hsin Chen, Tushar Krishna, Joel S. Emer, and Vivienne Sze. 2017. Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks. IEEE Journal of Solid-State Circuits 52, 1 (2017), 127–138. https://doi.org/10.1109/JSSC.2016.2616357"
+    ],
+    "examples_note": "[11] from 'The Configuration Wall' (ASPLOS 2026, https://arxiv.org/abs/2511.10397); [39] and [6] from 'A Data-Driven Dynamic Execution Orchestration Architecture' (ASPLOS 2026, https://arxiv.org/abs/2602.17119), which uses the older 'https://doi.org/' form. Not stored: [26] Ilic et al. 2014 and [57] Sakaguchi et al. 2021 (printed 'doi:10....', see renderer_note); [6] Baccarani et al. in 2511.10397 prints year 2005 for a 1984 paper. Line-break spaces inside DOIs from pdftotext were removed.",
+    "example_dois": [
+      "10.1109/mm.2023.3256796",
+      "10.1109/mm.2017.60",
+      "10.1109/jssc.2016.2616357"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "acmart sigplan prints 'Figure N.'/'Table N.' (37 of 48 figure and 13 of 17 table captions in the sample; the rest 'Figure N:'/'Table N:'). Positions are the acmart convention, not restated in the CFP.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; rapid review of the first two pages, then full review; Accept / Major Revision / Reject; all accepted papers shepherded",
+    "checklist": null,
+    "checklist_note": "No checklist. Submissions are expected to follow the SIGPLAN Empirical Evaluation Guidelines (https://www.sigplan.org/Resources/EmpiricalEvaluation/).",
+    "ai_declaration_section": "Acknowledgments (immediately before References, not counted)",
+    "ai_policy": "ASPLOS 2027 CFP 'Using Generative AI': authors must abide by the ACM authorship policy, which states that submissions must fully disclose their use of generative AI; AI tools may not be listed as authors; if the Acknowledgments section is used for the disclosure it must appear immediately before the References and is not counted in the 11-page limit.",
+    "supplementary": "Anonymized supplemental material and appendixes may be part of the submission PDF, no page limit; reviewers are neither required nor encouraged to read them.",
+    "dual_submission": "Not previously published or accepted in substantially similar form; no significant overlap under review elsewhere during the cycle. Exceptions: workshops without archived proceedings, IEEE CAL; technical reports and arXiv are not prior publications. No advertising from two weeks before the deadline until results. Papers rejected in one cycle may not go to the next cycle. At most 4 submissions per author per cycle.",
+    "submission_system": "HotCRP (https://asplos27-sep.hotcrp.com/ for the September cycle)",
+    "deadlines": {
+      "april_paper": "2026-04-15",
+      "april_notification": "2026-07-27",
+      "september_paper": "2026-09-09",
+      "september_response": "2026-12-01 to 2026-12-04",
+      "september_notification": "2026-12-21"
+    },
+    "artifact_evaluation": "https://www.asplos-conference.org/asplos2027/artifact-evaluation/",
+    "latex_template": "ACM acmart (sigplan, anonymous, review, nonacm) with ACM-Reference-Format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.asplos-conference.org/asplos2027/cfp/",
+    "cfp_post_url": "https://www.asplos-conference.org/?p=8512",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "empirical_evaluation_url": "https://www.sigplan.org/Resources/EmpiricalEvaluation/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "ASPLOS 2028 call not found; the 2027 deadlines have passed (September notification 2026-12-21).",
+      "acm_policy_text": "ACM authorship policy page itself not re-read; the CFP quotes it.",
+      "sample_versions": "Sampled arXiv copies may differ from the ACM DL versions of record (ACM DL not fetched).",
+      "doi_form": "Most ASPLOS 2026 lists print 'doi:10...' (acmart 2.x); the renderer prints 'https://doi.org/...'."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-004",
+    "kiise_field": "CS / OS",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

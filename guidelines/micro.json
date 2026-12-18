@@ -1,0 +1,130 @@
+{
+  "journal_name": "IEEE/ACM International Symposium on Microarchitecture (MICRO)",
+  "abbreviation": "MICRO",
+  "publisher": "IEEE/ACM (MICRO 2026 proceedings carry an IEEE copyright; submission template is ACM acmart)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: MICRO 2026 (59th), Athens, Greece, October 31 - November 4, 2026; abstract 2026-03-31, paper 2026-04-07, notification 2026-07-07, camera-ready 2026-09-11. No MICRO 2027 call was posted on microarch.org on 2026-12-18. Industry Track since 2026.",
+  "scope": "Microarchitecture, compilers, hardware/software interfaces and advanced computing and communication systems: processors, memory and storage, parallelism, accelerators, datacenter, IoT/embedded, interconnects, security, reliability, quantum, near-memory processing, modeling and simulation. Civil-engineering fit is weak.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Index Terms",
+      "Introduction",
+      "Background and Motivation",
+      "Design",
+      "Methodology",
+      "Evaluation",
+      "Related Work",
+      "Conclusion",
+      "References"
+    ],
+    "sections_note": "Submission uses the MICRO 2026 LaTeX template (acmart sigconf, screen, review; ACM-Reference-Format) with a submission-number banner and page numbers. No appendix allowed; no acknowledgments at submission. The section list is the usual structure of sampled MICRO 2026 papers, whose published (IEEE) versions use IEEEtran with Roman-numbered sections and 'Index Terms'.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; title and abstract must be close to final by the abstract deadline.",
+    "keywords_count": null,
+    "keywords_note": "Template keywords block; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 11,
+    "page_limit_note": "At most 11 pages of single-spaced two-column text, not including references (unlimited). No appendix allowed. No space squeezing; submissions are visually and automatically inspected.",
+    "camera_ready_page_limit": null,
+    "camera_ready_page_limit_note": "Not stated on the MICRO 2026 pages read.",
+    "min_body_words": 7500,
+    "min_body_words_note": "Sampled 4 MICRO 2026 papers (IEEE camera-ready format, arXiv copies): 9,072-11,701 words before References (median 10,032), extracted-PDF count incl. captions and table text.",
+    "min_figures": 8,
+    "min_tables": 2,
+    "min_references": 40,
+    "minimums_note": "Sample of 4 MICRO 2026 papers: figures 9-26 (median 18), tables 2-4 (median 3), references 41-95 (median 59.5). Papers: https://arxiv.org/abs/2610.12940, https://arxiv.org/abs/2610.30990, https://arxiv.org/abs/2610.39797, https://arxiv.org/abs/2611.01904.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "MICRO 2026 LaTeX template (acmart sigconf, screen, review)",
+    "template_url": "https://www.microarch.org/micro59/submit/micro59-latex-template.zip",
+    "sample_url": "https://www.microarch.org/micro59/submit/micro59-sample-paper.pdf",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 9,
+    "page_size": "US Letter",
+    "margins": "top/bottom 1 in; left/right 0.75 in; column gap 0.25 in",
+    "line_spacing": "single",
+    "file_format": "PDF",
+    "formatting_note": "Guidelines table (for non-template users): body 9 pt Times minimum, abstract 9 pt Times, section headings 12 pt, subsection headings 10 pt, captions 9 pt minimum, references 8 pt listing all authors. The template is strongly encouraged and must not be adjusted. Figures distinguishable in grayscale. As researched: font: Times (call table); the template typesets Linux Libertine; line_spacing: single (11 pt leading)."
+  },
+  "references": {
+    "style": "Submission: ACM-Reference-Format (template); published MICRO 2026 papers: IEEEtran numbered in citation order; all authors listed",
+    "renderer": "ieeetran",
+    "format": "Numeric in square brackets: [12], [3], [7]",
+    "list_format": "Numbered in order of citation (IEEE camera-ready); each reference must list all authors (no 'et al.'), otherwise rejected",
+    "examples": [
+      "[52] J. Smith and G. Sohi, “The microarchitecture of superscalar processors,” Proceedings of the IEEE, vol. 83, no. 12, pp. 1609–1624, 1995.",
+      "[49] R. Kessler, “The alpha 21264 microprocessor,” IEEE Micro, vol. 19, no. 2, pp. 24–36, 1999.",
+      "[51] X. Chen, L. Yang, R. P. Dick, L. Shang, and H. Lekatsas, “C-Pack: A high-performance microprocessor cache compression algorithm,” IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 18, no. 8, pp. 1196–1208, 2010."
+    ],
+    "examples_note": "[52] and [49] from 'Superscalar Loop Processors' (MICRO 2026, https://arxiv.org/abs/2611.01904); [51] from 'CacheFlex' (MICRO 2026, https://arxiv.org/abs/2610.12940). Renderer `ieee` reproduces [52] and [49] verbatim but not [51] (five authors; see renderer_gap). Not stored: [33] Shomron and Weiser in SnakeCharmer (printed 2018, Crossref 2019); [47] Tomasulo (also reproduced by `ieee`) left out to keep three examples.",
+    "example_dois": [
+      "10.1109/5.476078",
+      "10.1109/40.755465",
+      "10.1109/tvlsi.2009.2020989"
+    ],
+    "doi_required": false,
+    "renderer_note": "Renderer `ieeetran` (published MICRO 2026 papers). The submission template produces ACM-Reference-Format (renderer `acm`, alphabetical, 'https://doi.org/' DOI form from bst v2.1)."
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {n} Description (Roman numerals, caption above)",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Published MICRO 2026 papers (IEEEtran): 34 'Fig. N.' and 34 'Fig. N:' captions and 'TABLE I' above tables. The acmart submission template prints 'Figure N:'/'Table N:'.",
+    "file_formats": [
+      "PDF",
+      "EPS",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; rebuttal/revision period (2026: June 3-17)",
+    "checklist": null,
+    "ai_declaration_section": null,
+    "ai_policy": null,
+    "ai_policy_note": "No generative-AI rule found on the MICRO 2026 call, guidelines or main pages. Submissions must not include acknowledgments, so an ACM- or IEEE-style acknowledgment disclosure cannot be placed in the review copy.",
+    "supplementary": "No appendix allowed; no supplementary material mentioned.",
+    "dual_submission": "Not previously published or accepted (conference, journal, archived workshop) and not under review elsewhere during MICRO review; exceptions for workshops without archived proceedings, IEEE CAL and arXiv (declare on the submission form).",
+    "submission_system": "HotCRP",
+    "deadlines": {
+      "abstract": "2026-03-31",
+      "paper": "2026-04-07",
+      "rebuttal": "2026-06-03 to 2026-06-17",
+      "notification": "2026-07-07",
+      "camera_ready": "2026-09-11"
+    },
+    "artifact_evaluation": "https://www.microarch.org/micro59/submit/artifacts.php (voluntary, after acceptance)",
+    "latex_template": "MICRO 2026 LaTeX template (acmart sigconf, screen, review); accepted papers are published in IEEE format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.microarch.org/micro59/submit/guidelines.php",
+    "cfp_url": "https://www.microarch.org/micro59/submit/papers.php",
+    "sigarch_cfp_url": "https://www.sigarch.org/call-contributions/micro-2026/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "MICRO 2027 call not posted (microarch.org/micro60/ returned 404 on 2026-12-18); all values are for MICRO 2026.",
+      "ai_policy": "No AI-use rule found; ACM/IEEE publisher policies probably apply but the venue does not say where to disclose.",
+      "camera_ready": "Camera-ready page limit and template not read; sampled MICRO 2026 papers are IEEEtran with an IEEE copyright line.",
+      "template_vs_published": "Submission template (acmart) and published format (IEEEtran) differ; references and captions here follow the published papers."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-035",
+    "kiise_field": "CS / Arch",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

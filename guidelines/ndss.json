@@ -1,0 +1,125 @@
+{
+  "journal_name": "Network and Distributed System Security Symposium (NDSS)",
+  "abbreviation": "NDSS",
+  "publisher": "Internet Society (Proceedings of the NDSS Symposium, open access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: NDSS Symposium 2027 (summer cycle paper 2026-05-06, fall cycle paper 2026-08-19). Proceedings free on ndss-symposium.org; DOIs 10.14722/ndss.2027.23xxxx (summer) / 24xxxx (fall).",
+  "scope": "Practical network and distributed system security: anti-malware, attack detection and forensics, network and web security, privacy and anonymity, security of ML/LLM-based systems, system design and implementation.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Background",
+      "Threat Model",
+      "Design",
+      "Implementation",
+      "Evaluation",
+      "Discussion",
+      "Related Work",
+      "Conclusion",
+      "Ethics Considerations",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "NDSS IEEEtran template (bare_conf_NDSS2027.tex with the NDSS IEEEtran.cls), two columns. Optional 'Ethics Considerations' section immediately before the references (not counted). Middle section names are the usual pattern in sampled NDSS 2026 papers, not an NDSS rule.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block required by the call or template instructions.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 13,
+    "page_limit_note": "Technical papers must not exceed 13 pages, excluding the 'Ethics Considerations' section, references and appendices; US Letter, two columns (columns at most 9.25 in. high and 3.5 in. wide), Times 10 pt or larger on 11 pt or larger leading.",
+    "camera_ready_page_limit": null,
+    "camera_ready_total_pages": 18,
+    "min_body_words": 9000,
+    "min_body_words_note": "Sampled 7 NDSS 2026 papers (official proceedings PDFs): 9,688-13,503 words before References (median 10,437, p25 10,168), extracted-PDF count incl. captions and table text. 9,000 is a floor for 13 two-column pages.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 40,
+    "minimums_note": "Sample of 7 NDSS 2026 papers (every 40th entry of https://www.ndss-symposium.org/ndss2026/accepted-papers/): figures 3-12 (median 8), tables 3-13 (median 5), references 40-80 (median 57). PDFs: https://www.ndss-symposium.org/wp-content/uploads/2026-f797-paper.pdf, 2026-f94-paper.pdf, 2026-f1200-paper.pdf, 2026-f634-paper.pdf, 2026-s148-paper.pdf, 2026-s1243-paper.pdf, 2026-f2857-paper.pdf.",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "NDSS 2027 IEEEtran template (bare_conf_NDSS2027.tex, NDSS IEEEtran.cls)",
+    "template_url": "https://www.ndss-symposium.org/ndss2027/submissions/templates/",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "Call: US Letter (not A4), two columns no more than 9.25 in. high and 3.5 in. wide, Times 10 pt or larger with 11 pt or larger line spacing. margins: not stated (the column box fixes the text area); PaperFactory default. Final papers carry the NDSS block and DOI at the bottom of the first column and page numbers on all but the title page."
+  },
+  "references": {
+    "style": "IEEEtran (NDSS template): numbered in citation order",
+    "renderer": "ieeetran",
+    "format": "Numeric [n]",
+    "list_format": "Numbered in order of first citation",
+    "examples": [
+      "[3] W. Enck and L. Williams, “Top five challenges in software supply chain security: Observations from 30 industry and government organizations,” IEEE Security & Privacy, vol. 20, no. 2, pp. 96–100, 2022.",
+      "[18] B. Hammi and S. Zeadally, “Software supply-chain security: Issues and countermeasures,” Computer, vol. 56, no. 7, pp. 54–66, 2023.",
+      "[48] T. Kamiya, S. Kusumoto, and K. Inoue, “CCFinder: A multilinguistic token-based code clone detection system for large scale source code,” IEEE Transactions on Software Engineering, vol. 28, no. 7, pp. 654–670, 2002."
+    ],
+    "examples_note": "[3] and [18] from 'RTrace: Towards Better Visibility of Shared Library Execution' (https://www.ndss-symposium.org/wp-content/uploads/2026-s1243-paper.pdf); [48] from 'IoTBec: An Accurate and Efficient Recurring Vulnerability Detection Framework for Black-Box IoT Devices' (https://www.ndss-symposium.org/wp-content/uploads/2026-f634-paper.pdf). [3] and [18] render verbatim with `ieee` given these examples (en dash); [48] does not (see renderer_gap). One sampled NDSS 2026 paper (2026-f1200) used a natbib-style list ('Dan Boneh and Matthew K. Franklin. Title. SIAM J. Comput., 32(3):586–615, 2003.'), so the bibliography style is not enforced.",
+    "example_dois": [
+      "10.1109/msec.2022.3142338",
+      "10.1109/mc.2023.3273491",
+      "10.1109/tse.2002.1019480"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": "TABLE {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "IEEEtran with Roman table numbers ('TABLE I:'); 'Fig. N:' (44) and 'TABLE N:' (31) observed in the 7 sampled NDSS 2026 papers. Figures must render in black-and-white print.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind, two review rounds per cycle (early reject after round 1), rebuttal and interactive discussion; decisions accept / minor revision / major revision (one resubmission within the cycle) / reject",
+    "checklist": null,
+    "checklist_note": "No checklist. Optional Ethics Considerations section before the references; responsible-disclosure plan expected for high-impact vulnerabilities; artifact evaluation encouraged after acceptance.",
+    "ai_policy": "Generative AI may be used for paper preparation if the result does not plagiarize, misrepresent or falsify content, the work is not primarily the result of the tools, and authors take responsibility for all material. Use must be disclosed in the submission, commensurate with the generated content: AI-generated (sub)sections, tables, graphs or images require naming the sections, tools and tool versions; small amounts of generated text need a citation or footnote plus a general disclaimer in the Acknowledgements; pure editing/grammar use need not be disclosed.",
+    "ai_declaration_section": "Acknowledgements (general disclaimer) plus citation/footnote or section-level disclosure in the paper",
+    "supplementary": "Appendices allowed after the references (not counted toward the 13 pages); artifacts encouraged via the separate call for artifacts.",
+    "dual_submission": "No substantial overlap with published work or work simultaneously submitted to a journal or a conference/workshop with proceedings; major overlap between a rejected summer-cycle paper and a fall-cycle submission is disallowed; at most 6 submissions per author per cycle (12 total); arXiv preprints allowed but wide advertisement disallowed; no withdrawal after reviews are released.",
+    "submission_system": "HotCRP (per cycle)",
+    "deadlines": {
+      "summer_paper": "2026-05-06",
+      "fall_paper": "2026-08-19",
+      "fall_camera_ready": "2027-02-07"
+    },
+    "latex_template": "NDSS 2027 IEEEtran template (bare_conf_NDSS2027.tex, NDSS IEEEtran.cls). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.ndss-symposium.org/ndss2027/submissions/call-for-papers/",
+    "templates_url": "https://www.ndss-symposium.org/ndss2027/submissions/templates/",
+    "accepted_papers_url": "https://www.ndss-symposium.org/ndss2026/accepted-papers/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "abstract_registration": "No separate abstract-registration date was found in the NDSS 2027 call text.",
+      "camera_ready": "Templates page: final papers at most 18 pages in total including references and appendices (plus up to 2 pages of artifact appendix for badged papers); recorded as camera_ready_total_pages, camera_ready_page_limit left null.",
+      "reference_style": "The call does not prescribe a bibliography style; IEEEtran is the template default and one sampled paper used a natbib-style list."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-039",
+    "kiise_field": "CS / Sec",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

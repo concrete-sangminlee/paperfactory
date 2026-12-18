@@ -1,0 +1,122 @@
+{
+  "journal_name": "ACM SIGMOD International Conference on Management of Data (SIGMOD)",
+  "abbreviation": "SIGMOD",
+  "publisher": "ACM SIGMOD; research papers are published in the SIGMOD issues of Proceedings of the ACM on Management of Data (PACMMOD), one issue per submission round",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: SIGMOD 2027 (Huntington Beach, 2027-06-13 to 18). Four rounds: papers 2026-01-17, 2026-04-17, 2026-07-17, 2026-10-17 (abstract and COIs one week earlier); round 4 final notification 2027-03-12. Max 10 research submissions per author. Journal-like series (PACMMOD). DOIs 10.1145/*.",
+  "scope": "All aspects of data management: systems, query processing, storage, transactions, data models and languages, human-centric data management, data governance and quality, modern AI and data management. Regular, Experiments & Analysis and Data-Intensive & Data Science Applications papers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "CCS Concepts",
+      "Keywords",
+      "Introduction",
+      "Preliminaries",
+      "Method",
+      "Experiments",
+      "Related Work",
+      "Conclusion",
+      "References"
+    ],
+    "sections_note": "Submission in the 2-column ACM Proceedings format (sample-sigconf.tex); accepted papers are ported to PACMMOD (acmsmall) for publication and must not be submitted in PACMMOD format. E&A and DI&DS papers take a title suffix (': [Experiments & Analysis]', ': [Data-Intensive & Data Science Application]'). Appendix only as a separate PDF at review time.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated; abstracts are submitted one week before the paper.",
+    "keywords_count": null,
+    "keywords_note": "acmart CCS concepts and keywords; count not specified.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 12,
+    "page_limit_note": "At most 12 pages excluding references (unlimited references) in the 2-column ACM format; template font size, margins, inter-column spacing and line spacing must not be changed. Optional short appendix as a separate PDF (review only, not in camera-ready).",
+    "camera_ready_page_limit": 13,
+    "min_body_words": 8500,
+    "min_body_words_note": "Sampled 4 SIGMOD 2026 (PACMMOD) papers (arXiv copies; two in PACMMOD acmsmall, two in sigconf): words 9,846-10,648 (median 10,242) before References (extracted-PDF count incl. title, abstract, captions and table text). 8,500 is a floor near the low end.",
+    "min_figures": 6,
+    "min_tables": 2,
+    "min_references": 45,
+    "minimums_note": "Sample: DFLOP (SIGMOD 2026, PACMMOD 4(3) Art. 160), https://arxiv.org/abs/2603.25120: 9,846 words, 16 figures, 4 tables, 73 references (acmsmall PACMMOD, 28 pp.); GEM (SIGMOD 2026), https://arxiv.org/abs/2603.20336: 10,246 words, 16 figures, 3 tables, 66 references (acmart, 15 pp.); Fair Data Pre-Processing with Imperfect Attribute Space (SIGMOD 2026), https://arxiv.org/abs/2603.26456: 10,238 words, 12 figures, 2 tables, 56 references (acmart, 15 pp.); Acyclic Graph Pattern Counting under LDP (SIGMOD 2026, PACMMOD 4(3) Art. 129), https://arxiv.org/abs/2603.19671: 10,648 words, 6 figures, 5 tables, 55 references (acmsmall PACMMOD, 40 pp.). Range: words 9,846-10,648 (median 10,242), figures 6-16 (median 14), tables 2-5 (median 3.5), references 55-73 (median 61).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "ACM acmart sigconf (sample-sigconf.tex, version 2e) for submission; PACMMOD (acmsmall) for the final version",
+    "template_url": "https://www.acm.org/publications/proceedings-template",
+    "layout": "two-column",
+    "font": null,
+    "font_size": null,
+    "page_size": "US Letter",
+    "file_format": "PDF (<= 10 MB)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font/font_size: unchanged template defaults (not stated numerically)"
+  },
+  "references": {
+    "style": "ACM-Reference-Format (acmart): numbered",
+    "renderer": "acm",
+    "format": "Numeric [n]",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[22] Jörg Flum and Martin Grohe. 2004. The parameterized complexity of counting problems. SIAM J. Comput. 33, 4 (2004), 892–922.",
+      "[3] Noga Alon, Raphael Yuster, and Uri Zwick. 1995. Color-coding. Journal of the ACM (JACM) 42, 4 (1995), 844–856."
+    ],
+    "examples_note": "[9] from GEM (SIGMOD 2026), https://arxiv.org/abs/2603.20336; [22] and [3] from 'Acyclic Graph Pattern Counting under Local Differential Privacy' (PACMMOD 4(3), Art. 129), https://arxiv.org/abs/2603.19671. Renderer 'acm' reproduces these examples exactly. acmart v2.x prints DOIs as 'doi:10.xxxx/...' while the renderer writes 'https://doi.org/10.xxxx/...' (older acmart output), so examples with printed DOIs are not stored. Dropped EI-LSH and Pitoura et al. (VLDB J.) because the printed years (2021, 2022) differ from the Crossref issued years (2020, 2021). Dropped Fu et al. 2019 (10.14778/3303753.3303754): the APA rendering of 'Proc. VLDB Endow.' is read back as a book, so it fails the cross-style round-trip test.",
+    "example_dois": [
+      "10.1137/s0097539703427203",
+      "10.1145/210332.210337"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "sigconf submissions print 'Figure N:'/'Table N:'; PACMMOD (acmsmall) published versions print 'Fig. N.'/'Table N.' (DFLOP, Acyclic Graph Pattern Counting).",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-anonymous (AEs see authors); at least 3 reviews, author feedback with revision plan, accept/reject/revision with about one month for the revision; Microsoft CMT",
+    "checklist": null,
+    "checklist_note": "No checklist. ORCIDs and verified CMT accounts with declared conflicts required at abstract submission; anonymous artifact link expected (not mandatory) or an explanation.",
+    "ai_declaration_section": "Acknowledgments (ACM policy)",
+    "supplementary": "Short appendix as a separate PDF (review only); anonymous artifact repository link in the submission form.",
+    "dual_submission": "No concurrent review at any venue; must differ from prior publications of five pages or more (overlap must be cited); rejected papers wait one year before resubmission.",
+    "submission_system": "Microsoft CMT",
+    "deadlines": {
+      "round1_paper": "2026-01-17",
+      "round2_paper": "2026-04-17",
+      "round3_paper": "2026-07-17",
+      "round4_abstract": "2026-10-10",
+      "round4_paper": "2026-10-17",
+      "round4_final_notification": "2027-03-12"
+    },
+    "ai_policy": "'We follow the ACM policy on authorship requirements. All submissions must comply with the ACM policy on the use of Artificial Intelligence.' (ACM: disclose generative AI use, e.g. in the acknowledgments; AI tools cannot be authors.)",
+    "latex_template": "ACM acmart sigconf (sample-sigconf.tex, version 2e), LaTeX/Word/Overleaf; port to PACMMOD after acceptance. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://2027.sigmod.org/calls_papers_sigmod_research.shtml",
+    "important_dates_url": "https://2027.sigmod.org/calls_papers_important_dates.shtml",
+    "acm_ai_policy_url": "https://www.acm.org/publications/policies/new-acm-policy-on-authorship",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "next_call": "All SIGMOD 2027 rounds have closed by 2026-12-18; the SIGMOD 2028 call was not found.",
+      "acm_policy_text": "ACM AI policy page returned HTTP 403 to automated fetch; wording not re-read.",
+      "pacmmod_format": "PACMMOD camera-ready is acmsmall; the 13-page limit is stated in 2-column ACM format before conversion."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-057",
+    "kiise_field": "CS / DB",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}
