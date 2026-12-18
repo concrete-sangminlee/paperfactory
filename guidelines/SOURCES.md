@@ -2685,6 +2685,132 @@ Added 2026-12-16. Emerald journal (CIB-encouraged), Editor-in-Chief Chimay Anumb
   keywords; review model not stated on the pages read; figure resolution and widths not stated;
   verbatim reference separators taken from the fetcher's report.
 
+## `was`, `cac`, `eas` and `sss` — Wind and Structures, Computers and Concrete, Earthquakes and Structures, Smart Structures and Systems (SCIE; Techno-Press, Daejeon)
+
+Added 2026-12-18. Four more English-language SCIE journals of Techno-Press. Each journal
+page links to the site-wide 2026 Techno-Press guide used for `scs` and `sem` (record
+above), so all four reuse its values: abstract 100-250 words, 5-10 keywords (alphabetical,
+lower case, semicolons), numbered citations in order of appearance, captions "Figure 1.",
+renderer `technopress`.
+
+- **Official pages, read 2026-12-18:** the Techno-Press journal records
+  https://www.techno-press.com/api/v1/views/journals/was, …/cac, …/eas and …/sss (ISSNs,
+  aims and scope, index label "SCIE", submission through
+  https://www.manuscriptlink.com/journals/<journal>), and the Guide to Authors
+  https://www.techno-press.com/documents/guide-to-authors (unchanged since the `scs`/`sem`
+  check).
+  - *Wind and Structures* (pISSN 1226-6116 / eISSN 1598-6225) is published with the Wind
+    Engineering Institute of Korea: its record names WEIK's publication ethics and the
+    transfer of copyright to WEIK.
+  - *Computers and Concrete* (1598-8198 / 1598-818X), *Earthquakes and Structures*
+    (2092-7614 / 2092-7622) and *Smart Structures and Systems* (1738-1584 / 1738-1991)
+    follow the Techno-Press ethics and copyright.
+- **Published practice** (2026 reference lists read on KoreaScience): entries numbered
+  "1." in order of citation, commas between authors, full journal names and DOIs, with the
+  same small variations as SCS and SEM (comma after the surname, final period).
+- **References.** `technopress` reproduces each stored entry verbatim; every article was
+  checked against Crossref.
+  - WAS, from 10.12989/was.2026.43.3.05: Argentini et al. 2014 (J. Wind Eng. Ind.
+    Aerodyn. 128), Jain, Jones and Scanlan 1996 (vol. 60) and Ogawa, Shimodoi and Oryu
+    2002 (vol. 90).
+  - CAC: Theiner et al. 2017 (Strain 53(2), e12223; from cac 38.6.06), Tang et al. 2020
+    (Thin-Walled Struct. 146, 106483) and Han, Yao and Zhao 2005 (J. Constr. Steel Res.
+    61(9)), the last two from 10.12989/cac.2026.38.1.157.
+  - EAS: Takeuchi et al. 2016 (Earthq. Eng. Struct. Dyn. 45(12); from eas.2026.30.6.777),
+    Aslani and Miranda 2005 (Eng. Struct. 27(8)) and Ibarra's 2004 Stanford Ph.D.
+    dissertation (both from eas.2027.32.1.01).
+  - SSS: Nasimi and Moreu 2021 (Comput.-Aided Civ. Infrastruct. Eng. 36(4); from
+    sss.2026.38.5.06), Liu, Frangopol and Kim 2009 (J. Struct. Eng. 135(6); from
+    sss.2026.38.3.04) and Cha et al. 2020 (Sensors 20(24), 7117).
+  - Candidates not stored: Simiu's "2nd Ed." book and Timoshenko's "Co." publisher do not
+    survive a second rendering; Chen and Kareem (printed DOI lacks a hyphen), Irwin
+    (printed issue 4, Crossref 2), Koo (printed 2013, Crossref 2012) and Dong (printed
+    2021, Crossref 2020) disagree with Crossref; an Abbas entry omits its issue.
+  - The printed label is "1."; "[n]" is PaperFactory's choice, as for `scs` and `sem`.
+- **Gates.** As `scs`/`sem`: abstract 100-250 words, keywords 5-10, body minimum 6,000
+  words (PaperFactory default); no declaration is gated.
+- **Indexing.** SCIE from the journal records. SJR 2025 from search excerpts of the
+  SCImago pages (sid 18031, 4000148802, 19700188258, 5300152722): WAS 0.443, Building and
+  Construction Q2; CAC 0.602, Computational Mechanics Q2; EAS 0.289, Civil and Structural
+  Engineering Q3; SSS 0.477, Control and Systems Engineering Q2. The SJR values match the
+  University of Twente Journal Browser, whose "Quartile" column is the CiteScore quartile
+  and was not used.
+- **Open questions:** as for `scs`/`sem` (no AI, competing-interest or data policy, no
+  figure resolution); only the categories shown in the excerpts were recorded, so a
+  journal may have a better quartile in another category.
+
+## `ijhe` — International Journal of Highway Engineering (한국도로학회논문집, pISSN 1738-7159 / eISSN 2287-3678)
+
+Added 2026-12-18. Korean Society of Road Engineers (KSRE). Korean- or English-language
+papers; an English abstract and keywords, English captions, English references and an
+English "Conclusions".
+
+- **Official pages, read 2026-12-18:** 논문투고규정 https://www.ksre.or.kr/sub_html/sub01_05_03.html
+  (KSRE site); KCI status on https://www.ksre.or.kr/sub_html/sub03_01.html ("KCI등재지").
+  The journal site www.ijhe.or.kr answers only after a browser cookie check and was not
+  read.
+  - Quotes: order "① 제목(국문 및 영문) ② 저자명(국문 및 영문) ③ Abstract(영문) ④ 본문 ⑤
+    Conclusions(영문) ⑥ 감사의 글 ⑦ References (영문) ⑧ 기호 ⑨ 부록"; abstract "150-200 단어
+    정도의 분량으로 영문으로"; "영문으로 핵심용어(Keywords)를 4～6개"; "연구논문은 16쪽 (약
+    24,000자)이내"; "인쇄된 지면에서 각 그림의 폭은 7cm(1단)를 기준"; "그림 및 사진은 제목과
+    내용을 영문으로"; "모든 참고문헌은 영문표기를 원칙으로 한다"; fees 200,000 KRW
+    (urgent review 500,000 KRW), no submission fee since July 2023.
+- **Published practice** (2026 lists deposited with Crossref, 10.7855/IJHE.2026.*):
+  author-date citations, alphabetical lists with spaced initials ("Lawshe, C. H."), quoted
+  titles and "Vol. V, No. N, pp. a-b", "(in Korean)" after Korean works; English abstracts
+  of about 220 words. Deposits vary (no quotation marks, no serial comma, publisher added).
+- **DOIs.** 10.7855 is registered with Crossref. DOIs are rarely printed; appending
+  ", https://doi.org/..." is PaperFactory's choice so that `verify-refs` can check them
+  (as for `jkssc`).
+- **References.** The new renderer `ijhe` (a variant of `ksce_kr`: spaced initials, "A and
+  B" for two authors, books and theses with an unquoted title and commas, bare article
+  numbers) reproduces the stored entries verbatim: Lawshe 1975 and Martilla and James 1977
+  (from deposited lists, checked against Crossref), Nunnally 1978 (book) and Yun et al.
+  2011 (IJHE 13(4), 177-185, in Korean). A Jung 2019 IJHE entry with a publisher was not
+  stored because it does not parse back.
+- **Gates.** `abstract_word_limit: 200` on the English abstract, `min_body_words: 2500`
+  (eojeol), keywords 4-6, `english_elements`.
+- **Open questions:** the printed PDFs could not be compared with the deposits; 2026
+  abstracts exceed 200 words; no competing-interest, data, AI or figure-resolution rule is
+  written; the double-column figure width (150 mm) is an estimate.
+
+## `jktua` — Journal of Korean Tunnelling and Underground Space Association (한국터널지하공간학회 논문집, pISSN 2233-8292 / eISSN 2287-4747)
+
+Added 2026-12-18. Korean Tunnelling and Underground Space Association (KTA). Korean- or
+English-language papers; Korean and English abstracts and keywords, English captions and
+English references.
+
+- **Official pages, read 2026-12-18:** Instructions for authors
+  https://www.jkta.or.kr/journal-information/instructions-for-authors/ (Korean 논문원고
+  작성 규정 and English instructions); KCI status on
+  https://www.jkta.or.kr/journal-information/about/ ("KCI Accredited Journals since
+  2006"); submission http://submission.jkta.or.kr/.
+  - Quotes: order "① 제목, ② 저자명, ③ 저자의 회원 자격, 소속 및 직위, ④ 초록, ⑤ 주요어,
+    ⑥ 기호, ⑦ 본문, ⑧ 감사의 글, ⑨ 저자 기여도, ⑩ 참고문헌, ⑪ 부록"; "영문초록은 … 200단어
+    내외"; "주요어(Keywords)를 최대 5개"; "single column and double line spacing on the A4
+    page"; "모든 참고문헌은 영문으로 작성한다"; citations "(Hong, 2010)"; the official list
+    example "Lee, Y.J., Bassett, R.H. (2007), “Influence zones for 2D pile-soil-tunnelling
+    interaction …”, Tunnelling and Underground Space Technology, Vol. 22, No. 3, pp.
+    325-342." (curly quotation marks in the English instructions, straight in the Korean
+    rules); author contributions in Korean with CRediT roles; open access CC BY-NC; review
+    fee 120,000 KRW (urgent 270,000 KRW), publication fee 30,000 KRW.
+- **Published practice** (2026 papers): English abstracts of 182-282 words; alphabetical
+  lists numbered "1.", "2." …; "Art. 107077" for article numbers; DOI after the final
+  period; no "(in Korean)".
+- **DOIs.** 10.9711 is registered with KISTI, so `verify-refs` and `ref-from-doi` read it
+  from doi.org.
+- **References.** The new renderer `jkta` reproduces the stored entries verbatim: Breiman
+  2001, Falcone et al. 2025 (article number), Hashash et al. 2001, Kim et al. 2024 (JKTA
+  26(6), 611-622) and the official Lee and Bassett 2007 example. Author-date lists with
+  serial labels are new: `validate_references` checks both the alphabetical order and the
+  numbering, and `citation_check` expects author-date citations.
+- **Gates.** `abstract_word_limit: 250` on the English abstract (PaperFactory's tolerance
+  for "about 200"), `min_body_words: 2500` (eojeol), keywords up to 5, author
+  contributions required, `english_elements`.
+- **Open questions:** the tolerance of 250 words is PaperFactory's; no competing-interest,
+  data, AI or figure-resolution rule is written; column widths are those of a two-column
+  A4 page.
+
 ## Submission-file defaults for unprescribed formatting (2026-12-16)
 
 `cacaie`, `struct_control_hm`, `struct_health_monit` and `earthq_spectra` prescribe no font,
@@ -2710,8 +2836,9 @@ the journals that meet an "SCI(E) and SJR Q1" requirement.
   (Scopus data as of March 2026) were read from the SCImago journal pages as served by a
   search engine. Only the categories shown were recorded; `best_quartile` is the best of
   them. Fifteen of the original English journals are Q1, and so are the eighteen journals
-  added on 2026-12-16 (four ASCE, fourteen Elsevier; values in their sections above); KSCE J. Civ. Eng., Steel Compos. Struct. and
-  Struct. Eng. Mech. are Q2 and Int. J. Steel Struct. is Q3. Of the Korean-language
+  added on 2026-12-16 (four ASCE, fourteen Elsevier; values in their sections above); KSCE J. Civ. Eng., Steel Compos. Struct.,
+  Struct. Eng. Mech., Wind Struct., Comput. Concr. and Smart Struct. Syst. are Q2 and Int. J.
+  Steel Struct. and Earthq. Struct. are Q3. Of the Korean-language
   journals only 한국콘크리트학회 논문집 (Q4) and 대한건축학회논문집 (Q3; Q4 in Civil and Building)
   have an SJR entry.
 - **Web of Science.** The Clarivate Master Journal List needs a login, so SCIE coverage
@@ -2719,6 +2846,7 @@ the journals that meet an "SCI(E) and SJR Q1" requirement.
   MDPI: Buildings since 2020) or from sites that copy Web of Science data (wos-journal.info,
   Peeref). No source used the legacy label "SCI".
 - **KCI.** Read from each journal's kci.go.kr citation page: 대한토목학회논문집 and
-  대한건축학회논문집 우수등재, the other nine 등재.
+  대한건축학회논문집 우수등재, the other nine 등재. 한국도로학회논문집 and
+  한국터널지하공간학회 논문집 (등재) were read from the societies' own pages.
 - **Open questions:** the SJR values are second-hand; re-check them on scimagojr.com, and
   the SCIE status on the Master Journal List, before relying on them for funding rules.

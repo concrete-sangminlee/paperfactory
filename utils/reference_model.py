@@ -1941,7 +1941,10 @@ def _parse_jaik(work: str, year: str | None) -> dict | None:
         after = after[1:]
     if after and (_REPORT_RE.search(after[0]) or re.match(r"^No\.\s", after[0])):
         out["number"], out["type"] = after.pop(0), "report"
-    if len(after) >= 2 and _is_publisher(after[0]) and not _is_publisher(after[-1]):
+    if len(after) >= 2 and (
+        (_is_publisher(after[0]) and not _is_publisher(after[-1]))
+        or (_looks_like_place(after[-1]) and not _looks_like_place(after[0]))
+    ):
         out["publisher"], out["place"] = after[0], ", ".join(after[1:])
     elif len(after) >= 2:
         out["place"], out["publisher"] = ", ".join(after[:-1]), after[-1]

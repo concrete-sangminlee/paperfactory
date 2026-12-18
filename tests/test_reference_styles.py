@@ -147,6 +147,12 @@ class TestGuidelineExamples:
             "mater_struct": "springer_basic_numbered",
             "build_simul": "build_simul",
             "ecam": "emerald_harvard",
+            "was": "technopress",
+            "cac": "technopress",
+            "eas": "technopress",
+            "sss": "technopress",
+            "ijhe": "ijhe",
+            "jktua": "jkta",
         }
         assert {k: style_for_journal(k).renderer for k in expected} == expected
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"

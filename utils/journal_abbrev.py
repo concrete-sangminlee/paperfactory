@@ -110,6 +110,11 @@ JOURNALS: dict[str, str] = {
     "Korean Journal of Construction Engineering and Management": "Korean J. Constr. Eng. Manag.",
     "Journal of the Wind Engineering Institute of Korea": "J. Wind Eng. Inst. Korea",
     "Structural Engineering and Mechanics": "Struct. Eng. Mech.",
+    "Earthquakes and Structures": "Earthq. Struct.",
+    "International Journal of Highway Engineering": "Int. J. Highw. Eng.",
+    "Journal of Korean Tunnelling and Underground Space Association": (
+        "J. Korean Tunn. Undergr. Sp. Assoc."
+    ),
     "Tunnelling and Underground Space Technology": "Tunn. Undergr. Space Technol.",
     "Engineering, Construction and Architectural Management": "Eng. Constr. Archit. Manag.",
     "CMC-Computers, Materials & Continua": "CMC-Comput. Mater. Contin.",

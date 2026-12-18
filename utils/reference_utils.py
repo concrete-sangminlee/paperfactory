@@ -283,9 +283,7 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                     expected=expected,
                 )
             )
-        elif (
-            spec.numbered and m and not text.lstrip().startswith(spec.label.format(n=label).strip())
-        ):
+        elif spec.label and m and not text.lstrip().startswith(spec.label.format(n=label).strip()):
             issues.append(
                 _issue(
                     i,
@@ -297,7 +295,7 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                 )
             )
 
-    if spec.numbered:
+    if spec.label:
         seen: dict[int, int] = {}
         for position, (i, label, text) in enumerate(labels, 1):
             if label is None:
@@ -337,6 +335,7 @@ def _style_issues(entries, parsed, guideline) -> list[dict]:
                     code="numbering",
                 )
             )
+    if not spec.numbered:
         refs = [parsed[i] for i, _ in entries]
         order = order_references(refs, spec)
         if order != sorted(order):

@@ -137,6 +137,14 @@ STYLES: dict[str, StyleSpec] = {
         "ksce_kr", "KSCE (J. Korean Soc. Civ. Eng.) author-date", family="author_date",
         label="", journal_form="full", page_dash="-",
     ),
+    "ijhe": StyleSpec(
+        "ijhe", "KSRE (Int. J. Highw. Eng.) author-date", family="author_date", label="",
+        journal_form="full", italic_journal=True, page_dash="-",
+    ),
+    "jkta": StyleSpec(
+        "jkta", "KTA (J. Korean Tunn. Undergr. Sp. Assoc.) numbered alphabetical",
+        family="author_date", label="{n}. ", journal_form="full", page_dash="-",
+    ),
     "kosham": StyleSpec(
         "kosham", "KOSHAM (J. Korean Soc. Hazard Mitig.) author-date", family="author_date",
         label="", journal_form="full", page_dash="-",
@@ -820,10 +828,12 @@ def _r_asce(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
-def _ksce_kr_names(authors, et_al: bool = False) -> str:
-    names = [_name(a, "family_compact") for a in authors]
+def _ksce_kr_names(authors, et_al: bool = False, spaced: bool = False) -> str:
+    names = [_name(a, "family_spaced" if spaced else "family_compact") for a in authors]
     if et_al:
         return ", ".join(names) + ", et al." if names else "et al."
+    if spaced and len(names) == 2:
+        return f"{names[0]} and {names[1]}"
     return _join(names, ", ", ", and ")
 
 
@@ -838,6 +848,13 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
 
     A Korean-language work ends with "(in Korean)" before its DOI.
 
+    Int. J. Highw. Eng. (한국도로학회논문집, renderer ``ijhe``) spaces the initials,
+    joins two authors with "and" and writes books and theses without quotation marks::
+
+        Martilla, J. A. and James, J. C. (1977). "Importance-performance analysis."
+        Journal of Marketing, Vol. 41, No. 1, pp. 77-79.
+        Nunnally, J. C. (1978). Psychometric theory, 2nd Ed., McGraw-Hill, New York, N.Y.
+
     J. Korean Soc. Hazard Mitig. (한국방재학회논문집, renderer ``kosham``) writes the
     same list without quotation marks and with a bare article number::
 
@@ -845,13 +862,26 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         Engineering, Vol. 148, 106850.
     """
     kosham = spec.renderer == "kosham"
+    ijhe = spec.renderer == "ijhe"
     out = _Out()
-    head = _ksce_kr_names(ref.authors, ref.et_al)
+    head = _ksce_kr_names(ref.authors, ref.et_al, spaced=ijhe)
     if not head and ref.type == "standard":
         head = ref.publisher or ref.number
     out.add(_sentence(head) if head else "")
     out.add((" " if head else "") + f"({_year_text(ref)}).")
     quoted = ref.type in ("article", "chapter", "conference", "thesis")
+    if ijhe and ref.type in ("book", "thesis") and ref.title and not ref.number:
+        bits = [_edition(ref.edition, "ordinal").replace(" ed.", " Ed.")] if ref.edition else []
+        bits += [b for b in (ref.note, ref.number, ref.publisher, ref.place) if b]
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        out.add(" ").add(ref.title, "i")
+        out.add("".join(", " + b for b in bits))
+        if ref.language:
+            out.add(f" (in {ref.language})")
+        out.end()
+        _doi(out, ref, final_period=False)
+        return out.runs
     if ref.title:
         if quoted and kosham:
             out.add(" " + _sentence(ref.title))
@@ -875,7 +905,9 @@ def _r_ksce_kr(ref: Reference, spec: StyleSpec) -> list[Run]:
         if ref.pages:
             bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
         elif ref.article_number:
-            bits.append(ref.article_number if kosham else f"Article No. {ref.article_number}")
+            bits.append(
+                ref.article_number if kosham or ijhe else f"Article No. {ref.article_number}"
+            )
         out.add(" ").add(bits[0], "i" if spec.italic_journal else "")
         out.add("".join(", " + b for b in bits[1:]))
     else:
@@ -1180,6 +1212,58 @@ def _r_technopress(ref: Reference, spec: StyleSpec) -> list[Run]:
             out.end()
     if ref.doi:
         out.add(f" https://doi.org/{ref.doi}.")
+    return out.runs
+
+
+def _r_jkta(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """J. Korean Tunn. Undergr. Sp. Assoc. (한국터널지하공간학회 논문집) (rules, 2026 papers)::
+
+        1. Lee, Y.J., Bassett, R.H. (2007), “Influence zones for 2D pile-soil-tunnelling
+        interaction based on model test and numerical analysis”, Tunnelling and Underground
+        Space Technology, Vol. 22, No. 3, pp. 325-342.
+        2. Falcone, G., ... (2025), “Title”, Computers and Geotechnics, Vol. 180,
+        Art. 107077. https://doi.org/10.1016/j.compgeo.2025.107077
+
+    An alphabetical list numbered "1.": authors separated by commas without "and", the
+    year and a comma, the title in curly quotation marks (books and theses unquoted),
+    then the journal, volume, number and pages; a DOI follows the final period.
+    """
+    out = _Out()
+    names = [_name(a, "family_compact") for a in ref.authors]
+    head = ", ".join(names)
+    if ref.et_al:
+        head = f"{head}, et al." if head else ""
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.publisher or ref.number
+    bits: list[str] = []
+    if ref.title:
+        quoted = ref.type in ("article", "chapter", "conference")
+        bits.append(f"\u201c{ref.title}\u201d" if quoted else ref.title)
+    if ref.type == "article" and ref.container:
+        bits.append(_journal(ref, spec.journal_form))
+    else:
+        if ref.container and ref.type == "chapter":
+            bits.append(f"In {ref.container}")
+        elif ref.container and ref.type == "conference":
+            bits.append(ref.container)
+        if ref.edition:
+            bits.append(_edition(ref.edition, "ordinal").replace(" ed.", " Edition"))
+        bits += [b for b in (ref.note, ref.number) if b and b != head]
+        bits += [b for b in (ref.publisher, ref.place) if b and b != head]
+    if ref.volume:
+        bits.append(f"Vol. {ref.volume}")
+    if ref.issue:
+        bits.append(f"No. {ref.issue}")
+    if ref.pages:
+        bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+    elif ref.article_number:
+        bits.append(f"Art. {ref.article_number}")
+    if ref.type == "web" and ref.url and not ref.doi:
+        bits.append(ref.url)
+    out.add((head + " " if head else "") + f"({_year_text(ref)})")
+    out.add("".join(", " + b for b in bits))
+    out.end()
+    _doi(out, ref, final_period=False)
     return out.runs
 
 
@@ -2181,7 +2265,7 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
     """Render one reference (string or :class:`Reference`) as styled runs, with its label."""
     spec = style_for_journal(style)
     ref = parse_reference(ref)
-    label = spec.label.format(n=number) if spec.numbered else ""
+    label = spec.label.format(n=number) if spec.label else ""
     if not ref.parsed:
         return ([(label, "")] if label else []) + _unparsed(ref)
     renderer = {
@@ -2195,6 +2279,8 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "asce": lambda r: _r_asce(r, spec),
         "ksce_kr": lambda r: _r_ksce_kr(r, spec),
         "kosham": lambda r: _r_ksce_kr(r, spec),
+        "ijhe": lambda r: _r_ksce_kr(r, spec),
+        "jkta": lambda r: _r_jkta(r, spec),
         "jkci": lambda r: _r_jkci(r, spec),
         "jkssc": lambda r: _r_jkssc(r, spec),
         "nlm": lambda r: _r_nlm(r, spec),

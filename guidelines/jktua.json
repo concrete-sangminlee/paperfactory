@@ -1,0 +1,134 @@
+{
+  "journal_name": "Journal of Korean Tunnelling and Underground Space Association (한국터널지하공간학회 논문집)",
+  "abbreviation": "J. Korean Tunn. Undergr. Sp. Assoc.",
+  "publisher": "Korean Tunnelling and Underground Space Association (KTA)",
+  "language": "Korean",
+  "publisher_note": "pISSN 2233-8292, eISSN 2287-4747; launched in 1999, bimonthly (January, March, May, July, September, November). Manuscripts are written in Korean or English. DOIs use the prefix 10.9711 (e.g. 10.9711/KTAJ.2024.26.6.611) and are registered with KISTI (resolved through doi.org).",
+  "scope": "Tunnelling and underground space: research and case histories on tunnel design, construction, safety and cost saving, TBM and NATM tunnelling, rock and soil mechanics for tunnels, and underground space development.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Notation",
+      "Introduction",
+      "Methods",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgments",
+      "Author Contributions",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "논문원고 작성 규정 제4조: '① 제목, ② 저자명, ③ 저자의 회원 자격, 소속 및 직위, ④ 초록(Abstract), ⑤ 주요어(Keywords), ⑥ 기호 (그리스 기호, 영어 기호 차례로 알파벳 순), ⑦ 본문, ⑧ 감사의 글(필요할 경우), ⑨ 저자 기여도, ⑩ 참고문헌(References), ⑪ 부록(필요할 경우)'. The English instructions put Author contributions before Acknowledgement. Section numbering 1., 1.1., 1.1.1., (1). Titles with only the first word capitalized. At least one author must be a KTA member.",
+    "abstract_word_limit": 250,
+    "abstract_language": "en",
+    "abstract_note": "'국문초록은 … 200단어 내외의 분량이 되도록 작성한다. 영문초록은 … 200단어 내외의 분량이 되도록 작성한다.' ('an abstract of more or less than 200 words in Korean and in English'). The gate applies 250 words to the English abstract (abstract_en for a Korean manuscript), PaperFactory's tolerance for 'about 200'.",
+    "min_body_words": 2500,
+    "min_body_words_note": "PaperFactory minimum for a full Korean-language paper, counted in eojeol (space-separated words); CLAUDE.md's 6,000-word minimum is for English text. No length limit is stated.",
+    "length_note": "No length limit is stated. Review fee 120,000 KRW (urgent 270,000 KRW) and publication fee 30,000 KRW.",
+    "keywords_count": "up to 5",
+    "keywords_note": "'국문 및 영문 초록 아래에 각각 국문 및 영문으로 주요어(Keywords)를 최대 5개 단어로 표기한다.' Published papers separate keywords with commas.",
+    "english_elements": [
+      "abstract",
+      "references",
+      "figure_captions",
+      "table_captions"
+    ],
+    "english_elements_note": "Figures, photographs and tables: '내용과 설명 모두 영문으로 작성'; '모든 참고문헌은 영문으로 작성한다.'",
+    "highlights_required": false,
+    "highlights_note": "Not requested.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not requested.",
+    "heading_format": {
+      "style": "Numbered sections 1., 1.1., 1.1.1., (1) in bold; only the first word capitalized"
+    },
+    "credit_author_statement": true
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "line_spacing": "double",
+    "margins": "Not stated",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "HWP or MS Word, single column, double line spacing on A4",
+    "page_size_note": "'MS Word, or Hangul Word Processer with single column and double line spacing on the A4 (210×297 mm) page format'. Font and margins are not stated; PaperFactory uses Times New Roman 10 pt."
+  },
+  "references": {
+    "style": "KTA author-date (alphabetical list with serial numbers)",
+    "renderer": "jkta",
+    "format": "Author-date: '(Hong, 2010)', '(Hong, 2010a; 2010b)', '(Lee and Jason, 2009)', '(James et al., 2010)'; three or more authors 'et al.'",
+    "list_format": "Alphabetical by first author's surname (single authors before co-authored works, then by year), each entry numbered '1.' (일련번호); in English",
+    "examples": [
+      "1. Breiman, L. (2001), “Random forests”, Machine Learning, Vol. 45, No. 1, pp. 5-32. https://doi.org/10.1023/A:1010933404324",
+      "2. Falcone, G., Di Lernia, A., Elia, G. (2025), “3D modelling of construction sequences and subsoil heterogeneity effects on the seismic response of shallow tunnels in complex topographical settings”, Computers and Geotechnics, Vol. 180, Art. 107077. https://doi.org/10.1016/j.compgeo.2025.107077",
+      "3. Hashash, Y.M.A., Hook, J.J., Schmidt, B., Yao, J.I.C. (2001), “Seismic design and analysis of underground structures”, Tunnelling and Underground Space Technology, Vol. 16, No. 4, pp. 247-293. https://doi.org/10.1016/S0886-7798(01)00051-7",
+      "4. Kim, D., Shin, Y.J., Kwon, K., Lee, C., Kim, D., Choi, H. (2024), “Application of machine learning model to predict individual disc cutter wear amount considering the cutter travel distance”, Journal of Korean Tunnelling and Underground Space Association, Vol. 26, No. 6, pp. 611-622. https://doi.org/10.9711/KTAJ.2024.26.6.611",
+      "5. Lee, Y.J., Bassett, R.H. (2007), “Influence zones for 2D pile-soil-tunnelling interaction based on model test and numerical analysis”, Tunnelling and Underground Space Technology, Vol. 22, No. 3, pp. 325-342."
+    ],
+    "formatting_rules": "n. Surname, I.I., Surname, I.I. (Year), “Title”, Journal Name in Full, Vol. V, No. N, pp. a-b. https://doi.org/... Authors separated by commas without 'and'; titles in curly quotation marks (books and theses unquoted: 'Wood, A.M. (2000), Tunnelling: Management by Design, E & FN Spon, London, pp. 150-153.'); article numbers 'Vol. 180, Art. 107077.'; the DOI follows the final period without a period of its own.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "In the text, numbered in order of mention",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "80 mm",
+      "double_column": "170 mm"
+    },
+    "figure_widths_note": "Column widths are not stated; the values are those of a two-column A4 page.",
+    "color_note": "'그림은 Fig.로 표기 … 제목의 첫 단어의 첫 문자만 대문자 … 하단 중앙'; photographs are also 'Fig.'; tables 'Table' at the top left. Captions in English. Grayscale preferred; colour printing at the author's cost. No resolution is stated (PaperFactory uses 300 dpi).",
+    "file_formats": [
+      "TIFF",
+      "JPEG",
+      "PNG"
+    ]
+  },
+  "submission_notes": {
+    "units": "SI units",
+    "equations": "Numbered at the right in order of mention",
+    "terminology": "Notation (기호) is listed after the keywords: Greek symbols, then Latin symbols, alphabetically.",
+    "ethical_requirements": "KTA 연구윤리규정 (2008); author checklist and a copyright transfer signed by every author; sex and gender reporting rules (제4조). Author contributions (저자 기여도, in Korean) follow the CRediT roles.",
+    "data_availability": "",
+    "ai_policy": "No generative-AI policy found in the KTA rules (checked 2026-12-18). PaperFactory discloses AI assistance in the acknowledgement (감사의 글) or field 'ai_declaration'.",
+    "manuscript_types": [
+      "Research Paper",
+      "Technical Paper",
+      "Technical Note"
+    ],
+    "review_type": "Peer review (three reviewers, author names withheld)",
+    "open_access": "Open access (CC BY-NC). Review fee 120,000 KRW (urgent 270,000 KRW); publication fee 30,000 KRW.",
+    "submission_system": "http://submission.jkta.or.kr/"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.jkta.or.kr/journal-information/instructions-for-authors/",
+    "checked_on": "2026-12-18",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords"
+    ],
+    "open_questions": {
+      "abstract_word_count": "The rules ask for about 200 words; 2026 abstracts run from 182 to 282 words. The gate's 250 words is PaperFactory's tolerance.",
+      "reference_format": "The Korean rules show straight quotation marks and the English instructions curly ones; 2026 papers use curly quotation marks, 'Art. N' for article numbers and a DOI after the final period. '(in Korean)' is not used.",
+      "competing_interests": "No conflict-of-interest, data or AI statement is requested or printed; none is gated.",
+      "ai_declaration": "No generative-AI policy was found; the requirement comes from PaperFactory's own policy.",
+      "figure_resolution": "No resolution or file format is stated; PaperFactory uses 300 dpi."
+    },
+    "audit_url": "https://github.com/concrete-sangminlee/paperfactory/blob/main/guidelines/SOURCES.md#L2777"
+  },
+  "indexing": {
+    "kci": true,
+    "kci_level": "등재",
+    "kci_source": "https://www.jkta.or.kr/journal-information/about/",
+    "checked_on": "2026-12-18"
+  }
+}
