@@ -1,0 +1,115 @@
+{
+  "journal_name": "European Conference on Computer Vision (ECCV)",
+  "abbreviation": "ECCV",
+  "publisher": "Springer (Lecture Notes in Computer Science); ECVA open access",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Biennial (even years). Latest call: ECCV 2026 (paper deadline 2026-03-05). Proceedings in Springer LNCS; ECVA hosts open-access PDFs (latest posted set: ECCV 2024).",
+  "scope": "Computer vision (same range as CVPR/ICCV).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References"
+    ],
+    "sections_note": "Single-column Springer LNCS layout with the ECCV 2026 author kit (changed since ECCV 2024). No appendices in the main submission (supplementary only). LNCS papers carry a short keywords line after the abstract.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit stated by ECCV; LNCS abstracts are typically 150-250 words.",
+    "keywords_count": null,
+    "keywords_note": "LNCS template has a Keywords line; ECCV gives no count.",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 14,
+    "page_limit_note": "14 pages including figures and tables, excluding references; over-length papers may be rejected without review. Changing fonts or margins can lead to desk rejection.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 4000,
+    "min_body_words_note": "Sampled 5 ECCV 2024 papers (LNCS, 14 pages): 4,665-5,378 words before References (median 4,851), extracted-PDF count incl. captions/tables. 4,000 is a realistic floor.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 5 ECCV 2024 papers: figures 3-7 (median 6), tables 1-8 (median 5), references 30-92 (median 44).",
+    "anonymous_review": true,
+    "rebuttal_page_limit": 1
+  },
+  "formatting": {
+    "template": "ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography)",
+    "template_url": "https://github.com/paolo-favaro/paper-template",
+    "layout": "single-column",
+    "font": "Computer Modern",
+    "font_size": 10,
+    "page_size": "A4",
+    "file_format": "PDF (LaTeX or Springer LNCS Word template)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "page_size: LNCS page, printable on A4; font: Computer Modern / LNCS default; margins: LNCS text block set by llncs; margins not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "Springer LNCS (splncs04): numbered, alphabetical",
+    "renderer": "lncs",
+    "format": "Numeric in square brackets [12]",
+    "list_format": "Numbered, alphabetical by first author (splncs04)",
+    "examples": [
+      "23. Geiger, A., Lenz, P., Stiller, C., Urtasun, R.: Vision meets robotics: The kitti dataset. The International Journal of Robotics Research 32(11), 1231–1237 (2013)",
+      "14. Davis, E., Marcus, G.: Commonsense reasoning and commonsense knowledge in artificial intelligence. Communications of the ACM 58(9), 92–103 (2015)"
+    ],
+    "examples_note": "From ECCV 2024 paper 05527 (https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/05527.pdf); back-reference page numbers removed. Volume set in bold, journal roman (PDF fonts). The same paper's DeepLab entry prints '(2017)' while Crossref records 2018 (online 2017) - avoid such year mismatches with verify-refs.",
+    "example_dois": [
+      "10.1177/0278364913491297",
+      "10.1145/2701413"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Observed in ECCV 2024 PDFs: 'Fig. N:' (27) and 'Table N:' (20). Positions follow LNCS (tables above, figures below); not restated in the ECCV policy page.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind",
+    "checklist": null,
+    "llm_policy": "Authors may use any tools but are responsible for all content; papers citing non-existent material may be rejected; prompt injection may lead to desk rejection.",
+    "ai_declaration_section": null,
+    "supplementary": "Separate deadline (2026-03-12); videos, proofs, extra figures/tables and analyses; no improved-method results and no corrected paper PDF.",
+    "dual_submission": "Review period 2026-03-13 to final decision; publication = peer-reviewed work >4 pages excluding references; arXiv not a publication.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "registration": "2026-02-26",
+      "paper": "2026-03-05",
+      "supplementary": "2026-03-12"
+    },
+    "latex_template": "ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://eccv.ecva.net/Conferences/2026/SubmissionPolicies",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "kit": "The ECCV 2026 kit (GitHub) could not be fetched from this environment; caption and reference format are taken from ECCV 2024 papers and may have changed with the 2026 kit.",
+      "camera_ready": "Camera-ready page allowance not found.",
+      "proceedings_2026": "ECCV 2026 open-access PDFs were not yet on ecva.net/papers.php."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-013",
+    "kiise_field": "AI / CV",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "journal_name": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+  "abbreviation": "ICCV",
+  "publisher": "IEEE/CVF (proceedings: IEEE Computer Society / CVF Open Access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Biennial (odd years). Latest published guidelines: ICCV 2025; ICCV 2027 author guidelines were not online on 2026-12-18 (404).",
+  "scope": "Computer vision (same topical range as CVPR). Civil-engineering fit: visual inspection, damage segmentation, 3D reconstruction, scene understanding of built environments.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "References"
+    ],
+    "sections_note": "Two-column ICCV template (same family as CVPR). Acknowledgments omitted at submission.",
+    "abstract_word_limit": null,
+    "abstract_note": "No abstract word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "8 pages including figures and tables; additional pages containing only cited references are allowed (ICCV 2025). Papers not using the template are rejected without review.",
+    "camera_ready_page_limit": 8,
+    "min_body_words": 3500,
+    "min_body_words_note": "Sampled 7 ICCV 2025 open-access papers: 4,089-4,890 words before References (median 4,665), extracted-PDF count incl. captions/tables. 3,500 leaves margin for figure-heavy papers.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 7 ICCV 2025 papers: figures 3-10 (median 5), tables 2-8 (median 4), references 40-104 (median 51).",
+    "anonymous_review": true,
+    "rebuttal_page_limit": null
+  },
+  "formatting": {
+    "template": "ICCV 2025 LaTeX author kit (ICCV style, ieeenat_fullname.bst)",
+    "template_url": "https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "ieeenat_fullname (ICCV kit): numbered, full given names",
+    "renderer": "cvf",
+    "format": "Numeric in square brackets",
+    "list_format": "Numbered, alphabetical by first author",
+    "examples": [
+      "[30] Ben Mildenhall, Pratul P Srinivasan, Matthew Tancik, Jonathan T Barron, Ravi Ramamoorthi, and Ren Ng. Nerf: Representing scenes as neural radiance fields for view synthesis. Communications of the ACM, 65(1):99–106, 2021.",
+      "[19] Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, and Yoshua Bengio. Generative adversarial networks. Communications of the ACM, 63(11):139–144, 2020.",
+      "[3] Yu Cao, Xiangqiao Meng, PY Mok, Tong-Yee Lee, Xueting Liu, and Ping Li. AnimeDiffusion: Anime diffusion colorization. IEEE Transactions on Visualization and Computer Graphics, 30(10):6956–6969, 2024."
+    ],
+    "examples_note": "From ICCV 2025 open-access papers (back-reference page numbers removed): [30] DriveArena (https://openaccess.thecvf.com/content/ICCV2025/papers/Yang_DriveArena_A_Closed-loop_Generative_Simulation_Platform_for_Autonomous_Driving_ICCV_2025_paper.pdf); [19] https://openaccess.thecvf.com/content/ICCV2025/papers/Zhou_Multimodal_LLMs_as_Customized_Reward_Models_for_Text-to-Image_Generation_ICCV_2025_paper.pdf; [3] https://openaccess.thecvf.com/content/ICCV2025/papers/Nagata_DACoN_DINO_for_Anime_Paint_Bucket_Colorization_with_Any_Number_ICCV_2025_paper.pdf. Journal names italic (checked in the PDF fonts).",
+    "example_dois": [
+      "10.1145/3503250",
+      "10.1145/3422622",
+      "10.1109/tvcg.2024.3357568"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "ICCV uses the CVPR-family kit; 'Figure N.'/'Table N.' in 38/32 sampled captions (one 'Fig. N.').",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind",
+    "checklist": null,
+    "llm_policy": "ICCV 2025: authors may use any tools but are responsible for misrepresentation, factual errors and plagiarism; 'Papers containing citations of non-existent material will be rejected when found.' No mandatory statement in 2025 (CVPR 2027 added one; ICCV 2027 may follow).",
+    "ai_declaration_section": null,
+    "supplementary": "Optional; reviewers not required to read it; single-column allowed; code encouraged.",
+    "dual_submission": "No substantially similar (>=20% overlap) work under review or accepted elsewhere; arXiv is not a publication.",
+    "submission_system": "OpenReview",
+    "latex_template": "ICCV 2025 LaTeX author kit (ICCV style, ieeenat_fullname.bst). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "iccv_2027": "ICCV 2027 guidelines not yet published; values are ICCV 2025.",
+      "camera_ready": "Camera-ready length assumed 8 pages + references (as CVPR).",
+      "llm_statement": "Whether ICCV 2027 adopts CVPR 2027's mandatory LLM Usage Statement is unknown."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-020",
+    "kiise_field": "AI / CV",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "journal_name": "IEEE International Electron Devices Meeting",
+  "abbreviation": "IEDM",
+  "venue_type": "conference",
+  "publisher": "IEEE",
+  "language": "English",
+  "publisher_note": "Sponsored by the IEEE Electron Devices Society. Papers appear in the IEDM Technical Digest and IEEE Xplore (DOIs 10.1109/IEDM<id>.<year>.<number>, pages 1-4). IEDM 2026 (72nd) was 12-16 December 2026, Hilton San Francisco Union Square.",
+  "scope": "Electron devices: advanced logic technology, emerging device and compute technology, memory technology, modelling and simulation, neuromorphic and novel computing, optoelectronics, displays and imagers, power, millimetre-wave and analog technology, reliability of systems and devices, sensors, MEMS and bioelectronics.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Introduction",
+      "Main Text",
+      "Acknowledgement",
+      "References",
+      "Figures"
+    ],
+    "sections_note": "Observed in published IEDM 2025 papers: title, authors with numbered affiliations and e-mail, 'Abstract—' run-in paragraph, Roman-numbered section headings (e.g. 'C. RF characterization' subsections), Acknowledgement, REFERENCES, all on the two text pages; figure pages carry only figures and captions. The official LaTeX template could not be read.",
+    "page_limit": 4,
+    "page_limit_note": "'Papers must be a 4-page camera-ready paper (2 pages of text and 2 pages of figures).' More than 2 pages of text or 2 pages of figures is grounds for immediate rejection. References sit on the text pages and count. Single submission of the final paper; published as submitted, no changes permitted.",
+    "abstract_word_limit": 150,
+    "abstract_note": "'150-word abstract (Do not include as a separate page with your submission)'; the same 150-word description is entered on the submission site and used online.",
+    "keywords_count": null,
+    "keywords_note": "No keywords requested.",
+    "min_body_words": 1200,
+    "min_body_words_note": "Derivation: two text pages, two columns, >= 10 pt, also holding title block, abstract and references. Published IEDM 2025 papers have about 1,500 words between Abstract and References (RF-LDMOS, 10.1109/IEDM50572.2025.11353642; disc-type PCM, Groningen copy). 1,200 words is a proposed floor, not a rule.",
+    "min_figures": 6,
+    "min_figures_note": "Observed 11-15 figures (RF-LDMOS) and 12 (PCM) on the two figure pages. 6 is a proposed floor; no rule sets a minimum.",
+    "min_tables": 0,
+    "min_tables_note": "Observed papers put comparison tables inside figures (e.g. PCM Fig. 13 'Comparison between different types of AIMC devices'); 0 separate tables.",
+    "min_references": 8,
+    "min_references_note": "Observed 18 (RF-LDMOS 2025), 10 (PCM 2025), 26 (Dirac-source FET 2024, 10.1109/IEDM50854.2024.10873385). 8 is a proposed floor.",
+    "anonymous_review": false,
+    "review_note": "Not anonymous: the camera-ready paper with authors and affiliations is submitted once and published as submitted; the checklist asks to confirm author names and the funding acknowledgement before upload. No review-anonymity statement exists; inferred.",
+    "highlights_required": false,
+    "graphical_abstract_required": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 10,
+    "font_size_note": "'The font size for the body of the text must be at least 10 point.'",
+    "line_spacing": "single",
+    "layout": "two-column text pages + two figure pages (observed)",
+    "page_size": "US Letter",
+    "margins": "1 inch",
+    "page_numbers": null,
+    "line_numbers": false,
+    "file_format": "IEEE Xplore-compliant PDF produced by IEEE PDF eXpress (conference ID 50580X); PDF 1.4 or later (not Acrobat 9/X/XI), all fonts embedded, no bookmarks, links, security or attachments",
+    "max_file_size_mb": null,
+    "template": "IEDM_template_LaTeX.zip (https://ieee-iedm.org/wp-content/uploads/2026/05/IEDM_template_LaTeX.zip); a Word template was not found",
+    "pdf_express_required": true,
+    "formatting_note": "page_size: US Letter observed in a 2025 published paper; not stated; font: Times New Roman observed; 'Avoid special international fonts'; margins: template margins are enforced before submission (values not read); PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md)"
+  },
+  "references": {
+    "style": "IEEE numbered (IEDM compact variant): [n] initials surname et al., abbreviated venue, vol., pp., year — no titles, no DOIs; not prescribed by IEDM",
+    "renderer": "ieee",
+    "format": "Numbers in square brackets [1], ranges [13-14]",
+    "list_format": "Numbered in order of citation under 'REFERENCES' on the text pages",
+    "examples": [
+      "[1] S. Datta et al., Science, vol. 378, pp. 733-740, 2022.",
+      "[4] A. Seabaugh et al., Proceedings of IEEE, vol. 98, pp. 2095-2110, 2010.",
+      "[6] C. Qiu et al., Science, vol. 361, pp. 387-392, 2018."
+    ],
+    "example_dois": [
+      "10.1126/science.ade7656",
+      "10.1109/JPROC.2010.2070470",
+      "10.1126/science.aap9195"
+    ],
+    "example_source": "[8] from IEDM 2025 'Novel 3.3V RF-LDMOS in 16nm FinFET ...', T. V. Dinh et al., doi 10.1109/IEDM50572.2025.11353642 (published version, UNIMORE IRIS copy). [4] and [22] from IEDM 2024 'Sub-60mV/dec Swing and Drive Current in Dirac-Source FETs ...', doi 10.1109/IEDM50854.2024.10873385 (accepted version with IEEE notice, Udine AIR copy). [22] is copied with its double comma as printed.",
+    "formatting_rules": "No IEDM reference rule was found. Published practice: author initials + surname, 'et al.' after the first author, abbreviated venue ('IEEE MTT', 'IEEE T-ED', 'TED', 'IEDM', 'VLSI', 'ISSCC', 'IRPS'), volume (sometimes 'Vol.'), issue rarely, pages (sometimes only the first page or the IEDM paper number '25.5.1'), year last; titles and DOIs omitted; one paper uses run-in semicolon-separated references. Inconsistent within and between papers.",
+    "doi_required": false
+  },
+  "figures_tables": {
+    "placement": "Two figure pages after the two text pages; figure pages contain only figures and captions",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": null,
+    "caption_position_figure": "below",
+    "caption_position_table": null,
+    "caption_note": "Observed 'Fig. 1. 3D view of ...' (2025 RF-LDMOS) and 'Fig.1. Illustration ...' (2025 PCM). Rule: 'Figures may take up to two pages and must include no text beyond captions'; 'Excessive photo reduction of figures and poor legibility will negatively impact acceptance.'",
+    "min_font_pt": null,
+    "resolution_halftone_dpi": null,
+    "resolution_combination_dpi": null,
+    "resolution_line_art_dpi": null,
+    "colour_note": null,
+    "file_formats": [
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "manuscript_types": [
+      "Regular contributed paper",
+      "Student paper (identified at submission)",
+      "Late News paper (four-page camera-ready, published as-is)"
+    ],
+    "review_type": "Program committee selection of camera-ready papers; plagiarism check on all submissions; not anonymous (inferred)",
+    "paper_must_state": "The purpose of the work; the manner and degree to which it advances the art, with proper references.",
+    "prior_publication": "Only work not previously published at the time of the conference is considered. Submission is an agreement that the work will not be placed in the public domain (conferences with or without proceedings) before the conference; violation means automatic withdrawal. Accepted papers must be presented at the meeting.",
+    "ai_declaration": "No IEDM-specific statement found. IEEE policy: disclose AI-generated content (text, figures, images, code) in the acknowledgments section, naming the AI system, the sections and the level of use.",
+    "copyright": "IEEE Copyright Form completed in Mira after acceptance (2026 cycle: October 5).",
+    "submission_system": "https://submissions.mirasmart.com/IEDM2026/login.aspx",
+    "deadlines": {
+      "cycle": "IEDM 2026 (passed; IEDM 2027 dates not yet published)",
+      "paper_submission": "2026-07-16 (CFP); extended to 2026-07-19 23:59 PDT",
+      "late_news_window": "2026-08-03 to 2026-08-18 23:59 PDT",
+      "notification": "2026-09-09",
+      "copyright_form": "2026-10-05",
+      "conference": "2026-12-12 to 2026-12-16, San Francisco"
+    },
+    "topic_categories": [
+      "Advanced Logic Technology (ALT)",
+      "Emerging Device and Compute Technology (EDT)",
+      "Memory Technology (MT)",
+      "Modeling and Simulation (MS)",
+      "Neuromorphic and Novel Computing (NC)",
+      "Optoelectronics, Displays and Imagers (ODI)",
+      "Power, Millimeter Wave and Analog Technology (PMA)",
+      "Reliability of Systems and Devices (RSD)",
+      "Sensors, MEMS and Bioelectronics (SMB)"
+    ],
+    "latex_template": "IEDM paper template (IEEE PDF eXpress-compliant PDF). PaperFactory's LaTeX export uses the generic article class; move the text into the template."
+  },
+  "rule_sources": {
+    "guide_url": "https://ieee-iedm.org/submission-details/",
+    "other_urls": [
+      "https://ieee-iedm.org/call-for-papers",
+      "https://ieee-iedm.org/wp-content/uploads/2026/06/IEDM26_CfP_Main.pdf",
+      "https://ieee-iedm.org/paper-preparation/",
+      "https://ieee-iedm.org/wp-content/uploads/2026/07/PreSubmissionChecklist.pdf",
+      "https://ieee-iedm.org/pre-publish-restrictions/",
+      "https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/"
+    ],
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "template": "The LaTeX template ZIP could not be downloaded (site firewall); fonts, margins, page size, heading and caption rules are inferred from published papers.",
+      "reference_style": "No reference style is prescribed; examples vary between papers.",
+      "table_caption": "No separate tables observed; no table caption rule found.",
+      "review_anonymity": "No statement; inferred not anonymous.",
+      "file_size": "No maximum file size stated.",
+      "next_cycle": "IEDM 2027 CFP not yet published (checked 2026-12-18).",
+      "ai_policy": "No IEDM-specific generative-AI policy."
+    }
+  },
+  "indexing": {
+    "wos_index": null,
+    "xplore": true,
+    "rankings": {
+      "google_scholar_h5_index": 50,
+      "google_scholar_h5_median": 62,
+      "google_scholar_source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Electron+Devices+Meeting",
+      "google_scholar_note": "Scholar Metrics 2025 release (2020-2024), inferred from the venue link."
+    },
+    "source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Electron+Devices+Meeting",
+    "checked_on": "2026-12-18",
+    "note": "Published in IEEE Xplore (Technical Digest - International Electron Devices Meeting). No SJR/Web of Science entry was checked."
+  }
+}

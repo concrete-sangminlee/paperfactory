@@ -29,17 +29,26 @@ GATE_FIELDS = {
 }
 
 
-def journal_references(journal: str, n: int = 19, year: int | None = None) -> list[str]:
+def surname(i: int) -> str:
+    """A distinct surname for reference *i* (``SURNAMES``, then ``Adamsson`` ...)."""
+    return SURNAMES[i % len(SURNAMES)] + "son" * (i // len(SURNAMES))
+
+
+def journal_references(journal: str, n: int | None = None, year: int | None = None) -> list[str]:
     """*n* single-author journal-article references rendered in *journal*'s own format.
 
     Non-Elsevier journals require the exact entry format (``reference_format`` is a
-    critical check there), so fixtures that must pass every gate use these.
+    critical check there), so fixtures that must pass every gate use these.  *n*
+    defaults to 19 or the venue's higher ``min_references``.
     """
     from utils.citation_converter import convert_style
+    from utils.guidelines import load_guideline
+    from utils.quality_checker import min_references
 
+    n = n or max(19, min_references(load_guideline(journal)))
     year = year or datetime.date.today().year - 1
     base = [
-        f"[{i + 1}] A.B. {SURNAMES[i]}, Wind pressure prediction study number {i + 1}, "
+        f"[{i + 1}] A.B. {surname(i)}, Wind pressure prediction study number {i + 1}, "
         f"Eng. Struct. {200 + i} ({year}) {100000 + i}. "
         f"https://doi.org/10.1016/j.engstruct.{year}.{100000 + i}"
         for i in range(n)
@@ -92,8 +101,8 @@ def add_citations(paper: dict, figures: list | None = None, author_date: bool = 
     """Append in-text citations of every reference, figure and table to *paper*.
 
     Numbered "[n] ..." references are cited as "[1]-[n]"; an author-date list (every
-    entry starts "Surname, ... Year", after an "n. " label when *author_date*) is cited
-    as "(Surname, Year; ...)".  The
+    entry starts "Surname, ... Year", or, when *author_date*, every entry has a parsed
+    first author and year) is cited as "(Surname, Year; ...)".  The
     Fig./Table sentence covers ``figures`` (if given) or ``figure_captions`` and
     ``tables``.  Returns the same dict for chaining.
     """
@@ -104,13 +113,17 @@ def add_citations(paper: dict, figures: list | None = None, author_date: bool = 
     refs = paper.get("references")
     n_refs = len(refs) if isinstance(refs, list) else 0
     author_year = [
-        isinstance(r, str)
-        and _AUTHOR_YEAR_RE.match(re.sub(r"^\s*\d+\.\s+", "", r) if author_date else r)
-        for r in (refs if n_refs else [])
+        isinstance(r, str) and _AUTHOR_YEAR_RE.match(r) for r in (refs if n_refs else [])
     ]
+    if author_date and n_refs:
+        from utils.reference_model import parse_reference
+
+        parsed = [parse_reference(r) for r in refs]
+        author_year = [bool(p.authors and p.year) and (p.authors[0].family, p.year) for p in parsed]
     if author_year and all(author_year):
-        cites = "; ".join(f"{m.group(1)}, {m.group(2)}" for m in author_year)
-        sentences.append(f"Previous work ({cites}) motivates this study.")
+        cites = ["{}, {}".format(*(m if isinstance(m, tuple) else m.groups())) for m in author_year]
+        groups = " ".join(f"({'; '.join(cites[i : i + 10])})" for i in range(0, len(cites), 10))
+        sentences.append(f"Previous work {groups} motivates this study.")
     elif n_refs == 1:
         sentences.append("Previous work [1] motivates this study.")
     elif n_refs > 1:
@@ -151,7 +164,7 @@ def graphical_abstract_file(journal: str) -> str:
 
 
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 62 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 73 bundled venues).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.
@@ -204,4 +217,8 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."
     base.update(overrides)
-    return add_citations(base, author_date=journal == "jktua") if cite else base
+    from utils.citation_check import _expected_system
+    from utils.guidelines import load_guideline
+
+    author_date = _expected_system(load_guideline(journal)) == "author_date"
+    return add_citations(base, author_date=author_date) if cite else base

@@ -39,6 +39,18 @@ Each journal guideline maps to one renderer (see :func:`style_for_journal`):
   ``1. Kim S, Lee J-H. Title. Eng Struct 2022; 258(4): 1291–1318.``
 * ``chicago_author_date`` (earthq_spectra) --
   ``Kim, S., and J.-H. Lee. 2022. “Title.” Journal 258, no. 4: 1291–1318.``
+* ``ieee`` (isscc, vlsi_symp, iedm) --
+  ``[5] J. Zhu and P. R. Kinget, “Title,” IEEE JSSC, vol. 51, no. 12, pp. 3137-3151, 2016.``
+  (title-less ``[1] S. Datta et al., Science, vol. 378, pp. 733-740, 2022.`` when no title)
+* ``cvf`` (cvpr, iccv, neurips) --
+  ``[18] Ondřej Chum and Jiří Matas. Title. Journal, 30(8):1472–1482, 2008.``
+* ``iclr`` / ``icml`` (iclr / icml) --
+  ``Simon Axelrod and Rafael Gomez-Bombarelli. Title. Scientific Data, 9(1):185, 2022.`` /
+  ``Downs, J. J. and Vogel, E. F. Title. Computers & Chemical Engineering, 17(3):245–255, 1993.``
+* ``lncs`` (eccv) -- ``23. Geiger, A., Lenz, P.: Title. Journal 32(11), 1231–1237 (2013)``
+* ``aaai`` (aaai) -- ``Cheng, Z.; Liu, Y.; and Yu, P. S. 2025. Title. Journal, 37(8): 4548–4563.``
+* ``acm`` (kdd) --
+  ``[8] Shengchao Hu and Dacheng Tao. 2024. Title. Journal 46, 12 (2024), 8580–8599.``
 
 plus the three generic styles of :func:`utils.citation_converter.convert_style`
 (``numbered``, ``author_date``, ``apa_generic``).  Every renderer reproduces
@@ -231,6 +243,33 @@ STYLES: dict[str, StyleSpec] = {
         "chicago_author_date", "Wiley Chicago author-date", family="author_date", label="",
         journal_form="full", italic_journal=True, max_authors=5, et_al_keep=3,
     ),
+    "ieee": StyleSpec(
+        "ieee", "IEEE numbered", max_authors=2, et_al_keep=1, page_dash="-",
+    ),
+    "cvf": StyleSpec(
+        "cvf", "CVF / NeurIPS natbib numbered alphabetical", family="author_date",
+        label="[{n}] ", journal_form="asis", italic_journal=True,
+    ),
+    "iclr": StyleSpec(
+        "iclr", "ICLR natbib author-year", family="author_date", label="",
+        journal_form="asis", italic_journal=True,
+    ),
+    "icml": StyleSpec(
+        "icml", "ICML natbib author-year", family="author_date", label="",
+        journal_form="asis", italic_journal=True,
+    ),
+    "lncs": StyleSpec(
+        "lncs", "Springer LNCS numbered alphabetical", family="author_date", label="{n}. ",
+        journal_form="asis",
+    ),
+    "aaai": StyleSpec(
+        "aaai", "AAAI author-year", family="author_date", label="", journal_form="asis",
+        italic_journal=True,
+    ),
+    "acm": StyleSpec(
+        "acm", "ACM Reference Format numbered alphabetical", family="author_date",
+        label="[{n}] ", journal_form="asis", italic_journal=True,
+    ),
     "numbered": StyleSpec("numbered", "Generic numbered", page_dash="-"),
     "author_date": StyleSpec(
         "author_date", "Generic author-date", family="author_date", label="", page_dash="-"
@@ -278,6 +317,8 @@ def _style_from_guideline(guideline: dict, variant: str | None = None) -> StyleS
         changes["max_authors"] = int(m.group(1))
     if key == "apa":
         changes["bare_article_number"] = bool(re.search(r"bare article number", rules, re.I))
+    if key == "ieee" and any(_EN in str(e) for e in refs.get("examples") or []):
+        changes["page_dash"] = _EN
     if key == "elsevier_with_titles":
         changes["include_issue"] = bool(re.search(r"\(Issue\)", rules))
         changes["italic_journal"] = bool(re.search(r"journal names in italics", rules, re.I))
@@ -417,6 +458,8 @@ def _name(a: Author, fmt: str) -> str:
     if fmt == "vancouver":
         ini = a.initials(dots=False)
         return f"{a.family}{suffix} {ini}".strip()
+    if fmt == "full":
+        return f"{a.given} {a.family}{suffix}".strip()
     if fmt == "legacy_family":
         given = a.given if re.fullmatch(r"[^\s]*\.", a.given or "") else a.initials()
         return f"{a.family}, {given}{suffix}" if given else a.family
@@ -2224,6 +2267,229 @@ def _r_chicago_author_date(ref: Reference, spec: StyleSpec) -> list[Run]:
     return out.runs
 
 
+def _r_ieee(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """IEEE numbered (ISSCC, Symposium on VLSI, IEDM)::
+
+        [5] J. Zhu and P. R. Kinget, “Title,” IEEE JSSC, vol. 51, no. 12, pp. 3137-3151, 2016.
+        [1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: 10.1109/....
+
+    Spaced initials, the first author + "et al." for three or more, the venue as written,
+    ``vol., no., pp., year`` and a plain ``doi:`` when one is known (the VLSI template
+    requires it).  An entry printed without a title (VLSI, IEDM) stays without one.
+    """
+    out = _Out()
+    authors, et_al = _authors(ref, spec)
+    names = [_name(a, "initials_first_spaced") for a in authors]
+    head = _join(names, ", ", " and ")
+    if et_al:
+        head = f"{head} et al." if head else "et al."
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    year = ref.year
+    if ref.container and ref.type in ("article", "conference", "chapter"):
+        if ref.title:
+            mark = "" if ref.title.endswith(("?", "!")) else ","
+            out.add(f"{head}, “{ref.title}{mark}” " if head else f"“{ref.title}{mark}” ")
+        elif head:
+            out.add(f"{head}, ")
+        bits = [_journal(ref, spec.journal_form)]
+        if ref.volume:
+            bits.append(f"vol. {ref.volume}")
+        if ref.issue:
+            bits.append(f"no. {ref.issue}")
+        if ref.pages:
+            bits.append(f"pp. {_pages(ref.pages, spec.page_dash)}")
+        elif ref.article_number:
+            bits.append(f"Art. no. {ref.article_number}")
+        bits.append(year)
+        out.add(", ".join(b for b in bits if b))
+    else:
+        details = details_text(ref)
+        out.add(", ".join(b for b in (head, ref.title, details) if b))
+    if ref.doi:
+        out.add(f", doi: {ref.doi}")
+    elif ref.url:
+        out.add(f", {ref.url}")
+    out.add(".")
+    return out.runs
+
+
+def _natbib_names(names: list[str], et_al: bool, sep: str = ", ", last: str = ", and ") -> str:
+    if et_al:
+        return sep.join(names + ["et al."]) if names else "et al."
+    return _join(names, sep, " and " if len(names) == 2 and sep == ", " else last)
+
+
+def _r_natbib(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """natbib lists (CVPR, ICCV, NeurIPS: ``cvf``; ICLR: ``iclr``; ICML: ``icml``)::
+
+        [18] Ondřej Chum and Jiří Matas. Title. Journal, 30(8):1472–1482, 2008.
+        Downs, J. J. and Vogel, E. F. Title. Journal, 17(3):245–255, 1993.
+
+    Given names as written (``icml``: surname and initials), ``, and`` before the last of
+    three or more authors, the journal in italics, ``Volume(Issue):pages`` and the year
+    last.  Proceedings read ``In Booktitle, pages a–b, year`` (``pp.`` for ICLR and ICML).
+    The lists print no DOI; a known DOI follows the entry (kept for verification).
+    """
+    out = _Out()
+    fmt = "family_spaced" if spec.renderer == "icml" else "full"
+    names = [_name(a, fmt) for a in ref.authors]
+    if spec.renderer == "icml" and len(names) == 2 and not ref.et_al:
+        head = " and ".join(names)
+    else:
+        head = _natbib_names(names, ref.et_al)
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    if head:
+        out.add(_sentence(head) + " ")
+    out.add(_sentence(ref.title))
+    year = ref.year + ref.year_suffix
+    page = _pages(ref.pages, spec.page_dash) or ref.article_number
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i")
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        if loc and page:
+            loc += f":{page}"
+        out.add(", " + ", ".join(b for b in (loc or page, year) if b) + ".")
+    elif ref.container and ref.type in ("conference", "chapter"):
+        word = "pages" if spec.renderer == "cvf" else "pp."
+        bits = [f"In {ref.container}", f"{word} {page}" if page else ""]
+        pub = [b for b in (ref.publisher, ref.place) if b]
+        if pub:
+            out.add(" " + ", ".join(b for b in bits if b) + ". " + ", ".join(pub + [year]) + ".")
+        else:
+            out.add(" " + ", ".join(b for b in [*bits, year] if b) + ".")
+    else:
+        bits = [details_text(ref, with_year=False), year]
+        out.add(" " + _sentence(", ".join(b for b in bits if b)))
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """Springer LNCS (splncs04; ECCV)::
+
+        23. Geiger, A., Lenz, P., Stiller, C., Urtasun, R.: Title. The International
+        Journal of Robotics Research **32**(11), 1231–1237 (2013)
+
+    Surname and compact initials separated by commas (no "and"), a colon, the journal
+    as written with the volume in bold, ``(Issue), pages (Year)`` and no final period.
+    Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``.
+    """
+    out = _Out()
+    names = [_name(a, "family_compact") for a in ref.authors]
+    head = ", ".join(names + (["et al."] if ref.et_al else []))
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    if head:
+        out.add(f"{head}: ")
+    out.add(_sentence(ref.title))
+    year = f"({ref.year}{ref.year_suffix})" if ref.year else ""
+    page = _pages(ref.pages, spec.page_dash) or ref.article_number
+    if ref.type == "article" and ref.container:
+        out.add(" " + _journal(ref, spec.journal_form))
+        if ref.volume:
+            out.add(" ").add(ref.volume, "b")
+        if ref.issue:
+            out.add(f"({ref.issue})")
+        if page:
+            out.add(f", {page}")
+        out.add(f" {year}" if year else "")
+    else:
+        if ref.container and ref.type in ("conference", "chapter"):
+            out.add(f" In: {_sentence(ref.container)}")
+            if ref.pages:
+                out.add(f" pp. {page}.")
+        details = details_text(replace(ref, container="", pages="", editors=[]), with_year=False)
+        if details:
+            out.add(f" {details}")
+        out.add(f" {year}" if year else "")
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_aaai(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """AAAI author-year (aaai2027.bst)::
+
+        Fan, J.; Ni, Y.; Zhao, D.; Hang, P.; and Sun, J. 2025c. Title. Journal, 26(3):
+        3700–3712.
+
+    Surname and spaced initials separated by semicolons, ``; and`` before the last, the
+    year (with its a/b/c suffix) after the authors, the journal in italics and
+    ``Volume(Issue): pages``.  The list prints no DOI; a known DOI follows the entry.
+    """
+    out = _Out()
+    names = [_name(a, "family_spaced") for a in ref.authors]
+    head = _natbib_names(names, ref.et_al, "; ", "; and ")
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    if head:
+        out.add(_sentence(head) + " ")
+    out.add(_sentence(_year_text(ref)) + " " + _sentence(ref.title))
+    page = _pages(ref.pages, spec.page_dash) or ref.article_number
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i")
+        loc = ref.volume + (f"({ref.issue})" if ref.issue else "")
+        if loc or page:
+            out.add(", " + ": ".join(b for b in (loc, page) if b))
+        out.end()
+    elif ref.container and ref.type in ("conference", "chapter"):
+        out.add(" " + _sentence(", ".join(b for b in (f"In {ref.container}", page) if b)))
+        pub = ", ".join(b for b in (ref.publisher, ref.place) if b)
+        if pub:
+            out.add(" " + _sentence(pub))
+    else:
+        details = details_text(ref, with_year=False)
+        if details:
+            out.add(" " + _sentence(details))
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
+def _r_acm(ref: Reference, spec: StyleSpec) -> list[Run]:
+    """ACM Reference Format (acmart; KDD)::
+
+        [14] Bryan Lim, Sercan Ö Arık, Nicolas Loeff, and Tomas Pfister. 2021. Title.
+        International journal of forecasting 37, 4 (2021), 1748–1764.
+
+    Given names first, the year after the authors and again after ``Volume, Issue``, the
+    journal in italics and the DOI link when known.  Proceedings read
+    ``In Booktitle. Publisher, Place, pages``.
+    """
+    out = _Out()
+    names = [_name(a, "full") for a in ref.authors]
+    head = _natbib_names(names, ref.et_al)
+    if not head and ref.type in ("standard", "report", "book", "web"):
+        head = ref.number or ref.publisher
+    if head:
+        out.add(_sentence(head) + " ")
+    year = ref.year + ref.year_suffix
+    if year:
+        out.add(f"{year}. ")
+    out.add(_sentence(ref.title))
+    page = _pages(ref.pages, spec.page_dash) or ref.article_number
+    if ref.type == "article" and ref.container:
+        out.add(" ").add(_journal(ref, spec.journal_form), "i")
+        loc = ref.volume + (f", {ref.issue}" if ref.issue else "")
+        loc += f" ({year})" if year else ""
+        out.add(" " + ", ".join(b for b in (loc.strip(), page) if b) + ".")
+    elif ref.container and ref.type in ("conference", "chapter"):
+        out.add(f" In {_sentence(ref.container)}")
+        bits = [ref.publisher, ref.place, page]
+        if any(bits):
+            out.add(" " + _sentence(", ".join(b for b in bits if b)))
+    else:
+        details = details_text(ref, with_year=False)
+        if details:
+            out.add(" " + _sentence(details))
+    if ref.link:
+        out.add(f" {ref.link}")
+    return out.runs
+
+
 def _r_author_date_generic(ref: Reference, spec: StyleSpec) -> list[Run]:
     """Legacy author_date: ``Bre, F., Gimenez, J.M. (2018). Title. Journal, 158, 1-2.``"""
     out = _Out()
@@ -2302,6 +2568,13 @@ def render_runs(ref, style, number: int = 1) -> list[Run]:
         "wiley_chicago_numbered": lambda r: _r_wiley_chicago_numbered(r, spec),
         "sage_vancouver": lambda r: _r_sage_vancouver(r, spec),
         "chicago_author_date": lambda r: _r_chicago_author_date(r, spec),
+        "ieee": lambda r: _r_ieee(r, spec),
+        "cvf": lambda r: _r_natbib(r, spec),
+        "iclr": lambda r: _r_natbib(r, spec),
+        "icml": lambda r: _r_natbib(r, spec),
+        "lncs": lambda r: _r_lncs(r, spec),
+        "aaai": lambda r: _r_aaai(r, spec),
+        "acm": lambda r: _r_acm(r, spec),
     }[spec.renderer]
     runs = renderer(ref)
     return ([(label, "")] if label else []) + runs

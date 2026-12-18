@@ -210,7 +210,7 @@ class TestTemplateIntegration:
 
 
 class TestCrossJournalCompatibility:
-    """Test that paper_content works across all 62 bundled journals."""
+    """Test that paper_content works across all 73 bundled venues."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED)
     def test_generate_all_formats(self, tmp_path, journal_key, figs):

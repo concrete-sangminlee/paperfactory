@@ -165,6 +165,7 @@ EXAMPLE_DOIS = {
     "10.1016/j.compgeo.2025.107077": "3d modelling of construction sequences",
     "10.1016/S0886-7798(01)00051-7": "seismic design and analysis of underground structures",
     "10.9711/KTAJ.2024.26.6.611": "predict individual disc cutter wear amount",
+    "10.1109/TED.2024.3403084": "Zhou et al., IEEE TED, vol. 71, no. 8",
 }
 _DOI_RE = re.compile(r"10\.\d{4,9}/[^\s]+?(?=\.?(?:\s|$))")
 
@@ -290,7 +291,11 @@ class TestDeclarations:
 class TestExampleReferences:
     @pytest.mark.parametrize("key", available_journal_keys())
     def test_every_journal_has_an_example_with_a_doi(self, key):
-        assert any(_DOI_RE.search(e) for e in _refs(key)["examples"])
+        refs = _refs(key)
+        if load_guideline(key).get("venue_type") == "conference":
+            assert refs["example_dois"] and len(refs["example_dois"]) <= len(refs["examples"])
+        else:
+            assert any(_DOI_RE.search(e) for e in refs["examples"])
 
     @pytest.mark.parametrize("key", [k for k in available_journal_keys() if k != "asce_jse"])
     def test_example_dois_match_their_titles(self, key):

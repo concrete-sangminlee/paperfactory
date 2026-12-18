@@ -305,15 +305,16 @@ def check_paper(
     duplicate_idx = {d["index_b"] for d in duplicates}
     unique_refs = [r for i, r in enumerate(refs) if i not in duplicate_idx]
     n_refs = len(unique_refs)
+    min_refs = min_references(guideline)
     add(
         "reference_count",
-        n_refs >= MIN_REFERENCES,
+        n_refs >= min_refs,
         SEVERITY_CRITICAL,
-        f"References: {n_refs} unique (min: {MIN_REFERENCES})"
+        f"References: {n_refs} unique (min: {min_refs})"
         + (f"; {len(refs) - n_refs} duplicate(s) not counted" if duplicates else ""),
         value=n_refs,
-        limit=MIN_REFERENCES,
-        shortfall=_under(n_refs, MIN_REFERENCES),
+        limit=min_refs,
+        shortfall=_under(n_refs, min_refs),
     )
     add(
         "duplicate_references",
@@ -396,19 +397,20 @@ def check_paper(
 
     fig = resolve_figures(paper_content, figures)
     n_figures = fig["count"]
-    message = f"Figures: {n_figures} (min: {MIN_FIGURES})"
+    min_figs = min_figures(guideline)
+    message = f"Figures: {n_figures} (min: {min_figs})"
     if fig["source"] == "captions":
         message += " — counted from figure captions; no figure files supplied"
     elif fig["missing"]:
         message += f" — {len(fig['missing'])} listed file(s) not found"
     add(
         "figure_count",
-        n_figures >= MIN_FIGURES,
+        n_figures >= min_figs,
         SEVERITY_CRITICAL,
         message,
         value=n_figures,
-        limit=MIN_FIGURES,
-        shortfall=_under(n_figures, MIN_FIGURES),
+        limit=min_figs,
+        shortfall=_under(n_figures, min_figs),
         source=fig["source"],
     )
     if fig["source"] == "files":
@@ -453,19 +455,20 @@ def check_paper(
 
     tables = list_of(paper_content.get("tables"))
     n_tables = sum(1 for t in tables if table_is_filled(t))
+    min_tabs = min_tables(guideline)
     add(
         "table_count",
-        n_tables >= MIN_TABLES,
+        n_tables >= min_tabs,
         SEVERITY_CRITICAL,
-        f"Tables: {n_tables} (min: {MIN_TABLES})"
+        f"Tables: {n_tables} (min: {min_tabs})"
         + (
             f"; {len(tables) - n_tables} empty table(s) not counted"
             if len(tables) > n_tables
             else ""
         ),
         value=n_tables,
-        limit=MIN_TABLES,
-        shortfall=_under(n_tables, MIN_TABLES),
+        limit=min_tabs,
+        shortfall=_under(n_tables, min_tabs),
     )
 
     kw_list = parse_keywords(paper_content.get("keywords"))
@@ -713,6 +716,19 @@ def check_paper(
             limit=cap,
         )
 
+    page_limit = ms.get("page_limit")
+    if isinstance(page_limit, int) and page_limit > 0:
+        pages = estimate_single_spaced_pages(paper_content, n_figures, n_tables)
+        add(
+            "page_limit",
+            pages <= page_limit,
+            SEVERITY_WARNING,
+            f"Length: about {pages:.0f} single-spaced pages incl. figures/tables "
+            f"(venue limit: {page_limit} pages; rough estimate, check the template)",
+            value=round(pages, 1),
+            limit=page_limit,
+            shortfall=_over(pages, page_limit),
+        )
     n_cmp = count_prior_comparisons(paper_content)
     add(
         "prior_comparisons",
@@ -861,6 +877,28 @@ def min_body_words(guideline: dict | None) -> int:
     ms = (guideline or {}).get("manuscript_structure") or {}
     value = ms.get("min_body_words")
     return value if isinstance(value, int) and value > 0 else MIN_BODY_WORDS
+
+
+def _minimum(guideline: dict | None, key: str, default: int) -> int:
+    value = ((guideline or {}).get("manuscript_structure") or {}).get(key)
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return default
+
+
+def min_figures(guideline: dict | None) -> int:
+    """The figure minimum: the guideline's ``min_figures`` or 6."""
+    return _minimum(guideline, "min_figures", MIN_FIGURES)
+
+
+def min_tables(guideline: dict | None) -> int:
+    """The table minimum: the guideline's ``min_tables`` (0 allowed) or 3."""
+    return _minimum(guideline, "min_tables", MIN_TABLES)
+
+
+def min_references(guideline: dict | None) -> int:
+    """The reference minimum: the guideline's ``min_references`` or 15."""
+    return _minimum(guideline, "min_references", MIN_REFERENCES)
 
 
 def abstract_for_limit(paper_content: dict, guideline: dict | None) -> tuple[str, str]:

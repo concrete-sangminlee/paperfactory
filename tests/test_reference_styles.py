@@ -73,7 +73,7 @@ class TestGuidelineExamples:
     @pytest.mark.parametrize("key,variant,index,example", EXAMPLES)
     def test_example_is_fully_parsed(self, key, variant, index, example):
         ref = parse_reference(example)
-        assert ref.parsed and ref.title
+        assert ref.parsed and (ref.title or ref.layout == "ieee_short")
         assert ref.authors or ref.number
 
     @pytest.mark.parametrize("key", available_journal_keys())
@@ -153,6 +153,17 @@ class TestGuidelineExamples:
             "sss": "technopress",
             "ijhe": "ijhe",
             "jktua": "jkta",
+            "isscc": "ieee",
+            "vlsi_symp": "ieee",
+            "iedm": "ieee",
+            "cvpr": "cvf",
+            "iccv": "cvf",
+            "neurips": "cvf",
+            "iclr": "iclr",
+            "icml": "icml",
+            "eccv": "lncs",
+            "aaai": "aaai",
+            "kdd": "acm",
         }
         assert {k: style_for_journal(k).renderer for k in expected} == expected
         assert style_for_journal("aci_sj", "parenthetical").renderer == "aci_parenthetical"
@@ -171,7 +182,7 @@ class TestGuidelineExamples:
             assert parse_reference(example).layout == "sentence"
 
 
-SAMPLE_ROUND_TRIP = [e for _k, v, _i, e in EXAMPLES if v is None] + [
+SAMPLE_ROUND_TRIP = [e for _k, v, _i, e in EXAMPLES if v is None and parse_reference(e).title] + [
     r for refs in CORPUS.values() for r in refs
 ]
 

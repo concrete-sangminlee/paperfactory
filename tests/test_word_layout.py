@@ -1,4 +1,4 @@
-"""tst-04: the Word export follows each journal's guideline, for all 62 journals.
+"""tst-04: the Word export follows each journal's guideline, for all 73 venues.
 
 One complete manuscript is exported per journal and the .docx is opened with
 python-docx.  Every expectation is derived from the bundled guideline with logic
@@ -19,6 +19,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Inches
 
 from utils.guidelines import DEFAULT_GUIDELINES_DIR, load_guideline
+from utils.quality_checker import min_references
 from utils.word_generator import generate_word
 
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
@@ -97,6 +98,8 @@ def _expected_spacing(value) -> float:
 
 def _heading_format(journal):
     hf = load_guideline(journal)["manuscript_structure"].get("heading_format") or {}
+    if not hf:
+        return False, True, False
     text = " ".join(str(v) for v in hf.values()).lower()
     level1 = str(hf.get("level_1") or hf.get("major_headings") or "").lower()
     numbered = "numbered sections" in text
@@ -247,7 +250,7 @@ def test_every_reference_rendered_in_journal_style(journal, exported):
     paper, doc, _ = exported(journal)
     texts = _texts(doc)
     refs = paper["references"]
-    assert len(refs) == 19
+    assert len(refs) == max(19, min_references(load_guideline(journal)))
     start = _index(texts, refs[0])
     assert texts[start : start + len(refs)] == refs
     assert not any("*" in t for t in texts)
