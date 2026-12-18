@@ -20,6 +20,22 @@ ELSEVIER = [
 AI_SECTION = "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process"
 
 EXAMPLE_DOIS = {
+    "10.32604/cmc.2024.049048": "road tunnel crack inspection based on",
+    "10.1177/1475921720972416": "learning paradigm for structural health monitoring",
+    "10.1016/j.autcon.2025.106101": "bridge inspections: current practices and",
+    "10.1002/stc.2810": "structural seismic protection system with negative",
+    "10.1111/mice.12363": "transfer learning for image",
+    "10.1061/(ASCE)ST.1943-541X.0000215": "Conditional Mean Spectrum: Tool for Ground",
+    "10.1785/0120160088": "Simulations on Rough Faults Including Effects",
+    "10.1007/s10518-025-02101-4": "near-fault ground motions in the February 2023",
+    "10.1002/eqe.3157": "response assessment of rocking systems",
+    "10.1617/s11527-021-01703-z": "characterization of natural fibre",
+    "10.1617/s11527-025-02852-1": "propagation in asphalt mixtures using pixel",
+    "10.1080/13556207.2009.10785047": "Impacts of fire on stone",
+    "10.1007/s12273-024-1116-7": "heat stress impact on workplace productivity",
+    "10.1108/ecam-07-2019-0391": "virtual reality and stereo-panoramic environments",
+    "10.1108/ecam-11-2023-1157": "communication between apprentices and supervisors",
+    "10.1016/j.ssci.2023.106226": "comprehensive virtual reality-based serious game",
     "10.1016/j.compositesb.2020.108149": "stress-strain model for FRP-confined concrete",
     "10.1016/j.compositesb.2021.109180": "assessment of FRP-concrete bond after",
     "10.1016/j.compositesb.2026.114023": "of reinforced concrete columns retrofitted",
@@ -250,8 +266,8 @@ class TestDeclarations:
         assert "Declaration of Competing Interest" in sections
         assert sections[sections.index("References") - 1] == AI_SECTION
 
-    def test_twenty_five_elsevier_journals(self):
-        assert len(ELSEVIER) == 25 and "ksce_jce" in ELSEVIER
+    def test_twenty_six_elsevier_journals(self):
+        assert len(ELSEVIER) == 26 and "ksce_jce" in ELSEVIER and "cacaie" in ELSEVIER
 
 
 class TestExampleReferences:

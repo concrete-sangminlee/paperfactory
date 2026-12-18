@@ -1,0 +1,144 @@
+{
+  "journal_name": "Engineering, Construction and Architectural Management",
+  "abbreviation": "Eng. Constr. Archit. Manag.",
+  "publisher": "Emerald Publishing",
+  "language": "English",
+  "publisher_note": "SCIE and SSCI. pISSN 0969-9988, eISSN 1365-232X; DOIs 10.1108/ECAM-*; CIB-encouraged journal; Editor-in-Chief Chimay Anumba; hybrid (subscription with open access option).",
+  "scope": "Building and civil infrastructure design, construction and management: integrated design and construction practice, architectural design and design management, construction and project management, lifecycle and facility management, construction economics, safety, sustainability, digital construction and innovation, and the technological, economic, environmental, political and social factors affecting project delivery.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Paper Type",
+      "Introduction",
+      "Literature Review",
+      "Research Methodology",
+      "Results and Discussion",
+      "Implications",
+      "Conclusions",
+      "Acknowledgements",
+      "Funding",
+      "Conflict of Interest",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Structured abstract with Purpose, Design/methodology/approach, Findings and Originality/value (Research limitations/implications, Practical implications, Social implications optional), followed by keywords and the article classification (paper type). Funding sources go in the acknowledgements; competing interests are declared at submission and within the work. Headings: first level bold, lower levels medium italic.",
+    "abstract_word_limit": 250,
+    "abstract_note": "Structured abstract of at most 250 words in total, including keywords and article classification.",
+    "keywords_count": "up to 6",
+    "keywords_note": "Up to 6 short keywords, chosen at submission from a recommended list.",
+    "word_limit": 8000,
+    "length_note": "Original Article up to 8,000 words including all text, figures and tables (allow 280 words for each figure or table); editorials up to 2,000 and book reviews up to 1,500 words.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the guidelines.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the guidelines.",
+    "heading_format": {
+      "style": "First-level headings bold, subsequent sub-headings medium italic (published papers number them 1., 1.1)."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "not stated (25 mm used)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Word via ScholarOne Manuscripts"
+  },
+  "references": {
+    "style": "Emerald Harvard (author-date)",
+    "renderer": "emerald_harvard",
+    "format": "(Adams, 2006); (Adams and Brown, 2006); (Adams et al., 2006) with 'et al.' in italics",
+    "list_format": "Alphabetical by first author surname, unnumbered",
+    "examples": [
+      "Jeelani, I., Han, K. and Albert, A. (2020), “Development of virtual reality and stereo-panoramic environments for construction safety training”, Engineering, Construction and Architectural Management, Vol. 27 No. 8, pp. 1853-1876, doi: https://doi.org/10.1108/ecam-07-2019-0391.",
+      "Zhang, R.P., Lingard, H., Clarke, J., Greuter, S., Strazdins, L., LaBond, C. and Doan, T. (2025), “Supportive communication between apprentices and supervisors: development of a digital role play game”, Engineering, Construction and Architectural Management, Vol. 32 No. 7, pp. 4253-4274, doi: https://doi.org/10.1108/ecam-11-2023-1157.",
+      "Gürer, S., Surer, E. and Erkayaoğlu, M. (2023), “MINING-VIRTUAL: a comprehensive virtual reality-based serious game for occupational health and safety training in underground mines”, Safety Science, Vol. 166, 106226, doi: https://doi.org/10.1016/j.ssci.2023.106226.",
+      "Bandura, A. (1986), Social Foundations of Thought and Action: A Social Cognitive Theory, Prentice-Hall, Englewood Cliffs, NJ."
+    ],
+    "formatting_rules": "Emerald Harvard as printed: Surname, I.I., Surname, I. and Surname, I. (Year), “Article title”, Journal Name in Full, Vol. V No. N, pp. a-b, doi: https://doi.org/... . All authors listed, no comma before 'and', comma after the year parenthesis, article title in curly quotes followed by a comma, full journal names (italic), 'Vol. 27 No. 8' without a comma between, 'Nos 4-5' for double issues, hyphen in page ranges, article numbers as ', 106226,', DOI introduced by 'doi: ' and printed as an https://doi.org/ link, final period. Books: Surname, I. (Year), Title, Publisher, Place.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Figures and tables as separate files; tables numbered in the guide with Roman numerals, printed with Arabic numerals",
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Figures numbered consecutively with Arabic numerals with clear captions; photographs as 'Plate 1'; the guide asks for tables in Roman numerals (I, II) in a separate file. Printed captions carry a source line ('Source(s): Authors' own work').",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 300,
+    "resolution_line_art_dpi": 300,
+    "figure_widths": {
+      "single_column": "not stated",
+      "double_column": "not stated"
+    },
+    "file_formats": [
+      "AI",
+      "EPS",
+      "JPEG",
+      "BMP",
+      "TIFF"
+    ],
+    "ai_artwork_note": "Emerald policy: AI-generated images may be used for illustrative purposes only; factual or evidential AI images and AI cover art are excluded. Not gated: PaperFactory's AI diagrams are illustrative, but data figures must never be AI-generated."
+  },
+  "submission_notes": {
+    "units": "SI units (published practice)",
+    "equations": "Numbered (1), (2) at the right",
+    "ethical_requirements": "Emerald publication ethics (COPE): potential conflicts of interest declared by the corresponding author at submission and within the work itself.",
+    "data_availability": "Not stated by the journal; Emerald expects complete and accurate reporting of underlying data and may request data files.",
+    "competing_interests": "Required: declared at submission and within the work itself (published papers print 'The authors declare that there are no conflicts of interest').",
+    "ai_policy": "Emerald policy: LLMs cannot be authors; copywriting any part of a submission with a generative AI tool is not permitted (AI for copy-editing of the authors' own text, i.e. language improvement only); generating, manipulating or reporting research data and results with AI is not permitted; permitted use must be flagged within the Methods and Acknowledgements (or another appropriate section).",
+    "manuscript_types": [
+      "Original Article (Research paper, Case study, Literature review, Technical paper)",
+      "Editorial",
+      "Book review (by invitation)"
+    ],
+    "review_type": "Double-anonymous peer review (Emerald)",
+    "open_access": "Hybrid: subscription or open access (CC BY 4.0 with APC).",
+    "submission_system": "ScholarOne Manuscripts (https://mc.manuscriptcentral.com/ecaam)"
+  },
+  "rule_sources": {
+    "guide_url": "https://www.emerald.com/journals/author-guidance/1627/emerald-publishing-author-guidelines",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/emerald-harvard.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "body_word_limit",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "ai_policy": "Emerald does not permit copywriting any part of a submission with generative AI; PaperFactory drafts manuscripts with AI, so the authors must rewrite the text before submission.",
+      "reference_renderer": "Rendered by 'emerald_harvard', which lists all authors; Emerald's CSL cuts lists longer than eight to the first seven, which printed entries were not seen to do.",
+      "keywords": "Older ECAM author pages said up to 12 keywords; the current journal page and Emerald's guide say up to 6.",
+      "abstract_count": "The 250-word abstract limit includes the keywords and article classification; PaperFactory counts the abstract only.",
+      "word_limit": "The 8,000 words include references, tables and figures (280 words each); PaperFactory's word_limit gate counts body text only.",
+      "review_type": "Double-anonymous review is Emerald's usual model; the journal page read did not state it.",
+      "figures": "Resolution and widths are not stated in the guide; 300 dpi is assumed."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://www.peeref.com/journals/10469/engineering-construction-and-architectural-management",
+    "sjr": {
+      "year": 2025,
+      "value": 1.027,
+      "best_quartile": "Q1",
+      "categories": {
+        "Architecture": "Q1",
+        "Building and Construction": "Q1",
+        "Business, Management and Accounting (miscellaneous)": "Q1",
+        "Civil and Structural Engineering": "Q1"
+      }
+    },
+    "source": "https://library.wur.nl/WebQuery/utbrowser/8017",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 1.027 and four Scopus 2025 quartiles as shown by the Wageningen University library journal page (which names the business category 'Business, Management and Accounting (all)'); a search-engine excerpt of the SCImago page (https://www.scimagojr.com/journalsearch.php?q=15249&tip=sid) and journalsearches.com give the same values with 'Business, Management and Accounting (miscellaneous)'. scimagojr.com was not fetched directly. Web of Science: indexed in both SCIE and SSCI per peeref.com (JCR 2026: Engineering, Civil Q1; Engineering, Industrial Q2; Management Q2), not Clarivate's Master Journal List. Best quartile is the best category quartile."
+  }
+}

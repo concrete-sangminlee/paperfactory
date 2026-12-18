@@ -1,0 +1,141 @@
+{
+  "journal_name": "Bulletin of Earthquake Engineering",
+  "abbreviation": "Bull. Earthq. Eng.",
+  "publisher": "Springer Nature (official publication of the European Association for Earthquake Engineering)",
+  "language": "English",
+  "publisher_note": "SCIE. pISSN 1570-761X, eISSN 1573-1456; DOIs 10.1007/s10518-*; hybrid (subscription with open access option). Cite line as printed: 'Bull Earthquake Eng 24, 6135–6159 (2026)'.",
+  "scope": "Earthquake engineering and engineering seismology: seismic hazard studies and methods for mitigation of earthquake risk, strong ground motion, site effects and soil dynamics, response of soils, foundations, structures and lifeline systems, performance-based seismic evaluation and design, vulnerability, fragility and loss assessment, retrofitting of existing buildings and heritage structures, post-earthquake surveys.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Methodology",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgements",
+      "Statements and Declarations",
+      "Funding",
+      "Competing Interests",
+      "Data Availability",
+      "Author Contributions",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Title page: title, author names, affiliations, corresponding author's e-mail, ORCID if available. The guide asks for four suggested referees with institutional e-mails, at least two of a nationality different from the authors'. Declarations (funding, competing interests, ethics approval, consent, data availability, author contributions) under 'Statements and Declarations'; the guide's summary places them after the references while Springer's standard text says before the reference list (open question); published papers print Data availability, Acknowledgements, Funding and Ethics declarations > Competing interests. Body headings are PaperFactory's default research-paper layout.",
+    "abstract_word_limit": 250,
+    "abstract_word_minimum": 150,
+    "abstract_note": "An abstract of 150 to 250 words, without undefined abbreviations or unspecified references; unstructured in print.",
+    "keywords_count": "4-6",
+    "keywords_note": "4 to 6 keywords for indexing purposes (2026 papers print 5).",
+    "length_note": "No manuscript length limit stated in the submission guidelines.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the guidelines.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the guidelines.",
+    "heading_format": {
+      "style": "Decimal headings, at most three levels: 1 Introduction, 2.1 Subheading."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times New Roman (or Arial), 11-12 pt",
+    "font_size": 12,
+    "line_spacing": 1.5,
+    "margins": "15 mm all round",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": true,
+    "file_format": "Word, single column, with line numbers (LaTeX accepted)"
+  },
+  "references": {
+    "style": "Springer Basic (author-date)",
+    "renderer": "springer_basic",
+    "format": "Name and year in parentheses without a comma: (Abbott 1991); (Barakat et al. 1995a, b); several citations separated by semicolons",
+    "list_format": "Alphabetical by first author surname, unnumbered",
+    "examples": [
+      "Chang Z, Wu H, Li W, Yan Z, Peng L, Zhu G (2025) Analysis of near-fault ground motions in the February 2023 Kahramanmaras, Türkiye, earthquake sequence. Bull Earthq Eng 23:1349–1369. https://doi.org/10.1007/s10518-025-02101-4",
+      "Diamantopoulos S, Fragiadakis M (2019) Seismic response assessment of rocking systems using single degree-of-freedom oscillators. Earthq Eng Struct Dyn 48(7):689–708. https://doi.org/10.1002/eqe.3157",
+      "Clough RW, Penzien J (2003) Dynamics of structures, 3rd edn. Computers and Structures Inc, Berkeley"
+    ],
+    "formatting_rules": "Springer Basic as printed: Surname AB, Surname CD (Year) Title. Abbrev Journal Volume(Issue):first–last page or article number. https://doi.org/... . Initials without points or spaces, no 'and' before the last author, year in parentheses without a following period, ISO 4 (LTWA) journal abbreviations without points ('use the full journal title' if unsure), no space after the colon, en dash in page ranges, DOI as a full https://doi.org/ link with no final period; long author groups are sometimes cut to three names plus 'et al' (no point). Books: Title, edn. Publisher, Place.",
+    "doi_required": true
+  },
+  "figures_tables": {
+    "placement": "Figures as separate files; captions in the manuscript text, not in the figure file",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Captions begin with 'Fig.' and the number in bold, with no punctuation after the number or at the end of the caption; figure parts (a), (b).",
+    "resolution_halftone_dpi": 300,
+    "resolution_combination_dpi": 600,
+    "resolution_line_art_dpi": 1200,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "text_in_figures_pt": 8,
+    "file_formats": [
+      "EPS",
+      "TIFF",
+      "PDF",
+      "JPEG",
+      "PNG"
+    ],
+    "ai_artwork_note": "Springer Nature policy: AI-generated images and visual content not derived from independently verifiable data are not permitted."
+  },
+  "submission_notes": {
+    "units": "SI units (published practice)",
+    "equations": "Equation editor or MathType; numbered (1), (2) at the right",
+    "ethical_requirements": "Springer Nature policies (COPE). A competing interests statement is required ('The authors have no relevant financial or non-financial interests to disclose.'); ethics approval and consent where humans or animals are involved.",
+    "data_availability": "Required: 'All original research must include a data availability statement.'",
+    "competing_interests": "Required under Statements and Declarations, also when there is nothing to declare.",
+    "ai_policy": "Springer Nature policy: LLMs such as ChatGPT do not satisfy authorship criteria; use of an LLM should be properly documented in the Methods section (or a suitable alternative section); AI-assisted copy editing need not be declared; authors remain accountable for the text.",
+    "manuscript_types": [
+      "Original research paper",
+      "Review paper",
+      "Short technical note"
+    ],
+    "review_type": "Single anonymous peer review (Springer); four suggested referees requested",
+    "open_access": "Hybrid: subscription or open access (APC).",
+    "submission_system": "Springer Nature submission system (https://link.springer.com/journal/10518)"
+  },
+  "rule_sources": {
+    "guide_url": "https://link.springer.com/journal/10518/submission-guidelines",
+    "style_url": "https://github.com/citation-style-language/styles/blob/master/dependent/bulletin-of-earthquake-engineering.csl",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "data_availability",
+      "competing_interests"
+    ],
+    "open_questions": {
+      "reference_renderer": "Rendered by 'springer_basic', which never cuts the author list: printed entries list up to six names, while Springer's CSL cuts five or more to three + 'et al'.",
+      "formatting": "The guide asks for 1.5 line spacing, 15 mm margins and 11-12 pt font in one place and '10-point Times Roman' in its text-formatting section.",
+      "declarations_position": "The guide places 'Statements and Declarations' after the references in one place; Springer's template text says before the reference list; published HTML prints Data availability before the references and the rest after.",
+      "et_al": "Printed lists sometimes cut long author groups to three names plus 'et al' and sometimes list all authors; the rule is not stated."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=bulletin+of+earthquake+engineering",
+    "sjr": {
+      "year": 2025,
+      "value": 1.01,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Civil and Structural Engineering": "Q1",
+        "Geophysics": "Q1",
+        "Geotechnical Engineering and Engineering Geology": "Q1"
+      }
+    },
+    "source": "https://library.wur.nl/WebQuery/wurbrowser/3936",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 1.010 and the four Scopus 2025 category quartiles as shown by the Wageningen University library journal page ('Scopus Journal Metrics, 2025'), matching a search-engine excerpt of the SCImago page (https://www.scimagojr.com/journalsearch.php?q=145209&tip=sid) and journalsearches.com (SJR 1.01, no year). scimagojr.com was not fetched directly. Web of Science SCIE from journalsearches.com (not Clarivate's Master Journal List). Best quartile is the best category quartile."
+  }
+}

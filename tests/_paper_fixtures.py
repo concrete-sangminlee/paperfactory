@@ -146,7 +146,7 @@ def graphical_abstract_file(journal: str) -> str:
 
 
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 48 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 56 bundled journals).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.

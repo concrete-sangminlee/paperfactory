@@ -1,0 +1,134 @@
+{
+  "journal_name": "Building Simulation",
+  "abbreviation": "Build. Simul.",
+  "publisher": "Tsinghua University Press, co-published with Springer Nature",
+  "language": "English",
+  "publisher_note": "SCIE. pISSN 1996-3599, eISSN 1996-8744; DOIs 10.1007/s12273-*; monthly; double-anonymous review. Official journal partner of IBPSA (published practice).",
+  "scope": "Modelling and simulation of buildings and their systems: building energy and HVAC simulation, indoor air quality, airflow and thermal comfort (CFD, multizone), building physics, occupant behaviour, urban microclimate and building performance, fire and smoke, simulation-based design, control and optimisation, data-driven and AI models of building performance.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Keywords",
+      "Nomenclature",
+      "Introduction",
+      "Methodology",
+      "Results and Discussion",
+      "Conclusions",
+      "Acknowledgements",
+      "Author Contributions",
+      "Declaration of Competing Interest",
+      "Ethical Approval",
+      "Declaration of Generative AI and AI-assisted Technologies in the Writing Process",
+      "References",
+      "Appendices"
+    ],
+    "sections_note": "Double-anonymous review: a separate Title Page (cover letter to the Editor-in-Chief, title, authors, affiliations, corresponding e-mail, author contributions statement, 'Compliance with ethical standards' with Declaration of competing interest and Ethical approval, acknowledgements and funding) and a Blinded Manuscript without author information or acknowledgements. A list of symbols follows the abstract if needed. GenAI use is disclosed at submission under 'Declaration of generative AI and AI-assisted technologies in the writing process'.",
+    "abstract_word_limit": 250,
+    "abstract_word_minimum": 100,
+    "abstract_note": "One paragraph of 100-250 words covering motivation, problem statement, approach, results and conclusions; no undefined abbreviations or cited references.",
+    "keywords_count": "4-6",
+    "keywords_note": "4 to 6 keywords for indexing purposes.",
+    "length_note": "No strict limit; keep below 40 manuscript pages (12-point, double spaced); generally fewer than 5 tables and fewer than 15 figures.",
+    "highlights_required": false,
+    "highlights_note": "Not mentioned in the instructions.",
+    "graphical_abstract_required": false,
+    "graphical_abstract_note": "Not mentioned in the instructions.",
+    "heading_format": {
+      "style": "Decimal headings, at most three levels."
+    },
+    "credit_author_statement": false
+  },
+  "formatting": {
+    "font": "Times Roman",
+    "font_size": 12,
+    "line_spacing": "double",
+    "margins": "not stated (25 mm used)",
+    "page_size": "A4",
+    "page_numbers": true,
+    "line_numbers": false,
+    "file_format": "Word preferred (journal template: Blinded Manuscript and Title Page files); MathType for equations; no line numbers (added by the system)"
+  },
+  "references": {
+    "style": "Building Simulation author-date (Tsinghua University Press)",
+    "renderer": "build_simul",
+    "format": "Name and year in parentheses without a comma: (Thompson 1990); (Becker and Seligman 1996); (Thompson 1990a, b)",
+    "list_format": "Alphabetical by first author surname, unnumbered",
+    "examples": [
+      "Amaripadath D, Santamouris M, Attia S (2024). Climate change induced heat stress impact on workplace productivity in a net zero-carbon timber building towards the end of the century. Building Simulation, 17: 893–906. https://doi.org/10.1007/s12273-024-1116-7",
+      "Li G, Liu D, Hu A, et al. (2024). Effect of solar radiation on human thermal sensation and physiological parameters in a convection-radiation air conditioning environment. Building Simulation, 17: 1359–1377.",
+      "Crawley DB, Lawrie LK, Winkelmann FC, et al. (2001). EnergyPlus: creating a new-generation building energy simulation program. Energy and Buildings, 33: 319–331.",
+      "Mahdavi A, Spasojevic B (2007). Incorporating simulation into building systems control logic. In: Proceedings of the 10th International Building Performance Simulation Association Conference and Exhibition (BS2007), Beijing, China, pp.1175–1181."
+    ],
+    "formatting_rules": "Surname AB, Surname CD, Surname EF, et al. (Year). Title. Journal Name in Full, Volume: first–last page or article number. Initials without points, no 'and', at most three authors then ', et al.', year in parentheses followed by a period, full journal names (not italic), volume followed by a colon and a space, issue only for some non-English journals ('34(11): 88–97. (in Chinese)'), en dash in page ranges, final period; published lists print no DOI (the guide's 'Article by DOI' example ends 'Journal, https://doi.org/...').",
+    "doi_required": false,
+    "examples_note": "The DOI of the first example is not printed by the journal; it is appended, as the 'build_simul' renderer does for any reference with a known DOI, so that verify-refs can check the entry (Crossref: 17(6), 893-906)."
+  },
+  "figures_tables": {
+    "placement": "Figures in the manuscript or as separate files (PDF, PNG or JPEG)",
+    "figure_caption_style": "Fig. {n} Description",
+    "table_caption_style": "Table {n} Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Every figure has a caption identifying all elements; parts denoted by lowercase letters; published material identified by a reference and permission at the end of the caption. Colour free of charge. Printed captions 'Fig. 1' and 'Table 1' (published practice).",
+    "resolution_halftone_dpi": 600,
+    "resolution_combination_dpi": 600,
+    "resolution_line_art_dpi": 600,
+    "figure_widths": {
+      "single_column": "84 mm",
+      "double_column": "174 mm"
+    },
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": "Generative AI images are not permitted for publication in Building Simulation; GenAI cannot be used to create, alter or manipulate original research data and images."
+  },
+  "submission_notes": {
+    "units": "SI units (ISO), non-SI where more common (e.g. L)",
+    "equations": "MathType (not the Word 2007+ editor); all equations numbered; appendix equations (A1), (A2)",
+    "ethical_requirements": "COPE member; 'Compliance with ethical standards' on the title page with Declaration of competing interest and Ethical approval ('This study does not contain any studies with human or animal subjects performed by any of the authors.').",
+    "data_availability": "Encouraged: deposit supporting data in a public repository where possible; datasets with DOIs may be cited in the reference list.",
+    "competing_interests": "Required: 'Declaration of competing interest' on the title page ('The authors have no competing interests to declare that are relevant to the content of this article.').",
+    "ai_policy": "GenAI may be used for formatting, language editing and correcting and must be disclosed at submission ('Declaration of generative AI and AI-assisted technologies in the writing process'); GenAI cannot be an author and cannot create, alter or manipulate research data and images; undisclosed use may be considered misbehaviour.",
+    "manuscript_types": [
+      "Research article",
+      "Review article"
+    ],
+    "review_type": "Double-anonymous peer review",
+    "submission_system": "Editorial Manager (http://www.editorialmanager.com/buil)"
+  },
+  "rule_sources": {
+    "guide_url": "https://media.springer.com/full/springer-instructions-for-authors-assets/pdf/12273_Instructions_for_Authors_Building_Simulation__15-10-25.pdf",
+    "checked_on": "2026-12-16",
+    "excerpt_checks": [
+      "abstract_word_count",
+      "keywords",
+      "competing_interests",
+      "ai_declaration"
+    ],
+    "open_questions": {
+      "reference_renderer": "Rendered by 'build_simul', which does not print the issue and '(in Chinese)' that entries for Chinese-language journals carry ('34(11): 88–97. (in Chinese)').",
+      "style_url": "No CSL style for Building Simulation exists in citation-style-language/styles (dependent/building-simulation.csl returns 404).",
+      "doi": "The guide's own examples carry DOIs only for 'Article by DOI'; published 2025-2026 lists print no DOIs, so PaperFactory's DOI requirement for verification conflicts with print.",
+      "figure_resolution": "Only a single minimum of 600 dpi is given; widths are not stated (Springer's 84/174 mm used)."
+    }
+  },
+  "indexing": {
+    "wos_index": "SCIE",
+    "wos_source": "https://journalsearches.com/journal.php?title=building+simulation",
+    "sjr": {
+      "year": 2025,
+      "value": 1.361,
+      "best_quartile": "Q1",
+      "categories": {
+        "Building and Construction": "Q1",
+        "Energy (miscellaneous)": "Q1"
+      }
+    },
+    "source": "https://www.scimagojr.com/journalsearch.php?q=19500157074&tip=sid",
+    "checked_on": "2026-12-16",
+    "note": "SJR 2025 value 1.361 from scijournal.org ('SJR Score (2025): 1.361 vs 1.240 in 2024') and a search-engine excerpt of the SCImago journal page, which also showed Building and Construction 2025 Q1 and Energy (miscellaneous) 2025 Q1; the same two quartiles on journalsearches.com (no year). scimagojr.com was not fetched directly. Web of Science SCIE from journalsearches.com. Best quartile is the best category quartile."
+  }
+}

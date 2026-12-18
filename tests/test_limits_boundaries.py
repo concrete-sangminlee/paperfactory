@@ -116,7 +116,7 @@ def test_abstract_word_limit_boundary(journal, figs):
     assert "abstract_word_count" in empty["critical_failures"]
 
 
-@pytest.mark.parametrize("journal", BUNDLED)
+@pytest.mark.parametrize("journal", [j for j in BUNDLED if _ms(j).get("keywords_count")])
 def test_keywords_range_boundary(journal, figs):
     lo, hi = _count_range(_ms(journal)["keywords_count"])
     kws = [f"keyword {i}" for i in range(hi + 1)]
