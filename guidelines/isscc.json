@@ -1,0 +1,166 @@
+{
+  "journal_name": "IEEE International Solid-State Circuits Conference",
+  "abbreviation": "ISSCC",
+  "venue_type": "conference",
+  "publisher": "IEEE",
+  "language": "English",
+  "publisher_note": "Sponsored by the IEEE Solid-State Circuits Society. Papers appear in the Digest of Technical Papers and in IEEE Xplore (DOIs 10.1109/ISSCC<id>.<year>.<number>, e.g. 10.1109/ISSCC49657.2024.10454300). ISSCC 2027 is the 74th conference, 14-18 February 2027, San Francisco Marriott Marquis.",
+  "scope": "Integrated circuits and systems-on-chip: analog, data converters, digital circuits, architectures and systems, image sensors and displays, medical, memory, power management, RF circuits and wireless systems, security, technology directions and wireline. Submissions must report new results backed by measured silicon (die photo expected).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Main Text",
+      "References",
+      "Figures"
+    ],
+    "sections_note": "The draft manuscript is unstructured running text (no numbered sections; the sample manuscript has no headings) in single-column double-spaced format, with placeholders '[Placeholder for Author List]' and '[Placeholder for Affiliations]'. Figures (7, including die photo and comparison table) are a separate PDF using the ISSCC Figure Template. References are entered one by one on the submission website, not in the manuscript. Acknowledgements and funding are removed for review and may be added to the final digest.",
+    "page_limit": 5,
+    "page_limit_note": "Two PDFs: text at most 5 pages single-column double-spaced, 12 pt Arial Narrow, fewer than 11,000 characters including spaces (excluding title, references and author/affiliation/acknowledgement placeholders); figures at most 2 pages in the Figure Template (six slots per page). Up to 3 supplementary figures (Fig. S1-S3) for reviewers only. References (max 30) are not in the page count; they are entered on the website. 'Papers exceeding the length limit will be immediately rejected.' Final digest paper: 3 published pages (text on page 1, figures on page 2, references and remaining figure(s) on page 3, e.g. pp. 474-476 in 2024).",
+    "char_limit": 11000,
+    "abstract_word_limit": null,
+    "abstract_char_limit": 500,
+    "abstract_note": "Submission-form abstract: at most 500 characters including spaces; factual and quantitative, with measured data. Claims such as 'new', 'advanced', 'novel', 'high-performance', 'high-speed' are not acceptable in title or abstract. The printed digest paper has no abstract.",
+    "title_note": "Concise, target <= 12-14 words; no more than one or two key metrics, mutually consistent.",
+    "keywords_count": null,
+    "keywords_note": "No keywords requested in the CFP or author instructions.",
+    "min_body_words": 1300,
+    "min_body_words_note": "Derivation: 11,000 characters incl. spaces is about 1,700-1,850 English words at 6-6.5 characters per word; the published ISSCC 2024 paper 29.3 (10.1109/ISSCC49657.2024.10454300) has about 1,590 words of text. 1,300 words (~75-80% of capacity) is proposed as a realistic floor. Not an ISSCC rule.",
+    "min_figures": 7,
+    "min_figures_note": "Rule, not observation: 'The first seven figures, including a die photo, must be referred to in the text.' Tables count as figures. Maximum 7 figures in the paper (plus 3 reviewer-only supplementary figures).",
+    "min_tables": 0,
+    "min_tables_note": "Tables must be inside the figures ('Tables should be included in the figures (i.e., not in the text)'); a comparison table is encouraged as one of the 7 figures, so a separate table count is 0.",
+    "min_references": 8,
+    "min_references_note": "Observed: 9 references (ISSCC 2024 29.3, 10.1109/ISSCC49657.2024.10454300) and 18 (ISSCC 2026 10.6, 10.1109/isscc49663.2026.11409347, Crossref reference count). Maximum 30. 8 is a proposed floor, not a rule.",
+    "anonymous_review": true,
+    "review_note": "Double-blind. Remove author names, affiliations, product names, logos on die/PCB photos and PDF metadata; cite own work in the third person; unpublished own work is anonymised by the website and uploaded as supplementary material; do not cite patents; remove acknowledgements and funding. Notifying Program Committee members outside the authors' organisation means immediate rejection.",
+    "highlights_required": false,
+    "graphical_abstract_required": false
+  },
+  "formatting": {
+    "font": "Arial Narrow",
+    "font_size": 12,
+    "line_spacing": "double",
+    "layout": "single-column (review draft); final digest is a fixed 3-page layout with text, 6 figure slots per page",
+    "page_size": "A4",
+    "margins": "1 inch",
+    "page_numbers": null,
+    "line_numbers": false,
+    "file_format": "PDF (two files: manuscript text and figures); figures prepared with the ISSCC Word Figure Template",
+    "max_file_size_mb": null,
+    "template": "ISSCC2027_FiguresTemplate.docx (figures); sample draft manuscript PDF (text); no LaTeX/Word text template",
+    "pdf_express_required": null,
+    "formatting_note": "page_size: no page size is stated; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); margins: no margins are stated; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md)"
+  },
+  "references": {
+    "style": "IEEE numbered (ISSCC digest variant): [n] initials surname et al., sentence-case title in quotes, abbreviated venue, pages, year",
+    "renderer": "ieee",
+    "format": "Numeric in brackets in order of citation: [1], [2]; prior work cited in the third person ('The design in [1] demonstrates...')",
+    "list_format": "Numbered in order of citation under the heading 'References:' (final digest; 'Additional References:' continue on the paper-continuations page). Up to 30, entered individually on the submission website with the URL of every published reference.",
+    "examples": [
+      "[4] V. M. Mahajan et al., “A physical understanding of RF noise in bulk nMOSFETs with channel lengths in the nanometer regime,” IEEE Trans. on Electron Devices, vol. 59, no. 1, pp. 197-205, 2012.",
+      "[5] J. Zhu and P. R. Kinget, “Frequency-translational quadrature-hybrid receivers for very-low-noise, frequency-agile, scalable inter-band carrier aggregation,” IEEE JSSC, vol. 51, no. 12, pp. 3137-3151, 2016.",
+      "[6] V. K. Purushothaman et al., “A fully passive RF front end with 13-dB gain exploiting implicit capacitive stacking in a bottom-plate N-path filter/mixer,” IEEE JSSC, vol. 55, no. 5, pp. 1139-1150, 2020."
+    ],
+    "example_dois": [
+      "10.1109/TED.2011.2173691",
+      "10.1109/JSSC.2016.2597154",
+      "10.1109/JSSC.2019.2959489"
+    ],
+    "example_source": "ISSCC 2024 paper 29.3, B. Prabowo et al., pp. 474-476, doi 10.1109/ISSCC49657.2024.10454300 (published version, TU Delft repository).",
+    "formatting_rules": "Author initials before surname; three or more authors -> first author + 'et al.'; two authors joined by 'and'. Sentence-case title in curly double quotes with the comma inside. Venue abbreviated: 'IEEE JSSC', 'IEEE Trans. on Electron Devices', conferences as 'ISSCC', 'MTT-S', 'RFIC'. Conference papers: 'ISSCC, pp. 212-213, 2021.' Journal: 'vol. V, no. N, pp. a-b, YEAR.' Year last; no month (one entry used 'Feb. 2021'); no DOI printed; hyphen page ranges. Do not cite patents in the review version.",
+    "doi_required": false,
+    "doi_note": "DOIs are not printed, but authors must give the URL of every published reference on the submission website."
+  },
+  "figures_tables": {
+    "placement": "Separate figure PDF, Figure Template with 6 slots per page (2 pages); final digest places figures on pages 2-3",
+    "figure_caption_style": "Fig. {n}: Description",
+    "table_caption_style": null,
+    "caption_position_figure": "below",
+    "caption_position_table": null,
+    "caption_note": "Final digest captions read 'Figure 29.3.1: (Top-left) ...; (Bottom) ...' (session.paper.figure, colon, panel positions instead of subfigure letters). The FAQ forbids subfigure labels (a), (b), (c). Tables are figures. Supplementary figures are labelled 'Fig. S1/S2/S3' and must not be cited in the text. PaperFactory writes the review-draft form 'Fig. {n}:'; the session-based digest numbers are assigned after acceptance.",
+    "min_font_pt": 7,
+    "resolution_note": "No dpi rule; figures must stay legible when the submission PDF is subsampled to 120 dpi (ISSCC Figure Density Check tool, confirmation mandatory at submission). Font sizes below 7 pt should be avoided.",
+    "resolution_halftone_dpi": null,
+    "resolution_combination_dpi": null,
+    "resolution_line_art_dpi": null,
+    "colour_note": null,
+    "character_note": "Only plain Roman and Greek characters; no non-English characters in figures.",
+    "file_formats": [
+      "PDF"
+    ]
+  },
+  "submission_notes": {
+    "manuscript_types": [
+      "Regular paper (25 min)",
+      "Short paper (15 min; same submission and quality standards)",
+      "Late Breaking News (industry, production-grade chips launching in 2027)",
+      "Student Research Preview (abstract)"
+    ],
+    "review_type": "Double-blind; rated on innovation, significance and technical quality (text and figures); software plagiarism check; post-selection Pre-Publication Check with author names",
+    "prior_publication": "Pre-publication policy: key ideas/results must not have been publicly disclosed. Counts as pre-publication: public articles, manuals, data sheets, other conferences, press releases with technical detail; IEEE-copyrighted material; material under review or accepted elsewhere; material on a public website up to the first day of the next ISSCC. Not counted: arXiv preprints, product announcements without technical details, limited-attendance workshops without proceedings, NDA disclosures, final theses (not for-profit), published patents. All potential pre-publications must be disclosed; related work under review uploaded as supplementary material.",
+    "conflict_of_interest": "New for 2027: declare and explain potential COIs with iTPC members of the selected subcommittees.",
+    "ai_declaration": "No ISSCC-specific statement found. IEEE policy: AI-generated content (text, figures, images, code) must be disclosed in the acknowledgments section, naming the AI system, the sections, and the level of use; editing/grammar help is recommended but not required to disclose. Note the conflict: ISSCC review drafts must not contain acknowledgements.",
+    "copyright": null,
+    "open_science": "New for 2027: voluntary Open Design / Open Data badges, assigned after acceptance.",
+    "submission_system": "https://submissions.mirasmart.com/ISSCC2027",
+    "deadlines": {
+      "cycle": "ISSCC 2027",
+      "submission_site_opens": "2026-07-01",
+      "paper_submission": "2026-09-09 15:00 EDT (19:00 GMT)",
+      "late_breaking_news_intent": "2026-10-07",
+      "notification": "2026-10-21",
+      "student_research_preview_abstract": "2026-10-21",
+      "late_breaking_news_paper": "2026-12-01",
+      "conference": "2027-02-14 to 2027-02-18, San Francisco"
+    },
+    "topic_categories": [
+      "Analog",
+      "Data Converters",
+      "Digital Circuits, Architectures & Systems",
+      "Image Sensors & Displays",
+      "Medical",
+      "Memory",
+      "Power Management",
+      "RF Circuits & Wireless Systems",
+      "Security",
+      "Technology Directions",
+      "Wireline"
+    ],
+    "follow_on": "Selected papers are invited to the JSSC Special Issue.",
+    "latex_template": "No LaTeX text template (text PDF from the sample draft manuscript; figures in ISSCC2027_FiguresTemplate.docx). PaperFactory's LaTeX export uses the generic article class."
+  },
+  "rule_sources": {
+    "guide_url": "https://sscs.ieee.org/wp-content/uploads/ISSCC2027CFP.pdf",
+    "other_urls": [
+      "https://www.isscc.org/paper-submission-26",
+      "https://www.isscc.org/call-for-papers-overview-26",
+      "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027_AuthorInstructionsAndFAQ.pdf",
+      "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027-SampleDraftManuscript.pdf",
+      "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027_WritingGoodISSCCPaper.pdf",
+      "https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/",
+      "https://journals.ieeeauthorcenter.ieee.org/become-an-ieee-journal-author/publishing-ethics/guidelines-and-policies/submission-and-peer-review-policies/"
+    ],
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "final_digest_format": "Final camera-ready instructions ('further formatting requirements for the final Digest Manuscript') are given only to accepted authors; page size, final fonts and the final caption form were read from a 2024 published paper, not from a rule.",
+      "reference_entry_format": "References are typed into the submission website; how the website formats them (and whether DOIs are kept) is not public.",
+      "file_size": "No maximum file size is stated.",
+      "copyright": "The copyright form is not described in the CFP or instructions (IEEE eCF assumed for accepted papers but not confirmed).",
+      "ai_policy": "No ISSCC-specific generative-AI statement; IEEE acknowledgments disclosure applies but acknowledgements are removed from review drafts.",
+      "table_caption": "Tables are figures; no table caption style exists."
+    }
+  },
+  "indexing": {
+    "wos_index": null,
+    "xplore": true,
+    "rankings": {
+      "google_scholar_h5_index": 72,
+      "google_scholar_h5_median": 102,
+      "google_scholar_source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Solid-State+Circuits+Conference",
+      "google_scholar_note": "Scholar Metrics 2025 release (articles 2020-2024), inferred from the venue link; the release year is not printed on the page."
+    },
+    "source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Solid-State+Circuits+Conference",
+    "checked_on": "2026-12-18",
+    "note": "Published in IEEE Xplore (Digest of Technical Papers). No SJR/Web of Science entry was checked for the conference."
+  }
+}

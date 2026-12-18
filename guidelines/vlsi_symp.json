@@ -1,0 +1,170 @@
+{
+  "journal_name": "Symposium on VLSI Technology and Circuits",
+  "abbreviation": "VLSI Symposium",
+  "venue_type": "conference",
+  "publisher": "IEEE",
+  "language": "English",
+  "publisher_note": "Co-sponsored by IEEE (Electron Devices Society, Solid-State Circuits Society) and the Japan Society of Applied Physics (JSAP); the arXiv rule names an 'IEEE or JSAP copyright notice'. Proceedings in IEEE Xplore with DOIs 10.23919/VLSITechnologyandCir<id>.<year>.<number> (2023, 2025) or 10.1109/... (2024). The 2027 Symposium is 20-24 June 2027, Rihga Royal Hotel Kyoto.",
+  "scope": "Joint technology and circuits symposium: advanced CMOS platforms, interconnect and backside power delivery; packaging, chiplets and 2.5D/3D integration; analog and mixed-signal; beyond-CMOS devices; biomedical; data converters; device physics, modelling and reliability; devices and accelerators for ML/DL, optical and quantum computing; digital circuits, security, signal integrity and I/O; DTCO; frequency generation and clocking; memory; power management; processes and materials; processors and SoCs; sensors, imagers, IoT, MEMS, displays; wireless/RF; wireline and optical transceivers.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Author Names and Affiliations",
+      "Abstract",
+      "Keywords",
+      "Introduction",
+      "Main Text",
+      "Acknowledgements",
+      "References",
+      "Figures and Tables"
+    ],
+    "sections_note": "Template order: title, centred authors and affiliations, Abstract (60-150 words), Keywords (optional), Introduction, body text with run-in bold/italic headings (no empty lines), Acknowledgements on page 1 after the main text and before References. Pages 2 and 3 are a fixed 2 x 3 grid of six panes for figures and tables; grid lines must not be removed.",
+    "page_limit": 3,
+    "page_limit_note": "Exactly three pages including illustrations and references ('Any other page length will be grounds for automatic withdrawal'). Page 1: text, acknowledgements and references (one pane on page 3 may hold references if page 1 is full). Pages 2-3: 12 panes for figures/tables. Increased from 2 to 3 pages since VLSI 2025 only to allow larger figure fonts; 'doubling the number of figures with the same font size as in past VLSI papers is prohibited'.",
+    "abstract_word_limit": 150,
+    "abstract_word_minimum": 60,
+    "abstract_note": "60-150 words, in the paper and entered in the Technical Paper Submission Form; no tables or figures in the abstract.",
+    "keywords_count": null,
+    "keywords_note": "Optional. Lower case except proper nouns and acronyms, separated by commas.",
+    "min_body_words": 700,
+    "min_body_words_note": "Derivation: page 1 is the only text page (two columns of 88 mm, 10 pt Times) and also carries title, abstract, acknowledgements and usually the references. Published VLSI 2025 papers have about 860 (DERMIS, 10.23919/vlsitechnologyandcir65189.2025.11074978) and 1,035 (7-bit DAC, 10.23919/vlsitechnologyandcir65189.2025.11075168) words of text from Abstract to References. 700 words is a proposed floor, not a rule.",
+    "min_figures": 6,
+    "min_figures_note": "Observed 9-10 figures in the two 2025 papers (12 panes, more than one figure per pane allowed if text stays >= 8 pt). 6 (one per pane of one figure page) is a proposed floor; no rule sets a minimum.",
+    "min_tables": 1,
+    "min_tables_note": "Observed: TABLE I (comparison) in the DAC paper, Tables I-III in DERMIS; the template shows a 'Comparison with state-of-the-art' table. Proposed floor of 1 comparison table, not a rule.",
+    "min_references": 5,
+    "min_references_note": "Observed 5 (DAC) and 13 (DERMIS) references in 2025 papers. No maximum stated. 5 is a proposed floor.",
+    "anonymous_review": false,
+    "review_note": "Not double-blind: the template places author names and affiliations on the submitted paper and accepted papers are 'published as submitted with no revisions permitted'. The site states no review-anonymity rule; inferred from the template.",
+    "highlights_required": false,
+    "graphical_abstract_required": false
+  },
+  "formatting": {
+    "font": "Times",
+    "font_size": 10,
+    "font_sizes_note": "Template Table I: paper title 14 pt bold; author names 12 pt; main text, affiliations and headings 10 pt; references, tables, table names and captions 9 pt; footnotes, sub/superscripts 8 pt; text inside figures at least 8 pt.",
+    "line_spacing": "single",
+    "layout": "two-column on page 1 (88 mm columns, 5 mm gap); 2 x 3 pane grid on pages 2-3",
+    "page_size": "US Letter",
+    "margins": "Letter: top 10 mm, bottom 17.4 mm, left 17 mm, right 17.9 mm",
+    "page_numbers": null,
+    "line_numbers": false,
+    "file_format": "PDF validated by IEEE PDF eXpress (conference ID 65865X); Word and PDF templates (A4 and Letter, V1, updated 2026-09-07)",
+    "max_file_size_mb": null,
+    "template": "VLSI2027_A4-regular_paper_template_and_guideline_for_authors_V1.docx / VLSI2027_Letter-size-regular_paper_template_and_guideline_for_authors_V1.docx",
+    "pdf_express_required": true,
+    "formatting_note": "page_size: the template comes in A4 and US Letter; the Letter version is used; font: Times (serif) for text; Arial or Calibri recommended for figure text and captions; margins: A4: top 20 mm, bottom 25 mm, left 14 mm, right 15 mm. Letter: top 10 mm, bottom 17.4 mm, left 17 mm, right 17.9 mm (Word uses the first value on every side)."
+  },
+  "references": {
+    "style": "IEEE numbered (VLSI Symposium compact variant): [n] initials surname et al., abbreviated venue, vol., no., pp., year, doi — paper titles usually omitted",
+    "renderer": "ieee",
+    "format": "Numbers in square brackets [1]; sentence punctuation follows the brackets",
+    "list_format": "Numbered in order of citation at the end of page 1 under 'References'",
+    "examples": [
+      "[1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: 10.1109/TED.2024.3403084."
+    ],
+    "example_dois": [
+      "10.1109/TED.2024.3403084"
+    ],
+    "example_source": "VLSI 2025 paper 'DERMIS ...', M. D. Alea et al., doi 10.23919/vlsitechnologyandcir65189.2025.11074978 (KU Leuven Lirias copy; VLSI papers are published as submitted).",
+    "template_examples": [
+      "[1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: 10.1109/TED.2024.3403084.",
+      "[7] G. Park et al., ISSCC, 2024, pp. 374–376, doi: 10.1109/ISSCC49657.2024.10454487."
+    ],
+    "formatting_rules": "2027 template: 'DOI is required for each and every reference (except unpublished references). The hyperlink to DOI must be removed ... to comply with PDF eXpress.' Form: 'A. B. Surname et al., IEEE TED, vol. V, no. N, pp. a–b, YEAR, doi: 10.xxxx.' and conferences 'ISSCC, 2024, pp. 374–376, doi: ...', 'Symp. on VLSI, 2023, pp. 1–2, doi: ...', 'IEDM, 2023, pp. 1–4, doi: ...'. The guideline text says to 'use complete citations if space allows, i.e., state the paper title and the names of all authors', capitalise only the first word of a title; unpublished -> 'unpublished', accepted -> 'in press'; translated journals: English citation first, then the original. Published 2025 papers omit titles and DOIs and put the year before the volume.",
+    "doi_required": true,
+    "doi_note": "Required from the 2027 template; 2025 published papers had none. Several template example DOIs are wrong (see sources): [2] 10.1109/LED.2024.352425 does not resolve in Crossref; [3] and [8] point to an EDL and an ESSDERC paper although labelled 'Symp. on VLSI'."
+  },
+  "figures_tables": {
+    "placement": "Pages 2-3, inside the fixed 2 x 3 panes; more than one figure per pane allowed if text stays >= 8 pt",
+    "figure_caption_style": "Fig. {n}. Description",
+    "table_caption_style": "TABLE {roman}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Captions 9 pt. Use 'Fig. 1' even at the start of a sentence. Table captions in IEEE form ('TABLE I. Font sizes for camera-ready papers'). All figures and tables must be mentioned in the text.",
+    "min_font_pt": 8,
+    "resolution_halftone_dpi": null,
+    "resolution_combination_dpi": null,
+    "resolution_line_art_dpi": null,
+    "colour_note": "Curves coloured with high contrast (avoid yellow on light background) and distinguished by symbols and line styles.",
+    "file_formats": [
+      "PDF"
+    ],
+    "equations_note": "Numbered (1) flush right; refer to '(1)', not 'Eq. (1)', except at the start of a sentence."
+  },
+  "submission_notes": {
+    "manuscript_types": [
+      "Regular paper (3 pages)",
+      "Plenary paper (separate guide, up to 6 pages)"
+    ],
+    "review_type": "Program committee review of the final-form paper; not double-blind (inferred)",
+    "prior_publication": "Accepts only work whose preponderance has not been publicly disclosed; pre-published material must be disclosed to the TPC with an explanation of what is new; material under review or accepted elsewhere counts as pre-publication; arXiv posting is exempt but must carry the IEEE or JSAP copyright notice after acceptance; early publicity without approval may be grounds for rejection; a paper published before the Symposium is withdrawn.",
+    "presentation": "Authors must present in person and pre-record a video; organisational approval to submit and present is required; withdrawal after acceptance is treated as unprofessional.",
+    "ai_declaration": "No VLSI-specific statement found. IEEE policy: disclose AI-generated content (text, figures, images, code) in the acknowledgments section, naming the system, the sections and the level of use.",
+    "copyright": "Copyright Transfer Form submitted through a link in the acceptance letter.",
+    "submission_system": "https://vlsi.confit.atlas.jp/login",
+    "deadlines": {
+      "cycle": "VLSI 2027",
+      "paper_submission": "2027-01-25 23:59 JST",
+      "notification": "around mid-April 2027",
+      "conference": "2027-06-20 to 2027-06-24, Kyoto"
+    },
+    "topic_categories": [
+      "Advanced CMOS Platforms, Interconnect and Backside Power Delivery Network (BSPDN) Technologies",
+      "Advanced packaging, Chiplet and Heterogeneous Integration Technologies Including 2.5D and 3D",
+      "Analog and Mixed-Signal Circuits",
+      "Beyond CMOS Devices and Circuits That Utilize New Physics, Including Spin, Photon, and Quantum Dynamics",
+      "Biomedical Devices, Circuits, and Systems",
+      "Data converters",
+      "Device physics, Characterization, Modeling and Reliability",
+      "Devices and Accelerators for ML/DL and New Computing, Including Optical and Quantum Computing",
+      "Digital Circuits, Hardware Security, Signal Integrity, IOs",
+      "DTCO and Design Enablement",
+      "Frequency Generation and Clocking Circuits",
+      "Memory Technologies, Devices, Circuits, and Architectures",
+      "Power Management Devices and Circuits",
+      "Processes and Materials for CMOS Scaling and New Devices",
+      "Processors and SoCs",
+      "Sensors, Imagers, IoT, MEMS, Display Circuits",
+      "Wireless / RF Devices, Circuits and Systems",
+      "Wireline and Optical Transceivers, Optical Interconnects and Processors"
+    ],
+    "follow_on": "Extended versions of outstanding papers invited to IEEE TED, IEEE JSSC and IEEE SSC-L.",
+    "latex_template": "Official VLSI Symposium Word/PDF template. PaperFactory's LaTeX export uses the generic article class; move the text into the template."
+  },
+  "rule_sources": {
+    "guide_url": "https://www.vlsisymposium.org/authorsguide.html",
+    "other_urls": [
+      "https://www.vlsisymposium.org/assets/pdf/VLSI2027_1stCFP.pdf",
+      "https://www.vlsisymposium.org/authors.html",
+      "https://www.vlsisymposium.org/symposium-policy.html",
+      "https://www.vlsisymposium.org/files/author/VLSI2027_Letter-size-regular_paper_template_and_guideline_for_authors_V1.pdf",
+      "https://www.vlsisymposium.org/files/author/VLSI2027_IEEE_PDF_Express_Instruction_20261114.pdf",
+      "https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/"
+    ],
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "review_anonymity": "No statement; 'not anonymous' is inferred from the template and 'published as submitted'.",
+      "keywords_count": "Keywords are optional; no count is given.",
+      "file_size": "No maximum file size is stated.",
+      "reference_titles": "The guideline asks for titles 'if space allows' but every template example and both 2025 papers omit them; whether reviewers expect titles is unclear.",
+      "template_dois": "Template example DOIs [2], [3], [8] are wrong or mismatched; do not copy them as test data.",
+      "ai_policy": "No VLSI-specific generative-AI policy.",
+      "figure_resolution": "No dpi rule."
+    }
+  },
+  "indexing": {
+    "wos_index": null,
+    "xplore": true,
+    "rankings": {
+      "google_scholar_h5_index": 44,
+      "google_scholar_h5_median": 62,
+      "google_scholar_venue": "IEEE Symposium on VLSI Technology",
+      "google_scholar_source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=VLSI+Technology",
+      "google_scholar_note": "Scholar Metrics 2025 release (2020-2024), inferred; the listed venue name is 'IEEE Symposium on VLSI Technology' and may not cover the Circuits part."
+    },
+    "source": "https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=VLSI+Technology",
+    "checked_on": "2026-12-18",
+    "note": "Published in IEEE Xplore. No SJR/Web of Science entry was checked."
+  }
+}

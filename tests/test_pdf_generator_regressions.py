@@ -221,7 +221,10 @@ def test_full_paper_for_every_journal(tmp_path, journal_key):
     path = _pdf(tmp_path, content, journal=journal_key, figures=[fig])
     text = _text(path)
     assert path.endswith(f"_{journal_key}.pdf")
-    style = load_guideline(journal_key)["figures_tables"]["table_caption_style"]
+    style = (
+        load_guideline(journal_key)["figures_tables"]["table_caption_style"]
+        or "Table {n}. Description"
+    )
     caption = word_generator._default_caption(style, 1, "T.")
     assert "Regression Paper" in text and "Results." in text and caption in text
 

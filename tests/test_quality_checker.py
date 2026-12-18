@@ -5,7 +5,7 @@ import pytest
 from _paper_fixtures import GATE_FIELDS, add_citations, ga_required, graphical_abstract_file
 
 from utils.guidelines import DEFAULT_GUIDELINES_DIR
-from utils.quality_checker import _count_body_words, check_paper, load_guideline
+from utils.quality_checker import _count_body_words, check_paper, load_guideline, min_references
 
 BUNDLED_JOURNALS = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
 
@@ -180,11 +180,17 @@ class TestLoadGuideline:
 
 
 class TestAllJournals:
-    """Verify check_paper works with all 62 bundled journals (keys from guidelines/)."""
+    """Verify check_paper works with all 73 bundled venues (keys from guidelines/)."""
 
     @pytest.mark.parametrize("journal_key", BUNDLED_JOURNALS)
     def test_valid_paper_passes_all_journals(self, journal_key):
         extra = {"novelty_statement": "- New contribution one.\n- New contribution two."}
+        n_refs = max(19, min_references(load_guideline(journal_key)))
+        extra["references"] = [
+            f"[{i}] Author{i}, Title, J. Eng. {i} ({THIS_YEAR - 1}) 1-10. "
+            f"https://doi.org/10.1000/test{i}"
+            for i in range(1, n_refs + 1)
+        ]
         if journal_key in ("jkssc", "scs", "sem", "was", "cac", "eas", "sss"):
             extra["keywords"] = "wind; pressure; machine learning; roof; surrogate"
         if ga_required(journal_key):

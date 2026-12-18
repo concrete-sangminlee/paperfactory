@@ -1,0 +1,124 @@
+{
+  "journal_name": "International Conference on Learning Representations (ICLR)",
+  "abbreviation": "ICLR",
+  "publisher": "ICLR (OpenReview; no commercial proceedings publisher)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ICLR 2027 (abstract 2026-09-18, paper 2026-09-25, decisions 2026-12-16). Papers and reviews are public on OpenReview.",
+  "scope": "Representation learning and deep learning broadly, including applications.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "AI Use Statement",
+      "Ethics Statement",
+      "Reproducibility Statement",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Single-column ICLR style. 'AI use statement' is REQUIRED (max 1 page, not counted); ethics and reproducibility statements are recommended (not counted); appendices unlimited after the bibliography.",
+    "abstract_word_limit": null,
+    "abstract_note": "Abstract limited to one paragraph (style); no word limit stated.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 9,
+    "page_limit_note": "Main text 9 pages or fewer at submission (strict); references, appendices, AI use statement, optional ethics/reproducibility statements and acknowledgements do not count. Exceeding the limit -> desk rejection.",
+    "camera_ready_page_limit": 10,
+    "min_body_words": 4000,
+    "min_body_words_note": "Sampled 14 ICLR 2026 papers (arXiv camera-ready copies, 10-page limit): 4,316-6,190 words before References (median 5,033, p25 4,694), extracted-PDF count incl. captions/tables.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 35,
+    "minimums_note": "Sample of 14 ICLR 2026 papers: figures 4-14 (median 6.5), tables 1-9 (median 3), references 38-119 (median 72).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "iclr2027_conference.sty / iclr2027_conference.bst",
+    "template_url": "https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip",
+    "layout": "single-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by the ICLR style file, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "ICLR natbib author-date (author-year, iclr2027_conference.bst)",
+    "renderer": "iclr",
+    "format": "natbib author-year: \\citet -> Author (Year), \\citep -> (Author, Year)",
+    "list_format": "Alphabetical, unnumbered",
+    "examples": [
+      "Beatrice Alessandra Motetti, Matteo Risso, Alessio Burrello, Enrico Macii, Massimo Poncino, and Daniele Jahier Pagliari. Joint Pruning and Channel-Wise Mixed-Precision Quantization for Efficient Deep Neural Networks. IEEE Transactions on Computers, 73(11):2619–2633, 2024.",
+      "Simon Axelrod and Rafael Gomez-Bombarelli. Geom, energy-annotated molecular conformations for property prediction and molecular generation. Scientific Data, 9(1):185, 2022.",
+      "Justas Dauparas, Ivan Anishchenko, Nathaniel Bennett, Hua Bai, Robert J Ragotte, Lukas F Milles, Basile IM Wicky, Alexis Courbet, Rob J de Haas, Neville Bethel, et al. Robust deep learning–based protein sequence design using proteinmpnn. Science, 378(6615):49–56, 2022."
+    ],
+    "examples_note": "From ICLR 2026 camera-ready copies on arXiv headed 'Published as a conference paper at ICLR 2026' (OpenReview blocked automated access): arXiv 2603.18426 (Motetti), 2507.11818 (Axelrod), 2507.04832 (Dauparas). Journal italic (PDF fonts).",
+    "example_dois": [
+      "10.1109/tc.2024.3449084",
+      "10.1038/s41597-022-01288-4",
+      "10.1126/science.add2187"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Style file: figure number and caption after the figure; table title above. 'Figure N:' (160) and 'Table N:' (147) in sampled papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; reviews and accepted papers public on OpenReview",
+    "checklist": null,
+    "checklist_note": "No checklist; AI use statement required and Code of Ethics acknowledgement at submission.",
+    "required_statements": [
+      "AI use statement (required, <=1 page, not counted)"
+    ],
+    "ai_declaration_section": "AI use statement",
+    "supplementary": "Appendix after references in the main PDF or as a separate file; code may be uploaded; same deadline as the paper.",
+    "dual_submission": "No identical/substantially similar published or parallel submissions; arXiv and workshops allowed.",
+    "reciprocal_reviewing": "Authors on >=3 papers review >=6 papers; each submission needs one author reviewing >=3 papers; max 20 submissions per author.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "abstract": "2026-09-18",
+      "paper": "2026-09-25"
+    },
+    "ai_policy": "ICLR 2027 AI Policy for Authors: mandatory in-paper disclosure section (template boilerplate) plus disclosure in the submission form; required disclosure covers synthetic data generation, mathematical claims, method implementation and result interpretation; LLM-produced falsehoods/plagiarism may lead to desk rejection.",
+    "latex_template": "iclr2027_conference.sty / iclr2027_conference.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://iclr.cc/Conferences/2027/AuthorGuidelines",
+    "cfp_url": "https://iclr.cc/Conferences/2027/CallForPapers",
+    "ai_policy_url": "https://iclr.cc/Conferences/2027/AIPolicyForAuthors",
+    "kit_url": "https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "samples": "Accepted-paper statistics come from arXiv copies of ICLR 2026 papers, not OpenReview originals."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-024",
+    "kiise_field": "AI / ML",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

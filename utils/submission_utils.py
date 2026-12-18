@@ -25,9 +25,14 @@ from utils.quality_checker import (
     has_coi_statement,
     highlight_rules,
     is_placeholder,
+    iter_sections,
     journal_requirements,
     list_of,
     min_body_words,
+    min_figures,
+    min_references,
+    min_tables,
+    normalize_heading,
     parse_highlights,
     parse_keywords,
     parse_range,
@@ -230,10 +235,11 @@ def submission_checklist(
     mirror("Word-equivalents within the journal cap", "word_equivalents")
     mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")
     mirror("Length within the journal's page guidance", "page_estimate")
+    mirror("Length within the venue's page limit", "page_limit")
     mirror("No template placeholders or empty tables", "placeholders")
 
     refs = normalize_references(paper_content.get("references"))
-    mirror("References present (15+)", "reference_count")
+    mirror(f"References present ({min_references(guideline)}+)", "reference_count")
     mirror("References include DOIs", "reference_dois", default=False)
     duplicates = check_duplicates(refs)
     mirror(
@@ -259,7 +265,7 @@ def submission_checklist(
 
     fig = resolve_figures(paper_content, figures)
     mirror(
-        "Figures included (6+)",
+        f"Figures included ({min_figures(guideline)}+)",
         "figure_count",
         note=f"{fig['count']} found"
         + (" (from captions; no figure files supplied)" if fig["source"] == "captions" else "")
@@ -272,7 +278,7 @@ def submission_checklist(
         items.append(_check("Figure captions provided", fig["captions"] >= fig["count"]))
         items[-1]["check"] = "figure_captions"
 
-    mirror("Tables included (3+)", "table_count")
+    mirror(f"Tables included ({min_tables(guideline)}+)", "table_count")
 
     mirror("Comparisons with prior studies (3+)", "prior_comparisons")
     mirror("Limitations stated (3+)", "limitations")
@@ -326,6 +332,40 @@ def submission_checklist(
         )
 
         items[-1]["check"] = "data_driven_policy"
+    if ms.get("anonymous_review"):
+        identifying = [
+            f for f in ("acknowledgments", "funding") if text_of(paper_content.get(f)).strip()
+        ]
+        items.append(
+            _check(
+                "Anonymised review copy prepared",
+                False,
+                note="Double-blind review: remove author names, affiliations, acknowledgments "
+                "and funding from the submitted copy"
+                + (f" (this manuscript has: {', '.join(identifying)})" if identifying else "")
+                + " (reminder)",
+                required=False,
+            )
+        )
+        items[-1]["check"] = "anonymous_review"
+    venue_checklist = (guideline.get("submission_notes") or {}).get("checklist")
+    if isinstance(venue_checklist, dict) and venue_checklist.get("name"):
+        name = venue_checklist["name"]
+        included = any(
+            normalize_heading(name) in normalize_heading(h)
+            for h in (s.get("heading") for s in iter_sections(paper_content.get("sections")))
+        )
+        items.append(
+            _check(
+                f"{name} completed",
+                included,
+                note=("Mandatory for this venue; " if venue_checklist.get("mandatory") else "")
+                + text_of(venue_checklist.get("note"))
+                + " (reminder)",
+                required=False,
+            )
+        )
+        items[-1]["check"] = "venue_checklist"
     mirror(
         "In-text citations match the reference list and figure/table numbering",
         "citations",

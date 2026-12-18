@@ -2820,6 +2820,632 @@ Wiley journals: Times New Roman 12 pt, double spacing, A4, 1-inch margins.
 `struct_control_hm` and `struct_health_monit` state no keyword count, so no
 `keywords_count` is stored and the keyword gate does not apply.
 
+## Conference venues (added 2026-12-18)
+
+Eleven conferences are bundled with `venue_type: "conference"` (journals default to
+`"journal"`). Conference guidelines may set `manuscript_structure.page_limit` (with
+`page_limit_note`), `min_body_words`, `min_figures`, `min_tables`, `min_references` and
+`anonymous_review`; the critical minimum gates read these through `min_body_words()`,
+`min_figures()`, `min_tables()` and `min_references()` in `utils/quality_checker.py`
+(journals keep 6,000 words, 6 figures, 3 tables and 15 references). The minimums are
+PaperFactory's floors derived from samples of accepted papers (each section says which),
+not conference rules, except ISSCC's seven figures. `page_limit` is a warning that uses
+the same rough single-spaced estimate as the EESD page check; it over-counts two-column
+templates. `anonymous_review` adds a checklist reminder to submit a copy without author
+names, affiliations, acknowledgments and funding. A mandatory checklist
+(`submission_notes.checklist`: NeurIPS Paper Checklist, AAAI Reproducibility Checklist)
+is an advisory checklist item, met when a section with that name exists. Mandatory LLM
+statements (CVPR LLM Usage Statement, ICLR AI use statement) and the ACM authorship policy
+(KDD) are stored as `submission_notes.ai_policy`, so the generative-AI declaration is a
+critical check there; the ISSCC, VLSI and IEDM guidelines store the IEEE disclosure policy
+as `submission_notes.ai_declaration`. Other statements (ICML Impact Statement, ICLR
+Ethics and Reproducibility statements) are `submission_notes` advice. PaperFactory's LaTeX
+export keeps the generic `article` class for conferences; `submission_notes.latex_template`
+names the venue template to move the content into. The Word export needs a page size,
+margins, line spacing and one font name; where a venue states none (margins set by a
+LaTeX class, ISSCC's page size), the guideline uses the PaperFactory defaults (1-inch
+margins, A4, single spacing of the template class) and says so in
+`formatting.formatting_note`, as for the unprescribed journals above.
+
+## `isscc` — IEEE International Solid-State Circuits Conference (ISSCC 2027 cycle)
+
+- **Official pages, read 2026-12-18:**
+  - ISSCC 2027 Call for Papers PDF https://sscs.ieee.org/wp-content/uploads/ISSCC2027CFP.pdf
+  - Paper submission page https://www.isscc.org/paper-submission-26 and CFP overview
+    https://www.isscc.org/call-for-papers-overview-26 (the un-suffixed URLs return 404)
+  - Author Instructions and FAQ (June 2026), Sample Draft Manuscript (June 2026), "Writing a Good
+    ISSCC Paper": https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027_AuthorInstructionsAndFAQ.pdf,
+    .../ISSCC2027-SampleDraftManuscript.pdf, .../ISSCC2027_WritingGoodISSCCPaper.pdf
+  - IEEE AI policy: https://conferences.ieeeauthorcenter.ieee.org/author-ethics/guidelines-and-policies/submission-policies/
+    and the journal Author Center page (same wording).
+- **Quotes:** "The Manuscript consists of two PDFs ... The first, for the draft manuscript text, is limited
+  to five pages in single-column double-spaced format, using 12pt Arial Narrow font with fewer than
+  11,000 characters, including spaces. The second, for the figures, must be no more than two pages, using
+  the template ... six slots for figures per page"; FAQ: "limited to 11,000 characters, including spaces,
+  but excluding the title, references, and author/affiliation/acknowledgement placeholders"; "The first
+  seven figures, including a die photo, must be referred to in the text ... up to three optional
+  supplementary figures ... 'Fig. S1 / S2 / S3'"; "Tables should be included in the figures"; "Up to 30
+  references are allowed and are separately entered through the Submission Website. If your paper is
+  accepted, the references will be placed on the 3rd page of the final digest"; "provide the URL to the
+  reference of ALL published papers"; abstract "must not exceed 500 characters, including spaces";
+  title "target ≤12-14 words"; "Papers exceeding the length limit will be immediately rejected";
+  "Figure font sizes below 7-point font should be avoided"; sample manuscript: legible "when the
+  submission PDF is subsampled to 120 dpi (check with the ISSCC Figure Density Check tool)"; FAQ: "Do not
+  use subfigure labels"; "use only plain Roman characters and Greek characters".
+- **Review:** double-blind (CFP "Double-Blind Review" paragraph; Author Instructions). Remove names,
+  affiliations, product names, logos and PDF metadata; third-person self-citation; no patents; no
+  acknowledgements or funding; contacting outside PC members = immediate rejection; COI declaration new
+  for 2027; software plagiarism check; Pre-Publication Check after selection.
+- **Pre-publication policy:** summarised in the JSON from the CFP (arXiv exempt; theses exempt unless for
+  profit; material under review elsewhere counts).
+- **Deadlines (data):** site opens 2026-07-01; papers 2026-09-09 15:00 EDT; LBN intent 2026-10-07;
+  notification and SRP abstracts 2026-10-21; LBN papers 2026-12-01; conference 2027-02-14..18.
+- **Published practice:** ISSCC 2024 paper 29.3 (B. Prabowo et al., pp. 474-476,
+  10.1109/ISSCC49657.2024.10454300; TU Delft published version
+  https://pure.tudelft.nl/ws/portalfiles/portal/182134631/...pdf): 3 pages — text + "References:" [1]-[4]
+  on page 1, six figures on page 2, "ISSCC 2024 PAPER CONTINUATIONS" page with "Additional References:"
+  [5]-[9] and Figure 29.3.7 (die photo). Captions "Figure 29.3.1: (Top-left) ...". ~1,590 words of text.
+  ISSCC 2026 10.6 (10.1109/isscc49663.2026.11409347): 18 references, pp. 178-180 (Crossref).
+- **Stored references** (verbatim from 29.3, each DOI checked at api.crossref.org/works/<doi> on 2026-12-18,
+  title/first author/volume/issue/pages/year match):
+  - [4] Mahajan → 10.1109/TED.2011.2173691 (IEEE TED 59(1) 197-205, 2012)
+  - [5] Zhu & Kinget → 10.1109/JSSC.2016.2597154 (JSSC 51(12) 3137-3151, 2016)
+  - [6] Purushothaman → 10.1109/JSSC.2019.2959489 (JSSC 55(5) 1139-1150, 2020)
+- **Derived gate values (proposals, not rules):** min_body_words 1,300 (11,000 chars ≈ 1,700-1,850 words;
+  observed 1,590); min_figures 7 (rule); min_tables 0 (tables are figures); min_references 8 (observed 9
+  and 18; max 30).
+- **Rankings:** Google Scholar Metrics h5-index 72, h5-median 102
+  (https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Solid-State+Circuits+Conference,
+  2025 release inferred).
+
+### References
+
+The renderer `ieee` (added 2026-12-18, shared with `vlsi_symp` and `iedm`) prints spaced initials, the first author + "et al." for three or more authors ("A and B" for two), the title in curly quotes with the comma inside, the venue as written, "vol. V, no. N, pp. a-b, YEAR" and no DOI unless one is stored; the hyphen or en dash in page ranges follows the stored examples. It reproduces [4]-[6] verbatim. Session-based figure numbers ("Figure 29.3.1:") are not expressible with `figure_caption_style`, so the guideline stores the review-draft form "Fig. {n}:" and lists "Figures" after "References" (the figures are a second PDF).
+
+## `vlsi_symp` — Symposium on VLSI Technology and Circuits (VLSI 2027 cycle)
+
+- **Official pages, read 2026-12-18:**
+  - 1st Call for Papers https://www.vlsisymposium.org/assets/pdf/VLSI2027_1stCFP.pdf
+  - Author's Guide https://www.vlsisymposium.org/authorsguide.html (posted 2026-09-24; templates updated
+    2026-09-07)
+  - Authors page https://www.vlsisymposium.org/authors.html; Pre-publication policy
+    https://www.vlsisymposium.org/symposium-policy.html
+  - Template + guideline (Letter, V1) https://www.vlsisymposium.org/files/author/VLSI2027_Letter-size-regular_paper_template_and_guideline_for_authors_V1.pdf
+    (A4 and .docx versions alongside)
+  - PDF eXpress instruction https://www.vlsisymposium.org/files/author/VLSI2027_IEEE_PDF_Express_Instruction_20261114.pdf
+- **Quotes (template):** "The abstract is a concise (60 to 150 words) summary of your 3-page paper";
+  "Keywords (optional): ... lower-case letters and followed by a comma"; "the paper length has been
+  increased from 2 to 3 pages since VLSI 2025 ... doubling the number of figures with the same font size
+  as in past VLSI papers is prohibited. The font size of the text in the figures must be at least 8
+  points"; "The second and third pages are divided into a 2 x 3 grid, creating six panes ... The main text,
+  acknowledgments, and references should be on page 1 ... one of the six panes in page 3 can be used for
+  references"; margins and 88 mm columns; "Figure captions should be below the figures; table captions
+  should be above the tables. Use the abbreviation (e.g., 'Fig.1') ..."; "DOI is required for each and every
+  reference in VLSI papers"; "The hyperlink to DOI must be removed ... to comply with PDF eXpress";
+  "Acknowledgements ... have to be on page 1, right after the main text and before the references";
+  Table I font sizes (title 14, names 12, text 10, captions/references 9, footnotes 8).
+- **Quotes (other):** PDF eXpress note: "Verify that your submission is 3 pages ... Any other page length will
+  be grounds for automatic withdrawal"; "if your paper is published prior to the Symposium, it will be
+  withdrawn"; conference ID 65865X. CFP: "Accepted papers will be published as-submitted with no revisions
+  permitted"; extended versions to IEEE TED, JSSC, SSC-L. Authors page: abstract "You may not exceed 150
+  words"; copyright transfer form link in the acceptance letter; in-person presentation and pre-recorded
+  video; notification "around the middle of April 2027".
+- **Review anonymity:** not stated anywhere; `anonymous_review: false` is inferred from the template
+  (author names on the paper) and "published as submitted".
+- **Deadlines (data):** submission 2027-01-25 23:59 JST; notification ~mid-April 2027; conference
+  2027-06-20..24, Kyoto.
+- **Published practice:** VLSI 2025 papers, both 3 pages:
+  "DERMIS ..." M. D. Alea et al., 10.23919/vlsitechnologyandcir65189.2025.11074978 (KU Leuven Lirias
+  https://lirias.kuleuven.be/retrieve/37a5ef2e-ea32-487d-8bd4-c3c6d14ceff6), 13 references, ~860 words,
+  10 figures, Tables I-III; "A 7-Bit 150-GSa/s DAC in 5nm FinFET CMOS", 10.23919/vlsitechnologyandcir65189.2025.11075168
+  (UGent biblio), 5 references, ~1,035 words, 9 figures, TABLE I. Neither prints titles or DOIs in references.
+- **Printed references checked** (from DERMIS, DOIs checked at api.crossref.org/works/<doi> on 2026-12-18; not stored, see References below):
+  - [3] Y. Chen → 10.1109/JSSC.2024.3357572 (JSSC 59(8) 2618-2629, 2024)
+  - [6] J.-E. Park (Crossref "Jun-Eun Park") → 10.1109/JSSC.2019.2892597 (JSSC 54(5) 1497-1510, 2019)
+  - [10] E. Genco → 10.1109/JSSC.2023.3274709 (JSSC 58(11) 3138-3149, 2023)
+  - Template examples checked: [1] 10.1109/TED.2024.3403084 matches (Zhou, TED 71(8) 4445-4452);
+    [7] 10.1109/ISSCC49657.2024.10454487 matches (G. Park, ISSCC 2024 pp. 374-376);
+    [2] 10.1109/LED.2024.352425 → Crossref 404; [3] 10.1109/LED.2024.3368522 is H. Xie, IEEE EDL 45(4),
+    not "Q. Xie, Symp. on VLSI"; [8] 10.1109/ESSDERC59256.2023.10268548 is ESSDERC 2023, not VLSI.
+- **Derived gate values (proposals):** min_body_words 700, min_figures 6, min_tables 1, min_references 5
+  (from the two 2025 papers above; no VLSI rule).
+- **Rankings:** Google Scholar Metrics "IEEE Symposium on VLSI Technology" h5-index 44, h5-median 62
+  (https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=VLSI+Technology); may cover only
+  the Technology part.
+
+### References
+
+The renderer `ieee` prints a title-less entry when the reference has no title (the parser reads such entries as layout `ieee_short`), "vol., no., pp." with an en dash (taken from the stored example) and ", doi: 10...." as plain text. Only the template's [1] Zhou entry is stored: the 2025 printed lists put the year before the volume ("JSSC, 2024, vol. 59, ...") and write "et. al", which differ from the 2027 template, and the template's [7] Park ISSCC entry puts the year before the pages, which the shared IEEE journal form does not do.
+
+## `iedm` — IEEE International Electron Devices Meeting (IEDM 2026 cycle; 2027 not yet announced)
+
+- **Official pages, read 2026-12-18:**
+  - Call for papers page https://ieee-iedm.org/call-for-papers and main CFP PDF
+    https://ieee-iedm.org/wp-content/uploads/2026/06/IEDM26_CfP_Main.pdf (plus nine subcommittee CFPs)
+  - Submission details https://ieee-iedm.org/submission-details/
+  - Paper preparation https://ieee-iedm.org/paper-preparation/ (LaTeX template ZIP
+    https://ieee-iedm.org/wp-content/uploads/2026/05/IEDM_template_LaTeX.zip — **not read**: the site's
+    Cloudflare firewall blocked the download)
+  - Pre-submission checklist https://ieee-iedm.org/wp-content/uploads/2026/07/PreSubmissionChecklist.pdf
+  - Pre-publish restrictions https://ieee-iedm.org/pre-publish-restrictions/
+- **Quotes:** "Papers must be a 4-page camera-ready paper (2 pages of text and 2 pages of figures)"; "Papers
+  with more than 2 pages of text or 2 pages of figures shall be grounds for immediate rejection"; "The font
+  size for the body of the text must be at least 10 point"; "Avoid special international fonts"; "150-word
+  abstract (Do not include as a separate page with your submission)"; "Submitted paper must be PDF Express
+  compliant"; "Excessive photo reduction of figures and poor legibility will negatively impact acceptance";
+  CFP: "Single submission of final, four-page paper"; papers must state "The purpose of the work" and "The
+  manner and degree to which it advances the art with proper references"; checklist: "If accepted, paper
+  will be published as submitted, no changes will be permitted", "Must use the IEDM paper template",
+  "Confirm author names are correct and funding acknowledgement is listed", PDF eXpress conditions (PDF
+  ≥1.4 not Acrobat 9/X/XI, fonts embedded, no bookmarks/links/security/attachments); "All submissions will
+  be checked for plagiarism"; pre-publish: "the work will not be placed in the public domain by the author
+  prior to the conference ... Violation will be grounds for automatic withdrawal"; "authors are required to
+  transfer their copyrights in a final submission stage".
+- **Review anonymity:** not stated; `anonymous_review: false` inferred (camera-ready with authors, published
+  as submitted).
+- **Deadlines (data, 2026 cycle, passed):** CFP 2026-07-16, extended to 2026-07-19 23:59 PDT; Late News
+  2026-08-03..18; notification 2026-09-09; copyright form 2026-10-05; conference 2026-12-12..16.
+- **Published practice:**
+  - IEDM 2025 "Novel 3.3V RF-LDMOS in 16nm FinFET ...", T. V. Dinh et al., 10.1109/IEDM50572.2025.11353642
+    (UNIMORE IRIS copy of the Xplore PDF): US Letter, 4 pages, Times New Roman/Arial, "Abstract—", 18
+    references, ~1,500 words, 11-15 figures, captions "Fig. 1. ...".
+  - IEDM 2025 "Disc-type phase-change memory devices ..." (Groningen Pure copy): 10 run-in references
+    separated by semicolons, ~1,540 words, 12 figures, "Fig.1." captions.
+  - IEDM 2024 "Sub-60mV/dec Swing ... Dirac-Source FETs", 10.1109/IEDM50854.2024.10873385 (Udine AIR accepted
+    version with IEEE notice): 26 references.
+- **Printed references checked** (DOIs checked at api.crossref.org/works/<doi> on 2026-12-18; the stored entries are listed under References below):
+  - [8] Asbeck (2025 RF-LDMOS) → 10.1109/TMTT.2019.2896047 (IEEE TMTT 67(7) 3099-3109, 2019)
+  - [4] Seabaugh (2024 DSFET) → 10.1109/JPROC.2010.2070470 (Proc. IEEE 98(12) 2095-2110, 2010)
+  - [22] Lizzit (2024 DSFET) → 10.1109/TED.2024.3381572 (IEEE TED 71(5) 3301-3306, 2024); printed with a
+    double comma "IEEE T-ED,,".
+  - Not stored: [26] "P. Wu et al., IEEE T-ED, vol. 69, no. 9, pp.4674-4680, 2022" — Crossref
+    10.1109/TED.2022.3181544 says issue **8**; [14] of the RF-LDMOS paper prints pages "4235-4231".
+- **Derived gate values (proposals):** min_body_words 1,200, min_figures 6, min_tables 0, min_references 8.
+- **Rankings:** Google Scholar Metrics h5-index 50, h5-median 62
+  (https://scholar.google.com/citations?hl=en&view_op=search_venues&vq=Electron+Devices+Meeting).
+
+### References
+
+The renderer `ieee` reproduces the stored title-less entries ([1] Datta, [4] Seabaugh, [6] Qiu, all from the IEDM 2024 Dirac-source FET paper; DOIs checked on Crossref 2026-12-18: 10.1126/science.ade7656, 10.1109/JPROC.2010.2070470, 10.1126/science.aap9195). Not stored: [8] Asbeck ("Vol." capitalised, unlike the other entries) and [22] Lizzit (printed with a double comma).
+
+## `cvpr` — IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-011, field AI / CV — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines
+- kit_url: https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip
+- previous_guide_url: https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines
+
+### Values and where they come from
+
+- Page limit: 8 — 8 pages including figures and tables; additional pages with only cited references and the mandatory LLM Usage Statement are allowed. Over-length papers are rejected without review. No appendix in the main PDF (put it in the supplementary material).
+- Camera-ready: 8
+- Abstract: No word limit stated; the kit says 'Look at previous CVPR abstracts to get a feel for style and length' (single paragraph, italic, 10 pt).
+- Review: Double-blind (papers not properly anonymized are rejected without review)
+- Checklist: null
+- LLM policy: CVPR 2027: mandatory 'LLM Usage Statement' (after main text, before references; not counted in the page limit); papers without it may be desk-rejected. CVPR 2026 text: authors are responsible for errors; citations of non-existent material lead to rejection; prompt injection may lead to desk rejection.
+- Supplementary: Optional, separate file; reviewers not obliged to read it; videos, proofs, extra figures/tables, anonymized concurrent submissions; no external links; code encouraged.
+- Dual submission: No concurrent submission; a 'publication' is peer-reviewed work longer than 4 pages excluding references; arXiv is not a publication; 20% overlap rule (CVPR 2026).
+- Template: CVPR 2027 LaTeX author kit (cvpr.sty, ieeenat_fullname.bst) (https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip)
+- Captions: Kit: 'Table captions should be above tables, while figure captions should be below figures' (9-pt Roman). 'Figure N.' / 'Table N.' observed in all sampled CVPR 2026 papers.
+
+### Reference style
+
+- Style: ieeenat_fullname (CVPR kit): numbered, full given names
+- Renderer: The renderer `cvf` (added 2026-12-18; also `iccv` and `neurips`) prints "[n] " labels on an alphabetical list, full given names joined with ", and" ("A and B" for two), the italic journal and "Journal, V(N):a–b, YEAR."; proceedings read "In Booktitle, pages a–b, YEAR.". It reproduces the stored entries verbatim.
+- Examples source: Copied from CVPR 2026 open-access papers (trailing back-reference page numbers removed): [18],[25] from 'LoD-Loc v3' (https://openaccess.thecvf.com/content/CVPR2026/papers/Peng_LoD-Loc_v3_Generalized_Aerial_Localization_in_Dense_Cities_using_Instance_CVPR_2026_paper.pdf); [40] from https://openaccess.thecvf.com/content/CVPR2026/papers/Wu_Enhancing_Visual_Representation_with_Textual_Semantics_Textual_Semantics-Powered_Prototypes_for_CVPR_2026_paper.pdf. Journal names are set in italic.
+
+Crossref checks:
+
+- cvpr_chum: https://doi.org/10.1109/tpami.2007.70787 (api.crossref.org/works/10.1109/tpami.2007.70787 returned 200 on 2026-12-18)
+- cvpr_fischler: https://doi.org/10.1145/358669.358692 (api.crossref.org/works/10.1145/358669.358692 returned 200 on 2026-12-18)
+- cvpr_wu: https://doi.org/10.1109/tnnls.2025.3585927 (api.crossref.org/works/10.1109/tnnls.2025.3585927 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 8 CVPR 2026 papers from https://openaccess.thecvf.com/CVPR2026?day=all (every 500th listing entry).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 8 CVPR 2026 open-access papers: 3,719-5,375 words before References (median 4,754, p25 4,165), counted from extracted PDF text including captions and table text. Prose is therefore lower; 3,500 is a realistic floor for an 8-page paper.
+- Sample of 8 CVPR 2026 papers: figures 4-13 (median 6), tables 1-6 (median 2.5), references 26-100 (median 46.5). Minimums sit near the lower quartile.
+- Proposed: min_body_words 3500, min_figures 4, min_tables 2, min_references 30.
+
+### Open questions
+
+- llm_statement_template: The CVPR 2027 kit v1 has no LLM Usage Statement section yet; wording and length are not specified.
+- camera_ready: Camera-ready page limit assumed equal to the 8-page submission limit (kit: 'excluding the references section, must be no longer than eight pages'); the 2027 final-copy rules are not yet published.
+- abstract_limit: No abstract word limit stated.
+
+## `iccv` — IEEE/CVF International Conference on Computer Vision (ICCV)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-020, field AI / CV — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines
+
+### Values and where they come from
+
+- Page limit: 8 — 8 pages including figures and tables; additional pages containing only cited references are allowed (ICCV 2025). Papers not using the template are rejected without review.
+- Camera-ready: 8
+- Abstract: No abstract word limit stated.
+- Review: Double-blind
+- Checklist: null
+- LLM policy: ICCV 2025: authors may use any tools but are responsible for misrepresentation, factual errors and plagiarism; 'Papers containing citations of non-existent material will be rejected when found.' No mandatory statement in 2025 (CVPR 2027 added one; ICCV 2027 may follow).
+- Supplementary: Optional; reviewers not required to read it; single-column allowed; code encouraged.
+- Dual submission: No substantially similar (>=20% overlap) work under review or accepted elsewhere; arXiv is not a publication.
+- Template: ICCV 2025 LaTeX author kit (ICCV style, ieeenat_fullname.bst) (https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines)
+- Captions: ICCV uses the CVPR-family kit; 'Figure N.'/'Table N.' in 38/32 sampled captions (one 'Fig. N.').
+
+### Reference style
+
+- Style: ieeenat_fullname (ICCV kit): numbered, full given names
+- Renderer: The renderer `cvf` (same as `cvpr`) reproduces the stored entries verbatim.
+- Examples source: From ICCV 2025 open-access papers (back-reference page numbers removed): [30] DriveArena (https://openaccess.thecvf.com/content/ICCV2025/papers/Yang_DriveArena_A_Closed-loop_Generative_Simulation_Platform_for_Autonomous_Driving_ICCV_2025_paper.pdf); [19] https://openaccess.thecvf.com/content/ICCV2025/papers/Zhou_Multimodal_LLMs_as_Customized_Reward_Models_for_Text-to-Image_Generation_ICCV_2025_paper.pdf; [3] https://openaccess.thecvf.com/content/ICCV2025/papers/Nagata_DACoN_DINO_for_Anime_Paint_Bucket_Colorization_with_Any_Number_ICCV_2025_paper.pdf. Journal names italic (checked in the PDF fonts).
+
+Crossref checks:
+
+- iccv_nerf: https://doi.org/10.1145/3503250 (api.crossref.org/works/10.1145/3503250 returned 200 on 2026-12-18)
+- iccv_gan: https://doi.org/10.1145/3422622 (api.crossref.org/works/10.1145/3422622 returned 200 on 2026-12-18)
+- iccv_anime: https://doi.org/10.1109/tvcg.2024.3357568 (api.crossref.org/works/10.1109/tvcg.2024.3357568 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 7 ICCV 2025 papers from https://openaccess.thecvf.com/ICCV2025?day=all (1 of 8 had no parsable References heading).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 7 ICCV 2025 open-access papers: 4,089-4,890 words before References (median 4,665), extracted-PDF count incl. captions/tables. 3,500 leaves margin for figure-heavy papers.
+- Sample of 7 ICCV 2025 papers: figures 3-10 (median 5), tables 2-8 (median 4), references 40-104 (median 51).
+- Proposed: min_body_words 3500, min_figures 4, min_tables 2, min_references 30.
+
+### Open questions
+
+- iccv_2027: ICCV 2027 guidelines not yet published; values are ICCV 2025.
+- camera_ready: Camera-ready length assumed 8 pages + references (as CVPR).
+- llm_statement: Whether ICCV 2027 adopts CVPR 2027's mandatory LLM Usage Statement is unknown.
+
+## `eccv` — European Conference on Computer Vision (ECCV)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-013, field AI / CV — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://eccv.ecva.net/Conferences/2026/SubmissionPolicies
+
+### Values and where they come from
+
+- Page limit: 14 — 14 pages including figures and tables, excluding references; over-length papers may be rejected without review. Changing fonts or margins can lead to desk rejection.
+- Camera-ready: None
+- Abstract: No word limit stated by ECCV; LNCS abstracts are typically 150-250 words.
+- Review: Double-blind
+- Checklist: null
+- LLM policy: Authors may use any tools but are responsible for all content; papers citing non-existent material may be rejected; prompt injection may lead to desk rejection.
+- Supplementary: Separate deadline (2026-03-12); videos, proofs, extra figures/tables and analyses; no improved-method results and no corrected paper PDF.
+- Dual submission: Review period 2026-03-13 to final decision; publication = peer-reviewed work >4 pages excluding references; arXiv not a publication.
+- Template: ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography) (https://github.com/paolo-favaro/paper-template)
+- Captions: Observed in ECCV 2024 PDFs: 'Fig. N:' (27) and 'Table N:' (20). Positions follow LNCS (tables above, figures below); not restated in the ECCV policy page.
+
+### Reference style
+
+- Style: Springer LNCS (splncs04): numbered, alphabetical
+- Renderer: The renderer `lncs` (added 2026-12-18) prints "n. Surname, I., Surname, I.: Title. Journal **V**(N), a–b (YEAR)" with no final period and "In: Booktitle. pp. a–b. Publisher (YEAR)" for proceedings. It reproduces the stored entries verbatim.
+- Examples source: From ECCV 2024 paper 05527 (https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/05527.pdf); back-reference page numbers removed. Volume set in bold, journal roman (PDF fonts). The same paper's DeepLab entry prints '(2017)' while Crossref records 2018 (online 2017) - avoid such year mismatches with verify-refs.
+
+Crossref checks:
+
+- eccv_kitti: https://doi.org/10.1177/0278364913491297 (api.crossref.org/works/10.1177/0278364913491297 returned 200 on 2026-12-18)
+- eccv_davis: https://doi.org/10.1145/2701413 (api.crossref.org/works/10.1145/2701413 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 5 ECCV 2024 papers from https://www.ecva.net/papers.php (3 of 8 not parsable).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 5 ECCV 2024 papers (LNCS, 14 pages): 4,665-5,378 words before References (median 4,851), extracted-PDF count incl. captions/tables. 4,000 is a realistic floor.
+- Sample of 5 ECCV 2024 papers: figures 3-7 (median 6), tables 1-8 (median 5), references 30-92 (median 44).
+- Proposed: min_body_words 4000, min_figures 4, min_tables 2, min_references 30.
+
+### Open questions
+
+- kit: The ECCV 2026 kit (GitHub) could not be fetched from this environment; caption and reference format are taken from ECCV 2024 papers and may have changed with the 2026 kit.
+- camera_ready: Camera-ready page allowance not found.
+- proceedings_2026: ECCV 2026 open-access PDFs were not yet on ecva.net/papers.php.
+
+## `neurips` — Conference on Neural Information Processing Systems (NeurIPS)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-040, field AI / ML — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://neurips.cc/Conferences/2026/CallForPapers
+- handbook_url: https://neurips.cc/Conferences/2026/MainTrackHandbook
+- kit_url: https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip
+
+### Values and where they come from
+
+- Page limit: 9 — Main text limited to 9 content pages including all figures and tables; acknowledgments, references, checklist and optional technical appendices do not count. Over-length papers are not reviewed. Max PDF 50 MB.
+- Camera-ready: 10
+- Abstract: Abstract must be one paragraph (style file); no word limit.
+- Review: Double-blind (violations desk-rejected)
+- Checklist: {"name": "NeurIPS Paper Checklist", "url": "https://neurips.cc/public/guides/PaperChecklist", "mandatory": true, "note": "Included in the template (checklist.tex) after references/appendix; 'The papers not including the checklist will be desk rejected.' Answers are published with the paper; does not count toward the page limit."}
+- LLM policy: Describe LLM/agent use in the experimental setup if it is an important, original or non-standard component; editing/spell-check/basic code assistance need not be documented; LLMs cannot be authors; prompt injection prohibited.
+- Supplementary: Technical appendices after references in the same PDF (no page limit); one anonymized ZIP up to 100 MB for code/data/videos; same deadline as the paper.
+- Dual submission: No concurrent archival submission; non-archival workshops allowed; violations desk-rejected.
+- Template: neurips_2026.sty (LaTeX only; Word template discontinued) (https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip)
+- Captions: Style file: figure number and caption after the figure; table title before the table; captions lower case except first word and proper nouns; no vertical rules (booktabs). 'Figure N:'/'Table N:' observed.
+
+### Reference style
+
+- Style: Free choice, consistent (natbib loaded by default)
+- Renderer: NeurIPS prescribes no style; PaperFactory uses the renderer `cvf` (the numbered natbib form with full given names seen in sampled NeurIPS 2025 papers). Only Schmidhuber 1992 is stored: Batzner et al. 2022 and Bannwarth et al. 2019 print their journals in lower case ("Nature communications", "Journal of chemical theory and computation"), which the other renderers' parsers do not read as journals, so they cannot survive the cross-style round trips.
+- Examples source: [4] from 'Blending Complementary Memory Systems in Hybrid Quadratic-Linear Transformers' (https://proceedings.neurips.cc/paper_files/paper/2025/file/009e57699fe159424167f3693453e5dd-Paper-Conference.pdf); [7],[3] from 'E2Former' (https://proceedings.neurips.cc/paper_files/paper/2025/file/21f7b745f73ce0d1f9bcea7f40b1388e-Paper-Conference.pdf). One sampled NeurIPS 2025 paper printed 'doi: 10.1017/S0263574799271172' for 'Robot learning' (Robotica 1999) but Crossref resolves that DOI to a book review - printed DOIs need verify-refs too.
+
+Crossref checks:
+
+- nips_schmid: https://doi.org/10.1162/neco.1992.4.1.131 (api.crossref.org/works/10.1162/neco.1992.4.1.131 returned 200 on 2026-12-18)
+- nips_batzner: https://doi.org/10.1038/s41467-022-29939-5 (api.crossref.org/works/10.1038/s41467-022-29939-5 returned 200 on 2026-12-18)
+- nips_bannwarth: https://doi.org/10.1021/acs.jctc.8b01176 (api.crossref.org/works/10.1021/acs.jctc.8b01176 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 8 NeurIPS 2025 main-track papers from https://proceedings.neurips.cc/paper_files/paper/2025/vol38-main-conference.
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 8 NeurIPS 2025 main-track papers: 3,881-5,501 words before References (median 4,420, p25 4,268), extracted-PDF count incl. captions/tables.
+- Sample of 8 NeurIPS 2025 papers: figures 0-6 (median 3.5; theory papers have none), tables 0-4 (median 2), references 9-113 (median 65). Values are floors for an empirical application paper.
+- Proposed: min_body_words 3500, min_figures 3, min_tables 2, min_references 30.
+
+### Open questions
+
+- camera_ready: Handbook grants one extra content page (10) but another sentence mentions combining 'All 10 pages'; treat 10 as the camera-ready content limit.
+- reference_style: No mandated style; PaperFactory should pick one consistent style per paper.
+
+## `icml` — International Conference on Machine Learning (ICML)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-025, field AI / ML — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://icml.cc/Conferences/2026/CallForPapers
+- author_instructions_url: https://icml.cc/Conferences/2026/AuthorInstructions
+- kit_url: https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip
+
+### Values and where they come from
+
+- Page limit: 8 — 8 pages for the main paper; unlimited pages for references, the impact statement and appendices; single file, total size max 10 MB (example paper). Non-conforming papers are rejected without review. Reviewers need not read beyond page 8.
+- Camera-ready: 9
+- Abstract: Abstract one paragraph, 'ideally between 4–6 sentences' (example paper); no word limit.
+- Review: Double-blind; preprints allowed but must not be advertised as ICML submissions
+- Checklist: null
+- LLM policy: Generative AI allowed for writing/research; authors fully responsible; LLMs cannot be authors; prompt injection -> desk rejection; notable AI use encouraged to be explained in the methodology.
+- Supplementary: Appendix in the same single PDF after references; no separate supplementary deadline.
+- Dual submission: No identical/substantially similar published, accepted or parallel submissions; non-archival workshops allowed.
+- Template: icml2026.sty / icml2026.bst (https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip)
+- Captions: Example paper: 'Place figure captions under the figure ... Place table captions over the table.' 'Figure N.' dominant in ICML 2026 PDFs (193 vs 15 'Figure N:').
+
+### Reference style
+
+- Style: ICML author-year (natbib, icml2026.bst)
+- Renderer: The renderer `icml` (added 2026-12-18) prints "Surname, I. I., Surname, I., and Surname, I." ("A and B" for two), the year at the end and "Journal, V(N):a–b, YEAR.". It reproduces Downs and Vogel 1993 and Hao et al. 2021 verbatim. Runge et al. 2019 (21 authors) is not stored: APA's 20-author truncation drops its last author in the cross-style round trips.
+- Examples source: First two from 'Causal Feature Learning via Generalized Rayleigh Quotients' (https://raw.githubusercontent.com/mlresearch/v306/main/assets/cao26t/cao26t.pdf); third from https://raw.githubusercontent.com/mlresearch/v306/main/assets/balik26a/balik26a.pdf (ICML 2026, PMLR 306). Journal italic (PDF fonts). Crossref pages for Hao et al. are '3573-3587.e29'.
+
+Crossref checks:
+
+- icml_downs: https://doi.org/10.1016/0098-1354(93)80018-i (api.crossref.org/works/10.1016/0098-1354(93)80018-i returned 200 on 2026-12-18)
+- icml_runge: https://doi.org/10.1038/s41467-019-10105-3 (api.crossref.org/works/10.1038/s41467-019-10105-3 returned 200 on 2026-12-18)
+- icml_hao: https://doi.org/10.1016/j.cell.2021.04.048 (api.crossref.org/works/10.1016/j.cell.2021.04.048 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 8 ICML 2026 papers from PMLR vol. 306 (https://proceedings.mlr.press/v306/).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 8 ICML 2026 PMLR papers: 4,345-6,413 words before References (median 5,321, p25 4,723), extracted-PDF count incl. captions/tables.
+- Sample of 8 ICML 2026 papers: figures 1-6 (median 5), tables 0-8 (median 1), references 35-88 (median 45).
+- Proposed: min_body_words 4000, min_figures 3, min_tables 1, min_references 30.
+
+### Open questions
+
+- icml_2027: ICML 2027 call not checked/available; values are ICML 2026.
+- numbered_refs: One of 8 sampled papers used [n] numbering; whether the program chairs enforce author-year is not stated.
+
+## `iclr` — International Conference on Learning Representations (ICLR)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-024, field AI / ML — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://iclr.cc/Conferences/2027/AuthorGuidelines
+- cfp_url: https://iclr.cc/Conferences/2027/CallForPapers
+- ai_policy_url: https://iclr.cc/Conferences/2027/AIPolicyForAuthors
+- kit_url: https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip
+
+### Values and where they come from
+
+- Page limit: 9 — Main text 9 pages or fewer at submission (strict); references, appendices, AI use statement, optional ethics/reproducibility statements and acknowledgements do not count. Exceeding the limit -> desk rejection.
+- Camera-ready: 10
+- Abstract: Abstract limited to one paragraph (style); no word limit stated.
+- Review: Double-blind; reviews and accepted papers public on OpenReview
+- Checklist: null
+- LLM policy: ICLR 2027 AI Policy for Authors: mandatory in-paper disclosure section (template boilerplate) plus disclosure in the submission form; required disclosure covers synthetic data generation, mathematical claims, method implementation and result interpretation; LLM-produced falsehoods/plagiarism may lead to desk rejection.
+- Supplementary: Appendix after references in the main PDF or as a separate file; code may be uploaded; same deadline as the paper.
+- Dual submission: No identical/substantially similar published or parallel submissions; arXiv and workshops allowed.
+- Template: iclr2027_conference.sty / iclr2027_conference.bst (https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip)
+- Captions: Style file: figure number and caption after the figure; table title above. 'Figure N:' (160) and 'Table N:' (147) in sampled papers.
+
+### Reference style
+
+- Style: ICLR natbib author-year (iclr2027_conference.bst)
+- Renderer: The renderer `iclr` (added 2026-12-18) prints an unnumbered alphabetical list with full given names, "Journal, V(N):a–b, YEAR." and "In Booktitle, pp. a–b, YEAR.". It reproduces the stored entries verbatim.
+- Examples source: From ICLR 2026 camera-ready copies on arXiv headed 'Published as a conference paper at ICLR 2026' (OpenReview blocked automated access): arXiv 2603.18426 (Motetti), 2507.11818 (Axelrod), 2507.04832 (Dauparas). Journal italic (PDF fonts).
+
+Crossref checks:
+
+- iclr_motetti: https://doi.org/10.1109/tc.2024.3449084 (api.crossref.org/works/10.1109/tc.2024.3449084 returned 200 on 2026-12-18)
+- iclr_axelrod: https://doi.org/10.1038/s41597-022-01288-4 (api.crossref.org/works/10.1038/s41597-022-01288-4 returned 200 on 2026-12-18)
+- iclr_dauparas: https://doi.org/10.1126/science.add2187 (api.crossref.org/works/10.1126/science.add2187 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 14 ICLR 2026 papers: arXiv copies whose first page reads 'Published as a conference paper at ICLR 2026' (OpenReview API returned a challenge/403).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 14 ICLR 2026 papers (arXiv camera-ready copies, 10-page limit): 4,316-6,190 words before References (median 5,033, p25 4,694), extracted-PDF count incl. captions/tables.
+- Sample of 14 ICLR 2026 papers: figures 4-14 (median 6.5), tables 1-9 (median 3), references 38-119 (median 72).
+- Proposed: min_body_words 4000, min_figures 4, min_tables 2, min_references 35.
+
+### Open questions
+
+- samples: Accepted-paper statistics come from arXiv copies of ICLR 2026 papers, not OpenReview originals.
+
+## `aaai` — AAAI Conference on Artificial Intelligence (AAAI)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-001, field AI / ML — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://aaai.org/conference/aaai/aaai-27/submission-instructions/
+- cfp_url: https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/
+- policy_url: https://aaai.org/conference/aaai/aaai-27/policies-aaai-27-authors/
+- kit_url: https://aaai.org/authorkit27/
+
+### Values and where they come from
+
+- Page limit: 7 — Up to 9 pages total, pages 8-9 reserved exclusively for references, i.e. 7 pages of content (ethics statement included). Reproducibility checklist uploaded separately. Code/data and technical supplement are separate uploads.
+- Camera-ready: None
+- Abstract: No word limit; 'Do not include references in your abstract' (kit).
+- Review: Double-blind (two-phase; one non-decisional AI-generated review in Phase 1)
+- Checklist: {"name": "AAAI Reproducibility Checklist", "url": "https://aaai.org/authorkit27/", "mandatory": true, "note": "ReproducibilityChecklist.tex in the author kit; completed and uploaded separately at paper submission. Promises to release after acceptance do not count as evidence."}
+- LLM policy: 'Authors may judiciously use generative AI tools, such as large language models and image generators' but remain fully responsible; AI systems cannot be authors.
+- Supplementary: Technical supplement, multimedia archive, code and data archive; due 2026-07-31; reviewers not required to read; anything critical must be in the main paper.
+- Dual submission: No papers under review/accepted/published at another archival venue; no simultaneous overlapping submissions; max 10 submissions per author.
+- Template: AAAI-27 Author Kit (aaai2027.sty, aaai2027.bst; Word templates available) (https://aaai.org/authorkit27/)
+- Captions: Kit: figure caption 'under the illustration'; table caption 'must appear under (not above) the table'; 10-pt roman, colon label separator. 'Figure N:'/'Table N:' observed.
+
+### Reference style
+
+- Style: AAAI author-year (aaai2027.bst)
+- Renderer: The renderer `aaai` (added 2026-12-18) prints "Surname, I.; Surname, I.; and Surname, I. YEAR. Title. Journal, V(N): a–b." on an unnumbered alphabetical list. It reproduces Cheng et al. 2025 verbatim. Not stored: Yan et al. 2023 (journal printed in lower case, "Nature communications") and Fan et al. 2025c (the year suffix does not survive numbered styles).
+- Examples source: First two from 'Transferring Causal Driving Patterns for Generalizable Traffic Simulation' (AAAI-26, https://ojs.aaai.org/index.php/AAAI/article/view/36970); third from 'Directing Uncertainty-Aware Information Flow for Robust Diffusion Prediction' (https://ojs.aaai.org/index.php/AAAI/article/view/37000). Journal italic (PDF fonts).
+
+Crossref checks:
+
+- aaai_yan: https://doi.org/10.1038/s41467-023-37677-5 (api.crossref.org/works/10.1038/s41467-023-37677-5 returned 200 on 2026-12-18)
+- aaai_fan: https://doi.org/10.1109/tits.2024.3520589 (api.crossref.org/works/10.1109/tits.2024.3520589 returned 200 on 2026-12-18)
+- aaai_cheng: https://doi.org/10.1109/tkde.2025.3568289 (api.crossref.org/works/10.1109/tkde.2025.3568289 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 8 AAAI-26 papers from https://ojs.aaai.org/index.php/AAAI/issue/view/683.
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 8 AAAI-26 papers (OJS): 4,028-5,209 words before References (median 4,430, p25 4,201), extracted-PDF count incl. captions/tables.
+- Sample of 8 AAAI-26 papers: figures 3-8 (median 4), tables 2-4 (median 3), references 14-58 (median 22.5; references are capped at 2 pages).
+- Proposed: min_body_words 3500, min_figures 3, min_tables 2, min_references 15.
+
+### Open questions
+
+- camera_ready: Camera-ready page limit and extra-page charges for AAAI-27 not stated on the pages read.
+- abstract_limit: No abstract word limit stated.
+
+## `kdd` — ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)
+
+Added 2026-12-18; checked 2026-12-18.
+
+### KIISE grade
+
+- S (최우수), list no. 2024-S-032, field CS / DM — KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11).
+- Official PDF: http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (PDF created 2024-11-20; index page https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400).
+
+### Official pages read
+
+- guide_url: https://kdd2027.kdd.org/research-track-call-for-papers/
+- acm_ai_policy_url: https://www.acm.org/publications/policies/new-acm-policy-on-authorship
+
+### Values and where they come from
+
+- Page limit: 8 — Up to 8 content pages, followed by references and an optional appendix with no page limit (submission). Resubmissions add a 1-page summary of changes as page 1 (not counted).
+- Camera-ready: 9
+- Abstract: No abstract word limit; placeholder abstracts forbidden.
+- Review: Double-blind; OpenReview; accepted papers' reviews become public
+- Checklist: null
+- LLM policy: Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).
+- Supplementary: Only the appendix inside the single PDF; no separate supplementary upload.
+- Dual submission: No work under review/accepted/published at venues with proceedings; preprints allowed (anonymized, need not cite); rejected-after-review papers may not be resubmitted to the next cycle.
+- Template: ACM acmart (sigconf), Word Interim Template allowed (https://www.acm.org/publications/proceedings-template)
+- Captions: acmart sigconf convention (table captions above, figure captions below); 'Figure N:'/'Table N:' observed in KDD '26 papers.
+
+### Reference style
+
+- Style: ACM-Reference-Format (acmart): numbered
+- Renderer: The renderer `acm` (added 2026-12-18) prints "[n] Firstname Surname and Firstname Surname. YEAR. Title. Journal V, N (YEAR), a–b." and "In Booktitle. Publisher, Place, a–b." for proceedings, with the DOI URL when stored. It reproduces Hu et al. 2024 and Huang et al. 2024 verbatim. Not stored: Lim et al. 2021 (journal printed in lower case, "International journal of forecasting").
+- Examples source: From 'CEDAR: Controlled and Event-Driven Demand Forecasting via Residual Decomposition' (KDD '26, Jeju), arXiv 2608.25871 (acmart output; the ACM DL version may add DOI URLs). ACM DL was not fetched.
+
+Crossref checks:
+
+- kdd_hu: https://doi.org/10.1109/tpami.2024.3408271 (api.crossref.org/works/10.1109/tpami.2024.3408271 returned 200 on 2026-12-18)
+- kdd_lim: https://doi.org/10.1016/j.ijforecast.2021.03.012 (api.crossref.org/works/10.1016/j.ijforecast.2021.03.012 returned 200 on 2026-12-18)
+- kdd_huang: https://doi.org/10.1109/tpami.2024.3364844 (api.crossref.org/works/10.1109/tpami.2024.3364844 returned 200 on 2026-12-18)
+
+### Accepted-paper statistics (min_* values)
+
+- Sample: 4 KDD 2026 papers (arXiv copies with the KDD '26 acmart footer).
+- Method: `pdftotext`; words = alphabetic tokens before the References heading (includes title, abstract, captions and table text, so prose is lower); figures/tables = highest 'Figure N'/'Table N' caption number before References; references = numbered labels, or year-pattern count for author-year lists (approximate).
+- Sampled 4 KDD 2026 papers (arXiv copies in acmart format): 3,568-5,969 words before References (median 5,460). Small sample; 4,000 is a conservative floor for 8-9 content pages.
+- Sample of 4 KDD 2026 papers: figures 3-6 (median 4), tables 3 each, references 22-49 (median 37.5).
+- Proposed: min_body_words 4000, min_figures 3, min_tables 2, min_references 25.
+
+### Open questions
+
+- acm_policy_text: ACM authorship policy wording not re-read on this date.
+- ads_track: Applied Data Science track rules (often a better fit for civil-engineering applications) not checked.
+- sample_size: Only 4 KDD '26 papers sampled (arXiv).
+
+## KIISE list of excellent SW conferences (`indexing.kiise_grade`)
+
+Added 2026-12-18. `indexing.kiise_grade` ("S" or "A") with `kiise_source`, `kiise_no` and
+`kiise_field` comes from 한국정보과학회 (KIISE) "SW분야 우수학술대회 목록 2024" (4th list,
+announced November 2024; PDF created 2024-11-20):
+http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf (index page
+https://www.kiise.or.kr/academy/main/getContent.fa?content_no=73&MENU_ID=130400). The list
+has 216 venues, 73 of grade S and 143 of grade A; KIISE's history page listed no later
+revision on 2026-12-18. Bundled S-grade venues: `aaai` (2024-S-001), `cvpr` (2024-S-011),
+`eccv` (2024-S-013), `iccv` (2024-S-020), `iclr` (2024-S-024), `icml` (2024-S-025; the PDF
+prints "IEEE International Conference on Machine Learning"), `kdd` (2024-S-032) and
+`neurips` (2024-S-040). ISSCC, VLSI and IEDM are not on the list (it covers software
+venues); their guidelines record Google Scholar Metrics instead. `paperfactory journals
+--kiise S` lists the S-grade venues.
+
 ## Not covered: figure requirements (audit item gdl-12)
 
 Line-art resolution, file formats and figure widths are still not enforced by

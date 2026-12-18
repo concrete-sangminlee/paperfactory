@@ -105,7 +105,7 @@ def _refs_with_years(journal, years):
     return convert_style(base, journal)
 
 
-@pytest.mark.parametrize("journal", BUNDLED)
+@pytest.mark.parametrize("journal", [j for j in BUNDLED if _ms(j)["abstract_word_limit"]])
 def test_abstract_word_limit_boundary(journal, figs):
     limit = _ms(journal)["abstract_word_limit"]
     at = _check(_run(journal, figs, abstract=_words(limit)), "abstract_word_count")

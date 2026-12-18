@@ -1,0 +1,122 @@
+{
+  "journal_name": "AAAI Conference on Artificial Intelligence (AAAI)",
+  "abbreviation": "AAAI",
+  "publisher": "AAAI Press (Proceedings of the AAAI Conference on Artificial Intelligence, ojs.aaai.org)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: AAAI-27 (abstract 2026-07-21, paper 2026-07-28, camera-ready 2026-12-14; conference 2027-02-16..23, Montréal). DOIs 10.1609/aaai.*",
+  "scope": "All areas of AI, including machine learning, computer vision, knowledge representation, planning, multi-agent systems and AI applications.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Ethical Statement",
+      "Acknowledgments",
+      "References"
+    ],
+    "sections_note": "Two-column AAAI style; sections may be numbered or not; Ethical Statement optional (unnumbered) and, if included, inside the 7 content pages; acknowledgments omitted at submission; references last.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit; 'Do not include references in your abstract' (kit).",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 7,
+    "page_limit_note": "Up to 9 pages total, pages 8-9 reserved exclusively for references, i.e. 7 pages of content (ethics statement included). Reproducibility checklist uploaded separately. Code/data and technical supplement are separate uploads.",
+    "camera_ready_page_limit": null,
+    "min_body_words": 3500,
+    "min_body_words_note": "Sampled 8 AAAI-26 papers (OJS): 4,028-5,209 words before References (median 4,430, p25 4,201), extracted-PDF count incl. captions/tables.",
+    "min_figures": 3,
+    "min_tables": 2,
+    "min_references": 15,
+    "minimums_note": "Sample of 8 AAAI-26 papers: figures 3-8 (median 4), tables 2-4 (median 3), references 14-58 (median 22.5; references are capped at 2 pages).",
+    "anonymous_review": true,
+    "max_submissions_per_author": 10
+  },
+  "formatting": {
+    "template": "AAAI-27 Author Kit (aaai2027.sty, aaai2027.bst; Word templates available)",
+    "template_url": "https://aaai.org/authorkit27/",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "line_spacing": "single",
+    "page_size": "US Letter",
+    "page_numbers": false,
+    "file_format": "PDF + LaTeX source (single .tex) at camera-ready",
+    "margins": "1 inch",
+    "formatting_note": "margins: margins set by aaai2027.sty, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); font: Times-like (newtxtext), no Type 3 fonts; line_spacing: 12 pt leading (aaai2027.sty)"
+  },
+  "references": {
+    "style": "AAAI author-date (author-year, aaai2027.bst)",
+    "renderer": "aaai",
+    "format": "(Newell 1980), (Feigenbaum and Engelmore 1988), (Ford et al. 1997)",
+    "list_format": "Alphabetical, unnumbered",
+    "examples": [
+      "Cheng, Z.; Liu, Y.; Zhong, T.; Zhang, K.; Zhou, F.; and Yu, P. S. 2025. Disentangling Inter- and Intra-Cascades Dynamics for Information Diffusion Prediction. IEEE Transactions on Knowledge and Data Engineering, 37(8): 4548–4563."
+    ],
+    "examples_note": "First two from 'Transferring Causal Driving Patterns for Generalizable Traffic Simulation' (AAAI-26, https://ojs.aaai.org/index.php/AAAI/article/view/36970); third from 'Directing Uncertainty-Aware Information Flow for Robust Diffusion Prediction' (https://ojs.aaai.org/index.php/AAAI/article/view/37000). Journal italic (PDF fonts). Dropped two printed entries from the same paper: Yan et al. 2023 (journal printed in lower case, 'Nature communications', which the other renderers' parsers do not read as a journal) and Fan et al. 2025c (the year suffix does not survive numbered styles).",
+    "example_dois": [
+      "10.1109/tkde.2025.3568289"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}: Description",
+    "table_caption_style": "Table {n}: Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "below",
+    "caption_note": "Kit: figure caption 'under the illustration'; table caption 'must appear under (not above) the table'; 10-pt roman, colon label separator. 'Figure N:'/'Table N:' observed.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (two-phase; one non-decisional AI-generated review in Phase 1)",
+    "checklist": {
+      "name": "AAAI Reproducibility Checklist",
+      "url": "https://aaai.org/authorkit27/",
+      "mandatory": true,
+      "note": "ReproducibilityChecklist.tex in the author kit; completed and uploaded separately at paper submission. Promises to release after acceptance do not count as evidence."
+    },
+    "llm_policy": "'Authors may judiciously use generative AI tools, such as large language models and image generators' but remain fully responsible; AI systems cannot be authors.",
+    "ai_declaration_section": null,
+    "supplementary": "Technical supplement, multimedia archive, code and data archive; due 2026-07-31; reviewers not required to read; anything critical must be in the main paper.",
+    "dual_submission": "No papers under review/accepted/published at another archival venue; no simultaneous overlapping submissions; max 10 submissions per author.",
+    "submission_system": "OpenReview / AAAI submission site",
+    "deadlines": {
+      "abstract": "2026-07-21",
+      "paper": "2026-07-28",
+      "supplementary": "2026-07-31"
+    },
+    "latex_template": "AAAI-27 Author Kit (aaai2027.sty, aaai2027.bst; Word templates available). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://aaai.org/conference/aaai/aaai-27/submission-instructions/",
+    "cfp_url": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/",
+    "policy_url": "https://aaai.org/conference/aaai/aaai-27/policies-aaai-27-authors/",
+    "kit_url": "https://aaai.org/authorkit27/",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "camera_ready": "Camera-ready page limit and extra-page charges for AAAI-27 not stated on the pages read.",
+      "abstract_limit": "No abstract word limit stated."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-001",
+    "kiise_field": "AI / ML",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

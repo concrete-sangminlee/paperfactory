@@ -1,0 +1,119 @@
+{
+  "journal_name": "International Conference on Machine Learning (ICML)",
+  "abbreviation": "ICML",
+  "publisher": "Proceedings of Machine Learning Research (PMLR)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Latest call: ICML 2026 (abstract 2026-01-23); proceedings PMLR vol. 306. KIISE prints the name as 'IEEE International Conference on Machine Learning' (sic).",
+  "scope": "Machine learning: methods, theory, and applications (including application-driven ML).",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "Impact Statement",
+      "References",
+      "Appendix"
+    ],
+    "sections_note": "Two-column ICML style. A required 'Impact Statement' section goes at the end with Acknowledgements and before References (does not count toward the limit). Appendices follow references in the same single file.",
+    "abstract_word_limit": null,
+    "abstract_note": "Abstract one paragraph, 'ideally between 4–6 sentences' (example paper); no word limit.",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "8 pages for the main paper; unlimited pages for references, the impact statement and appendices; single file, total size max 10 MB (example paper). Non-conforming papers are rejected without review. Reviewers need not read beyond page 8.",
+    "camera_ready_page_limit": 9,
+    "min_body_words": 4000,
+    "min_body_words_note": "Sampled 8 ICML 2026 PMLR papers: 4,345-6,413 words before References (median 5,321, p25 4,723), extracted-PDF count incl. captions/tables.",
+    "min_figures": 3,
+    "min_tables": 1,
+    "min_references": 30,
+    "minimums_note": "Sample of 8 ICML 2026 papers: figures 1-6 (median 5), tables 0-8 (median 1), references 35-88 (median 45).",
+    "anonymous_review": true
+  },
+  "formatting": {
+    "template": "icml2026.sty / icml2026.bst",
+    "template_url": "https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "file_format": "PDF (LaTeX)",
+    "margins": "1 inch",
+    "line_spacing": "single",
+    "formatting_note": "margins: margins set by icml2026.sty, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); font: Times (Type-1 only); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "ICML author-date (author-year, natbib, icml2026.bst)",
+    "renderer": "icml",
+    "format": "(Author, Year) via natbib \\citep/\\citet",
+    "list_format": "Alphabetical by first author, unnumbered, hanging indent",
+    "examples": [
+      "Downs, J. J. and Vogel, E. F. A plant-wide industrial process control problem. Computers & Chemical Engineering, 17(3):245–255, 1993.",
+      "Hao, Y., Hao, S., Andersen-Nissen, E., Mauck, W. M., Zheng, S., Butler, A., Lee, M. J., Wilk, A. J., Darby, C., Zager, M., et al. Integrated analysis of multimodal single-cell data. Cell, 184(13):3573–3587, 2021."
+    ],
+    "examples_note": "First two from 'Causal Feature Learning via Generalized Rayleigh Quotients' (https://raw.githubusercontent.com/mlresearch/v306/main/assets/cao26t/cao26t.pdf); third from https://raw.githubusercontent.com/mlresearch/v306/main/assets/balik26a/balik26a.pdf (ICML 2026, PMLR 306). Journal italic (PDF fonts). Crossref pages for Hao et al. are '3573-3587.e29'. Dropped Runge et al. 2019 (21 authors; APA's 20-author truncation loses the last author in round trips).",
+    "example_dois": [
+      "10.1016/0098-1354(93)80018-i",
+      "10.1016/j.cell.2021.04.048"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Example paper: 'Place figure captions under the figure ... Place table captions over the table.' 'Figure N.' dominant in ICML 2026 PDFs (193 vs 15 'Figure N:').",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ]
+  },
+  "submission_notes": {
+    "review_type": "Double-blind; preprints allowed but must not be advertised as ICML submissions",
+    "checklist": null,
+    "checklist_note": "No checklist; the Impact Statement is required.",
+    "required_statements": [
+      "Impact Statement (required; does not count toward the page limit)"
+    ],
+    "llm_policy": "Generative AI allowed for writing/research; authors fully responsible; LLMs cannot be authors; prompt injection -> desk rejection; notable AI use encouraged to be explained in the methodology.",
+    "ai_declaration_section": null,
+    "supplementary": "Appendix in the same single PDF after references; no separate supplementary deadline.",
+    "dual_submission": "No identical/substantially similar published, accepted or parallel submissions; non-archival workshops allowed.",
+    "reciprocal_reviewing": "At least one author per submission must review (max 2 submissions per reciprocal reviewer); authors with >=4 submissions must review.",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "abstract": "2026-01-23"
+    },
+    "latex_template": "icml2026.sty / icml2026.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://icml.cc/Conferences/2026/CallForPapers",
+    "author_instructions_url": "https://icml.cc/Conferences/2026/AuthorInstructions",
+    "kit_url": "https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "icml_2027": "ICML 2027 call not checked/available; values are ICML 2026.",
+      "numbered_refs": "One of 8 sampled papers used [n] numbering; whether the program chairs enforce author-year is not stated."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-025",
+    "kiise_field": "AI / ML",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

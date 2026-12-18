@@ -1,0 +1,122 @@
+{
+  "journal_name": "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+  "abbreviation": "CVPR",
+  "publisher": "IEEE/CVF (proceedings: IEEE Computer Society / CVF Open Access)",
+  "language": "English",
+  "venue_type": "conference",
+  "publisher_note": "Annual. Latest call: CVPR 2027 (abstract 2026-11-10, paper 2026-11-16). Accepted papers appear on openaccess.thecvf.com and IEEE Xplore.",
+  "scope": "Computer vision and pattern recognition: recognition, detection, segmentation, 3D vision and reconstruction, video, vision-language, generative models, low-level vision, applications (e.g., remote sensing, inspection, autonomous systems). Civil-engineering fit: crack/damage detection, UAV inspection, 3D reconstruction of structures, construction-site perception.",
+  "manuscript_structure": {
+    "sections": [
+      "Title",
+      "Abstract",
+      "Introduction",
+      "Related Work",
+      "Method",
+      "Experiments",
+      "Conclusion",
+      "LLM Usage Statement",
+      "References"
+    ],
+    "sections_note": "Two-column CVPR template; numbered sections. CVPR 2027 requires an 'LLM Usage Statement' section after the main text and before the references. Acknowledgments are omitted at submission (they can identify authors). Supplementary material is a separate file.",
+    "abstract_word_limit": null,
+    "abstract_note": "No word limit stated; the kit says 'Look at previous CVPR abstracts to get a feel for style and length' (single paragraph, italic, 10 pt).",
+    "keywords_count": null,
+    "keywords_note": "No keywords block in the paper template (keywords/subject areas are chosen on the submission form).",
+    "highlights_required": false,
+    "graphical_abstract_required": false,
+    "credit_author_statement": false,
+    "page_limit": 8,
+    "page_limit_note": "8 pages including figures and tables; additional pages with only cited references and the mandatory LLM Usage Statement are allowed. Over-length papers are rejected without review. No appendix in the main PDF (put it in the supplementary material).",
+    "camera_ready_page_limit": 8,
+    "min_body_words": 3500,
+    "min_body_words_note": "Sampled 8 CVPR 2026 open-access papers: 3,719-5,375 words before References (median 4,754, p25 4,165), counted from extracted PDF text including captions and table text. Prose is therefore lower; 3,500 is a realistic floor for an 8-page paper.",
+    "min_figures": 4,
+    "min_tables": 2,
+    "min_references": 30,
+    "minimums_note": "Sample of 8 CVPR 2026 papers: figures 4-13 (median 6), tables 1-6 (median 2.5), references 26-100 (median 46.5). Minimums sit near the lower quartile.",
+    "anonymous_review": true,
+    "rebuttal_page_limit": 1
+  },
+  "formatting": {
+    "template": "CVPR 2027 LaTeX author kit (cvpr.sty, ieeenat_fullname.bst)",
+    "template_url": "https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip",
+    "layout": "two-column",
+    "font": "Times",
+    "font_size": 10,
+    "page_size": "US Letter",
+    "margins": "top 1 in; bottom 1 1/8 in",
+    "page_numbers": "review version only",
+    "line_numbers": "review version (ruler)",
+    "file_format": "PDF (LaTeX)",
+    "line_spacing": "single",
+    "formatting_note": "page_size: US Letter (8.5 x 11 in); line_spacing: single-spaced template class; not stated as a rule"
+  },
+  "references": {
+    "style": "ieeenat_fullname (CVPR kit): numbered, full given names",
+    "renderer": "cvf",
+    "format": "Numeric in square brackets: [12], [3, 7]",
+    "list_format": "Numbered, alphabetical by first author (ieeenat_fullname.bst)",
+    "examples": [
+      "[18] Ondřej Chum and Jiří Matas. Optimal randomized RANSAC. IEEE Transactions on Pattern Analysis and Machine Intelligence, 30(8):1472–1482, 2008.",
+      "[25] Martin A Fischler and Robert C Bolles. Random Sample Consensus: a paradigm for model fitting with applications to image analysis and automated cartography. Communications of the ACM, 24(6):381–395, 1981.",
+      "[40] Xinghao Wu, Jianwei Niu, Xuefeng Liu, Guogang Zhu, Shaojie Tang, Wanyu Lin, and Jiannong Cao. The diversity bonus: Learning from dissimilar clients in personalized federated learning. IEEE Transactions on Neural Networks and Learning Systems, 36(10):18613–18627, 2025."
+    ],
+    "examples_note": "Copied from CVPR 2026 open-access papers (trailing back-reference page numbers removed): [18],[25] from 'LoD-Loc v3' (https://openaccess.thecvf.com/content/CVPR2026/papers/Peng_LoD-Loc_v3_Generalized_Aerial_Localization_in_Dense_Cities_using_Instance_CVPR_2026_paper.pdf); [40] from https://openaccess.thecvf.com/content/CVPR2026/papers/Wu_Enhancing_Visual_Representation_with_Textual_Semantics_Textual_Semantics-Powered_Prototypes_for_CVPR_2026_paper.pdf. Journal names are set in italic.",
+    "example_dois": [
+      "10.1109/tpami.2007.70787",
+      "10.1145/358669.358692",
+      "10.1109/tnnls.2025.3585927"
+    ],
+    "doi_required": false
+  },
+  "figures_tables": {
+    "figure_caption_style": "Figure {n}. Description",
+    "table_caption_style": "Table {n}. Description",
+    "caption_position_figure": "below",
+    "caption_position_table": "above",
+    "caption_note": "Kit: 'Table captions should be above tables, while figure captions should be below figures' (9-pt Roman). 'Figure N.' / 'Table N.' observed in all sampled CVPR 2026 papers.",
+    "file_formats": [
+      "PDF",
+      "PNG",
+      "JPEG"
+    ],
+    "ai_artwork_note": null
+  },
+  "submission_notes": {
+    "review_type": "Double-blind (papers not properly anonymized are rejected without review)",
+    "checklist": null,
+    "checklist_note": "No reproducibility checklist; the LLM Usage Statement is mandatory instead.",
+    "ai_declaration_section": "LLM Usage Statement",
+    "supplementary": "Optional, separate file; reviewers not obliged to read it; videos, proofs, extra figures/tables, anonymized concurrent submissions; no external links; code encouraged.",
+    "dual_submission": "No concurrent submission; a 'publication' is peer-reviewed work longer than 4 pages excluding references; arXiv is not a publication; 20% overlap rule (CVPR 2026).",
+    "submission_system": "OpenReview",
+    "deadlines": {
+      "abstract": "2026-11-10",
+      "paper": "2026-11-16"
+    },
+    "ai_policy": "CVPR 2027: mandatory 'LLM Usage Statement' (after main text, before references; not counted in the page limit); papers without it may be desk-rejected. CVPR 2026 text: authors are responsible for errors; citations of non-existent material lead to rejection; prompt injection may lead to desk rejection.",
+    "latex_template": "CVPR 2027 LaTeX author kit (cvpr.sty, ieeenat_fullname.bst). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+  },
+  "rule_sources": {
+    "guide_url": "https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines",
+    "kit_url": "https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip",
+    "previous_guide_url": "https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines",
+    "checked_on": "2026-12-18",
+    "open_questions": {
+      "llm_statement_template": "The CVPR 2027 kit v1 has no LLM Usage Statement section yet; wording and length are not specified.",
+      "camera_ready": "Camera-ready page limit assumed equal to the 8-page submission limit (kit: 'excluding the references section, must be no longer than eight pages'); the 2027 final-copy rules are not yet published.",
+      "abstract_limit": "No abstract word limit stated."
+    }
+  },
+  "indexing": {
+    "kiise_grade": "S",
+    "kiise_no": "2024-S-011",
+    "kiise_field": "AI / CV",
+    "kiise_source": "http://www.kiise.or.kr/TopConferences/data/SW분야우수학술대회목록_2024.pdf",
+    "kiise_list": "KIISE 2024 우수학술대회 목록 (4th revision, announced 2024-11)",
+    "wos_index": null,
+    "checked_on": "2026-12-18",
+    "note": "Conference proceedings: no SCI/SCIE or SJR quartile is recorded (wos_index left null rather than guessed)."
+  }
+}

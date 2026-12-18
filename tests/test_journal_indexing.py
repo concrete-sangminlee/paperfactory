@@ -58,6 +58,7 @@ def test_summary_and_missing_data():
         "wos_index": "SCIE",
         "kci": False,
         "kci_level": None,
+        "kiise_grade": None,
         "sjr_year": 2024,
         "sjr_quartile": "Q1",
         "sjr_categories": GOOD["sjr"]["categories"],
@@ -68,6 +69,7 @@ def test_summary_and_missing_data():
         "wos_index": None,
         "kci": None,
         "kci_level": None,
+        "kiise_grade": None,
         "sjr_year": None,
         "sjr_quartile": None,
         "sjr_categories": {},
@@ -120,6 +122,9 @@ def test_bundled_q1_and_kci_journals():
     q1 = {j["key"] for j in list_journals() if j["sjr_quartile"] == "Q1"}
     assert {"eng_structures", "asce_jse", "ijcsm"} <= q1 and "ksce_jce" not in q1
     for j in list_journals():
+        if j["venue_type"] == "conference":
+            assert j["wos_index"] is None and not j["kci"], j["key"]
+            continue
         assert (j["wos_index"] == "SCIE") != bool(j["kci"]), j["key"]
 
 
