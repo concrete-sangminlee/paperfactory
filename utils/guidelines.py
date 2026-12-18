@@ -55,6 +55,8 @@ JOURNAL_ALIASES = {
     "kosham": "jkosham",
     "kicem": "kjcem",
     "weik": "jweik",
+    "ksre": "ijhe",
+    "kta": "jktua",
 }
 
 REQUIRED_KEYS = (

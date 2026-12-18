@@ -88,11 +88,12 @@ def _first_text_section(sections):
     return None
 
 
-def add_citations(paper: dict, figures: list | None = None) -> dict:
+def add_citations(paper: dict, figures: list | None = None, author_date: bool = False) -> dict:
     """Append in-text citations of every reference, figure and table to *paper*.
 
     Numbered "[n] ..." references are cited as "[1]-[n]"; an author-date list (every
-    entry starts "Surname, ... Year") is cited as "(Surname, Year; ...)".  The
+    entry starts "Surname, ... Year", after an "n. " label when *author_date*) is cited
+    as "(Surname, Year; ...)".  The
     Fig./Table sentence covers ``figures`` (if given) or ``figure_captions`` and
     ``tables``.  Returns the same dict for chaining.
     """
@@ -102,7 +103,11 @@ def add_citations(paper: dict, figures: list | None = None) -> dict:
     sentences = []
     refs = paper.get("references")
     n_refs = len(refs) if isinstance(refs, list) else 0
-    author_year = [isinstance(r, str) and _AUTHOR_YEAR_RE.match(r) for r in refs] if n_refs else []
+    author_year = [
+        isinstance(r, str)
+        and _AUTHOR_YEAR_RE.match(re.sub(r"^\s*\d+\.\s+", "", r) if author_date else r)
+        for r in (refs if n_refs else [])
+    ]
     if author_year and all(author_year):
         cites = "; ".join(f"{m.group(1)}, {m.group(2)}" for m in author_year)
         sentences.append(f"Previous work ({cites}) motivates this study.")
@@ -146,7 +151,7 @@ def graphical_abstract_file(journal: str) -> str:
 
 
 def passing_paper(journal="eng_structures", cite=True, **overrides):
-    """A paper that passes every critical gate of *journal* (all 56 bundled journals).
+    """A paper that passes every critical gate of *journal* (all 62 bundled journals).
 
     Pass the figure files (seven, see :func:`figure_files`) to ``check_paper``;
     the paper itself lists seven captions.
@@ -192,11 +197,11 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
             ["word"] * 80
         )
         base["keywords"] += "; surrogate model"
-    if journal in ("scs", "sem"):
+    if journal in ("scs", "sem", "was", "cac", "eas", "sss"):
         base["keywords"] += "; surrogate model"
     if ga_required(journal):
         base["graphical_abstract"] = graphical_abstract_file(journal)
     if journal == "eesd":
         base["novelty_statement"] = "- A new damage model.\n- A new dataset."
     base.update(overrides)
-    return add_citations(base) if cite else base
+    return add_citations(base, author_date=journal == "jktua") if cite else base

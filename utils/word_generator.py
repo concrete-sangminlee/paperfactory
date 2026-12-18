@@ -591,12 +591,12 @@ _REFERENCE_LABEL_RE = re.compile(r"^\s*(?:\[\d+\]|\d+[.)])\s")
 
 
 def _reference_label_format(journal_key) -> str | None:
-    """List label format ("[{n}] ", "{n}. ") of a numbered reference style, else None."""
+    """List label format ("[{n}] ", "{n}. ") of a labelled reference list, else None."""
     try:
         spec = style_for_journal(journal_key)
     except (UnknownJournalError, ValueError):
         return None
-    return spec.label if spec.numbered and spec.label else None
+    return spec.label or None
 
 
 def _block_plain_text(block) -> str:

@@ -148,6 +148,23 @@ EXAMPLE_DOIS = {
     "10.14359/10851": "polyvinyl alcohol engineered cementitious composite",
     "10.1193/1.2830434": "spectral periods between 0.01 s and 10.0 s",
     "10.1115/1.3149529": "Boundary element methods in dynamic analysis",
+    "10.1016/j.jweia.2014.02.010": "monte carlo analysis of total damping and flutter speed",
+    "10.1016/0167-6105(96)00024-4": "coupled aeroelastic and aerodynamic response analysis",
+    "10.1016/S0167-6105(02)00319-7": "aerodynamic characteristics of a 2-box girder section",
+    "10.1111/str.12223": "comprehensive study of concrete creep, shrinkage",
+    "10.1016/j.tws.2019.106483": "frp-confined concrete-filled stainless steel tube stub",
+    "10.1016/j.jcsr.2005.01.004": "tests and calculations for hollow structural steel",
+    "10.1002/eqe.2724": "out-of-plane stability assessment of buckling-restrained",
+    "10.1016/j.engstruct.2005.02.015": "probability-based seismic response analysis",
+    "10.1111/mice.12652": "measuring the total displacements of structures",
+    "10.1061/(ASCE)ST.1943-541X.0000014": "bridge system performance assessment from structural",
+    "10.3390/s20247117": "lidar-based bridge displacement estimation",
+    "10.1111/j.1744-6570.1975.tb01393.x": "a quantitative approach to content validity",
+    "10.7855/IJHE.2011.13.4.177": "point-to-point speed enforcement system",
+    "10.1023/A:1010933404324": "random forests",
+    "10.1016/j.compgeo.2025.107077": "3d modelling of construction sequences",
+    "10.1016/S0886-7798(01)00051-7": "seismic design and analysis of underground structures",
+    "10.9711/KTAJ.2024.26.6.611": "predict individual disc cutter wear amount",
 }
 _DOI_RE = re.compile(r"10\.\d{4,9}/[^\s]+?(?=\.?(?:\s|$))")
 
