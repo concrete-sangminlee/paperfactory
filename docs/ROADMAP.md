@@ -1,6 +1,6 @@
 # PaperFactory Roadmap
 
-Status as of 2026-12-09. The goal is a tool a civil or structural engineering
+Status as of 2026-12-22. The goal is a tool a civil or structural engineering
 researcher can rely on for a real submission: every reference real and checked,
 every number traceable to code that ran or to a cited source, every rule that a
 journal's official Guide for Authors makes mandatory enforced before export, and
@@ -37,22 +37,23 @@ files the editorial office accepts without reformatting.
 | #36 | Korean-language journals 한국건설관리학회 논문집 (`kjcem`) and 한국풍공학회지 (`jweik`): guidelines checked against the official rules and 2026 papers, `kjcem` (author-date with dx.doi.org links) and `weik` (numbered, year last) reference renderers, Korean affiliations dropped from Crossref author lists |
 | #37 | SCIE journals of Korean societies: *International Journal of Concrete Structures and Materials* (`ijcsm`) and *International Journal of Steel Structures* (`ijss`), checked against the Springer Nature guidelines and 2025-2026 papers; APA proceedings with a volume |
 | #38 | Techno-Press SCIE journals *Steel and Composite Structures* (`scs`) and *Structural Engineering and Mechanics* (`sem`): 2026 numbered style (`technopress` renderer); DOIs without metadata explained by `verify-refs` |
+| #39–#44 | SJR Q1 SCIE journals (26 added: ASCE, Elsevier, Springer, Wiley, SAGE, Emerald and others) with their own reference renderers, indexing metadata (`journals --q1`), ponytail audit and comment-free code |
+| #45 | Techno-Press *Wind and Structures*, *Computers and Concrete*, *Earthquakes and Structures* and *Smart Structures and Systems*; Korean-language 한국도로학회논문집 (`ijhe`) and 한국터널지하공간학회 논문집 (`jktua`) |
+| #46, #48 | 76 conferences: ISSCC, the VLSI Symposium, IEDM and all 73 KIISE S-grade venues (`journals --kiise S`), with per-venue minimums, anonymity and AI-text rules |
+| #49 | Release 1.10.0: measured concrete-strength example, template-based page estimates for conferences |
 
 ## Next
 
-1. **GitHub releases v1.8.0 and v1.9.0**: the tags and releases are created by a
-   maintainer (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
-2. **SCIE journals from Korean publishers**: after `ijcsm`, `ijss`, `scs` and `sem`, the
-   remaining Techno-Press journals (Wind and Structures, Computers and Concrete, Earthquakes
-   and Structures, Smart Structures and Systems), each with a guideline checked
-   against the official instructions and recent issues.
-3. **More Korean-language journals** beyond the eleven supported so far (e.g. 한국도로학회논문집,
-   한국터널지하공간학회논문집).
-4. **Measured data in the demos**: the wind and seismic demos use synthetic data. The
-   TPU aerodynamic database serves its records through an interactive page under "all
-   rights reserved" terms, and NGA-West2 requires a registered account, so neither can
-   be downloaded by a reproducible script or redistributed in this repository. A version
-   on openly licensed measured records (as in `examples/measured_nile`) remains open.
+1. **GitHub releases v1.8.0, v1.9.0 and v1.10.0**: a maintainer creates the tags and
+   releases (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
+2. **Conference data to confirm**: SODA (siam.org could not be read), the KIISE grade of
+   the USENIX ATC successor, and the venues whose guideline still follows a 2026 call.
+   The open questions are listed per venue in `guidelines/SOURCES.md`.
+3. **Measured data for the wind and seismic demos**: they stay on synthetic data. The TPU
+   aerodynamic database serves its records through an interactive page under "all rights
+   reserved" terms, and NGA-West2 requires a registered account, so neither can be
+   downloaded by a reproducible script or redistributed here. `examples/measured_nile` and
+   `examples/measured_concrete` cover openly licensed measured data.
 
 Out of scope: judging whether a cited source supports a claim (left to the
 author; `check-evidence` records the assessment).
