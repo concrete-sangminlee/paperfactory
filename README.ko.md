@@ -7,6 +7,7 @@ PaperFactory는 토목·구조공학 연구자가 원고를 저널 형식에 맞
 | 예제 | 확인할 수 있는 내용 |
 | --- | --- |
 | [나일강 연간 유량](examples/measured_nile/README.md) | 아스완의 실측 유량 100년으로 두 예측법을 비교합니다. 검증 기간 20년의 평균절대오차는 학습 기간 평균을 썼을 때 10.80 km³, 직전 해 유량을 썼을 때 13.00 km³였습니다. |
+| [콘크리트 압축강도](examples/measured_concrete/README.md) | 실측 시험체 1,030개(배합 428종)로 검증 방법을 비교합니다. 랜덤 포리스트의 RMSE는 시험체를 무작위로 나누면 4.83 MPa, 같은 배합을 한 폴드에 묶으면 6.04 MPa였습니다. |
 | [풍공학 원고 PDF](examples/demo_tpu_ml/paper/Machine_Learning_Prediction_of_Peak_Wind_Pressure_495e3a_jweia.pdf) | 합성 풍압 시계열 앞부분으로 남은 구간의 최대 흡입압을 예측하는 JWEIA 형식의 원고입니다. |
 | [지진공학 원고 PDF](examples/demo_seismic_dl/paper/Machine_learning_classification_of_seismic_damage_616366_eng_structures.pdf) | 철근콘크리트 골조 시뮬레이션 4,000건에서 손상 등급을 분류하는 Engineering Structures 형식의 원고입니다. |
 | [대한토목학회논문집 한국어 원고 PDF](examples/demo_ksce_kr/paper/seismic_damage_ksce_kr.pdf) | 같은 연구를 한국어 본문, 영문 초록·캡션·참고문헌으로 쓴 대한토목학회논문집 형식의 원고입니다. `finalize --online`을 통과합니다. [만든 방법](examples/demo_ksce_kr/README.md) |

@@ -992,7 +992,7 @@ Docker: `docker build -t paperfactory . && docker run -p 127.0.0.1:8501:8501 pap
 
 ## Demos
 
-The two manuscript demos cover wind and seismic engineering. A third example reproduces a table and figure from measured river flows.
+The two manuscript demos cover wind and seismic engineering. A Korean manuscript reuses the seismic study, and two short examples work from measured river flows and concrete strengths.
 
 ### 1. Wind Engineering (JWEIA)
 
@@ -1032,11 +1032,15 @@ Each generator writes `paper/analysis_results.json` alongside the manuscript. It
 records the unrounded metrics used in three selected highlights, so the evidence
 can be inspected after training and rechecked before export.
 
-The demos illustrate the pipeline; their results are not validated against measured data.
+The three manuscript demos illustrate the pipeline; their results are not validated against measured data.
 
-### 3. Measured Nile flow at Aswan
+### 4. Measured Nile flow at Aswan
 
 Compare two one-year-ahead forecasts on 20 held-out years of measured flow. The repository includes the 100-year public-domain series, both forecasts and their errors for each year, a figure, and four claims linked to their sources. [Data, methods and reproduction instructions](../examples/measured_nile/README.md)
+
+### 5. Measured concrete compressive strength
+
+Compare 10-fold cross-validation with specimens assigned at random and with each mixture kept in one fold, on the 1,030 specimens (428 mixtures) of the UCI Concrete Compressive Strength dataset (CC BY 4.0). The random forest's RMSE is 4.83 MPa with random folds and 6.04 MPa with mixture-level folds. [Data, methods and reproduction instructions](../examples/measured_concrete/README.md)
 
 ---
 
@@ -1086,7 +1090,8 @@ paperfactory/
 │   ├── demo_tpu_ml/        # Wind-pressure ML demo (JWEIA): script, figures, manuscript
 │   ├── demo_seismic_dl/    # Seismic damage-state classification demo (Engineering Structures)
 │   ├── demo_ksce_kr/       # The same study as a Korean paper (대한토목학회논문집)
-│   └── measured_nile/      # Measured-data example with claim-evidence review
+│   ├── measured_nile/      # Measured-data example with claim-evidence review
+│   └── measured_concrete/  # Measured strengths: random vs mixture-level cross-validation
 ├── pipeline/
 │   └── orchestrator.py     # 5-step pipeline state, quality gates per step
 ├── utils/

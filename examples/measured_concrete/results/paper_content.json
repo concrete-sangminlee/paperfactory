@@ -1,0 +1,143 @@
+{
+  "title": "Mixture-level validation of concrete strength predictions",
+  "sections": [
+    {
+      "heading": "Methods",
+      "content": "The 1,030 specimens come from 428 distinct mixtures, and 784 share a mixture with another specimen. Linear regression and a random forest predicted compressive strength from the seven components and the logarithm of age. Each model was scored twice with 10-fold cross-validation: with specimens assigned to folds at random, and with all specimens of a mixture kept in one fold. Confidence intervals resample whole mixtures."
+    },
+    {
+      "heading": "Results",
+      "content": "The random forest had an RMSE of 4.83 MPa with specimen-level folds and 6.04 MPa with mixture-level folds. The increase was 1.21 MPa (95% CI 0.82 to 1.56 MPa). For linear regression the change was 0.11 MPa (95% CI 0.04 to 0.19 MPa)."
+    },
+    {
+      "heading": "Discussion",
+      "content": "Specimen-level folds place other ages or replicates of a tested mixture in the training data, so they measure interpolation within known mixtures. Mixture-level folds measure error on a mixture the model has not seen. The comparison covers one database, one fold assignment and default models."
+    }
+  ],
+  "tables": [
+    {
+      "caption": "Table 1. 10-fold cross-validated error (MPa).",
+      "headers": [
+        "Folds",
+        "Model",
+        "RMSE",
+        "95% CI",
+        "R\u00b2"
+      ],
+      "rows": [
+        [
+          "Specimen-level folds",
+          "linear regression",
+          "7.21",
+          "6.70 to 7.73",
+          "0.814"
+        ],
+        [
+          "Specimen-level folds",
+          "random forest",
+          "4.83",
+          "4.39 to 5.31",
+          "0.916"
+        ],
+        [
+          "Mixture-level folds",
+          "linear regression",
+          "7.32",
+          "6.78 to 7.88",
+          "0.808"
+        ],
+        [
+          "Mixture-level folds",
+          "random forest",
+          "6.04",
+          "5.44 to 6.65",
+          "0.869"
+        ]
+      ]
+    }
+  ],
+  "figures": [
+    "figure_1.png"
+  ],
+  "figure_captions": [
+    "Fig. 1. Random-forest predictions against measured strength for both fold types."
+  ],
+  "data_availability": "Concrete Compressive Strength (I-Cheng Yeh), UCI Machine Learning Repository, CC BY 4.0, https://doi.org/10.24432/C5PK67. This example includes the records in concrete.csv and every out-of-fold prediction in results/predictions.csv.",
+  "claims": [
+    {
+      "claim_id": "concrete-repeated-mixtures",
+      "text": "The 1,030 specimens come from 428 distinct mixtures, and 784 share a mixture with another specimen.",
+      "passage": "/sections/0/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/specimens",
+          "value": 1030
+        },
+        {
+          "artifact": "results.json",
+          "pointer": "/mixtures",
+          "value": 428
+        },
+        {
+          "artifact": "results.json",
+          "pointer": "/specimens_in_repeated_mixtures",
+          "value": 784
+        }
+      ]
+    },
+    {
+      "claim_id": "concrete-forest-rmse",
+      "text": "The random forest had an RMSE of 4.83 MPa with specimen-level folds and 6.04 MPa with mixture-level folds.",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/specimen/forest/rmse",
+          "value": 4.828107099517244
+        },
+        {
+          "artifact": "results.json",
+          "pointer": "/scores/mixture/forest/rmse",
+          "value": 6.041131289713758
+        }
+      ]
+    },
+    {
+      "claim_id": "concrete-forest-increase",
+      "text": "The increase was 1.21 MPa (95% CI 0.82 to 1.56 MPa).",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/rmse_increase/forest",
+          "value": {
+            "rmse": 1.2130241901965135,
+            "ci95": [
+              0.8235264920881511,
+              1.556321312768089
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "claim_id": "concrete-linear-increase",
+      "text": "For linear regression the change was 0.11 MPa (95% CI 0.04 to 0.19 MPa).",
+      "passage": "/sections/1/content",
+      "evidence": [
+        {
+          "artifact": "results.json",
+          "pointer": "/rmse_increase/linear",
+          "value": {
+            "rmse": 0.10761993338302211,
+            "ci95": [
+              0.03689175772700014,
+              0.18803295250607185
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
