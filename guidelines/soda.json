@@ -4,7 +4,7 @@
   "publisher": "SIAM (Proceedings of the Annual ACM-SIAM Symposium on Discrete Algorithms, SIAM ePubs), jointly sponsored by ACM SIGACT and SIAM",
   "language": "English",
   "venue_type": "conference",
-  "publisher_note": "Latest cycle: SODA 2027 (Philadelphia, 2027-01-24 to 2027-01-27; paper deadline 2026-07-09 per third-party trackers). SODA 2026 proceedings DOIs 10.1137/1.9781611978971.*. The official SIAM pages (siam.org/conferences-events/siam-conferences/soda27/ and /submissions/) returned HTTP 403, so the format rules below are mostly unconfirmed.",
+  "publisher_note": "Latest cycle: SODA 2027 (Philadelphia, 2027-01-24 to 2027-01-27; paper deadline 2026-07-09 per third-party trackers). SODA 2026 proceedings DOIs 10.1137/1.9781611978971.*. The official SIAM pages (siam.org/conferences-events/siam-conferences/soda27/ and /submissions/) returned HTTP 403, so font, margins and AI policy are unconfirmed; page length and layout come from the SODA 2027 camera-ready page.",
   "scope": "Design and analysis of discrete algorithms and data structures, combinatorics, graph algorithms, computational geometry, algorithmic aspects of other areas.",
   "manuscript_structure": {
     "sections": [
@@ -25,7 +25,7 @@
     "graphical_abstract_required": false,
     "credit_author_statement": false,
     "page_limit": null,
-    "page_limit_note": "Unknown: the SODA 2027 submission page returned HTTP 403 and no other source quoted the page rules.",
+    "page_limit_note": "No page limit. Camera-ready page of SODA 2027: 'There is no page length restriction for SODA.' A search excerpt of the SIAM submission page says the same for submissions and that material beyond the first ten pages after the title page is read at the committee's discretion.",
     "camera_ready_page_limit": null,
     "min_body_words": 8000,
     "min_body_words_note": "Sampled 4 SODA 2026 papers (arXiv full versions): 12,275-20,387 words before References (median about 15,400). 8,000 is a conservative floor.",
@@ -33,19 +33,20 @@
     "min_tables": 0,
     "min_references": 15,
     "minimums_note": "SODA 2026 sample (arXiv full versions; DOIs 10.1137/1.9781611978971.*): 2411.02122 Centered colorings in minor-closed graph classes (.8) 12,275 words / 10 figures / 0 tables / 16 refs; 2510.01916 Short circuit walks in fixed dimension (.23) 14,409 / 5 / 0 / 32; 2507.13296 Efficiently Constructing Sparse Navigable Graphs (.59) 16,347 / 6 / 0 / 56; 2504.00544 Expander Pruning with Polylogarithmic Worst-Case Recourse and Update Time (.103) 20,387 / 2 / 0 / 27.",
-    "anonymous_review_note": "Unknown (official page not readable); left out rather than guessed."
+    "anonymous_review_note": "Lightweight double-blind reviewing, from a search excerpt of the SIAM SODA27 submission page (the page itself returns HTTP 403).",
+    "anonymous_review": true
   },
   "formatting": {
-    "template": null,
-    "template_url": null,
-    "layout": null,
+    "template": "SIAM proceedings macros (single column)",
+    "template_url": "https://www.siam.org/publications/proceedings/",
+    "layout": "single-column",
     "font": null,
     "font_size": null,
     "page_size": null,
     "file_format": "PDF (without security restrictions on copying or printing)",
     "margins": null,
     "line_spacing": null,
-    "formatting_note": "Only the PDF rule is confirmed (search excerpt of the SIAM submissions page). Template, layout, font, page size and margins unknown."
+    "formatting_note": "The SODA 2027 camera-ready page requires the single-column SIAM proceedings style and the 2027 copyright stamp. Font, page size and margins are set by the SIAM macros, which could not be downloaded (HTTP 403)."
   },
   "references": {
     "style": "Not prescribed in any readable source; plain/plainurl-like numbered lists observed in accepted papers",
@@ -74,29 +75,31 @@
     ]
   },
   "submission_notes": {
-    "review_type": null,
+    "review_type": "Lightweight double-blind (search excerpt of the SIAM SODA27 submission page)",
     "checklist": null,
     "ai_policy": null,
     "ai_declaration_section": null,
-    "latex_template": "No confirmed SODA template (official page not readable). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
-    "supplementary": null,
+    "latex_template": "SIAM proceedings macros, single column. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "supplementary": "Final version: material beyond the first 10 pages of the submission may be left out, but all main results claimed in the submission must stay; proofs may be deferred to a full version. A one- or two-page abstract is not permitted.",
     "dual_submission": "Search excerpt of the SIAM page: results previously published in another conference proceedings or journal, or scheduled for publication prior to SODA, will not be accepted.",
     "submission_system": "HotCRP (https://soda27.hotcrp.com/, registration closed)",
     "deadlines": {
       "paper": "2026-07-09 (third-party trackers; not confirmed on siam.org)",
       "rebuttal": "2026-09-04 (third-party tracker)",
-      "conference": "2027-01-24 to 2027-01-27"
+      "conference": "2027-01-24 to 2027-01-27",
+      "camera_ready": "2026-10-16 (AoE)"
     }
   },
   "rule_sources": {
     "guide_url": "https://www.siam.org/conferences-events/siam-conferences/soda27/submissions/",
-    "checked_on": "2026-12-18",
+    "checked_on": "2026-12-22",
     "open_questions": {
-      "access": "siam.org returned HTTP 403 to curl and WebFetch; format, page limit, anonymity, AI policy, supplementary and template are unknown and left null.",
+      "access": "siam.org returns HTTP 403; font, page size, margins, AI policy and abstract rules are unknown and left null. Page length, layout and final-version rules come from the SODA 2027 camera-ready page.",
       "dates": "Deadline taken from third-party trackers (followthearc.org, getpaperpilot.com, ccfddl.com).",
       "reference_style": "Renderer `cvf` matches the observed arXiv entries only; the SIAM-typeset proceedings style was not checked.",
       "sample": "Accepted-paper counts use arXiv full versions."
-    }
+    },
+    "camera_ready_url": "https://sites.google.com/view/soda2027cameraready/home"
   },
   "indexing": {
     "kiise_grade": "S",

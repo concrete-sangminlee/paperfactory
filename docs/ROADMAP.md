@@ -44,11 +44,14 @@ files the editorial office accepts without reformatting.
 
 ## Next
 
-1. **GitHub releases v1.8.0, v1.9.0 and v1.10.0**: a maintainer creates the tags and
-   releases (`gh release create`); the release workflow then rebuilds the evidence ZIPs.
-2. **Conference data to confirm**: SODA (siam.org could not be read), the KIISE grade of
-   the USENIX ATC successor, and the venues whose guideline still follows a 2026 call.
-   The open questions are listed per venue in `guidelines/SOURCES.md`.
+1. **GitHub releases v1.8.0 (`3004128`), v1.9.0 (`af61026`) and v1.10.0 (`2555ad3`)**: a
+   maintainer creates the tags and releases (`gh release create`); the release workflow
+   then rebuilds the evidence ZIPs.
+2. **Conference data to confirm**: the ICML 2027 author instructions and style files, SODA
+   font, margins and AI policy (siam.org returns HTTP 403), the KIISE grade of the USENIX
+   ATC successor, and the venues with no confirmed 2027 call when last checked on 2026-12-22 (among
+   them ICCV, NeurIPS, CCS, SOSP, MICRO, PACT, RTSS, ICDM, CIKM, EMNLP, ISMAR). The open
+   questions are listed per venue in `guidelines/SOURCES.md`.
 3. **Measured data for the wind and seismic demos**: they stay on synthetic data. The TPU
    aerodynamic database serves its records through an interactive page under "all rights
    reserved" terms, and NGA-West2 requires a registered account, so neither can be

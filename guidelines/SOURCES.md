@@ -3220,7 +3220,14 @@ Crossref checks:
 
 ## `icml` — International Conference on Machine Learning (ICML)
 
-Added 2026-12-18; checked 2026-12-18.
+Added 2026-12-18; checked 2026-12-22.
+
+### Update 2026-12-22
+
+This replaces the older values below where they differ.
+
+- ICML 2027 policy post read (https://blog.icml.cc/2026/11/24/new-peer-review-policies-for-icml-2027/): AI disclosure statement mandatory, submission quotas and reciprocal reviewing, dates (abstract 2027-01-14, paper 2027-01-22). Fee post read (https://blog.icml.cc/2026/12/15/introducing-icml-submission-fees/): USD 20 per paper.
+- icml.cc returned HTTP 503 or reset the connection, so the 2027 call, author instructions, author AI policy and style files were not read. The page limits, template and formatting are still ICML 2026 values; a search excerpt of the 2027 call also gives 8 pages. The placement and length of the AI disclosure statement are unconfirmed.
 
 ### KIISE grade
 
@@ -3494,7 +3501,13 @@ Crossref checks (api.crossref.org/works/<doi>, 2026-12-18):
 
 ## `emnlp` — Conference on Empirical Methods in Natural Language Processing (EMNLP 2026 cycle; 2027 not yet posted)
 
-Added 2026-12-18; checked 2026-12-18.
+Added 2026-12-18; checked 2026-12-22.
+
+### Update 2026-12-22
+
+This replaces the older values below where they differ.
+
+- EMNLP 2027 home page read (https://2027.emnlp.org/): ARR submission 2027-04-05, conference 2027-11-02 to 11-07, other dates TBA. The call 'will be announced soon', so the rules are still EMNLP 2026 and ARR.
 
 ### KIISE grade
 
@@ -4230,7 +4243,14 @@ Crossref checks:
 
 ## `soda` — ACM-SIAM Symposium on Discrete Algorithms (SODA)
 
-Added 2026-12-18; checked 2026-12-18.
+Added 2026-12-18; checked 2026-12-22.
+
+### Update 2026-12-22
+
+This replaces the older values below where they differ.
+
+- SODA 2027 camera-ready page read (https://sites.google.com/view/soda2027cameraready/home, contact address of the SODA27 chairs): no page length restriction, SIAM single-column proceedings style, 2027 copyright stamp, final version due 2026-10-16 AoE, rules on what the final version may leave out.
+- siam.org and epubs.siam.org still return HTTP 403. No page limit for submissions, the ten-page reading rule and lightweight double-blind reviewing come from a search excerpt of the SIAM submission page. Font, margins and AI policy remain null.
 
 ### KIISE grade
 
@@ -6107,7 +6127,13 @@ Crossref checks (api.crossref.org/works/<doi>, 2026-12-18):
 
 ## `rtss` — IEEE Real-Time Systems Symposium (RTSS)
 
-Added 2026-12-18; checked 2026-12-18.
+Added 2026-12-18; checked 2026-12-22.
+
+### Update 2026-12-22
+
+This replaces the older values below where they differ.
+
+- RTSS 2027 home page read (https://2027.rtss.org/): abstract 2027-05-24, paper 2027-05-27, notification 2027-07-30. The call and submission instructions are 'coming soon', so the format rules are still RTSS 2026.
 
 ### KIISE grade
 

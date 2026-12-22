@@ -91,22 +91,22 @@
     "dual_submission": "Original work not previously published or concurrently submitted; workshop papers with a DOI need at least 30% new material; accepted papers must be presented in person (no pre-recorded talks) or are left out of the proceedings.",
     "submission_system": "HotCRP (https://rtss26.hotcrp.com/)",
     "deadlines": {
-      "cycle": "RTSS 2026 (passed; RTSS 2027 dates TBD)",
-      "abstract": "2026-05-21",
-      "paper": "2026-05-26",
-      "artifact": "2026-08-21",
-      "conference": "2026-12-09 to 2026-12-11, Yokohama",
-      "next_conference": "RTSS 2027: 2027-11-30 to 2027-12-03, Naples"
+      "cycle": "RTSS 2027",
+      "abstract": "2027-05-24",
+      "paper": "2027-05-27",
+      "author_response": "2027-07-19 to 2027-07-22",
+      "notification": "2027-07-30",
+      "conference": "2027-11-30 to 2027-12-03, Naples"
     },
     "latex_template": "IEEE conference template (IEEEtran, conference mode). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
   },
   "rule_sources": {
     "guide_url": "https://2026.rtss.org/submissions/cfp/",
     "submission_rules_url": "https://2026.rtss.org/submissions/submission/",
-    "next_edition_url": "https://2027.rtss.org/author-info/",
+    "next_edition_url": "https://2027.rtss.org/",
     "tcrts_transparency_url": "https://cmte.ieee.org/tcrts/conferences/transparency/",
     "tcrts_anonymity_url": "https://cmte.ieee.org/tcrts/double-anonymous-submission-requirements/",
-    "checked_on": "2026-12-18",
+    "checked_on": "2026-12-22",
     "open_questions": {
       "next_call": "RTSS 2027 call for papers not yet posted ('coming soon'); RTSS 2026 rules are stored.",
       "font": "RTSS states only 'IEEE conference template'; Times 10 pt is the IEEEtran conference default.",

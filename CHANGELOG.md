@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- ICML follows the 2027 cycle: a generative-AI declaration is now a critical requirement (`AI Disclosure Statement`), with the new submission quotas, the USD 20 fee and the 2027 dates. Page limits and template are still the 2026 values because icml.cc could not be read.
+- SODA: no page limit, single-column SIAM style and final-version rules from the SODA 2027 camera-ready page; double-blind review from a search excerpt of the SIAM page. RTSS and EMNLP list their 2027 dates.
+
 ## [1.10.0] - 2026-12-22
 
 - New example [`examples/measured_concrete`](examples/measured_concrete/README.md) on measured data: the 1,030 specimens of the UCI Concrete Compressive Strength dataset (CC BY 4.0). A random forest's RMSE is 4.83 MPa with random folds and 6.04 MPa when each of the 428 mixtures stays in one fold.
