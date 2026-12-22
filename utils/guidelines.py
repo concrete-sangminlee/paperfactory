@@ -256,8 +256,8 @@ def list_journals(skipped: list | None = None) -> list[dict]:
     return journals
 
 
-_NUMBERED_STYLE_RE = re.compile(r"number|numerical|vancouver|\[\s*1\s*\]|superscript", re.I)
-_AUTHOR_DATE_STYLE_RE = re.compile(r"author[\s-]*date|harvard|\bapa\b|author[\s,]*\(?year", re.I)
+_NUMBERED_STYLE_RE = re.compile(r"(?<!un)number|numeric|vancouver|\[\s*1\s*\]|superscript", re.I)
+_AUTHOR_DATE_STYLE_RE = re.compile(r"author[\s-]*date|harvard|\bapa\b|author[\s,-]*\(?year", re.I)
 
 
 def reference_style_family(style) -> str | None:

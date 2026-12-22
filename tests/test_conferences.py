@@ -12,6 +12,7 @@ from pipeline.orchestrator import PaperPipeline, _gate_code, _gate_design
 from utils.guidelines import list_journals, load_guideline, validate_guideline
 from utils.quality_checker import (
     check_paper,
+    estimate_venue_pages,
     min_body_words,
     min_figures,
     min_references,
@@ -126,6 +127,15 @@ class TestGates:
         assert (
             _check(check_paper(passing_paper("jweia"), "jweia", figures=figs), "page_limit") is None
         )
+
+    @pytest.mark.parametrize("key", CONFERENCES)
+    def test_minimum_paper_fits_the_page_limit(self, key):
+        structure = load_guideline(key)["manuscript_structure"]
+        paper = {"sections": [{"content": "word " * structure["min_body_words"]}]}
+        pages = estimate_venue_pages(
+            paper, load_guideline(key), structure["min_figures"], structure["min_tables"]
+        )
+        assert pages <= (structure["page_limit"] or pages)
 
     def test_pipeline_gates_use_venue_minimums(self):
         p = PaperPipeline("Topic", "isscc", persist=False)

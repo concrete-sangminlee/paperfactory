@@ -735,12 +735,12 @@ def check_paper(
 
     page_limit = ms.get("page_limit")
     if isinstance(page_limit, int) and page_limit > 0:
-        pages = estimate_single_spaced_pages(paper_content, n_figures, n_tables)
+        pages = estimate_venue_pages(paper_content, guideline, n_figures, n_tables)
         add(
             "page_limit",
             pages <= page_limit,
             SEVERITY_WARNING,
-            f"Length: about {pages:.0f} single-spaced pages incl. figures/tables "
+            f"Length: about {pages:.0f} pages incl. figures/tables, excl. references "
             f"(venue limit: {page_limit} pages; rough estimate, check the template)",
             value=round(pages, 1),
             limit=page_limit,
@@ -1501,6 +1501,24 @@ def estimate_single_spaced_pages(paper_content: dict, n_figures: int, n_tables: 
         else:
             words += len(_flatten_text(value).split())
     return words / 550.0 + 0.5 * (n_figures + n_tables)
+
+
+def estimate_venue_pages(
+    paper_content: dict, guideline: dict, n_figures: int, n_tables: int
+) -> float:
+    """Rough template page count of a conference paper, without references.
+
+    1,000 words per two-column page or 500 per single-column page, and 0.15 page
+    per figure or table, fitted to the accepted papers sampled in
+    ``guidelines/SOURCES.md``.
+    """
+    paper_content = paper_content or {}
+    words = _count_body_words(paper_content) + len(
+        _flatten_text(paper_content.get("abstract")).split()
+    )
+    layout = str((guideline.get("formatting") or {}).get("layout") or "")
+    per_page = 1000.0 if layout.startswith("two-column") else 500.0
+    return words / per_page + 0.15 * (n_figures + n_tables)
 
 
 def _flatten_text(value) -> str:
