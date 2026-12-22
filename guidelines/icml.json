@@ -4,7 +4,7 @@
   "publisher": "Proceedings of Machine Learning Research (PMLR)",
   "language": "English",
   "venue_type": "conference",
-  "publisher_note": "Latest call: ICML 2026 (abstract 2026-01-23); proceedings PMLR vol. 306. KIISE prints the name as 'IEEE International Conference on Machine Learning' (sic).",
+  "publisher_note": "Latest call: ICML 2027 (Rio de Janeiro, 2027-07-31 to 08-06; abstract 2027-01-14, paper 2027-01-22). ICML 2026 proceedings: PMLR vol. 306. KIISE prints the name as 'IEEE International Conference on Machine Learning' (sic).",
   "scope": "Machine learning: methods, theory, and applications (including application-driven ML).",
   "manuscript_structure": {
     "sections": [
@@ -16,10 +16,11 @@
       "Experiments",
       "Conclusion",
       "Impact Statement",
+      "AI Disclosure Statement",
       "References",
       "Appendix"
     ],
-    "sections_note": "Two-column ICML style. A required 'Impact Statement' section goes at the end with Acknowledgements and before References (does not count toward the limit). Appendices follow references in the same single file.",
+    "sections_note": "Two-column ICML style. A required 'Impact Statement' section goes at the end with Acknowledgements and before References (does not count toward the limit). Appendices follow references in the same single file. ICML 2027 adds a mandatory AI disclosure statement; its position before the references is PaperFactory's choice, because the 2027 instructions could not be read.",
     "abstract_word_limit": null,
     "abstract_note": "Abstract one paragraph, 'ideally between 4–6 sentences' (example paper); no word limit.",
     "keywords_count": null,
@@ -28,7 +29,7 @@
     "graphical_abstract_required": false,
     "credit_author_statement": false,
     "page_limit": 8,
-    "page_limit_note": "8 pages for the main paper; unlimited pages for references, the impact statement and appendices; single file, total size max 10 MB (example paper). Non-conforming papers are rejected without review. Reviewers need not read beyond page 8.",
+    "page_limit_note": "8 pages for the main paper; unlimited pages for references, the impact statement and appendices; single file, total size max 10 MB (example paper). Non-conforming papers are rejected without review. Reviewers need not read beyond page 8. ICML 2026 text; a search excerpt of the ICML 2027 call also gives 8 pages.",
     "camera_ready_page_limit": 9,
     "min_body_words": 4000,
     "min_body_words_note": "Sampled 8 ICML 2026 PMLR papers: 4,345-6,413 words before References (median 5,321, p25 4,723), extracted-PDF count incl. captions/tables.",
@@ -81,30 +82,36 @@
   "submission_notes": {
     "review_type": "Double-blind; preprints allowed but must not be advertised as ICML submissions",
     "checklist": null,
-    "checklist_note": "No checklist; the Impact Statement is required.",
+    "checklist_note": "No checklist; the Impact Statement and, from ICML 2027, the AI Disclosure Statement are required.",
     "required_statements": [
-      "Impact Statement (required; does not count toward the page limit)"
+      "Impact Statement (required; does not count toward the page limit)",
+      "AI Disclosure Statement (required from ICML 2027)"
     ],
-    "llm_policy": "Generative AI allowed for writing/research; authors fully responsible; LLMs cannot be authors; prompt injection -> desk rejection; notable AI use encouraged to be explained in the methodology.",
-    "ai_declaration_section": null,
+    "ai_declaration_section": "AI Disclosure Statement",
     "supplementary": "Appendix in the same single PDF after references; no separate supplementary deadline.",
     "dual_submission": "No identical/substantially similar published, accepted or parallel submissions; non-archival workshops allowed.",
-    "reciprocal_reviewing": "At least one author per submission must review (max 2 submissions per reciprocal reviewer); authors with >=4 submissions must review.",
+    "reciprocal_reviewing": "ICML 2027: each author on at most 20 submissions and on at most one paper with no eligible reciprocal reviewer; a submission with an eligible co-author must name one reciprocal reviewer (at most 6 submissions per reviewer); authors on 3 or more submissions must serve on the program committee; authors not eligible to review may be on at most 2 papers.",
     "submission_system": "OpenReview",
     "deadlines": {
-      "abstract": "2026-01-23"
+      "abstract": "2027-01-14",
+      "paper": "2027-01-22",
+      "conference": "2027-07-31 to 2027-08-06"
     },
-    "latex_template": "icml2026.sty / icml2026.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "icml2026.sty / icml2026.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "ai_policy": "ICML 2027: 'All papers must include an AI disclosure statement, including how generative AI tools were used in the research and how results were evaluated and verified, if applicable.' AI use by itself does not count for or against a submission. ICML 2026 rules on LLM authorship (LLMs cannot be authors) and prompt injection (desk rejection) are kept until the 2027 author policy page can be read.",
+    "submission_fee": "ICML 2027: USD 20 per paper, paid through OpenReview; USD 10 when all authors are from low- or lower-middle-income economies, waived when all are from low-income economies."
   },
   "rule_sources": {
     "guide_url": "https://icml.cc/Conferences/2026/CallForPapers",
     "author_instructions_url": "https://icml.cc/Conferences/2026/AuthorInstructions",
     "kit_url": "https://media.icml.cc/Conferences/ICML2026/Styles/icml2026.zip",
-    "checked_on": "2026-12-18",
+    "checked_on": "2026-12-22",
     "open_questions": {
       "icml_2027": "ICML 2027 call not checked/available; values are ICML 2026.",
       "numbered_refs": "One of 8 sampled papers used [n] numbering; whether the program chairs enforce author-year is not stated."
-    }
+    },
+    "policy_url": "https://blog.icml.cc/2026/11/24/new-peer-review-policies-for-icml-2027/",
+    "fee_url": "https://blog.icml.cc/2026/12/15/introducing-icml-submission-fees/"
   },
   "indexing": {
     "kiise_grade": "S",

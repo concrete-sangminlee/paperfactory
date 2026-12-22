@@ -394,3 +394,8 @@ class TestRenderers:
         ref = replace(REF, authors=[Author("Kim", "Seonghyun"), Author("Lee", "Jae-Hoon")])
         assert parse_reference("16 " + render(ref, "lipics")[2:]).authors[0].family == "Kim"
         assert parse_reference(render(ref, "alpha")).title == "Seismic fragility of RC frames"
+
+
+def test_icml_2027_requires_an_ai_disclosure():
+    result = check_paper({"title": "T"}, "icml")
+    assert "ai_declaration" in result["critical_failures"]

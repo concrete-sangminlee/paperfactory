@@ -101,14 +101,9 @@
     "sustainable_reviewing": "From the October 2026 ARR cycle, submissions are guaranteed review only with a qualified service contributor (max 2 submissions each); caps of 20 submissions per author and 5 as first author; all authors need OpenReview profiles with ORCID.",
     "latex_template": "*ACL style files (acl-style-files, LaTeX or Word). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
     "deadlines": {
-      "arr_submission": "2026-05-25",
-      "reviewer_registration_all_authors": "2026-05-27",
-      "author_response": "2026-07-07 to 2026-07-13",
-      "meta_reviews_released": "2026-07-30",
-      "commitment": "2026-08-02",
-      "notification": "2026-08-20",
-      "camera_ready": "2026-08-30",
-      "main_conference": "2026-10-24 to 2026-10-29"
+      "cycle": "EMNLP 2027 (other dates TBA)",
+      "arr_submission": "2027-04-05",
+      "main_conference": "2027-11-02 to 2027-11-07"
     },
     "paper_integrity": "EMNLP 2026 Paper Integrity Policy: GPTZero reference classification is applied to every bibliography entry; papers with any unverifiable reference may be desk rejected and all authors may be barred from committing to EMNLP 2026 and 2027; thinly sliced concurrent submissions must cite each other.",
     "ai_reviewing_experiment": "Opt-in AI Reviewing Experiment at EMNLP 2026; AI reviews do not inform decisions."
@@ -122,14 +117,15 @@
     "checklist_url": "https://aclrollingreview.org/responsibleNLPresearch",
     "paper_integrity_url": "https://2026.emnlp.org/paper-integrity-policy/",
     "emnlp_home": "https://2026.emnlp.org/",
-    "checked_on": "2026-12-18",
+    "checked_on": "2026-12-22",
     "open_questions": {
       "renderer": "No renderer reproduces the ACL natbib layout (see references.renderer_gap); renderer is null until one is added.",
       "emnlp_2027": "EMNLP 2027 call not yet posted; values are from the EMNLP 2026 call and the current ARR rules (sustainable reviewing from October 2026 postdates EMNLP 2026).",
       "checklist_gate": "The Responsible NLP checklist is a submission-form item, not a paper section; the PaperFactory checklist gate would misfire if checklist is kept.",
       "caption_position": "Table captions stored as below per the ACLPUB rule; many published papers put them above.",
       "sample_size": "Only 4 EMNLP 2026 papers sampled."
-    }
+    },
+    "next_edition_url": "https://2027.emnlp.org/"
   },
   "indexing": {
     "kiise_grade": "S",

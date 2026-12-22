@@ -166,7 +166,7 @@ tables and 30 references); journals keep 6,000 words, 6 figures, 3 tables and 15
 references. `page_limit` adds a rough page-count warning, `anonymous_review` a checklist
 reminder to remove author names, affiliations, acknowledgments and funding from the review
 copy, and `submission_notes.checklist` (NeurIPS Paper Checklist, AAAI Reproducibility
-Checklist) a checklist item. CVPR's LLM Usage Statement, ICLR's AI use statement and the
+Checklist) a checklist item. CVPR's LLM Usage Statement, ICLR's AI use statement, ICML's AI Disclosure Statement (from 2027) and the
 ACM and IEEE disclosure policies make the generative-AI declaration a critical check.
 Venues that do not accept text written by generative AI (ISMB, OSDI, NSDI, FAST, ATC) set
 `submission_notes.ai_text_prohibited: true` and quote the rule in `ai_text_rule`; the
