@@ -1258,15 +1258,25 @@ def cmd_import_bib(args) -> int:
 
 def cmd_convert_refs(args) -> int:
     """Convert reference citation style."""
-    from utils.citation_converter import convert_style
+    from utils.citation_converter import convert_style, journal_spec
+    from utils.citation_rewrite import citation_update_note, convert_manuscript
 
-    paper, _, _, _ = _paper_context(args, journal_required=False)
+    paper, journal, _, _ = _paper_context(args, journal_required=False)
     try:
         converted = convert_style(_references(paper), args.style, markup=args.markup or None)
+        spec = journal_spec(args.style)
     except ValueError as exc:
         raise CLIError(str(exc)) from exc
     if args.output:
-        _write_json(args.output, {**paper, "references": converted})
+        new_paper = {**paper, "references": converted}
+        if spec is not None:
+            source = load_guideline(journal) if journal else None
+            new_paper, stats = convert_manuscript(
+                paper, spec, source_guideline=source, markup=bool(args.markup)
+            )
+            converted = new_paper["references"]
+            print(citation_update_note(stats), file=sys.stderr)
+        _write_json(args.output, new_paper)
     if args.json:
         _print_json(converted)
         return EXIT_OK

@@ -657,8 +657,13 @@ def _expected_from_text(guideline):
     ref = guideline["references"]
     for text in (ref.get("format", ""), ref.get("style", "")):
         low = text.lower()
-        numbered = any(k in low for k in ("numbered", "[1]", "vancouver", "superscript"))
-        author_date = any(k in low for k in ("author-date", "author date", "harvard", "apa"))
+        numbered = any(
+            k in low.replace("unnumbered", "")
+            for k in ("numbered", "numeric ", "[1]", "vancouver", "superscript")
+        )
+        author_date = any(
+            k in low for k in ("author-date", "author-year", "author date", "harvard", "apa")
+        )
         author_date = author_date or "author (year)" in low
         if numbered != author_date:
             return "numbered" if numbered else "author_date"
