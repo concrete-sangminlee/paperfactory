@@ -68,6 +68,26 @@ class TestFigureArguments:
         chosen = [str(folder / self.names[i]) for i in (2, 0, 1)]
         assert cli._figure_list(chosen) == chosen
 
+    @pytest.mark.parametrize(
+        "given",
+        [
+            ["g/Mesh.png", "g/Setup.png", "g/arch.png", "g/loads.png"],
+            ["B/fig_1.png", "a/fig_2.png"],
+            ["setup.png", "setup2.png"],
+            ["setup2.png", "setup.png"],
+            ["fig_2.png", "fig_10.png", "fig_1.png"],
+        ],
+    )
+    def test_only_numbers_move_explicit_paths(self, capsys, given):
+        assert cli._figure_list(given, warn_missing=False) == given
+        assert capsys.readouterr().err == ""
+
+    def test_number_order_is_announced(self, capsys):
+        given = ["fig_1.png", "fig_10.png", "fig_2.png"]
+        figures = cli._figure_list(given, warn_missing=False)
+        assert figures == ["fig_1.png", "fig_2.png", "fig_10.png"]
+        assert "number order: fig_1.png, fig_2.png, fig_10.png" in capsys.readouterr().err
+
     def test_png_twin_is_not_a_second_figure(self, folder):
         for name in self.names:
             (folder / name).with_suffix(".pdf").write_bytes(b"x")
@@ -186,6 +206,21 @@ class TestRuns:
         assert PaperPipeline.resume(p.state.state_path).state.paper_content["title"] == "T"
         assert [d.name for d in runs_dir.iterdir()] == [p.state.run_id]
 
+    def test_a_different_claim_file_is_kept(self, capsys, tmp_path, runs_dir):
+        p = self.finished({"a": 1})
+        p.revert_to("paper_writing")
+        folder = Path(p.state.output_dir)
+        claim = {"text": "t", "evidence": [{"artifact": "r.json", "pointer": "/a", "value": 1}]}
+        messages = []
+        for value in ({"big": 1}, {"big": 1}, {"x": 1}):
+            write(tmp_path / "r.json", value)
+            paper = write(tmp_path / "p.json", {"title": "T", "claims": [claim]})
+            messages.append(run(capsys, "step", "save", "-r", p.state.run_id, "--paper", paper)[2])
+        (kept,) = folder.glob("r.replaced_*.json")
+        assert messages[:2] == ["", ""] and str(kept) in messages[2]
+        assert json.loads(kept.read_text(encoding="utf-8")) == {"big": 1}
+        assert json.loads((folder / "r.json").read_text(encoding="utf-8")) == {"x": 1}
+
     def test_revert_keeps_a_copy_each_time(self, capsys, runs_dir):
         run_id = self.finished({"title": "KEEP"}).state.run_id
         code, _, err = run(capsys, "step", "save", "-r", run_id, "--paper", DEMO_PAPER)
@@ -202,6 +237,28 @@ class TestRuns:
         p = PaperPipeline("t", "jweia", persist=False)
         p.state.current_step = PipelineStep.RESEARCH_DESIGN
         assert p.revert_to("literature_review") is None
+
+    def test_damaged_run_is_named(self, runs_dir):
+        PaperPipeline("Older", "jweia")
+        damaged = Path(PaperPipeline("Newer", "jweia").state.state_path)
+        damaged.write_text('{"broken', encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, ROOT / "cli.py", "status"], capture_output=True, encoding="utf-8"
+        )
+        assert result.returncode == 0 and "Older" in result.stdout
+        assert result.stderr.startswith(f"Warning: Skipping unreadable pipeline run {damaged}")
+        assert len(result.stderr.splitlines()) == 1
+
+    def test_runs_beside_the_code_are_pointed_out(self, capsys, tmp_path, runs_dir, monkeypatch):
+        monkeypatch.setattr(cli, "PROJECT_ROOT", str(tmp_path))
+        commands = (("runs",), ("status",), ("status", "-r", "run_x"))
+        assert not any("Earlier runs" in run(capsys, *argv)[2] for argv in commands)
+        folder = tmp_path / "outputs" / "papers"
+        write_json_file(folder / "run_x" / "pipeline_state.json", {})
+        for argv in commands:
+            assert f"PAPERFACTORY_RUNS_DIR={folder}" in run(capsys, *argv)[2]
+        monkeypatch.setenv("PAPERFACTORY_RUNS_DIR", str(folder))
+        assert "Earlier runs" not in run(capsys, "runs")[2]
 
     def test_default_run_is_the_first_listed(self, runs_dir):
         PaperPipeline("old", "jweia")
@@ -278,6 +335,22 @@ class TestFinalize:
             for place in (text, (out / "submission_report.md").read_text(encoding="utf-8")):
                 assert "Out of date" in place and "cover_letter.txt" in place
         assert "Out of date" not in run(capsys, "finalize", "-p", DEMO_PAPER, *good)[1]
+
+    @pytest.mark.parametrize("move", [False, True])
+    def test_earlier_files_are_those_beside_the_report(self, tmp_path, move):
+        first, second = tmp_path / "first", tmp_path / "second"
+        (first / "review").mkdir(parents=True)
+        names = ("a.docx", "a.pdf", "review/a.pdf")
+        for name in names:
+            (first / name).write_bytes(b"x")
+        outputs = {name: str(first / name) for name in names}
+        write(first / "submission_report.json", {"outputs": outputs})
+        (shutil.move if move else shutil.copytree)(first, second)
+        (second / "a.docx").unlink()
+        assert cli._earlier_outputs(str(second / "submission_report.json")) == [
+            str(second / "a.pdf"),
+            str(second / "review" / "a.pdf"),
+        ]
 
     def test_default_folder_is_per_paper(self, capsys, tmp_path, monkeypatch):
         monkeypatch.setattr(cli, "DEFAULT_PAPERS_DIR", str(tmp_path))
@@ -494,6 +567,19 @@ class TestBlindCopy:
         assert list((out / "review").glob("*.docx"))
         report = (out / "submission_report.md").read_text(encoding="utf-8")
         assert "](review/" in report and "our previous work" in report
+
+
+def test_library_warnings_read_like_cli_warnings():
+    result = subprocess.run(
+        [sys.executable, ROOT / "cli.py", "sources", "-t", "콘크리트 압축강도 예측"],
+        capture_output=True, encoding="utf-8",
+    )  # fmt: skip
+    assert result.stderr.splitlines() == [
+        "Warning: The data-source catalogue uses English keywords; translate the topic to English."
+    ]
+    before = warnings.formatwarning
+    cli.main(["journals", "--json"])
+    assert warnings.formatwarning is before
 
 
 class TestCoverLetter:
