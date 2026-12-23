@@ -30,6 +30,7 @@ import re
 import sys
 import traceback
 import warnings
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +46,7 @@ from pipeline.orchestrator import (  # noqa: E402
     list_runs,
 )
 from utils.guidelines import (  # noqa: E402
+    PROJECT_ROOT,
     GuidelineError,
     UnknownJournalError,
     list_journals,
@@ -155,13 +157,9 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _digit_runs(path: str) -> list[str]:
-    return re.split(r"(\d+)", path)
-
-
 def _natural_key(path: str) -> list:
     """Sort key that puts ``fig_2`` before ``fig_10``."""
-    return [int(part) if part.isdecimal() else part.lower() for part in _digit_runs(path)]
+    return [int(part) if part.isdecimal() else part.lower() for part in re.split(r"(\d+)", path)]
 
 
 def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:
@@ -170,7 +168,8 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
     inside them).
 
     Folders and globs are read in figure-number order, and so are paths that arrive
-    in text order (``fig_1 fig_10 fig_2``), as a shell expands an unquoted glob.
+    in text order (``fig_1 fig_10 fig_2``), as a shell expands an unquoted glob: only
+    their numbers move them, with a warning.  Any other order given is kept.
     The PNG that ``save_figure`` writes beside a vector figure is not a second figure.
     With *paper_dir* the paths come from ``paper_content['figures']``: they are
     looked up beside the paper too, and commas belong to the file name.
@@ -178,9 +177,11 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
     if not value:
         return None
     if paper_dir is None:
-        value = [str(v) for v in value]
-        if value in (sorted(value), sorted(value, key=_digit_runs)):
-            value.sort(key=_natural_key)
+        value = given = [str(v) for v in value]
+        if value in (sorted(value), sorted(value, key=lambda p: p.replace("_", " "))):
+            value = sorted(value, key=lambda p: re.sub(r"\d+", lambda m: m[0].zfill(12), p))
+        if value != given:
+            _warn(f"figures put in number order: {', '.join(map(os.path.basename, value))}")
         value = [p for v in value for p in ([v] if os.path.exists(v) else v.split(","))]
     figures = []
     for item in (v.strip() for v in value):
@@ -231,12 +232,23 @@ def _references(paper: dict) -> list:
     raise CLIError(f"'references' must be a list of strings, got {type(refs).__name__}")
 
 
+def _earlier_runs_hint() -> str:
+    """Where releases that kept runs beside the installed code left them, if they did."""
+    folder = os.path.join(PROJECT_ROOT, "outputs", "papers")
+    if os.path.realpath(folder) == os.path.realpath(get_runs_dir()):
+        return ""
+    if not any(Path(folder).glob(f"*/{STATE_FILENAME}")):
+        return ""
+    return f"Earlier runs are in {folder}; set PAPERFACTORY_RUNS_DIR={folder} or move them."
+
+
 def _resume(run_id: str | None) -> PaperPipeline:
     state_path = find_state(run_id)
     if not state_path:
+        problem = "No pipeline found. Use 'paperfactory new' to create one."
         if run_id:
-            raise CLIError(f"Pipeline not found: {run_id} (runs folder: {get_runs_dir()})")
-        raise CLIError("No pipeline found. Use 'paperfactory new' to create one.")
+            problem = f"Pipeline not found: {run_id} (runs folder: {get_runs_dir()})"
+        raise CLIError(f"{problem} {_earlier_runs_hint()}".rstrip())
     try:
         return PaperPipeline.resume(state_path)
     except (ValueError, TypeError, AttributeError, KeyError) as e:
@@ -357,6 +369,8 @@ def cmd_runs(args) -> int:
     runs = list_runs(skipped=skipped)
     for item in skipped:
         _warn(f"skipped unreadable run {item['path']}: {item['error']}")
+    if not runs and (hint := _earlier_runs_hint()):
+        _warn(hint)
     if args.json:
         _print_json(runs)
         return EXIT_OK
@@ -425,7 +439,10 @@ def _step_outputs(args) -> dict:
 
 
 def _copy_claim_artifacts(args, pipeline: PaperPipeline, outputs: dict) -> None:
-    """Copy the result files that the saved paper's claims name into the run folder."""
+    """Copy the result files that the saved paper's claims name into the run folder.
+
+    A different file already there is renamed, not overwritten.
+    """
     from utils.claim_evidence import claim_artifact_names, read_claim_artifact
 
     if "paper_content" not in outputs:
@@ -438,9 +455,15 @@ def _copy_claim_artifacts(args, pipeline: PaperPipeline, outputs: dict) -> None:
             if not target.is_relative_to(run_dir) or target.name.lower() == STATE_FILENAME:
                 raise ValueError("the path is not usable inside the run folder")
             data = read_claim_artifact(source, name)
-            if target != (source / name).resolve():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(data)
+            if target.is_file():
+                if target.read_bytes() == data:
+                    continue
+                stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                kept = target.with_name(f"{target.stem}.replaced_{stamp}{target.suffix}")
+                os.replace(target, kept)
+                _warn(f"claim evidence {name} replaces a different file, kept as {kept}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
         except (OSError, ValueError) as e:
             detail = e.strerror if isinstance(e, OSError) and e.strerror else e
             _warn(f"claim evidence {name} was not copied into the run: {detail}")
@@ -1050,11 +1073,21 @@ EARLIER_OUTPUTS = "Out of date (written by an earlier finalize, not by this one)
 
 
 def _earlier_outputs(report_json: str) -> list[str]:
-    """Files listed by the report about to be replaced that still exist."""
+    """Files listed by the report about to be replaced that still exist beside it.
+
+    The report holds absolute paths, so they are looked up in its present folder:
+    the folder may be a copy, or may have been moved.
+    """
+    folder = Path(report_json).parent
     try:
         report = read_json_file(report_json)[0]
         paths = [*report["outputs"].values(), *report.get("earlier_outputs", [])]
-        return [path for path in dict.fromkeys(paths) if os.path.isfile(path)]
+        places = [
+            [folder / "review" / p.name] * (p.parent.name == "review") + [folder / p.name]
+            for p in map(Path, paths)
+        ]
+        found = [next((str(p) for p in options if p.is_file()), None) for options in places]
+        return [path for path in dict.fromkeys(found) if path]
     except (OSError, PaperFileError, AttributeError, KeyError, TypeError):
         return []
 
@@ -2203,6 +2236,8 @@ def main(argv: list | None = None) -> int:
     if not getattr(args, "func", None):
         parser.print_help()
         return EXIT_OK
+    default_format = warnings.formatwarning
+    warnings.formatwarning = lambda message, *_args, **_kwargs: f"Warning: {message}\n"
     try:
         return args.func(args)
     except CLIError as e:
@@ -2217,6 +2252,8 @@ def main(argv: list | None = None) -> int:
             detail = f"{type(e).__name__}: {e}" if isinstance(e, UnicodeError) else str(e)
         print(f"Error: {detail}", file=sys.stderr)
         return EXIT_ERROR
+    finally:
+        warnings.formatwarning = default_format
 
 
 if __name__ == "__main__":

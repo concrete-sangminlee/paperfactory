@@ -671,7 +671,7 @@ def find_state(run_id: str = None, runs_dir: str = None) -> str | None:
     if run_id:
         path = os.path.join(runs_dir, run_id, STATE_FILENAME)
         return path if os.path.exists(path) else None
-    runs = list_runs(runs_dir, skipped=[])
+    runs = list_runs(runs_dir)
     return runs[0]["path"] if runs else None
 
 
