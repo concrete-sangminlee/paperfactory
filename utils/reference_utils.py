@@ -20,7 +20,7 @@ import datetime
 import re
 from collections.abc import Iterable
 
-DOI_PATTERN = r"10\.\d{4,9}/(?:[^\s\"<>]|<[^\s<>\"]*::[^\s<>\"]*>)+"
+DOI_PATTERN = r"10\.\d{4,9}/(?:[^\s\"<>]|<[^\s<>\"]*:[^\s<>\"]*>(?=\d))+"
 _DOI_RE = re.compile(DOI_PATTERN)
 _DOI_SPAN_RE = re.compile(
     r"(?:https?://(?:dx\.)?doi\.org/|\bdoi\s*:?\s*)?" + DOI_PATTERN, re.IGNORECASE

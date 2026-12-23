@@ -322,6 +322,27 @@ def _combine(letter: str, accent: str) -> str:
     return unicodedata.normalize("NFC", letter + chr(_ACCENTS[accent]))
 
 
+_MATH_RE = re.compile(r"(?<!\\)\$((?:[^$\\]|\\.)*)\$")
+_SCRIPT_RE = re.compile(r"([\^_])(?:\{([^{}]*)\}|([^\s{}\\]))")
+
+
+def _math_to_text(m: re.Match) -> str:
+    """Inline math as text: symbols in Unicode, "nd" ordinals plain, ``^{2}``/``_{c}`` kept.
+
+    The braces of a kept script are NUL/SOH placeholders, which :func:`_latex_to_text`
+    turns back into braces.
+    """
+    from utils.math_render import _SYMBOLS
+
+    def script(s: re.Match) -> str:
+        body = s.group(2) or s.group(3) or ""
+        ordinal = s.group(1) == "^" and body in ("st", "nd", "rd", "th")
+        return body if ordinal else f"{s.group(1)}\x00{body}\x01"
+
+    body = re.sub(r"\\([A-Za-z]+)\s*", lambda c: _SYMBOLS.get(c.group(1), c.group(1)), m.group(1))
+    return _SCRIPT_RE.sub(script, body)
+
+
 def _latex_to_text(value: str) -> str:
     """Convert LaTeX markup in a BibTeX value to plain Unicode text."""
     if not value:
@@ -348,6 +369,8 @@ def _latex_to_text(value: str) -> str:
     )
     for name in sorted(_SPECIAL_LETTERS, key=len, reverse=True):
         text = re.sub(rf"\\{name}(?![A-Za-z])\s*", chr(_SPECIAL_LETTERS[name]), text)
+    text = _MATH_RE.sub(_math_to_text, text)
+    text = re.sub(r"(?<!\\)\$", "", text)
     for escaped, plain in (
         ("\\&", "&"),
         ("\\%", "%"),
@@ -361,7 +384,6 @@ def _latex_to_text(value: str) -> str:
     text = text.replace("---", _EM_DASH).replace("--", _EN_DASH)
     text = re.sub(r"(?<!\\)~", " ", text)
     text = re.sub(r"\\[,;: ]", " ", text)
-    text = text.replace("$", "")
     text = re.sub(r"\\([A-Za-z]+)\s*", r"\1", text)
     text = text.replace("{", "").replace("}", "")
     text = text.replace("\x00", "{").replace("\x01", "}")

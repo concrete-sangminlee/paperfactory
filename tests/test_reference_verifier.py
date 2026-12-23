@@ -352,7 +352,10 @@ def test_unknown_coauthor_is_warning():
     ref = BRE_REF.replace("V.D. Fachinotti", "H. Jeon, S.V. Deshmukh")
     result = verify_reference(ref, fetch=FakeCrossref())
     assert result["status"] == "verified"
-    assert result["issues"] == ["author(s) not in the Crossref record: 'Jeon', 'Deshmukh'"]
+    assert result["issues"] == [
+        "author(s) not in the Crossref record: 'Jeon', 'Deshmukh'",
+        "registered author(s) missing from the reference: 'Fachinotti'",
+    ]
 
 
 def test_year_within_one_is_warning():
