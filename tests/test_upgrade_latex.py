@@ -135,6 +135,12 @@ def test_alpha_labels_match_the_citations(tmp_path):
             "See [9] in the range [1, 2].",
             "See [9] in the range [1, 2].",
         ),
+        (
+            "eng_structures",
+            NUMBERED,
+            "Weights [1, 2, 1], size [3, 1] and work [1, 2, 3].",
+            r"Weights [1, 2, 1], size [3, 1] and work \cite{kim2020wind,park2021cracks,choi2022fire}.",
+        ),
         ("kdd", NUMBERED, "See [1].", r"See \cite{kim2020wind}."),
         ("jweia", AUTHOR_DATE, "So (see Kim and Lee, 2020).", r"So \citep[see][]{kim2020wind}."),
         ("jweia", AUTHOR_DATE, "So (Kim & Lee, 2020).", r"So (Kim \& Lee, 2020)."),

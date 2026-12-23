@@ -415,7 +415,8 @@ def parse_authors(block: str) -> tuple[list[Author], bool] | None:
         if pending is not None:
             given, suffix = _split_suffix(tok)
             if _is_initials(given):
-                authors.append(Author(family=pending, given=_dotted(given), suffix=suffix))
+                family, own = _split_suffix(pending)
+                authors.append(Author(family=family, given=_dotted(given), suffix=suffix or own))
                 pending = None
                 continue
             return None
@@ -426,7 +427,7 @@ def parse_authors(block: str) -> tuple[list[Author], bool] | None:
             authors.append(name)
         elif _is_hangul(tok) and len(tok.split()) <= 2 and len(tok) <= 12:
             authors.append(Author(literal=tok))
-        elif _is_surname(tok):
+        elif _is_surname(_split_suffix(tok)[0]):
             pending = tok
         else:
             return None
@@ -533,7 +534,10 @@ def _journal_like(name: str) -> bool:
 
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?"
 _MONTH_RE = re.compile(rf"^{_MONTH}(?:\s*[-/\u2013]\s*{_MONTH})?$")
-_PAGES = r"[A-Za-z]?\d+[A-Za-z]?(?:\s*[-\u2013\u2014]\s*[A-Za-z]?\d+[A-Za-z]?)?"
+_PAGES = (
+    r"(?:\d+:\d+\s*[-\u2013\u2014]\s*\d+:\d+"
+    r"|[A-Za-z]?\d+[A-Za-z]?(?:\s*[-\u2013\u2014]\s*[A-Za-z]?\d+[A-Za-z]?)?)"
+)
 
 
 def _loose_journal(name: str) -> bool:
@@ -2416,7 +2420,7 @@ def _parse_lncs(work: str, year: str | None) -> dict | None:
             return out
         out["title"] = book.group("title").rstrip(".")
         container, pub = book.group("book"), ""
-        pm = re.search(r"\.\s+pp\.\s+(?P<pages>[^\s.]+)\.?(?:\s+(?P<pub>.+))?$", container)
+        pm = re.search(r"[.,]\s+pp\.\s+(?P<pages>[^\s.]+)\.?(?:\s+(?P<pub>.+))?$", container)
         if pm:
             out["pages"], pub, container = (
                 pm.group("pages"),
@@ -2426,7 +2430,8 @@ def _parse_lncs(work: str, year: str | None) -> dict | None:
         elif ". " in container:
             container, _, pub = container.rpartition(". ")
         out["container"] = container.rstrip(".")
-        out["type"] = "conference" if _CONFERENCE_RE.search(container) else "chapter"
+        conference = not pub or _CONFERENCE_RE.search(container)
+        out["type"] = "conference" if conference else "chapter"
         if pub:
             for key, value in _parse_details(pub, year, "elsevier").items():
                 out.setdefault(key, value)
@@ -2558,6 +2563,8 @@ def parse_reference(text) -> Reference:
         _parse_sentence,
     ):
         parsed = parser(work, year)
+        if parsed and re.fullmatch(r"(?:[A-Z]\.\s?)+", parsed.get("title") or ""):
+            parsed = None
         if parsed and (parsed.get("title") or parsed.get("_layout") == "ieee_short"):
             break
         parsed = None

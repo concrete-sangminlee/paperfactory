@@ -1415,6 +1415,17 @@ def cmd_import_bib(args) -> int:
     return EXIT_OK
 
 
+def _superscripts_left(paper: dict) -> bool:
+    """Does the text hold superscripts that read as citations of the list (``loads.^{1,2}``)?"""
+    from utils import citation_check as cc
+
+    text, total = cc.body_text(paper), len(_references(paper))
+    return any(
+        text[start] == "^" and all(n <= total for numbers, _tail in groups for n in numbers)
+        for start, _end, groups, _own in cc.numeric_matches(text, own_form=cc._JWEIK_CITE_RE)
+    )
+
+
 def cmd_convert_refs(args) -> int:
     """Convert reference citation style."""
     from utils.citation_converter import convert_style, journal_spec
@@ -1435,6 +1446,12 @@ def cmd_convert_refs(args) -> int:
             )
             converted = new_paper["references"]
             print(citation_update_note(stats), file=sys.stderr)
+            if stats["changed"] and not journal and _superscripts_left(paper):
+                print(
+                    "Warning: superscript numbers were left as written; if they are "
+                    "citations, name the paper's journal with --journal/-j.",
+                    file=sys.stderr,
+                )
         _write_json(args.output, new_paper)
     if args.json:
         _print_json(converted)
@@ -2102,6 +2119,9 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="numbered, author_date or apa (generic, order kept), or a journal key "
         "(asce_jse, jweia, ...) for that journal's exact format and list order",
+    )
+    p.add_argument(
+        "--journal", "-j", help="Journal the paper is written for (finds superscript citations)"
     )
     p.add_argument(
         "--markup", action="store_true", help="Mark italic/bold parts with *...*/**...**"

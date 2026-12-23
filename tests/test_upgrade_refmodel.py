@@ -146,7 +146,7 @@ def test_metadata_timeout_at_doi_org_is_not_cached():
                 "container-title": ["Journal of Meteorology"],
                 "type": "journal-article",
             },
-            "Hoven, I., 2005. Power Spectrum of Horizontal Wind Speed. J. Meteorol.",
+            "Hoven, I., 2005. POWER SPECTRUM OF HORIZONTAL WIND SPEED. J. Meteorol.",
         ),
     ],
 )
@@ -163,6 +163,9 @@ def test_reference_from_doi_heads_the_entry(message, expected):
     [
         ("Dhall, Ankit", "Dhall, A., 2019."),
         ("I-Cheng Yeh", "Yeh, I.-C., 2019."),
+        ("Jane B. Smith", "Smith, J.B., 2019."),
+        ("World Bank", "World Bank, 2019."),
+        ("Statistics Korea", "Statistics Korea, 2019."),
         ("National Renewable Energy Laboratory", "National Renewable Energy Laboratory, 2019."),
     ],
 )
@@ -465,3 +468,72 @@ def test_book_headed_by_editors():
     assert "editor = {Chen, W. F. and Lui, E. M.}" in entry
     assert "author =" not in entry
     assert render(parse_bib_records(entry)[0], "elsevier_harvard") == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Paulay, T., and Priestley, M. J. N., Seismic Design of Reinforced Concrete and Masonry "
+        "Buildings, John Wiley & Sons, Inc., New York, 1992, 744 pp.",
+        "Nilson, A. H.; Darwin, D.; and Dolan, C. W., Design of Concrete Structures, "
+        "14th edition, McGraw-Hill, New York, 2010, 795 pp.",
+    ],
+)
+def test_an_initial_is_never_the_title(text):
+    assert not parse_reference(text).parsed
+    assert format_references([text], "ksce_jce") == [text]
+
+
+def test_lncs_proceedings_pages_and_series():
+    he = parse_reference(
+        "He, K., Sun, J.: Deep residual learning for image recognition. In: CVPR, pp. 770-778 (2016)"
+    )
+    assert (he.type, he.container, he.pages) == ("conference", "CVPR", "770-778")
+    assert format_references([he], "eccv")[0].endswith("In: CVPR. pp. 770–778 (2016)")
+    unet = (
+        "Brox, T.: U-Net: Convolutional networks for image segmentation. In: MICCAI 2015. "
+        "LNCS, vol. 9351, pp. 234–241. Springer, Cham (2015)"
+    )
+    assert parse_reference(unet).pages == "234-241"
+    assert format_references([unet], "eccv") == [f"1. {unet}"]
+    assert all("9351" in format_references([unet], key)[0] for key in ("jbe", "kdd", "ksce_jce"))
+
+
+def test_acm_article_pages_and_suffix_before_the_initials():
+    svm = parse_reference(
+        "Chang, C.-C., Lin, C.-J., 2011. LIBSVM: A library for support vector machines. "
+        "ACM Trans. Intell. Syst. Technol. 2, 27:1-27:27."
+    )
+    assert (svm.type, svm.volume, svm.pages) == ("article", "2", "27:1-27:27")
+    boore = parse_reference(
+        "Boore DM, Lee J. Ground motion of rock. Earthq Spectra 2008; 24:99-138."
+    )
+    assert (boore.volume, boore.pages) == ("24", "99-138")
+    smith = parse_reference(
+        "Smith Jr., R.B., Jones, T., 2018. Wind loads. J. Wind Eng. Ind. Aerodyn. 180, 1-15."
+    )
+    author = smith.authors[0]
+    assert (author.family, author.given, author.suffix) == ("Smith", "R.B.", "Jr.")
+
+
+@pytest.mark.parametrize(
+    ("ours", "registered", "warns"),
+    [
+        ("Proceedings of the IEEE", "Proceedings of the ASME", True),
+        ("Trans. ASME", "Transactions of the IEEE", True),
+        ("Proc. IEEE", "Proceedings of the IEEE", False),
+        (
+            "Struct. Des. Tall Spec. Build.",
+            "The Structural Design of Tall and Special Buildings",
+            False,
+        ),
+        ("Comput. Geotech.", "Computers and Geotechnics", False),
+        ("Comput. Struct.", "Composite Structures", True),
+    ],
+)
+def test_journal_warning_only_for_another_journal(ours, registered, warns):
+    text = REF.replace("Eng. Struct.", ours)
+    assert ours in text
+    report = _verify(text, **{"container-title": [registered]})
+    assert report["status"] == "verified"
+    assert any(issue.startswith("journal ") for issue in report["issues"]) == warns

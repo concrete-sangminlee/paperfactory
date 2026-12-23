@@ -276,7 +276,8 @@ def _numeric_edits(text, old_refs, new_pos, new_refs, spec, own_form):
         yield _from_own_form(text, start, end, body) if own else (start, end, body)
     for m in cc._NUM_LEFTOVER_RE.finditer(cc._mask_math(text)):
         moved = not labelled or any(new != old for old, new in new_pos.items())
-        if m.start() not in covered and int(m.group("first")) in index and moved:
+        listed = all(int(n) in index for n in m.groups() if n)
+        if m.start() not in covered and listed and moved:
             yield m.start(), m.end(), None
 
 

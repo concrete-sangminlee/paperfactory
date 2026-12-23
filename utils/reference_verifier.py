@@ -61,11 +61,10 @@ from utils.citation_converter import (
     _to_numbered,
 )
 from utils.guidelines import UnknownJournalError
+from utils.journal_abbrev import _OMIT, same_journal
 from utils.journal_abbrev import expand as _expand_journal
-from utils.journal_abbrev import same_journal
 from utils.reference_model import (
     _ORGANISATION_RE,
-    _title_case_caps,
     reference_from_fields,
 )
 from utils.reference_styles import render, style_for_journal
@@ -381,14 +380,21 @@ _PERSON_RE = re.compile(
 
 
 def _split_literal(name: str) -> dict:
-    """A DataCite person ("Family, Given" or "Given Family") as parts; else the literal."""
+    """A DataCite person ("Family, Given", "J. Family", "I-Cheng Yeh") as parts; else the literal.
+
+    "Jane Smith" stays literal: nothing tells it from "World Bank".
+    """
     if _AFFILIATION_RE.search(name) or _ORGANISATION_RE.search(name):
         return {"literal": name}
     family, comma, given = name.partition(", ")
     if comma and given and "," not in given and len(name.split()) <= 5:
         return {"family": family, "given": given}
     m = _PERSON_RE.fullmatch(name)
-    if m and all(word[0].isupper() for word in name.split()):
+    if (
+        m
+        and re.search(r"\b[A-Z][.-]", m["given"])
+        and all(word[0].isupper() for word in name.split())
+    ):
         return m.groupdict()
     return {"literal": name}
 
@@ -1008,6 +1014,13 @@ def _retraction(record: dict) -> str | None:
     return None
 
 
+def _abbreviates(a: str, b: str) -> bool:
+    """Is every word of one journal name the start of the same word of the other?"""
+    words = [[w for w in re.findall(r"\w+", _fold(name)) if w not in _OMIT] for name in (a, b)]
+    short, full = sorted(words, key=lambda name: sum(map(len, name)))
+    return len(short) == len(full) and all(map(str.startswith, full, short))
+
+
 def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float | None]:
     """Compare a parsed reference with a record: ``(hard_issues, warnings, title_score)``."""
     retraction = _retraction(record)
@@ -1050,7 +1063,7 @@ def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float |
 
     journal, rec_journal = fields.get("journal"), record.get("journal")
     if journal and rec_journal and record.get("type") in _JOURNAL_TYPES:
-        if not same_journal(journal, rec_journal):
+        if not (same_journal(journal, rec_journal) or _abbreviates(journal, rec_journal)):
             warn.append(f"journal '{journal}' != '{rec_journal}'")
 
     ref_volume, rec_volume = fields.get("volume"), record.get("volume")
@@ -1332,8 +1345,6 @@ def _record_fields(record: dict) -> dict:
     if edited and "family" in authors_list[-1]:
         authors_list[-1]["suffix"] = "(Eds.)" if len(authors_list) > 1 else "(Ed.)"
     title = record.get("title") or ""
-    if len(title.split()) > 2:
-        title = _title_case_caps(title)
     subtitle = record.get("subtitle") or ""
     if subtitle and _norm_title(subtitle) not in _norm_title(title):
         title = f"{title}: {subtitle}"

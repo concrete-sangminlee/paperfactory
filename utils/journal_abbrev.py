@@ -253,7 +253,10 @@ LTWA: dict[str, str] = {
 }
 
 _ARXIV_MARK = "arXiv:"
-_SOCIETY_TAIL_RE = re.compile(r",?\s+(?:ASCE|ASME|ACI|IEEE|KSCE|KSSC|KCI)$")
+_SOCIETY_TAIL_RE = re.compile(
+    r"(?<!(?i: of))(?<!(?i: the))(?<!Proc)(?<!Proc\.)(?<!Trans)(?<!Trans\.)"
+    r",?\s+(?:ASCE|ASME|ACI|IEEE|KSCE|KSSC|KCI)$"
+)
 
 _OMIT = {"a", "an", "the", "and", "&", "of", "in", "on", "for", "to", "at", "by", "with"}
 

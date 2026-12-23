@@ -2452,7 +2452,8 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
     Surname and compact initials separated by commas (no "and"), a colon, the journal
     as written with the volume in bold, ``(Issue), pages (Year)`` and no final period;
     a DOI follows as ``(Year). https://doi.org/...``.
-    Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``.
+    Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``, with a comma before
+    the pages when the name ends in a series volume (``LNCS, vol. 9351, pp. a–b``).
     """
     out = _Out()
     names = [_name(a, "family_compact") for a in ref.authors]
@@ -2474,11 +2475,12 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
             out.add(f", {page}")
         out.add(f" {year}" if year else "")
     else:
-        if ref.container and ref.type in ("conference", "chapter"):
-            out.add(f" In: {_sentence(ref.container)}")
-            if ref.pages:
-                out.add(f" pp. {page}.")
         details = details_text(replace(ref, container="", pages="", editors=[]), with_year=False)
+        if ref.container and ref.type in ("conference", "chapter"):
+            in_series = ref.pages and re.search(r", vol\. \w+$", ref.container)
+            out.add(f" In: {ref.container + ',' if in_series else _sentence(ref.container)}")
+            if ref.pages:
+                out.add(f" pp. {page}{'.' if details else ''}")
         if details:
             out.add(f" {details}")
         out.add(f" {year}" if year else "")

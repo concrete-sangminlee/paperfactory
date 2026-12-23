@@ -867,7 +867,7 @@ def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_c
 
     ``commands[i]`` is the ``\\cite`` command of mark *i* (put in place by the
     caller once the text is escaped).  Only citations the command prints as
-    written are replaced: number groups inside the list, alpha labels, and
+    written are replaced: ascending number groups inside the list, alpha labels, and
     parenthetical author-year groups in the exact form of the citation style.
     """
     spec = style_for_journal(guideline)
@@ -889,8 +889,8 @@ def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_c
             if own_form or len(groups) > 1 or groups[0][1]:
                 continue
             numbers = groups[0][0]
-            if all(1 <= n <= len(keys) for n in numbers):
-                cited = dict.fromkeys(keys[n - 1] for n in numbers)
+            if numbers == sorted(set(numbers)) and 1 <= numbers[0] <= numbers[-1] <= len(keys):
+                cited = [keys[n - 1] for n in numbers]
                 yield start, end, f"\\cite{{{','.join(cited)}}}"
 
     def printable(ref):

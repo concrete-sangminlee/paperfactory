@@ -391,3 +391,50 @@ def test_second_reformat_lists_only_the_current_target():
     assert any("99 words" in w for w in first["_warnings"])
     second = reformat_paper(first, "jkssc", "ksce_jce")
     assert not any("99 words" in w for w in second["_warnings"])
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers"),
+    [
+        ("time domain [12,13].", [12, 13]),
+        ("elastic range [5].", [5]),
+        ("strain range [7-9].", [7, 8, 9]),
+        ("in the range [1, 5]", []),
+        ("bounds of [1, 5]", []),
+        ("E = [3]", []),
+        ("both [2 and 3] and [1, 2, & 4] and [1, 2 and 3, p. 4]", [2, 3, 1, 2, 4, 1, 2, 3]),
+        ("groups (1 and 2)", []),
+    ],
+)
+def test_interval_words_and_joined_numbers(text, numbers):
+    assert extract_numeric_citations(text) == numbers
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "unresolved"),
+    [
+        ("Then [3]. Frequency domain [1].", "Then [1]. Frequency domain [2].", 0),
+        ("Then [3]. Both [1 and 3].", "Then [1]. Both [1,2].", 0),
+        ("Then [3]. Also [see 1] and [e.g., 1, 2].", "Then [1]. Also [see 1] and [e.g., 1, 2].", 2),
+        ("Then [3]. Elastic range [1, 2].", "Then [1]. Elastic range [1, 2].", 1),
+        ("Then [3]. In the range [1, 9].", "Then [1]. In the range [1, 9].", 0),
+    ],
+)
+def test_no_number_keeps_an_old_meaning_silently(text, expected, unresolved):
+    result = reformat_paper(paper(text, THREE), "eng_structures", "sem")
+    assert body(result) == expected
+    note = citation_note(result)
+    assert (f"{unresolved} could not be matched" in note) == bool(unresolved)
+
+
+@pytest.mark.parametrize("source", ["struct_health_monit", "jweik"])
+def test_convert_refs_needs_the_journal_of_superscripts(tmp_path, capsys, source):
+    superscript = reformat_paper(paper(THREE_TEXT, THREE), "eng_structures", source)
+    path, out = tmp_path / "p.json", tmp_path / "out.json"
+    path.write_text(json.dumps(superscript), encoding="utf-8")
+    argv = ["convert-refs", "-p", str(path), "-s", "asce_jse", "-o", str(out)]
+    assert cli.main(argv) == 0
+    assert "superscript numbers were left as written" in capsys.readouterr().err
+    assert cli.main([*argv, "-j", source]) == 0
+    assert "Warning" not in capsys.readouterr().err
+    assert "(Luk 2025; Kim and Lee 2020)" in body(json.loads(out.read_text(encoding="utf-8")))

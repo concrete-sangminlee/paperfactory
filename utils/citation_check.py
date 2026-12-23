@@ -113,19 +113,23 @@ _LOCATOR = (
 )
 _NUM_ITEM = rf"\d+(?:\s*[{_DASH}]\s*\d+)?"
 _NUM_LIST = rf"{_NUM_ITEM}(?:\s*,\s*{_NUM_ITEM})*"
-_NUM_GROUP_RE = re.compile(rf"\s*(?P<nums>{_NUM_LIST})(?P<tail>\s*,\s*{_LOCATOR})?\s*")
+_NUM_AND_LIST = rf"{_NUM_ITEM}(?:(?:\s*,\s*(?:(?:and\b|&)\s*)?|\s+and\s+|\s*&\s*){_NUM_ITEM})*"
+_NUM_GROUP_RE = re.compile(rf"\s*(?P<nums>{_NUM_AND_LIST})(?P<tail>\s*,\s*{_LOCATOR})?\s*")
 _NUM_CITE_RE = re.compile(
     rf"\[\s*(?P<a>\d+)\s*\]\s*[{_DASH}]\s*\[\s*(?P<b>\d+)\s*\]"
     r"|\[(?P<body>[^\[\]\n]{1,120})\]"
 )
 _NUM_PART_RE = re.compile(rf"(\d+)(?:\s*[{_DASH}]\s*(\d+))?")
+_INTERVAL_WORD = r"\b(?:ranges?|intervals?|bounds?)(?:\s+of)?"
 _INTERVAL_BEFORE_RE = re.compile(
-    r"(?:[=\u2208\u2264\u2265<>]|\\in|\b(?:range|ranges|interval|intervals|domain|bounds?)"
-    r"(?:\s+of)?)\s*$",
-    re.IGNORECASE,
+    rf"(?:[=\u2208\u2264\u2265<>]|\\in|(?P<word>{_INTERVAL_WORD}))\s*$", re.IGNORECASE
 )
+_NUM_PAIR_RE = re.compile(r"\s*\d+\s*,\s*\d+\s*")
 _NUM_LEFTOVER_RE = re.compile(
     r"\[\s*(?P<first>\d{1,3})\s*[,;][^\[\]\n]*(?:[^\W\d_]{2}|p\.)[^\[\]\n]*\]"
+    r"|\[\s*(?:see(?:\s+also)?|e\.g\.|cf\.|as\s+in)[,\s]+(?P<led>\d{1,3})\b[^\[\]\n]*\]"
+    rf"|{_INTERVAL_WORD}\s*\[\s*(?P<low>\d{{1,3}})\s*,\s*(?P<high>\d{{1,3}})\s*\]",
+    re.IGNORECASE,
 )
 _SUPERSCRIPT_CITE_RE = re.compile(rf"\^\{{\s*(?P<body>{_NUM_LIST})\s*\}}")
 _JWEIK_CITE_RE = re.compile(
@@ -457,7 +461,10 @@ def numeric_matches(text: str, refs=(), own_form: re.Pattern | None = None) -> l
     out = []
     for m in _NUM_CITE_RE.finditer(masked):
         before = masked[: m.start()]
-        if _INTERVAL_BEFORE_RE.search(before[-40:]) or _INDEX_BEFORE_RE.search(before[-2:]):
+        if _INDEX_BEFORE_RE.search(before[-2:]):
+            continue
+        interval = _INTERVAL_BEFORE_RE.search(before[-40:])
+        if interval and (not interval["word"] or _NUM_PAIR_RE.fullmatch(m["body"] or "")):
             continue
         if m.group("body") is None:
             groups = _numeric_groups(f"{m.group('a')}-{m.group('b')}")
