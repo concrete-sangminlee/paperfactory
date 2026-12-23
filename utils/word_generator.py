@@ -362,7 +362,7 @@ def _heading_rules(guideline: dict) -> dict:
 _HEADING_NUMBER_RE = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.|\d+(?:\.\d+)+)\s+")
 _DOTTED_NUMBER_RE = re.compile(r"^\s*\d+(?:\.\d+)*\.\s+")
 _QUANTITY_RE = re.compile(
-    r"\s*\d+\.\d+\s+(?:[munkcdµμ]?m|[kMG]?(?:N|Pa|Hz|W)|kN[·-]?m|kg|g|s|ms|h|t|%|°C?|k?V|[kMG]?B)\b"
+    r"\s*\d+\.\d+\s+(?:[munkcdµμ]?m|[kMG]?(?:N|Pa|Hz|W)|kN[·-]?m|kg|g|s|ms|h|t|%|°C?|k?V|[kMG]?B)\b(?![-\u2013])"
 )
 _FIRST_NUMBER_RE = re.compile(r"^\s*(?:1\.?|I\.|Ⅰ\.?)\s+\S")
 _AUTHOR_NUMBER_RE = re.compile(
@@ -484,9 +484,9 @@ def _fits_outline(text: str, position: tuple) -> bool:
         return False
     label = unicodedata.normalize("NFKC", typed.group()).strip().strip("()").rstrip(".")
     if re.fullmatch(r"\d+(?:\.\d+)+", label):
-        if _QUANTITY_RE.match(text):
-            return False
         parts = tuple(int(part) for part in label.split("."))
+        if parts != position and _QUANTITY_RE.match(text):
+            return False
         if len(parts) != len(position):
             return len(parts) > len(position)
         return parts[-1] == position[-1] or parts[:-1] == position[:-1]

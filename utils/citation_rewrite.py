@@ -217,12 +217,15 @@ def _own_form(before: str, citation: str, spec) -> str | None:
     return None
 
 
-def _from_own_form(text: str, start: int, end: int, body: str | None) -> tuple:
-    """Edit that moves a former superscript before the punctuation it followed (``loads.^{1}``)."""
+def _from_own_form(text: str, start: int, end: int, body: str | None, previous: int) -> tuple:
+    """Edit that moves a former superscript before the punctuation it followed (``loads.^{1}``).
+
+    A comma after the citation that ends at *previous* separates the two and stays.
+    """
     before = text[:start]
     if body is None:
         return start, end, None
-    if re.search(r"\^\{[^{}]*\},$", before):
+    if previous == start - 1 and before.endswith(","):
         return start, end, f" {body}"
     if before.endswith((".", ",", ";", ":")) and not before.endswith("al."):
         return start - 1, end, f" {body}{before[-1]}"
@@ -246,8 +249,10 @@ def _numeric_edits(text, old_refs, new_pos, new_refs, spec, own_form):
     labelled = numbered_in_text(spec)
     source_labels = cc._alpha_labels(tuple(old_refs))
     covered = []
-    for start, end, numeric_groups, own in cc.numeric_matches(text, old_refs, own_form):
+    end = -1
+    for start, following, numeric_groups, own in cc.numeric_matches(text, old_refs, own_form):
         covered.append(start)
+        previous, end = end, following
         if any(n not in index for numbers, _tail in numeric_groups for n in numbers):
             yield start, end, None
             continue
@@ -262,7 +267,7 @@ def _numeric_edits(text, old_refs, new_pos, new_refs, spec, own_form):
             ]
             body = _citation_text(groups, new_refs, spec)
             if own and spec.renderer not in cc._OWN_FORM_RES:
-                yield _from_own_form(text, start, end, body)
+                yield _from_own_form(text, start, end, body, previous)
             elif not same or spec.renderer in cc._OWN_FORM_RES:
                 yield start, end, body
             continue
@@ -275,7 +280,7 @@ def _numeric_edits(text, old_refs, new_pos, new_refs, spec, own_form):
                 yield start, end, f" {body}" if own else body
                 continue
         body = _citation_text(groups, new_refs, spec)
-        yield _from_own_form(text, start, end, body) if own else (start, end, body)
+        yield _from_own_form(text, start, end, body, previous) if own else (start, end, body)
     for m in cc._NUM_LEFTOVER_RE.finditer(cc._mask_math(text)):
         moved = not labelled or any(new != old for old, new in new_pos.items())
         listed = all(int(n) in index for n in m.groups() if n)

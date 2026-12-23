@@ -159,7 +159,7 @@ def _write_json(path: str, value) -> None:
 
 def _natural_key(path: str) -> str:
     """Sort key that puts ``fig_2`` before ``fig_10`` and ``Re_0.25`` before ``Re_0.5``."""
-    return re.sub(r"(?<!\d\.)(?<!\d)\d+", lambda m: m[0].zfill(12), path)
+    return re.sub(r"(?<!(?<!\d)0\.)(?<!\d)\d+", lambda m: m[0].zfill(12), path)
 
 
 def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:

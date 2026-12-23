@@ -129,11 +129,12 @@ _SLOT_RE = re.compile(
     re.IGNORECASE,
 )
 _QUOTED_RE = re.compile(
-    '(?<!\\d)"[^"]*"|\u201c[^\u201d]*\u201d|``.*?\'\'|`[^`]*`'
-    r"|\b(?:tokens?|markers?)\s+(?:\[\w+\][\s,]*(?:and\b|or\b)?\s*)+"
+    "(?<!\\d)\"[^\"]*\"|\u201c[^\u201d]*\u201d|``[^`']{0,300}''|`[^`]*`"
+    r"|\b(?i:token|marker)\s+\[\w+\]"
+    r"|\b(?i:tokens|markers)\s+(?:\[\w+\][\s,]*(?:and\b|or\b)?\s*){2,}"
 )
 _DEBT_LIST_RE = re.compile(
-    r"\b(?:TODO|FIXME|HACK|XXX)s?(?:(?:\s*[/,]\s*|,?\s+)(?:(?:and|or)\s+)?"
+    r"\b(?:TODO|FIXME|HACK|XXX)s?(?:(?:\s*[/,]\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)"
     r"(?:TODO|FIXME|HACK|XXX)s?\b)+"
 )
 _DEBT_NOUN_RE = re.compile(
@@ -147,7 +148,8 @@ _BARE_PLACEHOLDER_RE = re.compile(
     r"(?![\s-]+(?:comment|marker|tag|annotation|keyword)s?\b)"
 )
 _TBD_ACRONYM_RE = re.compile(
-    r"\b(?!to[\s-]be)t\w*[\s-]+b\w*[\s-]+d\w*(?:\s*\(TBD(?:,\s*\w+)?\)|,\s*TBD\))", re.IGNORECASE
+    r"\b(?!to[\s-]be|th(?:e|is|at)\b)t\w*[\s-]+b\w*[\s-]+d\w*(?:\s*\(TBD(?:,\s*\w+)?\)|,\s*TBD\))",
+    re.IGNORECASE,
 )
 _DECLARATION_PLACEHOLDER_RE = re.compile(r"\[\s*(?:REASON|TOOL)\b[^\]]*\]", re.IGNORECASE)
 

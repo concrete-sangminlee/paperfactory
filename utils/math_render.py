@@ -129,7 +129,8 @@ _TOKEN_RE = re.compile(r"\\[a-zA-Z]+\*?|\\.|\s+|.", re.DOTALL)
 _LABEL_RE = re.compile(r"\\label\s*\{([^{}]*)\}")
 TAG_RE = re.compile(r"\\(?:nonumber|notag)\b")
 ROW_SPACING_RE = re.compile(
-    r"\\\\\*?[ \t]*\[\s*-?(?:[\d.]+\s*(?:pt|em|ex|mm|cm|in)|[\d.]*\\[A-Za-z]+)\s*\]"
+    r"\\\\\*?[ \t]*\[\s*-?(?:[\d.]+\s*(?:pt|em|ex|mm|cm|in)"
+    r"|[\d.]*\\(?:baselineskip|\w+skipamount|jot|parskip|lineskip))\s*\]"
 )
 
 

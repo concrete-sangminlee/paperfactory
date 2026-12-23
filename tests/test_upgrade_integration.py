@@ -141,6 +141,9 @@ def test_blank_revision_response_is_a_clean_error(tmp_path, capsys):
         'the beam 5" deep [CITE] and 3" wide',
         "Vol. XXX, pp. 1-10",
         "We study TODO comments. TODO: add the count.",
+        "The model was trained on 10,000 tokens [CITE].",
+        "TODO FIXME: rewrite this",
+        "The beam depth (TBD) will be fixed.",
     ],
 )
 def test_unfinished_text_is_a_placeholder(text):
@@ -156,6 +159,7 @@ def test_unfinished_text_is_a_placeholder(text):
         "TODO 주석을 분석하였다.",
         "The tie-beam depth (TBD, mm) was varied.",
         "관통볼트 직경(through bolt diameter, TBD)",
+        "The Token [CITE] is prepended.",
         "We add the special tokens [CITE] and [REF] to the vocabulary.",
         "The prompt is ``Answer: [Your answer here]''.",
         "[CITE] 토큰으로 치환하였다",
@@ -184,6 +188,11 @@ def test_an_acronym_defined_once_holds_for_the_whole_paper():
         (85, "정확도가 90%를 초과하였다", True),
         (6.2, "오차는 5%를 넘지 않았다.", True),
         (6.2, "오차가 5%를 초과하지 않았다", True),
+        (6.2, "오차는 5%보다 크지 않았다", True),
+        (95, "정확도는 90%를 상회하지 못했다", True),
+        (85, "정확도는 90%를 하회하지 않았다", True),
+        (2.5, "The ductility increased by more than 200%.", False),
+        (3.2, "연성이 300% 이상 증가하였다", False),
         (27e9, "The elastic modulus was 27 GPa.", False),
         (28e9, "The elastic modulus was 27 GPa.", True),
     ],
@@ -234,6 +243,8 @@ def test_quantities_in_headings_stay_whole():
     for text, position in (("2.5 mm plates", (2, 1)), ("3.5 GPa Panels", (3, 1))):
         assert _bare_heading(text, position) == text
     assert _bare_heading("2.1 Materials", (2, 1)) == "Materials"
+    assert _bare_heading("2.1 W-Shape Columns", (2, 1)) == "W-Shape Columns"
+    assert _bare_heading("2.1 t-test", (2, 1)) == "t-test"
 
 
 @pytest.mark.parametrize("text", ["2 Methods", "II. Methods", "3 Methods"])
@@ -274,8 +285,23 @@ def test_blinding_removes_more_identity_sections(heading):
 def test_decimal_figure_names_keep_their_numeric_order():
     names = ["Re_0.25.png", "Re_0.5.png"]
     assert cli._figure_list(names, warn_missing=False) == names
+    chapter = ["fig_3.1.png", "fig_3.10.png", "fig_3.2.png"]
+    ordered = [chapter[0], chapter[2], chapter[1]]
+    assert cli._figure_list(chapter, warn_missing=False) == ordered
 
 
 def test_length_commands_in_row_spacing_are_removed():
     source = r"a &= b \\[0.5\baselineskip] c &= d"
     assert "baselineskip" not in ROW_SPACING_RE.sub(r"\\\\", source)
+    assert not ROW_SPACING_RE.search(r"\sigma &= 180 \\ [\sigma] &= 215")
+
+
+def test_a_comma_after_a_unit_stays_after_the_citation():
+    refs = [
+        "[1] Kim S. Title 1. Eng Struct 2021;12:1–9.",
+        "[2] Lee J. Title 2. Eng Struct 2022;13:1–9.",
+    ]
+    text = "It was 5 kN/m^{2},^{1} and strain 10^{-3},^{2} was low."
+    paper = {**_paper(text), "references": refs}
+    new = reformat_paper(paper, "struct_health_monit", "asce_jse")["sections"][0]["content"]
+    assert "m^{2} (Kim 2021), and strain 10^{-3} (Lee 2022), was low" in new
