@@ -2758,7 +2758,8 @@ def format_references(
         items = [replace(r, year_suffix="") if r.parsed and r.year_suffix else r for r in items]
     order = order_references(items, spec) if sort else list(range(len(items)))
     ordered = [items[i] for i in order]
-    if disambiguate and not spec.numbered:
+    cites_numbers = spec.numbered or ("{n}" in spec.label and spec.renderer != "jkta")
+    if disambiguate and not cites_numbers:
         ordered = _add_year_suffixes(ordered)
     out = [render(ref, spec, n, markup=markup) for n, ref in enumerate(ordered, 1)]
     return (out, order) if return_order else out

@@ -811,8 +811,12 @@ def _export_blockers(paper: dict, figures) -> list[str]:
             "no figure files given (-f, the run's figure_paths or paper_content['figures']); "
             "the export will contain no images"
         )
-    elif fig["missing"]:
+    if fig["missing"]:
         problems.append(f"figure file(s) not found: {', '.join(fig['missing'][:6])}")
+    if fig["invalid"]:
+        problems.append(f"unusable figure file(s): {', '.join(fig['invalid'][:6])}")
+    if fig["repeated"]:
+        problems.append(f"figure file(s) listed more than once: {', '.join(fig['repeated'][:6])}")
     return problems
 
 
@@ -894,6 +898,7 @@ def cmd_finalize(args) -> int:
     """
     from utils.ai_reviewer import review_paper
     from utils.citation_check import check_citations
+    from utils.figure_utils import FigureSpecWarning
     from utils.quality_checker import check_paper, critical_failures, resolve_figures
     from utils.submission_utils import generate_cover_letter, submission_checklist
 
@@ -962,6 +967,7 @@ def cmd_finalize(args) -> int:
     earlier = _earlier_outputs(report_json)
     outputs, leaks = {}, []
     if not blocking and not args.no_export:
+        warnings.simplefilter("ignore", FigureSpecWarning)
         outputs = _export(paper, journal, figures, args.format, output_dir)
         if args.blind:
             review_files, leaks = _export_blind(paper, journal, figures, args.format, output_dir)
@@ -1208,6 +1214,7 @@ _STATUS_MARK = {
 
 def cmd_verify_refs(args) -> int:
     """Check every reference against Crossref (DOI exists, title/author/year match)."""
+    from utils.quality_checker import manually_verified
     from utils.reference_verifier import verify_references
 
     paper, _, _, _ = _paper_context(args, journal_required=False)
@@ -1220,8 +1227,10 @@ def cmd_verify_refs(args) -> int:
         cache_dir=args.cache_dir,
         search_missing=not args.no_search,
     )
+    unverified = [r for r in report["results"] if r["status"] != "verified"]
+    confirmed = manually_verified(paper, refs, unverified)
     if args.json:
-        _print_json(report)
+        _print_json({**report, "manually_verified": [r["index"] for r in confirmed]})
     else:
         for r in report["results"]:
             mark = _STATUS_MARK.get(r["status"], r["status"])
@@ -1233,9 +1242,12 @@ def cmd_verify_refs(args) -> int:
                 print(f"         suggestion: {sug.get('title')} https://doi.org/{sug.get('doi')}")
         counts = ", ".join(f"{k}: {v}" for k, v in sorted(report["counts"].items()))
         print(f"\nReferences: {len(report['results'])} ({counts})")
+        if confirmed:
+            listed = ", ".join(f"[{r['index']}]" for r in confirmed)
+            print(f"Confirmed by hand (manually_verified_references): {listed}")
         if not report["online"]:
             print("Offline mode: only cached Crossref records were used.")
-    return EXIT_ERROR if args.strict and not report["ok"] else EXIT_OK
+    return EXIT_ERROR if args.strict and len(confirmed) < len(unverified) else EXIT_OK
 
 
 def cmd_check_citations(args) -> int:
@@ -1532,7 +1544,7 @@ def cmd_revision_address(args) -> int:
     changes = _text_option(args.changes, args.changes_file, "changes")
     try:
         address_comment(record, args.id, response, changes)
-    except KeyError as e:
+    except (KeyError, ValueError) as e:
         raise CLIError(str(e.args[0] if e.args else e)) from None
     _write_json(args.record, record)
     s = record["summary"]
@@ -2152,7 +2164,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = add(
         "sources", cmd_sources, "Search or list the public data-source catalogue", json_flag=True
     )
-    p.add_argument("--topic", "-t", help="Research topic (ranked by keyword relevance)")
+    p.add_argument("--topic", "-t", help="Research topic in English (ranked by keyword relevance)")
     p.add_argument(
         "--field",
         help="Field, e.g. structural_engineering, construction_automation, building_materials, "

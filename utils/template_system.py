@@ -473,6 +473,7 @@ def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str)
         classify_heading,
         highlight_rules,
         journal_requirements,
+        missing_mandatory_sections,
     )
 
     structure = guideline.get("manuscript_structure", {}) or {}
@@ -567,5 +568,11 @@ def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str)
             conclusions,
             {"heading": heading, "content": _outline_text([f"Content of the {name} section"])},
         )
+    for name in [
+        *(structure.get("mandatory_sections") or []),
+        *(structure.get("mandatory_statements") or []),
+    ]:
+        if name in missing_mandatory_sections(skeleton, guideline):
+            sections.append({"heading": name, "content": f"[FILL {name}]"})
     if structure.get("abstract_language") == "en":
         _apply_bilingual_front_matter(skeleton, structure)

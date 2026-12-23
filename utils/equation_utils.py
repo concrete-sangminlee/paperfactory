@@ -25,6 +25,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 
 from utils.math_render import DELIMITERS, MATRIX_DELIMS, split_cells
+from utils.paper_io import OUTPUTS_ROOT
 
 DISPLAY_EQ_PATTERN = re.compile(
     r"(?<!\\)\$\$((?:[^$\\]|\\.)+?)\$\$|(?<!\\)\\\[(.+?)\\\]", re.DOTALL
@@ -400,9 +401,7 @@ def save_equation_image(
     Returns path to saved image.
     """
     if output_dir is None:
-        output_dir = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "figures"
-        )
+        output_dir = os.path.join(OUTPUTS_ROOT, "figures")
 
     img_data = render_equation_image(latex_str, fontsize, dpi)
     path = os.path.join(output_dir, f"{name}.png")

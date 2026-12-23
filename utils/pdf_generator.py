@@ -64,6 +64,7 @@ from utils.manuscript_model import (
 )
 from utils.math_render import MathParseError, latex_to_markup, latex_to_text, math_rows
 from utils.math_render import mathtext_source as _mathtext_source
+from utils.paper_io import DEFAULT_PAPERS_DIR
 from utils.reference_styles import reference_runs
 from utils.word_generator import (
     _REFERENCE_LABEL_RE,
@@ -97,11 +98,6 @@ from utils.word_generator import (
     _table_parts,
     _walk_sections,
 )
-
-DEFAULT_PAPERS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
-)
-
 
 _BASE_FONTS = {
     "regular": "Times-Roman",

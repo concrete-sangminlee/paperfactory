@@ -528,6 +528,16 @@ def check_paper(
             missing=fig["missing"],
             unusable=unusable,
         )
+        if misplaced := _misnumbered_figures(fig["listed"]):
+            add(
+                "figure_order",
+                False,
+                SEVERITY_CRITICAL,
+                "Figure order: the file numbers do not follow the caption order: "
+                + ", ".join(misplaced[:6]),
+                value=len(misplaced),
+                limit=0,
+            )
         n_captions, n_listed = fig["captions"], len(fig["listed"])
         add(
             "figure_captions",
@@ -556,6 +566,16 @@ def check_paper(
             "exports would contain no images",
             value=0,
             missing=[],
+        )
+
+    if leftover := raw_latex(paper_content):
+        add(
+            "raw_latex",
+            False,
+            SEVERITY_WARNING,
+            f"LaTeX that would be printed literally or not resolved: {', '.join(leftover[:6])}",
+            value=len(leftover),
+            limit=0,
         )
 
     tables = list_of(paper_content.get("tables"))
@@ -1446,6 +1466,47 @@ def resolve_figures(paper_content: dict, figures=None) -> dict:
         "captions": len(captions),
         "count": len(captions),
     }
+
+
+def _misnumbered_figures(paths: list) -> list[str]:
+    """``Fig. 2 is fig_10.png`` notes when the files are numbered 1..N but listed out of order."""
+    names = [os.path.basename(str(p)) for p in paths]
+    found = [re.match(r"(?:fig(?:ure)?)?[ _.-]*(\d+)(?![a-z\d])", n, re.I) for n in names]
+    numbers = [int(m.group(1)) if m else None for m in found]
+    if None in numbers or sorted(numbers) != list(range(1, len(names) + 1)):
+        return []
+    return [
+        f"Fig. {i} is {name}"
+        for i, (name, n) in enumerate(zip(names, numbers, strict=True), 1)
+        if n != i
+    ]
+
+
+_LATEX_COMMAND_RE = re.compile(r"\\(?:begin|end|cite[pt]?|textbf|textit|emph)\s*\{[^{}]*\}")
+
+
+def raw_latex(paper_content: dict) -> list[str]:
+    """LaTeX left in the body that the exporters print literally or cannot resolve."""
+    from utils.body_text import EquationNumbers, parse_blocks
+
+    texts = _all_section_texts(paper_content)
+    numbers = EquationNumbers()
+    for text in texts:
+        numbers.scan(text)
+    found = []
+    for text in texts:
+        found += [
+            m.group(0)
+            for m in re.finditer(r"\\(?:eq)?ref\s*\{([^{}]*)\}", text)
+            if numbers.lookup(m.group(1).strip()) is None
+        ]
+        for block in parse_blocks(text, numbers):
+            for inlines in [block.inlines, *block.items]:
+                plain = "".join(i.text for i in inlines if i.kind == "text")
+                found += re.findall(
+                    r"\\(?:begin|end|cite[pt]?|textbf|textit|emph)\s*\{[^{}]*\}", plain
+                )
+    return list(dict.fromkeys(found))
 
 
 def table_is_filled(table) -> bool:

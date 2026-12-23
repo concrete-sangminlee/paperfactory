@@ -96,8 +96,8 @@ def test_unknown_journal_raises(tmp_path):
 @pytest.mark.parametrize("key", ["aci_sj", "eesd", "buildings_mdpi"])
 def test_numbered_journals_keep_citation_order(tmp_path, key):
     _, _, tex, _ = _gen(tmp_path, journal=key)
-    assert r"\bibliographystyle{unsrtnat}" in tex
-    assert r"\usepackage[numbers]{natbib}" in tex
+    assert r"\begin{thebibliography}{1}" in tex
+    assert r"\usepackage[numbers,sort&compress]{natbib}" in tex
 
 
 @pytest.mark.parametrize("key", ["jweia", "ksce_jce"])
@@ -435,11 +435,10 @@ def test_tex_and_bib_names_are_ascii(tmp_path, title, stem):
     assert f"\\bibliography{{{stem}}}" in tex
 
 
-def test_ascelike_does_not_load_amssymb(tmp_path):
+def test_ascelike_loads_amssymb_without_a_bibliography_style(tmp_path):
     _, _, tex, _ = _gen(tmp_path, journal="asce_jse")
     assert r"\documentclass[Journal]{ascelike}" in tex
-    assert "amssymb" not in tex
-    assert r"\usepackage{amsmath}" in tex
+    assert r"\usepackage{amsmath,amssymb}" in tex
     assert r"\bibliographystyle" not in tex
     _, _, elsevier, _ = _gen(tmp_path / "e", journal="eng_structures")
     assert r"\usepackage{amsmath,amssymb}" in elsevier

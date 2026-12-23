@@ -14,10 +14,9 @@ from matplotlib.font_manager import FontProperties
 
 from utils.body_text import parse_inline, plain_text
 from utils.math_render import latex_to_text, mathtext_source
+from utils.paper_io import OUTPUTS_ROOT
 
-TABLES_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "data"
-)
+TABLES_DIR = os.path.join(OUTPUTS_ROOT, "data")
 
 _NUMBER_RE = re.compile(r"[-+]?(?:\d[\d,]*(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
 

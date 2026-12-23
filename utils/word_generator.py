@@ -66,11 +66,8 @@ from utils.math_render import (
     math_rows,
     mathtext_source,
 )
+from utils.paper_io import DEFAULT_PAPERS_DIR
 from utils.reference_styles import reference_runs, style_for_journal
-
-DEFAULT_PAPERS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
-)
 
 KOREAN_FONT = "Batang"
 

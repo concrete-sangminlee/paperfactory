@@ -400,7 +400,8 @@ def test_latex_authors(tmp_path):
     assert "\\ead{lee@snu.ac.kr}" in els and "\\cortext[cor1]{Corresponding author.}" in els
     assert "\\affiliation[aff2]{organization={KAIST}}" in els
     _, art = _tex(tmp_path / "a", {**BASE, "authors": AUTHORS}, "buildings_mdpi")
-    assert "S.M. Lee\\thanks{Seoul National University}" in art
+    assert "S.M. Lee\\textsuperscript{a,*}, J.H. Kim\\textsuperscript{b}" in art
+    assert art.count("\\textsuperscript{a}Seoul National University") == 1
 
 
 def test_float_caption_rules():

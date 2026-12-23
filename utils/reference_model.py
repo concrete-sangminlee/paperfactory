@@ -2513,7 +2513,7 @@ def _clean_work(clean: str) -> tuple[str, dict]:
         r"\b(?:DOI|doi|[Aa]vailable at|Retrieved from|URL)\s*:?\s*(?=[.,;]?\s*$)", "", work
     )
     work = re.sub(r"\s+", " ", work).strip().strip(",;").strip()
-    work = re.sub(r"\s*\.\s*$", ".", work)
+    work = re.sub(r"[\s,;]*\.\s*$", ".", work)
     return work, fields
 
 
@@ -2945,6 +2945,8 @@ def to_bibtex(ref: Reference, key: str | None = None, escape=None) -> str:
     if ref.url:
         fields.append(("url", ref.url))
     notes = [n for n in (ref.note, ref.extra) if n and ref.type != "thesis"]
+    if ref.language:
+        notes.append(f"(in {ref.language})")
     if ref.accessed:
         notes.append(f"Accessed {ref.accessed}")
     if notes:
