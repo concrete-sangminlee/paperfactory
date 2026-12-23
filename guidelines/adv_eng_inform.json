@@ -2,6 +2,7 @@
   "journal_name": "Advanced Engineering Informatics",
   "abbreviation": "AEI",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Engineering informatics: the science of supporting knowledge-intensive activities in engineering. Research papers with particular emphases both on 'knowledge' and 'engineering applications' that report progress in applying methods of engineering informatics, high-quality reviews that summarise, compare and evaluate methodologies and representations, and summaries and comparisons of full-scale applications. Papers missing explicit representation and use of knowledge, such as those describing soft computing techniques only, do not normally qualify. Covers construction informatics (BIM, digital twins, construction automation and monitoring).",
   "manuscript_structure": {
     "sections": [

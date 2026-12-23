@@ -2,6 +2,7 @@
   "journal_name": "Computers & Structures",
   "abbreviation": "COMPUT_STRUCT",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Advances in the development and use of computational methods for the solution of problems in engineering and the sciences. Establishing appropriate mathematical models and their numerical solution in all areas of mechanics, including solids, structures, fluids, and multiphysics. The word 'structures' is interpreted broadly to include solids, fluids, and multiphysics. Focus on automatic solution of mathematical models, multiphysics and multiscale phenomena, uncertainty quantification, optimization algorithms, and complete lifecycle simulation. Application domains include civil and environmental engineering, mechanical engineering, biomechanics, automotive, aeronautical, and ocean engineering.",
   "manuscript_structure": {
     "sections": [

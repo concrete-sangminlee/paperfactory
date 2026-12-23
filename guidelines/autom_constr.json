@@ -2,6 +2,7 @@
   "journal_name": "Automation in Construction",
   "abbreviation": "AIC",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "All aspects pertaining to the use of Information Technologies in Design, Engineering, Construction Technologies, and Maintenance and Management of Constructed Facilities. Encompasses all stages of the construction life cycle from initial planning and design, through construction of the facility, its operation and maintenance, to the eventual dismantling and recycling of buildings and engineering structures. Topics include BIM, digital twins, computer vision, robotics in construction, AI/ML for construction management, 3D printing/additive manufacturing, IoT and sensor technologies, drone/UAV applications, augmented/virtual reality, natural language processing for construction documents, project scheduling optimization, safety monitoring, quality control automation, sustainable construction technologies.",
   "manuscript_structure": {
     "sections": [

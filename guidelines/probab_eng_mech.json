@@ -2,6 +2,7 @@
   "journal_name": "Probabilistic Engineering Mechanics",
   "abbreviation": "PEM",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Forum for scholarly work dealing primarily with probabilistic and statistical approaches to contemporary solid/structural and fluid mechanics problems encountered in diverse technical disciplines such as aerospace, civil, marine, mechanical and nuclear engineering. Aims at a healthy balance between general solution techniques and problem-specific results, encouraging exchange of ideas among engineering specialities. Topics include Monte Carlo simulation, random fields, stochastic finite elements, stochastic optimization and system reliability.",
   "manuscript_structure": {
     "sections": [

@@ -45,6 +45,8 @@ def _failing_paper_fails(figs):
 def _fake_figures_fail(figs):
     result = qc.check_paper(passing_paper(), "eng_structures", figures=["missing.png"] * 7)
     assert "figure_count" in result["critical_failures"]
+    files = next(c for c in result["checks"] if c["name"] == "figure_files")
+    assert files["missing"] == ["missing.png"] * 7
 
 
 def _placeholders_fail(figs):

@@ -2,6 +2,7 @@
   "journal_name": "Structural Safety",
   "abbreviation": "Struct. Saf.",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Structural reliability and safety, risk assessment and management, probabilistic methods in structural engineering, uncertainty quantification, stochastic finite element methods, system reliability, fragility analysis, performance-based engineering, life-cycle assessment, structural health monitoring for safety evaluation, Bayesian updating, Monte Carlo simulation, first/second-order reliability methods (FORM/SORM), load and resistance factor design, extreme value statistics, AI/ML for reliability analysis.",
   "manuscript_structure": {
     "sections": [

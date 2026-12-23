@@ -2,6 +2,7 @@
   "journal_name": "Journal of Building Engineering",
   "abbreviation": "JBE",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Interdisciplinary journal covering all aspects of science and technology concerned with the whole life cycle of the built environment. Design, construction, operation, performance, maintenance, and deterioration. Topics include building materials, building pathology, energy efficiency, retrofit, structural analysis of buildings, fire safety, acoustics, HVAC, facade engineering, solar/lighting, BIM, smart buildings. Only publishes papers with significant scientific novelty. Excludes non-building infrastructure (roads, bridges, tunnels).",
   "manuscript_structure": {
     "sections": [

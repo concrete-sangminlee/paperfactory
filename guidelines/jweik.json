@@ -22,6 +22,7 @@
     ],
     "sections_note": "Template 2.1: '① 논문제목(국문 및 영문) ② 저자명(국문 및 영문) ③ 요약(영문 및 국문) ④ 본문 ⑤ 감사의 글(필요한 경우) ⑥ 참고문헌 ⑦ 기호(필요한 경우) ⑧ 부록(필요한 경우)'. Printed papers put 'Abstract', 'Key words', '요 약' and '키워드' before the body; chapters 'I. 서 론' … 'VI. 결 론' with sections '2.1' and items '(1)', '1)'.",
     "abstract_word_limit": 300,
+    "korean_abstract_max_chars": 600,
     "abstract_language": "en",
     "abstract_note": "'영문요약은 300단어(word) 이내로써 1문단(paragraph)로 작성한다.' The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript). '국문요약은 빈칸 포함하여 600자 이내'.",
     "min_body_words": 2500,

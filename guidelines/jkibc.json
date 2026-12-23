@@ -24,6 +24,7 @@
     ],
     "sections_note": "Guide for Authors (Korean manuscript): 'Korean Title; English Title; the Name(s) of Author(s) in Korean; English Spelling of Author(s) Name(s); Position(s); Affiliation(s) and Address(es); English Abstract; English Keywords; Introduction; Body of main text; Conclusion(s); Korean Abstract; Keywords; Funding(s), Acknowledgement(s), ORCID(s), References.' Headings '1. Introduction … 1.1 … 1)'; published Korean papers print '요약' and '키워드 :' after the conclusions. The generative-AI disclosure goes 'under the heading \"AI Disclosure\" or \"Use of Generative AI\" before the References section'.",
     "abstract_word_limit": 200,
+    "korean_abstract_max_chars": 300,
     "abstract_language": "en",
     "abstract_note": "'The English abstract should be one paragraph between 150 and 200 words in length.' The gate applies 200 words to the English abstract (abstract_en for a Korean manuscript). 'When written in Korean, the abstract should not exceed 300 characters.'",
     "min_body_words": 2500,

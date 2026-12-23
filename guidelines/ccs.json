@@ -28,6 +28,9 @@
       "Appendix"
     ],
     "sections_note": "ACM acmart sigconf two-column template (unaltered; CCS concepts, keywords, rights/DOI/ISBN and ACM reference format block must be kept). Mandatory appendix 'Open Science' after the 12-page main content and the bibliography; 'Ethical Considerations' appendix required when the work has potential ethical concerns; a 'Generative AI Usage' section (also after the main content and bibliography) is required when AI generated or substantially rewrote substantive content. The middle section names (Background ... Discussion) are the usual pattern in sampled CCS '26 papers, not a CCS rule.",
+    "mandatory_sections": [
+      "Open Science"
+    ],
     "abstract_word_limit": null,
     "abstract_note": "No word limit; the definitive title and abstract must be registered one week before the deadline and must not change in the submitted PDF.",
     "keywords_count": null,

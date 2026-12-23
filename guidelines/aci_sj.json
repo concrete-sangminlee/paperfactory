@@ -2,6 +2,7 @@
   "journal_name": "ACI Structural Journal",
   "abbreviation": "ACI_SJ",
   "publisher": "American Concrete Institute",
+  "language": "English",
   "scope": "Analysis, design, behavior, and materials related to reinforced and prestressed concrete structures. Includes seismic design, shear and torsion, columns, slabs, foundations, bridges, FRP reinforcement, experimental and analytical investigations. Application of computational methods, AI, and data-driven approaches to concrete structural engineering.",
   "manuscript_structure": {
     "sections": [

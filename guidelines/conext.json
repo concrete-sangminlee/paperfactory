@@ -24,6 +24,9 @@
       "Appendix"
     ],
     "sections_note": "Single-column ACM acmsmall, 10 pt (\\documentclass[acmsmall,anonymous,review]{acmart}). A statement or subsection on ethical issues is mandatory (papers without it may be rejected). A separate AI-usage disclosure section, if any, goes in the body (e.g. after the conclusion and ethics statement), not the appendix. Artifact release plans are summarized in the appendix.",
+    "mandatory_statements": [
+      "Ethics"
+    ],
     "abstract_word_limit": null,
     "abstract_note": "No abstract word limit stated.",
     "keywords_count": null,

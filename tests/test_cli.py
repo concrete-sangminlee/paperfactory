@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 import pytest
+from _paper_fixtures import figure_files
 
 import cli
 
@@ -103,11 +104,7 @@ class TestPaperCommands:
         assert code == 0 and out.strip()
 
     def test_review_forwards_figures(self, capsys, tmp_path):
-        figs = []
-        for i in range(2):
-            f = tmp_path / f"fig_{i}.png"
-            f.write_bytes(b"\x89PNG\r\n\x1a\n")
-            figs.append(str(f))
+        figs = figure_files(tmp_path, 2)
         code, out, _ = run(
             capsys, "review", "-p", SAMPLE, "-j", "jweia", "-f", ",".join(figs), "--json"
         )
@@ -551,8 +548,7 @@ class TestStepCommands:
 
         figdir = tmp_path / "figs"
         figdir.mkdir()
-        for i in range(6):
-            (figdir / f"fig_{i}.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        figure_files(figdir, 6)
         code, out, _ = run(
             capsys,
             "step",
