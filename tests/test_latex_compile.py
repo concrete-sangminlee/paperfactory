@@ -145,8 +145,8 @@ def test_structured_bibliography_compiles_with_dois(tmp_path, journal):
     assert not _tex_errors(log), _tex_errors(log)
     if journal == "asce_jse":
         return
-    stem = os.path.splitext(os.path.basename(tex))[0]
-    with open(os.path.join(os.path.dirname(tex), stem + ".bbl"), encoding="utf-8") as f:
+    printed_list = tex if journal == "aci_sj" else os.path.splitext(tex)[0] + ".bbl"
+    with open(printed_list, encoding="utf-8") as f:
         assert "10.1002/eqe.3228" in f.read()
 
 
