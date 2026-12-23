@@ -294,12 +294,14 @@
         {
           "artifact": "analysis_results.json",
           "pointer": "/best_rmse",
-          "value": 0.1945683820352455
+          "value": 0.1945683820352455,
+          "derived": true
         },
         {
           "artifact": "analysis_results.json",
           "pointer": "/gaussian_rmse",
-          "value": 0.2487880154521542
+          "value": 0.2487880154521542,
+          "derived": true
         },
         {
           "artifact": "analysis_results.json",

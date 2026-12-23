@@ -16,6 +16,7 @@ matches a topic, search the general repositories in ``general_repositories()``.
 import copy
 import difflib
 import re
+import warnings
 
 VERIFIED = "2026-12-08"
 
@@ -998,7 +999,8 @@ def suggest_sources(topic: str, field: str = None, limit: int = None) -> list:
         Matching sources, most relevant first.  ``relevance_score`` is the number of
         matched keywords (``matched_keywords``); ties are broken by the number of
         matched words (longer phrases are more specific), then catalogue order.
-        Empty when nothing matches; see ``general_repositories()``.
+        Empty when nothing matches; see ``general_repositories()``.  Keywords are
+        English: a Korean topic without a match gives a ``UserWarning`` saying so.
     """
     if field is not None:
         field = resolve_field(field)
@@ -1016,6 +1018,11 @@ def suggest_sources(topic: str, field: str = None, limit: int = None) -> list:
             specificity = sum(len(_normalize(kw).split()) for kw in matched)
             results.append((-len(matched), -specificity, order, source))
 
+    if not results and re.search(r"[가-힣]", topic_norm):
+        warnings.warn(
+            "The data-source catalogue uses English keywords; translate the topic to English.",
+            stacklevel=2,
+        )
     results.sort(key=lambda x: x[:3])
     ranked = [r[3] for r in results]
     return ranked[:limit] if limit is not None else ranked
