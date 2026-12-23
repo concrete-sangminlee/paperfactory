@@ -28,6 +28,7 @@ from math import ceil
 
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
+from utils.blind_copy import review_figures
 from utils.body_text import (
     EquationNumbers,
     Inline,
@@ -54,6 +55,7 @@ from utils.manuscript_model import (
     orcid_note,
     strip_caption_label,
 )
+from utils.math_render import TAG_RE
 from utils.paper_io import DEFAULT_PAPERS_DIR
 from utils.reference_model import Reference, cite_key, parse_reference, to_bibtex
 from utils.reference_styles import reference_runs, style_for_journal
@@ -74,6 +76,7 @@ from utils.word_generator import (
     _document_layout,
     _figure_entries,
     _heading_rules,
+    _HeadingNumberer,
     _highlight_items,
     _is_unnumbered_heading,
     _journal_features,
@@ -362,7 +365,7 @@ def _equation_body(latex: str) -> str:
     )
     if "eqnarray" in latex:  # pragma: no cover - rare
         latex = latex.replace("&=&", "&=")
-    return _math_source(latex)
+    return _math_source(TAG_RE.sub("", latex))
 
 
 def _latex_list(block) -> str:
@@ -549,8 +552,8 @@ def _bundle_figures(fig_entries, output_dir: str, stem: str) -> list[str | None]
     return rel_paths
 
 
-def _latex_heading(command: str, text: str, author_numbered: bool = False) -> str:
-    clean = _bare_heading(text, author_numbered)
+def _latex_heading(command: str, text: str, position: tuple = ()) -> str:
+    clean = _bare_heading(text, position)
     star = "*" if _is_unnumbered_heading(clean) else ""
     return f"\\{command}{star}{{{_inline_line(clean)}}}"
 
@@ -1026,6 +1029,7 @@ def generate_latex(
     sections = _as_sections(paper_content.get("sections"))
     notation = _notation_entries(paper_content.get("notation"))
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, key)
     includes = _bundle_figures(fig_entries, output_dir, stem)
@@ -1168,13 +1172,16 @@ def generate_latex(
         return _latex_figure(path, caption, n, includes[n - 1])
 
     author_numbered = _author_numbered(sections)
+    outline = _HeadingNumberer(True)
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)
     for level, heading, content in _walk_sections(sections):
         if heading:
             command = _SECTION_COMMANDS[min(level, len(_SECTION_COMMANDS)) - 1]
-            lines.append(_latex_heading(command, heading, author_numbered))
+            outline.label(level, heading)
+            position = outline.position(level) if author_numbered else ()
+            lines.append(_latex_heading(command, heading, position))
         if content.strip():
             lines.append(_latex_blocks(content, numbers))
             if placement["near_citation"]:

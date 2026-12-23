@@ -7,6 +7,7 @@ import stat
 import subprocess
 import sys
 import warnings
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -324,9 +325,14 @@ IDENTIFIED = {
 class TestBlindCopy:
     def test_removes_identity_and_keeps_the_rest(self):
         before = json.dumps(IDENTIFIED)
-        with warnings.catch_warnings():
-            warnings.simplefilter("error")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
             blind = blind_copy(IDENTIFIED)
+        assert [str(w.message) for w in caught] == [
+            "removed the section 'Funding'",
+            "removed the section 'ACKNOWLEDGEMENTS'",
+            "removed the section 'Author Contributions'",
+        ]
         assert json.dumps(IDENTIFIED) == before
         assert blind["ai_declaration"] and blind["references"] == IDENTIFIED["references"]
         assert [s["heading"] for s in blind["sections"]] == [
@@ -356,6 +362,91 @@ class TestBlindCopy:
             blind = blind_copy(paper)
         assert blind["sections"][0]["content"] == sentence
         assert any(found in str(w.message) and "sections[0]" in str(w.message) for w in caught)
+
+    @pytest.mark.parametrize(
+        ("heading", "removed", "warned"),
+        [
+            ("Acknowledgments and Disclosure of Funding", True, True),
+            ("감사의 글 (Acknowledgements)", True, True),
+            ("7. CRediT authorship contribution statement", True, True),
+            ("Funding/Acknowledgment", True, True),
+            ("연구비 지원", True, True),
+            ("Authors’ information", True, True),
+            ("Author details", True, True),
+            ("ORCID", True, True),
+            ("Corresponding author", True, True),
+            ("Financial support", True, True),
+            ("Selective Acknowledgment Design", False, True),
+            ("Credit Statement Fraud", False, True),
+            ("Biographical Data Extraction", False, True),
+            ("연구비 배분 모형", False, True),
+            ("Author Contributions Mining", False, True),
+            ("Credit risk", False, False),
+            ("Funding mechanisms for bridges", False, False),
+        ],
+    )
+    def test_only_whole_identity_headings_are_removed(self, heading, removed, warned):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            blind = blind_copy({"sections": [{"heading": heading, "content": "x"}]})
+        assert (not blind["sections"], bool(caught)) == (removed, warned)
+        assert all(heading in str(w.message) for w in caught)
+
+    @pytest.mark.parametrize(
+        ("authors", "text", "found"),
+        [
+            ("Hong, G., O'Hara, J.", "G. Hong; J. O’Hara; Hong, G. did", 3),
+            ([{"name": "Gildong Hong"}], "G. Hong; G.D. Hong; Hong, G. did; HONG, G.", 4),
+            ([{"name": "SangMin Lee"}], "S.M. Lee; Lee SM; Sang Min Lee; Sang-min Lee", 4),
+            ("Lee, S.M., Kim, J.H.", "S.M. Lee tested; SangMin Lee", 2),
+            ("Jane Q. Doe, 홍길동", "Jane Doe; J. Doe; 홍길동이", 3),
+            ("G. Hong", "0000-0002-1825-0097; https://hong-lab.github.io/x", 2),
+            ("SangMin Lee", "Kim and Lee (2020); Lee et al.; H.J. Lee; Lee, Seismic; S. Kim", 0),
+            ("S. Lee, A. An", "Lee, Seismic; Lee, Kim (2020); an A value; An Analysis", 0),
+        ],
+    )
+    def test_other_forms_of_author_names(self, authors, text, found):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            blind_copy({"authors": authors, "sections": [{"heading": "M", "content": text}]})
+        assert len(caught) == found, [str(w.message) for w in caught]
+
+    def test_figures_carry_no_names(self, capsys, tmp_path):
+        image = pytest.importorskip("PIL.Image")
+        from PIL.PngImagePlugin import PngInfo
+
+        note = PngInfo()
+        note.add_text("Author", "Gildong Hong")
+        exif = image.Exif()
+        exif[315] = "Gildong Hong"
+        picture = image.new("RGB", (60, 40), "red")
+        picture.save(tmp_path / "gildong_1.png", pnginfo=note, dpi=(300, 300))
+        picture.save(tmp_path / "gildong_2.jpg", exif=exif, comment="Gildong Hong")
+        picture.save(tmp_path / "gildong_3.pdf", author="Gildong Hong")
+        picture.save(tmp_path / "gildong_3.png", pnginfo=note)
+        figures = sorted(str(p) for p in tmp_path.glob("gildong_*") if p.name != "gildong_3.png")
+        text = "Figs. 1-3."
+        paper = {
+            "title": "T",
+            "authors": "Gildong Hong",
+            "sections": [{"heading": "M", "content": text}],
+        }
+        with pytest.warns(UserWarning, match="metadata of gildong_3.pdf"):
+            code, out, _ = run(
+                capsys, "export", "-p", write(tmp_path / "p.json", paper), "-j", "cvpr", "--json",
+                "-o", tmp_path / "out", "--blind", "--format", "docx", "pdf", "latex", "-f", *figures,
+            )  # fmt: skip
+        files = json.loads(out)
+        assert code == 0 and "gildong" not in Path(files["review_tex"]).read_text("utf-8")
+        review = [p for p in (tmp_path / "out" / "review").rglob("*") if p.is_file()]
+        assert not [p for p in review if "gildong" in p.name.lower()]
+        images = [p for p in review if p.suffix in (".png", ".jpg")]
+        assert len(images) == 5 and not [p for p in images if b"Gildong" in p.read_bytes()]
+        with zipfile.ZipFile(files["review_docx"]) as docx:
+            media = [name for name in docx.namelist() if "media/" in name]
+            assert len(media) == 3
+            for name in docx.namelist():
+                assert b"gildong" not in docx.read(name).lower()
 
     def test_lost_ai_disclosure_is_reported(self):
         paper = {"title": "T", "acknowledgments": "Generative AI (a chatbot) was used for editing."}

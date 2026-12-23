@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import warnings
 
 import matplotlib.pyplot as plt
@@ -301,3 +302,51 @@ def test_latex_display_environments(tmp_path):
     kept = "$$\\begin{align} a &= b \\end{align}$$"
     assert parse_blocks(kept)[0].latex == kept.strip("$")
     assert latex_to_markup(kept.strip("$")) == "<i>a</i> = <i>b</i>"
+
+
+def test_row_tags_and_spacing_do_not_reach_the_equations(tmp_path):
+    text = (
+        r"\begin{align} y &= a x \nonumber \\ &= c \label{eq:x} \end{align}"
+        r"\begin{align} a &= b \label{eq:p}\\[6pt] c &= d \label{eq:q} \end{align}"
+        r"\begin{equation} z=\begin{bmatrix}1\\[4pt] 2\end{bmatrix} \notag \end{equation}"
+        r"\[ w = 1 \nonumber \]"
+        "\n\nas in \\eqref{eq:q}."
+    )
+    assert [" ".join(b.latex.split()) for b in parse_blocks(text) if b.kind == "equation"][:4] == [
+        r"\begin{aligned} y &= a x \\ &= c \end{aligned}",
+        "a = b",
+        "c = d",
+        r"z=\begin{bmatrix}1\\[4pt] 2\end{bmatrix}",
+    ]
+    tex = _tex(_paper(text), tmp_path)
+    assert "nonumber" not in tex and "notag" not in tex and "[6pt]" not in tex
+    assert tex.count(r"\begin{equation}") == 5
+    assert _word(_paper(text), tmp_path).paragraphs[-1].text == "as in (3)."
+
+
+@pytest.mark.parametrize(
+    "tops, subs, expected",
+    [
+        (
+            ["1. Introduction", "2 Methods", "3. Conclusions"],
+            ["28 day strength", "100 kN tests", "C. elegans data", "1.5 mm plates", "2.5 Setup"],
+            ["28 day strength", "100 kN tests", "C. elegans data", "1.5 mm plates", "Setup"],
+        ),
+        (["I. INTRODUCTION", "II. METHODS"], ["A. Data", "B. Setup"], ["Data", "Setup"]),
+        (["Ⅰ. 서론", "Ⅱ. 방법"], ["(1) 자료", "2) 장치"], ["자료", "장치"]),
+        (["1. Introduction", "2. Methods"], ["2.1 data", "2.7 Setup"], ["data", "Setup"]),
+        (
+            ["Introduction", "Methods"],
+            ["2 mm plates", "3D printing"],
+            ["2 mm plates", "3D printing"],
+        ),
+    ],
+)
+def test_latex_strips_only_numbers_that_fit_the_outline(tops, subs, expected, tmp_path):
+    sections = [{"heading": h, "content": "x"} for h in tops]
+    sections[1]["subsections"] = [{"heading": h, "content": "x"} for h in subs]
+    tex = _tex(_paper([*sections, {"heading": "9.1 Funding", "content": "x"}]), tmp_path)
+    assert re.findall(r"\\subsection\{(.*)\}", tex) == expected
+    bare = [re.sub(r"^\S+[. ]\s*", "", h) if h[0] in "123IⅠⅡ" and " " in h else h for h in tops]
+    assert re.findall(r"\\section\{(.*)\}", tex) == bare
+    assert (r"\section*{Funding}" in tex) == (tops[0] != "Introduction")
