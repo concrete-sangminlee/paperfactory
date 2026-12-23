@@ -749,12 +749,18 @@ def _r_elsevier_harvard(ref: Reference, spec: StyleSpec) -> list[Run]:
             if ref.editors:
                 eds = ", ".join(_name(a, "family_compact") for a in ref.editors)
                 inner = f"{eds} ({'Eds.' if len(ref.editors) > 1 else 'Ed.'}), "
-            out.add(f", in: {inner}{ref.container}.")
+            out.add(f", in: {inner}{ref.container}")
         if ref.type == "thesis" and ref.note:
             bits.append(ref.note)
         if ref.number and ref.type not in ("standard",):
             bits.append(ref.number)
         pub = ", ".join(p for p in (ref.publisher, ref.place) if p)
+        if (
+            ref.container
+            and ref.type in ("chapter", "conference")
+            and (bits or pub or not ref.pages)
+        ):
+            out.end()
         if bits:
             out.add(" " + _sentence(", ".join(bits)))
         if pub:
@@ -2478,7 +2484,9 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
         details = details_text(replace(ref, container="", pages="", editors=[]), with_year=False)
         if ref.container and ref.type in ("conference", "chapter"):
             in_series = ref.pages and re.search(r", vol\. \w+$", ref.container)
-            out.add(f" In: {ref.container + ',' if in_series else _sentence(ref.container)}")
+            bare = not ref.pages and not details
+            name = ref.container + "," if in_series else _sentence(ref.container)
+            out.add(f" In: {ref.container if bare else name}")
             if ref.pages:
                 out.add(f" pp. {page}{'.' if details else ''}")
         if details:

@@ -361,6 +361,9 @@ def _heading_rules(guideline: dict) -> dict:
 
 _HEADING_NUMBER_RE = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.|\d+(?:\.\d+)+)\s+")
 _DOTTED_NUMBER_RE = re.compile(r"^\s*\d+(?:\.\d+)*\.\s+")
+_QUANTITY_RE = re.compile(
+    r"\s*\d+\.\d+\s+(?:[munkcdµμ]?m|[kMG]?(?:N|Pa|Hz|W)|kN[·-]?m|kg|g|s|ms|h|t|%|°C?|k?V|[kMG]?B)\b"
+)
 _FIRST_NUMBER_RE = re.compile(r"^\s*(?:1\.?|I\.|Ⅰ\.?)\s+\S")
 _AUTHOR_NUMBER_RE = re.compile(
     r"^\s*(?:\d+(?:\.\d+)*\.?|[IVXLC]+\.|[Ⅰ-Ⅻ]\.?|[A-Z]\.|\(\d+\)|\d+\))\s+"
@@ -474,12 +477,15 @@ def _fits_outline(text: str, position: tuple) -> bool:
     """True when *text* starts with the number of its place in the outline.
 
     "28 day strength", "1.5 mm plates" and "C. elegans data" start with content.
+    A section number may lag behind when an earlier heading has none.
     """
     typed = _AUTHOR_NUMBER_RE.match(text)
     if not typed:
         return False
     label = unicodedata.normalize("NFKC", typed.group()).strip().strip("()").rstrip(".")
     if re.fullmatch(r"\d+(?:\.\d+)+", label):
+        if _QUANTITY_RE.match(text):
+            return False
         parts = tuple(int(part) for part in label.split("."))
         if len(parts) != len(position):
             return len(parts) > len(position)
@@ -487,6 +493,9 @@ def _fits_outline(text: str, position: tuple) -> bool:
     if re.match(r"\s*(?:\d+|[A-Z]\.)\s+[a-z]", text):
         return False
     count = position[-1]
+    if len(position) == 1 and (label.isdigit() or len(label) > 1):
+        numbers = [str(n) for n in range(1, count + 1)]
+        return label in (*numbers, *_ROMAN_NUMERALS[:count])
     return label in (str(count), chr(64 + count), *_ROMAN_NUMERALS[count - 1 : count])
 
 

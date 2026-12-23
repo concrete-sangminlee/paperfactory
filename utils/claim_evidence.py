@@ -47,7 +47,9 @@ _THOUSANDS_RE = re.compile(r"(?<=\d)(?:\{,\}|\\,|[\u2009\u202f])(?=\d{3}(?!\d))"
 _SUPERSCRIPT_RE = re.compile("(?<=10)[⁺⁻]?[⁰¹²³⁴-⁹]+")
 _SUPERSCRIPTS = str.maketrans("⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "+-0123456789")
 _KOREAN_BOUND_RE = re.compile(
-    r"[\s$}\\]*(?:%|[A-Za-z/²³·]{1,8}|[가-힣]{1,2})?\s*(?:(이하|미만)|(이상(?![치적])|초과))"
+    r"[\s$}\\]*(?:%|[A-Za-z/²³·]{1,8}|[가-힣]{1,2}?)?\s*(?:을|를|보다)?\s*"
+    r"(?:(이하|미만|하회|넘지\s*(?:않|못)|초과하지\s*(?:않|못)|(?<=보다 )(?:작|낮))"
+    r"|(이상(?![치적])|초과|상회|넘[는었어으]|(?<=보다 )(?:크|큰|높)))"
 )
 _SCALED_UNIT_RE = re.compile(
     r"(?<![A-Za-z'’])(?:[kMGmµμn]?(?:N|Pa|Hz|Wh?|J|V|g|m|s)m?|t|tons?|tonnes?|kips?|[kp]si|"
@@ -139,11 +141,11 @@ def _number_contradicts(value, text):
         tolerance = float(f"0.5e{exponent - len(digits.partition('.')[2])}")
         scaled = []
         if _SCALED_UNIT_RE.search(text, match.end()):
-            scaled = [value * factor for factor in (1e-6, 1e-3, 1e3, 1e6)]
+            scaled = [value * factor for factor in (1e-9, 1e-6, 1e-3, 1e3, 1e6, 1e9)]
         if any(abs(c - number) <= tolerance + 1e-9 * c for c in (value, 100 * value, *scaled)):
             return False
         bounded = [value, *(c for c in scaled if number / 10 <= c <= 10 * number)]
-        if re.match(r"[\s$}]*\\?(?:%|percent)", text[match.end() :]):
+        if value <= 2 and re.match(r"[\s$}]*\\?(?:%|percent)", text[match.end() :]):
             bounded.append(100 * value)
         korean = _KOREAN_BOUND_RE.match(text, match.end())
         if (match["below"] or korean and korean[1]) and min(bounded) < number:

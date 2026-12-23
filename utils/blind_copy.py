@@ -35,16 +35,17 @@ _IDENTITY_FIELDS = (
 _AUTHORS_WORD = r"authors?(?:['’]s?)?"
 _IDENTITY_TITLE = (
     r"(?:acknowledge?ments?(?: of (?:financial )?support)?"
-    r"|(?:disclosure of )?funding(?: statement| information| sources?| support)?"
-    r"|financial support(?: statement)?"
+    r"|(?:(?:disclosure|declaration) of |research )?funding"
+    r"(?: statement| information| sources?| support)?"
+    r"|(?:financial|grant) support(?: statement)?|contributions? of (?:the )?authors|vitae"
     r"|credit(?: author(?:ship)?)?(?: contributions?)?(?: statement)?"
     rf"|{_AUTHORS_WORD} contributions?(?: statement)?|{_AUTHORS_WORD} (?:information|details)"
     rf"|(?:{_AUTHORS_WORD} )?biograph(?:y|ies)|about the authors?"
     r"|orcid(?: ids?)?|corresponding authors?"
-    r"|감사의 ?글|사사|저자 ?기여도?|저자 ?소개|교신 ?저자|연구비(?: ?지원)?)"
+    r"|감사의 ?글|사사|저자(?:별)? ?기여도?|저자 ?(?:소개|정보)|교신 ?저자|연구비(?: ?지원)?)"
 )
 _IDENTITY_HEADING_RE = re.compile(
-    rf"{_IDENTITY_TITLE}(?:(?: and | / |, | 및 | ?\(){_IDENTITY_TITLE}\)?)*"
+    rf"{_IDENTITY_TITLE}(?:(?: and | / |, | ?및 ?| ?\(){_IDENTITY_TITLE}\)?)*"
 )
 _IDENTITY_WORD_RE = re.compile(
     r"acknowledge?ment|biograph|^credit (?:author|statement)|author(?:s['’]?|['’]s)? contributions?"
@@ -103,10 +104,17 @@ def _author_sources(paper: dict) -> list:
     return [paper.get("authors"), paper.get("authors_en"), english.get("authors")]
 
 
+def _plain_names(authors) -> str:
+    """Author names without affiliation marks and titles."""
+    text = re.sub(r"\^\{[^}]*\}|[¹²³⁰-⁹*†‡§]|(?<=[a-z])\d+\b", "", authors_text(authors))
+    text = re.sub(r"\b(?:Dr|Prof|Mr|Mrs|Ms)\.\s+", "", text)
+    return re.sub(r"(?<=\w\w)\s+[a-z](?=\s*(?:[,;]|$))", "", text)
+
+
 def _identities(paper: dict) -> list[str]:
     """Full author names and institutions; bare surnames also occur in normal citations."""
     sources = _author_sources(paper)
-    names = re.split(r"[,;&]|\band\b", "; ".join(authors_text(s) for s in sources))
+    names = re.split(r"[,;&]|\band\b", "; ".join(_plain_names(s) for s in sources))
     found = [n.strip() for n in names if " " in n.strip() or re.search("[가-힣]{2}", n)]
     for source in sources:
         for affiliation in author_block(source, paper.get("affiliations")).affiliations:
@@ -120,7 +128,12 @@ def _people(paper: dict) -> dict[tuple[str, str], None]:
     people = {}
     for source in _author_sources(paper):
         for entry in source if isinstance(source, (list, tuple)) else [source]:
-            text = authors_text([entry])
+            text = _plain_names([entry])
+            for name in re.split(r";|\band\b", text):
+                if m := re.fullmatch(
+                    r"\s*([A-Z][\w'’-]+),\s*([A-Z][\w-]+(?: [A-Z][\w.-]*)?)\s*", name
+                ):
+                    people[m[2], m[1]] = None
             for name in [text, *re.split(r"[,;&]|\band\b", text)]:
                 parsed = full_name_authors(name) or parse_authors(name)
                 for author in parsed[0] if parsed else ():

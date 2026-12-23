@@ -798,6 +798,7 @@ paperfactory abstract   -p paper.json -j aci_sj [-g -o paper.json]  # journal wo
 paperfactory import-bib -b refs.bib -o refs.json [--into paper.json]
 paperfactory convert-refs -p paper.json -s apa [-o converted.json]
 paperfactory convert-refs -p paper.json -s cvpr -o new.json   # journal key: in-text citations follow
+paperfactory convert-refs -p paper.json -j jweik -s asce_jse -o new.json   # -j: journal the paper is written for
 paperfactory templates [-g ml_comparison -t "topic" -j jweia -o skeleton.json]
 paperfactory sources    -t "seismic damage of RC frames"   # English topic; or --field building_materials, --all, --list-fields
 
@@ -825,7 +826,9 @@ earlier `finalize` are left in the folder, the console and the report list them 
 For venues with anonymous review, `export --blind` and `finalize --blind` also write a copy to
 the `review` subfolder. It has no authors, affiliations, acknowledgments, funding or author
 contributions, neither as fields nor as sections, and the author in the file properties is
-anonymous. The text is not rewritten: author names, institutions, e-mail addresses, repository
+anonymous. Figures are copied to `review/blinded_figures/figure_<n>` without their original names
+or image metadata (metadata in PDF, EPS and SVG files is only warned about), and each removed
+section is named in a warning. The text is not rewritten: author names, institutions, e-mail addresses, repository
 links and phrases such as "our previous work" that remain in it are printed as warnings. Check
 self-citations, figures and anything the warnings do not cover by hand.
 

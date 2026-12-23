@@ -607,7 +607,8 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
             return {**out, "note": (m.group("a") or m.group("b")).lower(), "type": "article"}
     m = re.match(
         r"^(?P<journal>.+?)\s+(?P<year>(?:18|19|20)\d{2})[a-z]?\s*;\s*(?P<vol>\w+)?\s*"
-        r"(?:\((?P<issue>[^)]+)\))?\s*(?::\s*(?P<pages>[\w\-\u2013]+))?$",
+        r"(?:\((?P<issue>[^)]+)\))?\s*"
+        r"(?::\s*(?P<pages>[\w\-\u2013]+|\d+:\d+[-\u2013]\d+:\d+))?$",
         body,
     )
     if m and _journal_like(m.group("journal")):

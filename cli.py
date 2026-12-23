@@ -157,9 +157,9 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
-def _natural_key(path: str) -> list:
-    """Sort key that puts ``fig_2`` before ``fig_10``."""
-    return [int(part) if part.isdecimal() else part.lower() for part in re.split(r"(\d+)", path)]
+def _natural_key(path: str) -> str:
+    """Sort key that puts ``fig_2`` before ``fig_10`` and ``Re_0.25`` before ``Re_0.5``."""
+    return re.sub(r"(?<!\d\.)(?<!\d)\d+", lambda m: m[0].zfill(12), path)
 
 
 def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:
@@ -179,7 +179,7 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
     if paper_dir is None:
         value = given = [str(v) for v in value]
         if value in (sorted(value), sorted(value, key=lambda p: p.replace("_", " "))):
-            value = sorted(value, key=lambda p: re.sub(r"\d+", lambda m: m[0].zfill(12), p))
+            value = sorted(value, key=_natural_key)
         if value != given:
             _warn(f"figures put in number order: {', '.join(map(os.path.basename, value))}")
         value = [p for v in value for p in ([v] if os.path.exists(v) else v.split(","))]
@@ -192,9 +192,11 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
             if sibling.exists():
                 item = str(sibling)
         if any(ch in item for ch in "*?[") and not os.path.exists(item):
-            matches = sorted(glob.glob(item), key=_natural_key)
+            matches = sorted(glob.glob(item), key=lambda p: _natural_key(p.lower()))
             if not matches and paper_dir is not None:
-                matches = sorted(glob.glob(str(paper_dir / item)), key=_natural_key)
+                matches = sorted(
+                    glob.glob(str(paper_dir / item)), key=lambda p: _natural_key(p.lower())
+                )
             if not matches:
                 figures.append(item)
             figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
@@ -206,7 +208,7 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
                     for f in os.listdir(item)
                     if f.lower().endswith(FIGURE_EXTENSIONS)
                 ),
-                key=_natural_key,
+                key=lambda p: _natural_key(p.lower()),
             )
         else:
             figures.append(item)

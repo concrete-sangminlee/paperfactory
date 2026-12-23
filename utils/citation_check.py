@@ -127,7 +127,7 @@ _INTERVAL_BEFORE_RE = re.compile(
 _NUM_PAIR_RE = re.compile(r"\s*\d+\s*,\s*\d+\s*")
 _NUM_LEFTOVER_RE = re.compile(
     r"\[\s*(?P<first>\d{1,3})\s*[,;][^\[\]\n]*(?:[^\W\d_]{2}|p\.)[^\[\]\n]*\]"
-    r"|\[\s*(?:see(?:\s+also)?|e\.g\.|cf\.|as\s+in)[,\s]+(?P<led>\d{1,3})\b[^\[\]\n]*\]"
+    r"|\[\s*(?:(?:see(?:\s+also)?|e\.g\.|cf\.|as\s+in|refs?\.?)[,\s]+)+(?P<led>\d{1,3})\b[^\[\]\n]*\]"
     rf"|{_INTERVAL_WORD}\s*\[\s*(?P<low>\d{{1,3}})\s*,\s*(?P<high>\d{{1,3}})\s*\]",
     re.IGNORECASE,
 )

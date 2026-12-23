@@ -41,6 +41,7 @@ files the editorial office accepts without reformatting.
 | #45 | Techno-Press *Wind and Structures*, *Computers and Concrete*, *Earthquakes and Structures* and *Smart Structures and Systems*; Korean-language 한국도로학회논문집 (`ijhe`) and 한국터널지하공간학회 논문집 (`jktua`) |
 | #46, #48 | 76 conferences: ISSCC, the VLSI Symposium, IEDM and all 73 KIISE S-grade venues (`journals --kiise S`), with per-venue minimums, anonymity and AI-text rules |
 | #49 | Release 1.10.0: measured concrete-strength example, template-based page estimates for conferences |
+| #51 | Whole-toolkit audit: reproduced findings fixed in references, citations, quality gates, evidence, exporters, LaTeX, CLI and web UI; blinded review copies; reviewed twice by independent checkers |
 
 ## Next
 
@@ -57,6 +58,11 @@ files the editorial office accepts without reformatting.
    reserved" terms, and NGA-West2 requires a registered account, so neither can be
    downloaded by a reproducible script or redistributed here. `examples/measured_nile` and
    `examples/measured_concrete` cover openly licensed measured data.
+
+4. **Open items from the audit**: Roman heading numbers for HPCA, MICRO and IEDM; ACI book
+   entries without quotation marks (kept as written, not parsed); float placement for the
+   conferences that state no rule (floats stay at the end);
+   a satisfied bound ("exceeds 90%") can hide a wrong number elsewhere in the same claim.
 
 Out of scope: judging whether a cited source supports a claim (left to the
 author; `check-evidence` records the assessment).

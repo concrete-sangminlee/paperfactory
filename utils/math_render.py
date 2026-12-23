@@ -128,7 +128,9 @@ _BRACES = {"underbrace": ("⏟", "bot"), "overbrace": ("⏞", "top")}
 _TOKEN_RE = re.compile(r"\\[a-zA-Z]+\*?|\\.|\s+|.", re.DOTALL)
 _LABEL_RE = re.compile(r"\\label\s*\{([^{}]*)\}")
 TAG_RE = re.compile(r"\\(?:nonumber|notag)\b")
-ROW_SPACING_RE = re.compile(r"\\\\\*?[ \t]*\[\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm|in)\s*\]")
+ROW_SPACING_RE = re.compile(
+    r"\\\\\*?[ \t]*\[\s*-?(?:[\d.]+\s*(?:pt|em|ex|mm|cm|in)|[\d.]*\\[A-Za-z]+)\s*\]"
+)
 
 
 def _clean_source(latex: str) -> str:

@@ -123,17 +123,32 @@ PLACEHOLDER_RE = re.compile(
 )
 _SLOT_RE = re.compile(
     r"\[\s*YOUR\b[^\]]*\]|<insert [^>]*here>"
-    r"|(?<!')(?<!token )(?<!marker )\[(?-i:REF|CITE)\]"
-    r"(?!(?:[\s,]*(?:and|or)?\s*\[\w+\])*\s*(?:token|tag|marker|symbol|placeholder)s?\b)",
+    r"|(?<!')\[(?-i:REF|CITE)\]"
+    r"(?!(?:[\s,]*(?:and|or)?\s*\[\w+\])*\s*"
+    r"(?:(?:token|tag|marker|symbol|placeholder)s?\b|토큰|태그|기호))",
     re.IGNORECASE,
 )
-_QUOTED_RE = re.compile('"[^"]*"|\u201c[^\u201d]*\u201d|`[^`]*`')
+_QUOTED_RE = re.compile(
+    '(?<!\\d)"[^"]*"|\u201c[^\u201d]*\u201d|``.*?\'\'|`[^`]*`'
+    r"|\b(?:tokens?|markers?)\s+(?:\[\w+\][\s,]*(?:and\b|or\b)?\s*)+"
+)
+_DEBT_LIST_RE = re.compile(
+    r"\b(?:TODO|FIXME|HACK|XXX)s?(?:(?:\s*[/,]\s*|,?\s+)(?:(?:and|or)\s+)?"
+    r"(?:TODO|FIXME|HACK|XXX)s?\b)+"
+)
+_DEBT_NOUN_RE = re.compile(
+    r"\bTODOs?[\s-]+(?:comment|marker|tag|annotation|keyword)s?\b|\bTODO\s*(?:주석|표시|태그)"
+)
+_TODO_NOUN_RE = re.compile(r"\b(?:[Aa]n?|[Ee]ach|[Ee]very|contain(?:s|ing)?) TODOs?\b(?!\s*[:(])")
 _BARE_PLACEHOLDER_RE = re.compile(
     r"(?<![\"'`\u2018\u201c])(?<!such as )(?<!FIXME, )(?<!FIXME and )(?<!Part )"
-    r"\b(?:TODO(?!,? (?:and|or)\b|, FIXME\b)|TBD|XXX+)\b"
+    r"(?<![A-Za-z0-9_])(?:TODO(?!,? (?:and|or)\b|, FIXME\b)|TBD|(?!XXX-[A-Z]\d)XXX+)"
+    r"(?![A-Za-z0-9_])"
     r"(?![\s-]+(?:comment|marker|tag|annotation|keyword)s?\b)"
 )
-_TBD_ACRONYM_RE = re.compile(r"\b(?!to[\s-]be)t\w*[\s-]+b\w*[\s-]+d\w*\s*\(TBD\)", re.IGNORECASE)
+_TBD_ACRONYM_RE = re.compile(
+    r"\b(?!to[\s-]be)t\w*[\s-]+b\w*[\s-]+d\w*(?:\s*\(TBD(?:,\s*\w+)?\)|,\s*TBD\))", re.IGNORECASE
+)
 _DECLARATION_PLACEHOLDER_RE = re.compile(r"\[\s*(?:REASON|TOOL)\b[^\]]*\]", re.IGNORECASE)
 
 COI_RE = re.compile(
@@ -1436,17 +1451,27 @@ def _figure_path(item) -> str | None:
     return item.strip() if isinstance(item, str) and item.strip() else None
 
 
-def is_placeholder(text) -> bool:
+def _distinct_debt_words(match: re.Match) -> str:
+    """Drop a list such as "TODO, FIXME and HACK"; keep a repeated value ("XXX, XXX")."""
+    words = set(re.findall(r"TODO|FIXME|HACK|XXX", match.group()))
+    return "" if len(words) > 1 else match.group()
+
+
+def is_placeholder(text, tbd_is_acronym: bool = False) -> bool:
     """True if *text* contains a template placeholder (``[FILL]``, ``[PLAN] ...``, TODO).
 
     Prompt slots and tokens (``[Your answer here]``, ``[CITE]``) may stand in quotes, and
-    TBD may be an acronym that *text* defines ("through-bolt diameter (TBD)").
+    TBD may be an acronym that *text* or, with *tbd_is_acronym*, the paper defines
+    ("through-bolt diameter (TBD)").  A text about TODO comments may use the word.
     """
     text = text_of(text)
     if PLACEHOLDER_RE.search(text) or _SLOT_RE.search(_QUOTED_RE.sub(" ", text)):
         return True
-    if _TBD_ACRONYM_RE.search(text):
+    if tbd_is_acronym or _TBD_ACRONYM_RE.search(text):
         text = text.replace("TBD", "")
+    prose = _DEBT_NOUN_RE.sub("", _DEBT_LIST_RE.sub(_distinct_debt_words, text))
+    if prose != text:
+        text = _TODO_NOUN_RE.sub("", prose)
     return bool(_BARE_PLACEHOLDER_RE.search(text))
 
 
@@ -1565,10 +1590,13 @@ def find_placeholders(paper_content: dict) -> list[str]:
     ``tables[i] (empty)``.
     """
     found: list[str] = []
+    tbd_is_acronym = bool(_TBD_ACRONYM_RE.search("\n".join(_all_section_texts(paper_content))))
 
     def walk(value, where: str, declaration: bool = False) -> None:
         if isinstance(value, str):
-            if is_placeholder(value) or (declaration and _DECLARATION_PLACEHOLDER_RE.search(value)):
+            if is_placeholder(value, tbd_is_acronym) or (
+                declaration and _DECLARATION_PLACEHOLDER_RE.search(value)
+            ):
                 found.append(where)
         elif isinstance(value, dict):
             heading = normalize_heading(value.get("heading"))

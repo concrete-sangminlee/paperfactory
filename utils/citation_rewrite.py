@@ -222,6 +222,8 @@ def _from_own_form(text: str, start: int, end: int, body: str | None) -> tuple:
     before = text[:start]
     if body is None:
         return start, end, None
+    if re.search(r"\^\{[^{}]*\},$", before):
+        return start, end, f" {body}"
     if before.endswith((".", ",", ";", ":")) and not before.endswith("al."):
         return start - 1, end, f" {body}{before[-1]}"
     return start, end, f" {body}"

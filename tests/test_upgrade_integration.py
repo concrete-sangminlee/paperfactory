@@ -6,11 +6,16 @@ import pytest
 
 import cli
 from tests._paper_fixtures import passing_paper
+from utils.blind_copy import blind_copy
 from utils.citation_converter import format_references
+from utils.claim_evidence import _number_contradicts
 from utils.latex_generator import generate_latex
-from utils.quality_checker import check_paper, raw_latex
+from utils.math_render import ROW_SPACING_RE
+from utils.quality_checker import check_paper, find_placeholders, is_placeholder, raw_latex
 from utils.reference_model import parse_reference, to_bibtex
+from utils.submission_utils import reformat_paper
 from utils.template_system import generate_skeleton
+from utils.word_generator import _bare_heading
 
 
 def _paper(content):
@@ -123,3 +128,154 @@ def test_blank_revision_response_is_a_clean_error(tmp_path, capsys):
     args = ["revision", "address", "--record", str(record), "--id", "1"]
     assert cli.main([*args, "--response", " ", "--changes", "x"]) == 1
     assert "Traceback" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The peak load is TBD.",
+        "최대 하중은 TBD이다.",
+        "시험체 XXX개를 제작하였다",
+        "The ratios were XXX, XXX and XXX.",
+        "TODO: add the results",
+        'the beam 5" deep [CITE] and 3" wide',
+        "Vol. XXX, pp. 1-10",
+        "We study TODO comments. TODO: add the count.",
+    ],
+)
+def test_unfinished_text_is_a_placeholder(text):
+    assert is_placeholder(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We collect debt marked with TODO, FIXME, HACK, and XXX.",
+        "We extract TODO/FIXME comments from 50 projects.",
+        "We study TODO comments. A TODO is stale when the task is done.",
+        "TODO 주석을 분석하였다.",
+        "The tie-beam depth (TBD, mm) was varied.",
+        "관통볼트 직경(through bolt diameter, TBD)",
+        "We add the special tokens [CITE] and [REF] to the vocabulary.",
+        "The prompt is ``Answer: [Your answer here]''.",
+        "[CITE] 토큰으로 치환하였다",
+        "ISPRS Archives, Volume XXX-B5.",
+    ],
+)
+def test_legitimate_uses_are_not_placeholders(text):
+    assert not is_placeholder(text)
+
+
+def test_an_acronym_defined_once_holds_for_the_whole_paper():
+    paper = _paper("The through-bolt diameter (TBD) was varied.")
+    paper["sections"].append({"heading": "Results", "content": "A larger TBD failed first."})
+    assert not find_placeholders(paper)
+    paper["sections"][0]["content"] = "The diameter was varied."
+    assert find_placeholders(paper) == ["sections[1].content"]
+
+
+@pytest.mark.parametrize(
+    ("value", "text", "contradicts"),
+    [
+        (93.1, "정확도는 90%를 초과하였다.", False),
+        (0.93, "정확도는 90%를 초과한다", False),
+        (3.2, "오차는 5%를 넘지 않았다.", False),
+        (93, "정확도가 90%를 상회하였다", False),
+        (85, "정확도가 90%를 초과하였다", True),
+        (6.2, "오차는 5%를 넘지 않았다.", True),
+        (6.2, "오차가 5%를 초과하지 않았다", True),
+        (27e9, "The elastic modulus was 27 GPa.", False),
+        (28e9, "The elastic modulus was 27 GPa.", True),
+    ],
+)
+def test_korean_bounds_and_giga_units_in_claims(value, text, contradicts):
+    assert _number_contradicts(value, text) is contradicts
+
+
+@pytest.mark.parametrize("target", ["sem", "jweia"])
+@pytest.mark.parametrize("bracket", ["[see, e.g., 2]", "[see Refs. 2, 3]"])
+def test_combined_lead_ins_are_counted_for_a_manual_check(target, bracket):
+    paper = _paper(f"First [2]. Walls crack {bracket}. Later [1].")
+    paper["references"] = [
+        "[1] Kim S. Title one. Eng Struct 2020;12:1–9.",
+        "[2] Lee J. Title two. Eng Struct 2021;13:1–9.",
+    ]
+    warnings = " ".join(reformat_paper(paper, "eng_structures", target)["_warnings"])
+    assert "could not be matched" in warnings
+
+
+def test_adjacent_superscripts_keep_their_punctuation():
+    refs = [
+        f"[{n}] {name} S. Title {n}. Eng Struct 202{n};12:1–9."
+        for n, name in enumerate(("Kim", "Lee", "Park"), 1)
+    ]
+    paper = {**_paper("First [3]. Later [1], [2], [3]."), "references": refs}
+    own = reformat_paper(paper, "eng_structures", "struct_health_monit")
+    back = reformat_paper(own, "struct_health_monit", "asce_jse")
+    text = back["sections"][0]["content"]
+    assert text.count("), (") == 2 and text.endswith(").") and ",." not in text
+
+
+def test_conference_entries_without_publisher_have_no_stray_period():
+    vaswani = "Vaswani, A., Shazeer, N.: Attention is all you need. In: NeurIPS (2017)"
+    he = "He, K., Sun, J.: Deep residual learning. In: CVPR, pp. 770-778 (2016)"
+    assert "In: NeurIPS (2017)" in format_references([vaswani], "eccv")[0]
+    assert "in: CVPR, pp. 770–778." in format_references([he], "jweia")[0]
+
+
+@pytest.mark.parametrize("tail", ["2011;2:27:1–27:27.", "2011;2(3):27:1–27:27."])
+def test_acm_article_pages_survive_vancouver(tail):
+    ref = parse_reference(f"[1] Smith J, Lee B. LIBSVM library. ACM Trans Graph {tail}")
+    assert (ref.type, ref.volume) == ("article", "2")
+    assert ref.pages.startswith("27:1")
+
+
+def test_quantities_in_headings_stay_whole():
+    for text, position in (("2.5 mm plates", (2, 1)), ("3.5 GPa Panels", (3, 1))):
+        assert _bare_heading(text, position) == text
+    assert _bare_heading("2.1 Materials", (2, 1)) == "Materials"
+
+
+@pytest.mark.parametrize("text", ["2 Methods", "II. Methods", "3 Methods"])
+def test_section_numbers_may_lag_behind_an_unnumbered_heading(text):
+    assert _bare_heading(text, (3,)) == "Methods"
+    assert _bare_heading("28 day strength", (3,)) == "28 day strength"
+
+
+@pytest.mark.parametrize(
+    "authors",
+    [
+        ["Hong, Gildong", "Doe, Jane"],
+        "Hong, Gildong; Doe, Jane",
+        "Gildong Hong^{1}, Jane Doe^{2,*}",
+        "Gildong Hong a,*, Jane Doe b",
+        "Dr. Gildong Hong, Prof. Jane Doe",
+    ],
+)
+def test_blinding_reports_every_spelling_of_the_authors(authors):
+    paper = {**_paper("Gildong Hong built the rig. J. Doe ran it."), "authors": authors}
+    with pytest.warns(UserWarning) as caught:
+        blind_copy(paper)
+    messages = " ".join(str(w.message) for w in caught)
+    assert "Gildong Hong" in messages and "J. Doe" in messages
+
+
+@pytest.mark.parametrize(
+    "heading", ["Research funding", "Vitae", "저자 정보", "감사의 글 및 연구비"]
+)
+def test_blinding_removes_more_identity_sections(heading):
+    paper = _paper("x")
+    paper["sections"].append({"heading": heading, "content": "Grant 1"})
+    with pytest.warns(UserWarning):
+        blind = blind_copy(paper)
+    assert [s["heading"] for s in blind["sections"]] == ["Introduction"]
+
+
+def test_decimal_figure_names_keep_their_numeric_order():
+    names = ["Re_0.25.png", "Re_0.5.png"]
+    assert cli._figure_list(names, warn_missing=False) == names
+
+
+def test_length_commands_in_row_spacing_are_removed():
+    source = r"a &= b \\[0.5\baselineskip] c &= d"
+    assert "baselineskip" not in ROW_SPACING_RE.sub(r"\\\\", source)

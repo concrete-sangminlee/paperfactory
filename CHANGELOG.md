@@ -9,7 +9,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: `verify-refs` and `finalize --online` no longer accept retracted or withdrawn papers or retraction notices (Crossref `updated-by`/`update-to` and the title prefix); an expression of concern is a warning.
 - Fixed: the Crossref bibliographic search (suggestions for references without a DOI) works again; Crossref rejects `journal-issue` in `select` with HTTP 400.
 - Added: `verify-refs` warns when the journal differs from the registered one and when registered co-authors are missing from a reference without et al.
-- Fixed: `ref-from-doi` heads edited books with their editors, standards and reports without authors with the publisher, splits DataCite names and title-cases all-capital titles; a doi.org metadata timeout is no longer cached.
+- Fixed: `ref-from-doi` heads edited books with their editors, standards and reports without authors with the publisher and splits DataCite names; a doi.org metadata timeout is no longer cached.
 - Fixed: DOIs that contain `<...>` (AMS, old Wiley) are kept whole.
 - Fixed: corporate authors (ACI Committee 318, Architectural Institute of Japan, ministries, fib) are parsed in every layout.
 - Fixed: the designation of a standard (EN 1992-1-1) is printed at all 138 venues; 87 dropped it when the entry also had an author.
@@ -20,6 +20,8 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: ISO 4 abbreviations for common journals (J. Mach. Learn. Res., Nat. Commun., Expert Syst. Appl., Sci. Rep. and others).
 - Fixed: BibTeX titles keep inline math as text (P-Δ, 2nd, `m^{2}`) and escaped dollar signs.
 - Fixed: 'in press' status is kept, and chapters keep all editors and their book when converted from ASCE or ACI.
+- Fixed: `verify-refs` accepts correct ISO 4 abbreviations of the registered journal name.
+- Fixed: LNCS entries without a period after the book title (`In: CVPR, pp. 1–9`), ACM article pages (`27:1–27:27`) and `Smith Jr., R.B.` are parsed. ACI book entries without quotation marks around the title are kept as written.
 - Fixed: a Korean article with a DOI (`pp. 11-20, https://doi.org/... (in Korean).`) is read as an article, not a book, and `.bib` entries keep `(in Korean)`.
 
 ### Citations and reformatting
@@ -31,6 +33,8 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: the citation check accepts [Kim and Lee 2020], [KL20], (A et al. 2025, B et al. 2025), organisation names, compound surnames, initials, Jr./Sr. and text after the year.
 - Added: warnings for a number that follows another entry's author (author_number_mismatch) and for dangling or uncited numbers in the superscript and (1,2) forms of Structural Health Monitoring and JWEIK (own_form_mismatch).
 - Fixed: reformat uses matching reference_records, rewrites citations in every exported text field, claims, comparisons and limitations, prints plain years in numbered lists, and lists only the current target's warnings.
+- Added: `convert-refs --journal` names the journal the manuscript is written for, so superscript and (1,2) citations are converted too.
+- Added: brackets that may be citations but are ambiguous (`[see 8]`, `[see, e.g., 2]`, `range [1, 2]`) are counted for a manual check.
 - Changed: practical_applications and research_significance are included in the citation check; alphabetical numbered lists no longer get the 'renumber the list' warning.
 
 ### Quality gates
@@ -46,11 +50,16 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Added: manually_verified_references lets authors confirm a standard, book, report, thesis, web page or proceedings paper without a DOI; the report names each one. Journal articles without a DOI still fail.
 - Added: figure format and resolution problems are listed once in the submission report as an advisory item.
 - Fixed: comparisons citing a single author, Kim(2013), accented or Korean names, and (1,2) in JWEIK are counted.
-- Added: critical `figure_order` check when files numbered 1..N are listed out of order, and a `raw_latex` warning for LaTeX that would be printed literally or a reference to an undefined label.
+- Added: `figure_order` check: critical when numbered files are in text order (`fig_1`, `fig_10`, `fig_2`), a warning for another order; and a `raw_latex` warning for LaTeX that would be printed literally or a reference to an undefined label.
+
+- Fixed: leftover TODO, TBD or XXX in English or Korean prose fails the placeholders gate; text about TODO/FIXME comments, quoted prompt slots, [CITE]/[REF] tokens and a TBD acronym the paper defines do not.
+- Changed: a Korean abstract over its character limit only when spaces are counted is a warning, except for JWEIK (`korean_abstract_chars_with_spaces`).
+- Changed: a mandatory section needs text and may stand in an appendix; truncated images are not counted as figures.
 
 ### Evidence, statistics and helpers
 
 - check-evidence marks a claim as needs_attention when it prints numbers but none matches the linked numeric result at the printed rounding; set "derived": true on a link whose value the text does not print itself.
+- Bounds ("exceeds 90%", "5% 이하", "90%를 초과"), unit prefixes (45300 as 45.3 kN, 27e9 as 27 GPa), LaTeX thousands separators and powers of ten match the linked value.
 - Evidence ZIPs of earlier releases still verify: they are rechecked with their own rules, and the JSON result then has legacy_rules: true.
 - check-evidence names the new passage when a claim's text has moved, and accepts claims in Practical Applications, Research Significance and the novelty statement.
 - format_apa prints the difference with its CI and the effect size with its own CI; bootstrap results other than a mean are labelled 'estimate'.
@@ -70,6 +79,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: math inside ^{...} or _{...} no longer crashes an export or prints another formula's symbol.
 - Fixed: equation, align, gather, multline and eqnarray environments in body text become numbered equations with working \label/\eqref.
 - Fixed: headings the author already numbered ("1 Introduction", "I. INTRODUCTION") are not numbered twice, and headings that start with a quantity keep it.
+- Fixed: `\nonumber`, `\notag` and row spacing (`\\[6pt]`) in display math no longer disturb the text or the equation numbers.
 - Fixed: table rows given as dicts follow the header names.
 - Added: tables[].notes is printed under the table in Word, PDF and LaTeX.
 - Fixed: nested lists keep their levels in Word, PDF and LaTeX.
@@ -91,7 +101,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 
 ### CLI, web UI and pipeline
 
-- Added: `export --blind` and `finalize --blind` also write a copy for anonymous review to a `review` subfolder, without authors, affiliations, acknowledgments, funding or author contributions, and warn about names or self-identifying phrases left in the text.
+- Added: `export --blind` and `finalize --blind` also write a copy for anonymous review to a `review` subfolder, without authors, affiliations, acknowledgments, funding or author contributions, and warn about removed sections and about names or self-identifying phrases left in the text. Figures are copied to `review/blinded_figures/` without their original names or image metadata; metadata in PDF, EPS and SVG files is only warned about.
 - Added: the web UI can reopen a downloaded `revision_record.json`.
 - Added: optional `cover_letter_novelty` text field; the cover letter signature is filled from the authors marked `corresponding`.
 - Changed: `finalize` without `-r` or `-o` writes to `outputs/papers/<title>_<journal>/`, so two papers no longer overwrite each other's report, and it lists files left by an earlier run as out of date.
@@ -99,7 +109,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Changed: an installed wheel stores runs, CLI exports and saved figures under `outputs/` in the current folder instead of site-packages. A repository checkout is unchanged.
 - Changed: names in `utils` load on first use, so light commands such as `paperfactory --version` start in about 0.1 s instead of 1.7 s.
 - Changed: the web UI needs Streamlit 1.43 or later.
-- Fixed: figures from a folder or glob follow their numbers (`fig_2` before `fig_10`), so captions match with ten or more figures.
+- Fixed: figures from a folder or glob follow their numbers (`fig_2` before `fig_10`), so captions match with ten or more figures. Paths given one by one keep their order, except a list in text order, which is put in number order with a warning.
 - Fixed: the PNG that `save_figure` writes beside a vector figure is no longer counted as a second figure.
 - Fixed: `import-bib` and `step complete --references` refuse a .bib file without entries instead of emptying the reference list.
 - Fixed: a new revision record in the web UI keeps answers only for unchanged comments.
@@ -109,6 +119,8 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: figure names with commas, and every form of `paper_content['figures']` that `check_paper()` accepts, work in the CLI.
 - Fixed: `--response-file` and `--changes-file` accept CP949 and UTF-16.
 - Fixed: `status` without `-r` opens the run that `runs` lists first, also when its folder was renamed.
+- Fixed: `step --paper` keeps a different result file already in the run as `<name>.replaced_<time>.json`.
+- Changed: commands warn about unreadable runs, point to runs left beside an earlier installed version, and print library warnings as `Warning: ...`.
 - Fixed: JSON files keep their permissions when rewritten.
 - Fixed: the Docker image includes a Korean font, and CI uses the pinned ruff version.
 - Changed: `verify-refs --strict` accepts references confirmed in `manually_verified_references`; `export --strict` also stops for unreadable or repeated image files.
