@@ -8,8 +8,12 @@ import re
 import matplotlib
 
 matplotlib.use("Agg")
+from matplotlib.cbook import is_math_text
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
+
+from utils.body_text import parse_inline, plain_text
+from utils.math_render import latex_to_text, mathtext_source
 
 TABLES_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "data"
@@ -23,6 +27,7 @@ _VPAD_PT = 5.0
 _RULE_WIDTH = 0.8
 _MIN_FONT = 7.0
 _MARGIN_PT = 4.0
+_MATH_FONT = "dejavuserif"
 
 
 def create_table_figure(
@@ -50,7 +55,8 @@ def create_table_figure(
 
     Manuscript tables should stay editable: put them in ``paper_content["tables"]``
     (exported as real Word/LaTeX tables); use this image only for slides,
-    supplements or graphical abstracts.
+    supplements or graphical abstracts.  Cells and caption accept the inline
+    markup of :mod:`utils.body_text` (``$math$``, ``*italic*``, ``m^{2}``).
 
     Parameters
     ----------
@@ -109,14 +115,18 @@ def create_table_figure(
 
     os.makedirs(output_dir, exist_ok=True)
 
-    layout = layout_table(headers, rows, col_widths, font_size, max_width)
+    marked_rows = [[_mathtext(cell) for cell in row] for row in rows]
+    layout = layout_table(
+        [_mathtext(h) for h in headers], marked_rows, col_widths, font_size, max_width
+    )
+    rows = [[plain_text(cell) for cell in row] for row in rows]
     fs = layout["font_size"]
     widths_pt, heights_pt = layout["col_widths"], layout["row_heights"]
     if not n_rows:
         heights_pt = heights_pt[:1]
     table_w, table_h = sum(widths_pt), sum(heights_pt)
 
-    caption_lines = _wrap_text(str(caption), table_w, fs) if caption else []
+    caption_lines = _wrap_text(_mathtext(str(caption)), table_w, fs) if caption else []
     caption_h = (len(caption_lines) * fs * _LINE_SPACING + fs * 0.6) if caption_lines else 0.0
     fig_w_pt = table_w + 2 * _MARGIN_PT
     fig_h_pt = table_h + caption_h + 2 * _MARGIN_PT
@@ -161,7 +171,13 @@ def create_table_figure(
         edges = ("T" if r == 0 else "") + ("B" if (r == 0 and n_rows) or r == last else "")
         cell.visible_edges = edges or "open"
         cell.set_linewidth(_RULE_WIDTH)
-        cell.set_text_props(fontsize=fs, family="serif", color="black", multialignment="center")
+        cell.set_text_props(
+            fontsize=fs,
+            family="serif",
+            math_fontfamily=_MATH_FONT,
+            color="black",
+            multialignment="center",
+        )
         if r == 0 and n_rows:
             cell.set_text_props(fontweight="bold")
         if not numeric_cols[c]:
@@ -182,6 +198,7 @@ def create_table_figure(
             va="top",
             fontsize=fs,
             family="serif",
+            math_fontfamily=_MATH_FONT,
             linespacing=_LINE_SPACING,
         )
 
@@ -191,14 +208,46 @@ def create_table_figure(
 
 
 def _font(size: float) -> FontProperties:
-    return FontProperties(family="serif", size=size)
+    return FontProperties(family="serif", size=size, math_fontfamily=_MATH_FONT)
+
+
+def _mathtext(text: str) -> str:
+    """matplotlib text for a marked-up string: styles and math as ``$...$`` words.
+
+    Every ``$...$`` piece is free of spaces, so word wrapping never splits one.
+    Math that mathtext cannot typeset, and styled words with characters outside
+    its fonts, stay readable text.
+    """
+    out = []
+    for item in parse_inline(text):
+        if item.kind == "math":
+            piece = "$" + re.sub(r"\s+", "{}", mathtext_source(item.text, display=False)) + "$"
+            try:
+                text_width(piece)
+            except ValueError:
+                piece = latex_to_text(item.text).replace("$", r"\$")
+            out.append(piece)
+            continue
+        face = "mathbf" if "b" in item.style else "mathit" if "i" in item.style else "mathrm"
+        script = "^" if "sup" in item.style else "_" if "sub" in item.style else ""
+        for word in re.split(r"(\s+)", item.text):
+            if item.style and re.fullmatch(r"[A-Za-z0-9.,:;()+*/='-]+", word):
+                if not script:
+                    word = word.replace("-", rf"}}\text{{-}}\{face}{{")
+                out.append(f"${script}{{\\{face}{{{word}}}}}$")
+            else:
+                out.append(word.replace("$", r"\$"))
+    return "".join(out)
 
 
 _RENDERER = None
 
 
 def text_width(text: str, size: float = 9.0) -> float:
-    """Rendered width of single-line ``text`` in points (serif font, ``size`` pt)."""
+    """Rendered width of single-line ``text`` in points (serif font, ``size`` pt).
+
+    ``$...$`` is measured as mathtext, as matplotlib draws it.
+    """
     global _RENDERER
     if not text:
         return 0.0
@@ -206,7 +255,10 @@ def text_width(text: str, size: float = 9.0) -> float:
         from matplotlib.backends.backend_agg import RendererAgg
 
         _RENDERER = RendererAgg(10, 10, 72)
-    width, _h, _d = _RENDERER.get_text_width_height_descent(text, _font(size), ismath=False)
+    is_math = bool(is_math_text(text))
+    if not is_math:
+        text = text.replace(r"\$", "$")
+    width, _h, _d = _RENDERER.get_text_width_height_descent(text, _font(size), ismath=is_math)
     return float(width)
 
 

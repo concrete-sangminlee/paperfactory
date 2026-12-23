@@ -362,7 +362,8 @@ def test_figures_embedded_with_captions(journal, exported):
         for prev, nxt in zip(pictures, pictures[1:], strict=False):
             assert any(_has_page_break(p) for p in paragraphs[prev + 1 : nxt + 1])
     first_ref = _index(texts, paper["references"][0])
-    if "near" in placement and "citation" in placement:
+    in_text = placement.startswith("in the text")
+    if in_text or ("near" in placement and "citation" in placement):
         assert pictures[-1] < first_ref
         assert pictures[0] < _index(texts, next(t for t in texts if t.endswith("Conclusions")))
     else:

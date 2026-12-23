@@ -679,7 +679,6 @@ def test_math_converters():
     assert "<m:eqArr>" in latex_to_omml(r"\begin{aligned} a &= b \\ c &= d \end{aligned}")
     assert latex_to_markup(r"x^{-3}") == "<i>x</i><super>−3</super>"
     assert math_rows(r"\begin{aligned} a &= b \\ c &= d \end{aligned}") == ["a  = b", "c  = d"]
-    with pytest.raises(MathParseError):
-        latex_to_omml(r"\begin{pmatrix} a \end{pmatrix}")
+    assert "<m:m>" in latex_to_omml(r"\begin{pmatrix} a \end{pmatrix}")
     with pytest.raises(MathParseError):
         latex_to_omml(r"\unknowncommand{x}")

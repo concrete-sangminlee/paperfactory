@@ -11,12 +11,13 @@ follow the journal guideline.  Body text supports the light markup of
 numbered, inline math becomes italic/sub/superscript text.
 
 Fonts: the text uses the standard Times fonts.  Characters they cannot encode
-switch, run by run, to an embedded Unicode font -- DejaVu Serif (shipped with
-matplotlib) for Greek letters and math symbols, and a Korean TrueType font
+switch, run by run, to an embedded Unicode font -- DejaVu Serif, then DejaVu
+Sans (shipped with matplotlib) for Greek letters and math symbols, and a Korean TrueType font
 (Nanum, Noto KR, Un, Baekmuk, Malgun, AppleMyungjo, or the file named by
 ``PAPERFACTORY_KOREAN_FONT``) for Hangul -- so every glyph is embedded and the
 PDF renders in any viewer.  Without a Korean TrueType font the non-embedded
-Adobe CID fonts are used, with a warning.
+Adobe CID fonts are used, with a warning.  Characters that no available font
+has are listed in one warning per document.
 """
 
 from __future__ import annotations
@@ -92,6 +93,7 @@ from utils.word_generator import (
     _reference_label_format,
     _resolve_output_dir,
     _statements,
+    _table_notes,
     _table_parts,
     _walk_sections,
 )
@@ -119,7 +121,12 @@ _DEJAVU_FILES = {
     "italic": "DejaVuSerif-Italic.ttf",
     "bold_italic": "DejaVuSerif-BoldItalic.ttf",
 }
-_UNICODE_FONTS = {k: f"PF-{os.path.splitext(v)[0]}" for k, v in _DEJAVU_FILES.items()}
+_DEJAVU_SANS_FILES = {
+    "regular": "DejaVuSans.ttf",
+    "bold": "DejaVuSans-Bold.ttf",
+    "italic": "DejaVuSans-Oblique.ttf",
+    "bold_italic": "DejaVuSans-BoldOblique.ttf",
+}
 _KOREAN_TTF_CANDIDATES = (
     ("NanumMyeongjo.ttf", "NanumMyeongjoBold.ttf"),
     ("NotoSerifKR-Regular.ttf", "NotoSerifKR-Bold.ttf"),
@@ -166,22 +173,24 @@ def _dejavu_dirs() -> list[str]:
     return dirs
 
 
-def _unicode_fonts():
-    """Register DejaVu Serif once; return its font names or None if unavailable."""
-    if "unicode" not in _registered:
-        _registered["unicode"] = None
+def _dejavu_fonts(files: dict):
+    """Register one DejaVu family once; return its font names or None if unavailable."""
+    key = files["regular"]
+    if key not in _registered:
+        _registered[key] = None
+        names = {k: f"PF-{os.path.splitext(v)[0]}" for k, v in files.items()}
         for directory in _dejavu_dirs():
-            paths = {k: os.path.join(directory, f) for k, f in _DEJAVU_FILES.items()}
+            paths = {k: os.path.join(directory, f) for k, f in files.items()}
             if all(os.path.isfile(p) for p in paths.values()):
                 try:
                     for k, path in paths.items():
-                        pdfmetrics.registerFont(TTFont(_UNICODE_FONTS[k], path))
-                    _register_family(_UNICODE_FONTS)
-                    _registered["unicode"] = _UNICODE_FONTS
+                        pdfmetrics.registerFont(TTFont(names[k], path))
+                    _register_family(names)
+                    _registered[key] = names
                 except Exception:  # pragma: no cover - corrupt font file
                     continue
                 break
-    return _registered["unicode"]
+    return _registered[key]
 
 
 def _font_index() -> dict:
@@ -265,22 +274,42 @@ def _select_fonts(text: str) -> dict:
     """Base font family for a document (fallback fonts are applied per run)."""
     if _contains_hangul(text):
         _korean_fonts()
-    if _needs_unicode_font(text):
-        _unicode_fonts()
     return _BASE_FONTS
 
 
 _HANGUL_CHAR_RE = re.compile("[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-힯ힰ-퟿\u3000-\u303f]")
 
 
-def _char_class(char: str) -> str:
+_missing_glyphs: set[str] = set()
+
+
+def _has_glyph(font_name: str, char: str) -> bool:
+    """True when the registered font can draw *char* (CID fonts are not checked)."""
+    face = pdfmetrics.getFont(font_name).face
+    return ord(char) in getattr(face, "charToGlyph", (ord(char),))
+
+
+def _fallback_font(char: str, variant: str) -> str | None:
+    """Embedded font for a character outside WinAnsi, None for the text font.
+
+    A character that no available font has is added to ``_missing_glyphs``.
+    """
+    if not _needs_unicode_font(char):
+        return None
+    dejavu = [
+        fonts[variant] for fonts in map(_dejavu_fonts, (_DEJAVU_FILES, _DEJAVU_SANS_FILES)) if fonts
+    ]
     if _HANGUL_CHAR_RE.match(char):
-        return "korean"
-    try:
-        char.encode("cp1252")
-        return ""
-    except UnicodeEncodeError:
-        return "unicode"
+        candidates = [_korean_fonts()[variant], *dejavu]
+    elif any(_has_glyph(name, char) for name in dejavu) or not _find_korean_ttf()[0]:
+        candidates = dejavu
+    else:
+        candidates = [*dejavu, _korean_fonts()[variant]]
+    for name in candidates:
+        if _has_glyph(name, char):
+            return name
+    _missing_glyphs.add(char)
+    return candidates[0] if candidates else None
 
 
 _VARIANTS = {(0, 0): "regular", (1, 0): "bold", (0, 1): "italic", (1, 1): "bold_italic"}
@@ -290,9 +319,10 @@ def _fontify(markup: str, base_font: str = "Times-Roman") -> str:
     """Wrap characters the Times fonts cannot encode in ``<font>`` tags.
 
     Hangul goes to the Korean font, other non-WinAnsi characters (Greek, math)
-    to DejaVu Serif, in the bold/italic variant implied by *base_font* and the
-    enclosing ``<b>``/``<i>`` tags.  Text already inside a ``<font>`` tag is
-    left alone, so the function is idempotent.
+    to the first font that has them (:func:`_fallback_font`), in the
+    bold/italic variant implied by *base_font* and the enclosing ``<b>``/``<i>``
+    tags.  Text already inside a ``<font>`` tag is left alone, so the function
+    is idempotent.
     """
     if not _needs_unicode_font(markup):
         return markup
@@ -314,21 +344,15 @@ def _fontify(markup: str, base_font: str = "Times-Roman") -> str:
             out.append(part)
             continue
         variant = _VARIANTS[(int(bold0 or depth["b"] > 0), int(italic0 or depth["i"] > 0))]
-        classes, previous = [], ""
+        families, previous = [], None
         for char in part:
-            cls = previous if char.isspace() else _char_class(char)
-            classes.append(cls)
-            previous = cls
+            if not char.isspace():
+                previous = _fallback_font(char, variant)
+            families.append(previous)
         pos = 0
-        for cls, group in itertools.groupby(classes):
+        for family, group in itertools.groupby(families):
             n = len(list(group))
             text, pos = part[pos : pos + n], pos + n
-            family = None
-            if cls == "korean":
-                family = _korean_fonts()[variant]
-            elif cls == "unicode":
-                fonts = _unicode_fonts()
-                family = fonts[variant] if fonts else None
             out.append(f'<font name="{family}">{text}</font>' if family else text)
     return "".join(out)
 
@@ -422,6 +446,7 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             fontSize=size + 1 if not formatting else size,
             fontName=fonts["bold"],
             spaceAfter=4,
+            keepWithNext=1,
         )
     )
     styles.add(
@@ -446,6 +471,7 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             fontName=fonts["bold"],
             spaceBefore=16,
             spaceAfter=6,
+            keepWithNext=1,
         )
     )
     styles.add(
@@ -457,6 +483,7 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             fontName=font(rules.get("l2_bold", True), rules.get("l2_italic", True)),
             spaceBefore=10,
             spaceAfter=4,
+            keepWithNext=1,
         )
     )
     styles.add(
@@ -468,6 +495,7 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             fontName=font(rules.get("l3_bold", False), rules.get("l3_italic", True)),
             spaceBefore=8,
             spaceAfter=3,
+            keepWithNext=1,
         )
     )
     styles.add(
@@ -479,6 +507,7 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             fontName=fonts["italic"],
             spaceBefore=6,
             spaceAfter=2,
+            keepWithNext=1,
         )
     )
     styles["BodyText"].fontSize = size
@@ -552,6 +581,15 @@ def _build_styles(fonts: dict = None, formatting: dict = None, rules: dict = Non
             leading=(small if formatting else 9) * 1.2,
             fontName=fonts["regular"],
             alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "TableNote",
+            parent=styles["TableCell"],
+            fontSize=max(styles["TableCell"].fontSize - 1, 8),
+            alignment=TA_LEFT,
+            spaceBefore=3,
         )
     )
     styles.add(ParagraphStyle("TableHeader", parent=styles["TableCell"], fontName=fonts["bold"]))
@@ -816,6 +854,7 @@ def generate_pdf(
         If *journal_key* does not match any guideline.
     """
     paper_content = _check_content(paper_content)
+    _missing_glyphs.clear()
     guideline = load_guideline(journal_key)
     output_dir = _resolve_output_dir(output_dir, DEFAULT_PAPERS_DIR)
 
@@ -885,11 +924,17 @@ def generate_pdf(
                 para_style = styles["BodyContinued"] if block.continuation else body
                 out.append(Para(_inline_xml(block.inlines, numbers), para_style))
             elif block.kind == "list":
-                for i, item in enumerate(block.items):
-                    bullet = f"{block.start + i}." if block.ordered else "•"
-                    out.append(
-                        Para(_inline_xml(item, numbers), styles["ListItem"], bulletText=bullet)
+                for item, mark in zip(block.items, block.marks, strict=True):
+                    bullet = "•" if mark.number is None else f"{mark.number}."
+                    base = styles["ListItem"]
+                    shift = 16 * mark.level
+                    item_style = ParagraphStyle(
+                        f"ListItem{mark.level}",
+                        parent=base,
+                        leftIndent=base.leftIndent + shift,
+                        bulletIndent=base.bulletIndent + shift,
                     )
+                    out.append(Para(_inline_xml(item, numbers), item_style, bulletText=bullet))
             else:
                 out.append(_equation_table(block.latex, block.number, size, frame_w, styles))
             if after_block is not None:
@@ -1006,6 +1051,8 @@ def generate_pdf(
         table = _build_table(headers, rows, styles, frame_w, numbers)
         if table is not None:
             block.append(table)
+        for note in _table_notes(tables[n - 1]):
+            block.append(_FontParagraph(xml(note), styles["TableNote"]))
         if table_caption_below:
             block.append(cap)
         return [KeepTogether(block), Spacer(1, 10)]
@@ -1114,4 +1161,10 @@ def generate_pdf(
         doc.build(story, onFirstPage=draw_page_number, onLaterPages=draw_page_number)
     else:
         doc.build(story)
+    if _missing_glyphs:
+        warnings.warn(
+            "No available font has these characters; the PDF shows empty boxes for them: "
+            + " ".join(sorted(_missing_glyphs)),
+            stacklevel=2,
+        )
     return pdf_path

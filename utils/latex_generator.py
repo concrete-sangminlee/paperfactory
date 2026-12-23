@@ -44,6 +44,8 @@ from utils.word_generator import (
     _as_list,
     _as_sections,
     _as_text,
+    _author_numbered,
+    _bare_heading,
     _check_content,
     _check_figure_files,
     _contains_hangul,
@@ -61,7 +63,7 @@ from utils.word_generator import (
     _parse_margin,
     _resolve_output_dir,
     _statements,
-    _strip_heading_number,
+    _table_notes,
     _table_parts,
     _walk_sections,
 )
@@ -261,6 +263,26 @@ def _equation_body(latex: str) -> str:
     return _math_source(latex)
 
 
+def _latex_list(block) -> str:
+    """Nested ``itemize``/``enumerate`` environments of a list block."""
+    lines: list[str] = []
+    envs: list[str] = []
+    for item, mark in zip(block.items, block.marks, strict=True):
+        env = "itemize" if mark.number is None else "enumerate"
+        while len(envs) > mark.level + 1 or (len(envs) == mark.level + 1 and envs[-1] != env):
+            lines.append(f"\\end{{{envs.pop()}}}")
+        if len(envs) == mark.level:
+            envs.append(env)
+            lines.append(f"\\begin{{{env}}}")
+            if mark.number not in (None, 1):
+                counter = "enum" + "i" * envs.count("enumerate")
+                counter = {"enumiiii": "enumiv"}.get(counter, counter)
+                lines.append(f"\\setcounter{{{counter}}}{{{mark.number - 1}}}")
+        lines.append(f"\\item {''.join(_latex_inline_items(item))}")
+    lines += [f"\\end{{{env}}}" for env in reversed(envs)]
+    return "\n".join(lines)
+
+
 def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
     """LaTeX for body text: paragraphs, itemize/enumerate, numbered equations."""
     out: list[str] = []
@@ -272,13 +294,7 @@ def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
             else:
                 out.append(para)
         elif block.kind == "list":
-            env = "enumerate" if block.ordered else "itemize"
-            lines = [f"\\begin{{{env}}}"]
-            if block.ordered and block.start != 1:
-                lines.append(f"\\setcounter{{enumi}}{{{block.start - 1}}}")
-            lines += [f"\\item {''.join(_latex_inline_items(item))}" for item in block.items]
-            lines.append(f"\\end{{{env}}}")
-            out.append("\n".join(lines))
+            out.append(_latex_list(block))
         else:
             body = _equation_body(block.latex)
             if block.number is None:
@@ -410,8 +426,8 @@ def _bundle_figures(fig_entries, output_dir: str, stem: str) -> list[str | None]
     return rel_paths
 
 
-def _latex_heading(command: str, text: str) -> str:
-    clean = _strip_heading_number(text).strip()
+def _latex_heading(command: str, text: str, author_numbered: bool = False) -> str:
+    clean = _bare_heading(text, author_numbered)
     star = "*" if _is_unnumbered_heading(clean) else ""
     return f"\\{command}{star}{{{_inline_line(clean)}}}"
 
@@ -462,6 +478,9 @@ def _latex_table(tbl_info: dict, number: int, caption_below: bool = False) -> li
             lines.append(" & ".join(_inline_line(c) for c in row) + r" \\")
         lines.append(r"\bottomrule")
         lines.append(r"\end{tabular}")
+    notes = "".join(_inline_line(note) + r"\par " for note in _table_notes(tbl_info)).strip()
+    if notes:
+        lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {notes}}}")
     if caption_below:
         lines += caption_lines
     lines += [r"\end{table}", ""]
@@ -789,13 +808,14 @@ def generate_latex(
         path, caption = fig_entries[n - 1]
         return _latex_figure(path, caption, n, includes[n - 1])
 
+    author_numbered = _author_numbered(sections)
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)
     for level, heading, content in _walk_sections(sections):
         if heading:
             command = _SECTION_COMMANDS[min(level, len(_SECTION_COMMANDS)) - 1]
-            lines.append(_latex_heading(command, heading))
+            lines.append(_latex_heading(command, heading, author_numbered))
         if content.strip():
             lines.append(_latex_blocks(content, numbers))
             if placement["near_citation"]:
