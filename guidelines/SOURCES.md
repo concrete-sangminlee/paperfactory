@@ -10,6 +10,12 @@ the CLI, web checklist and final report. On 2026-12-03 the dependent CSL files f
 JWEIA and Engineering Structures were checked again and mapped to Elsevier Harvard and
 Elsevier Vancouver respectively. The journal-guide audit date remains 2026-12-02.
 
+On 2026-12-23 rules already recorded in free-text notes were copied, without a new
+check, into the fields that the exporters read: `figures_tables.table_rules` ("no
+vertical rules") for `jaik`, `jkibc`, `ksce_kr` and `neurips`, and
+`manuscript_structure.heading_format` (numbered sections) for `acl`, `emnlp`, `naacl`,
+`cvpr` and `ismb`.
+
 ## How the checks were made
 
 - **Official author guides.** ScienceDirect (Elsevier), ascelibrary.org (ASCE) and

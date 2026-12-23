@@ -82,6 +82,7 @@
     "table_caption_style": "Table {n}. Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
+    "table_rules": "No vertical lines.",
     "resolution_halftone_dpi": 300,
     "resolution_combination_dpi": 300,
     "resolution_line_art_dpi": 300,

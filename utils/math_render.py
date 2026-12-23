@@ -14,14 +14,16 @@ names -- into a small syntax tree, and emits it as
 * **mathtext** source (:func:`mathtext_source`) for rendering display
   equations as images with matplotlib.
 
-Anything outside the subset (``\\begin{aligned}``, ``&``, ``\\\\``, unknown
-commands) raises :class:`MathParseError`; callers then fall back to an image
-or to readable Unicode text (:func:`utils.equation_utils.equations_to_text`).
+Matrices (``\\begin{bmatrix}`` ...), ``cases`` and multi-line environments,
+``\\underbrace``/``\\overset`` and ``\\substack`` are part of the subset.  Anything
+outside it (unknown commands, a stray ``&``) raises :class:`MathParseError`;
+callers then fall back to an image or to :func:`latex_to_text`, which warns.
 """
 
 from __future__ import annotations
 
 import re
+import warnings
 from xml.sax.saxutils import escape as _xml_escape
 
 __all__ = [
@@ -62,7 +64,9 @@ _SYMBOLS = {
     "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉", "vert": "|", "Vert": "‖", "mid": "|",
     "hbar": "ℏ", "ell": "ℓ", "Re": "ℜ", "Im": "ℑ", "emptyset": "∅", "neg": "¬",
     "land": "∧", "lor": "∨", "wedge": "∧", "vee": "∨", "oplus": "⊕", "otimes": "⊗",
-    "bullet": "•", "dagger": "†", "checkmark": "✓",
+    "bullet": "•", "dagger": "†", "checkmark": "✓", "top": "⊤", "bot": "⊥",
+    "lvert": "|", "rvert": "|", "lVert": "‖", "rVert": "‖", "varnothing": "∅",
+    "lesssim": "≲", "gtrsim": "≳", "triangleq": "≜", "odot": "⊙", "setminus": "∖",
 }
 _NARY = {"sum": "∑", "prod": "∏", "int": "∫", "iint": "∬", "iiint": "∭", "oint": "∮",
          "bigcup": "⋃", "bigcap": "⋂"}
@@ -84,7 +88,7 @@ _STYLE_ARG = {"mathbf": "b", "boldsymbol": "b", "bm": "b", "textbf": "b", "mathi
               "textit": "i", "mathsf": "p", "mathtt": "p", "mathcal": "p", "mathbb": "p",
               "mathfrak": "p"}
 # fmt: on
-_DELIMS = {
+DELIMITERS = {
     "(": "(",
     ")": ")",
     "[": "[",
@@ -98,17 +102,39 @@ _DELIMS = {
     "\\|": "‖",
     "\\vert": "|",
     "\\Vert": "‖",
+    "\\lvert": "|",
+    "\\rvert": "|",
+    "\\lVert": "‖",
+    "\\rVert": "‖",
     "\\lfloor": "⌊",
     "\\rfloor": "⌋",
     "\\lceil": "⌈",
     "\\rceil": "⌉",
 }
-_BINARY = set("=+−<>≤≥≈≠±∓×÷·∼≃≅≡∝≪≫∈∉⊂⊆→←⇒⇐↔⇔↦")
+_BINARY = set("=+−<>≤≥≈≠±∓×÷·∼≃≅≡∝≪≫∈∉⊂⊆→←⇒⇐↔⇔↦≲≳≜⊙∖")
 
 _ROW_ENVS = {"aligned", "align", "gathered", "gather", "split", "multline", "eqnarray", "alignat"}
+MATRIX_DELIMS = {
+    "matrix": ("", ""),
+    "smallmatrix": ("", ""),
+    "array": ("", ""),
+    "pmatrix": ("(", ")"),
+    "bmatrix": ("[", "]"),
+    "Bmatrix": ("{", "}"),
+    "vmatrix": ("|", "|"),
+    "Vmatrix": ("‖", "‖"),
+}
+_BRACES = {"underbrace": ("⏟", "bot"), "overbrace": ("⏞", "top")}
 _TOKEN_RE = re.compile(r"\\[a-zA-Z]+\*?|\\.|\s+|.", re.DOTALL)
 _LABEL_RE = re.compile(r"\\label\s*\{([^{}]*)\}")
 _TAG_RE = re.compile(r"\\(?:nonumber|notag)\b")
+_ROW_SPACING_RE = re.compile(r"\\\\\*?[ \t]*\[\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm|in)\s*\]")
+
+
+def _clean_source(latex: str) -> str:
+    """Equation source without its label, ``\\nonumber`` and row spacing (``\\\\[4pt]``)."""
+    latex, _label = split_label(_TAG_RE.sub("", latex or ""))
+    return _ROW_SPACING_RE.sub(r"\\\\", latex)
 
 
 def split_label(latex: str) -> tuple[str, str | None]:
@@ -181,14 +207,28 @@ class _Parser:
                     return "".join(out)
             out.append(tok)
 
+    def text_group(self) -> str:
+        """Text of a ``\\text``-like argument with spaces and escapes resolved."""
+        out = []
+        for tok in _TOKEN_RE.findall(self.raw_group()):
+            if tok == "~":
+                tok = " "
+            elif tok[0] == "\\":
+                name = tok[1:]
+                tok = _SPACES.get(name, name if len(name) == 1 and not name.isalpha() else tok)
+            out.append(tok)
+        return "".join(out)
+
     def atom_with_scripts(self) -> list:
         nodes = self.atom()
         if not nodes:
             return nodes
         base = nodes[-1]
         sub = sup = None
-        while self.peek() in ("^", "_", "'"):
+        while self.peek() in ("^", "_", "'", "\\limits", "\\nolimits"):
             tok = self.next()
+            if tok[0] == "\\":
+                continue
             if tok == "'":
                 prime = ("chr", "′", "op")
                 sup = prime if sup is None else ("row", [sup, prime])
@@ -206,6 +246,9 @@ class _Parser:
             return nodes
         if base[0] == "nary":
             return nodes[:-1] + [("nary", base[1], sub, sup)]
+        if base[0] == "stack" and base[2:] == (None, None):
+            space = [("chr", "\u2009", "space")] if base[1][0] == "chr" else []
+            return nodes[:-1] + [("stack", base[1], sub, sup), *space]
         return nodes[:-1] + [("script", base, sub, sup)]
 
     def atom(self) -> list:
@@ -234,7 +277,8 @@ class _Parser:
         return [("chr", tok, "op")]
 
     def command(self, tok: str) -> list:
-        name = tok[1:]
+        starred = len(tok) > 2 and tok.endswith("*")
+        name = tok[1:].rstrip("*") if starred else tok[1:]
         if name in ("frac", "dfrac", "tfrac", "cfrac"):
             return [("frac", self.group(), self.group())]
         if name == "binom":
@@ -258,9 +302,18 @@ class _Parser:
         if name == "right":
             raise MathParseError("\\right without \\left")
         if name in _UPRIGHT_TEXT:
-            if name == "operatorname" and self.peek() == "*":
-                self.next()
-            return [("chr", self.raw_group(), "text")]
+            text = ("chr", self.text_group(), "text")
+            return [("stack", text, None, None)] if starred else [text]
+        if name in _BRACES:
+            return [("stack", ("brace", *_BRACES[name], self.group()), None, None)]
+        if name in ("overset", "stackrel", "underset"):
+            mark, base = self.group(), self.group()
+            return [("stack", base, *((mark, None) if name == "underset" else (None, mark)))]
+        if name == "substack":
+            if self.next() != "{":
+                raise MathParseError("expected '{'")
+            rows = [("row", [n for cell in row for n in cell[1]]) for row in self.cells("}")]
+            return [("rows", rows)]
         if name in _STYLE_ARG:
             style = _STYLE_ARG[name]
             return [_restyle(self.group(), style)]
@@ -291,35 +344,49 @@ class _Parser:
             return [self.environment()]
         raise MathParseError(f"unsupported command \\{name}")
 
-    def environment(self):
-        """aligned/align/gathered/split/multline (rows) and cases."""
-        env = self.raw_group().strip()
-        base = env.rstrip("*")
-        if base not in _ROW_ENVS and base != "cases":
-            raise MathParseError(f"unsupported environment {env}")
-        rows, current = [], []
+    def cells(self, end: str) -> list:
+        """Rows of ``&``-separated cells up to and including the token *end*."""
+        rows, row = [], []
         while True:
-            current.extend(self.row(stop=("\\\\", "&", "\\end"))[1])
+            row.append(self.row(stop=("\\\\", "&", end)))
             tok = self.next()
             if tok == "&":
-                if base == "cases":
-                    current.append(("chr", "\u2003", "space"))
                 continue
-            if current:
-                rows.append(("row", current))
-            current = []
-            if tok == "\\end":
-                if self.raw_group().strip() != env:
-                    raise MathParseError(f"\\begin{{{env}}} closed by another environment")
-                break
-        if base == "cases":
-            return ("delim", "{", "", ("rows", rows))
-        return ("rows", rows)
+            if any(cell[1] for cell in row):
+                rows.append(row)
+            row = []
+            if tok == end:
+                return rows
+
+    def environment(self):
+        """Matrices, cases and aligned/align/gathered/split/multline rows."""
+        env = self.raw_group().strip()
+        base = env.rstrip("*")
+        if base not in _ROW_ENVS and base not in MATRIX_DELIMS and base != "cases":
+            raise MathParseError(f"unsupported environment {env}")
+        if base == "array":
+            self.raw_group()
+        cells = self.cells("\\end")
+        if self.raw_group().strip() != env:
+            raise MathParseError(f"\\begin{{{env}}} closed by another environment")
+        if base in MATRIX_DELIMS:
+            columns = max((len(row) for row in cells), default=1)
+            matrix = ("matrix", [r + [("row", [])] * (columns - len(r)) for r in cells])
+            opening, closing = MATRIX_DELIMS[base]
+            return ("delim", opening, closing, matrix) if opening else matrix
+        gap = [("chr", "\u2003", "space")] if base == "cases" else []
+        rows = []
+        for row in cells:
+            nodes = list(row[0][1])
+            for cell in row[1:]:
+                nodes += gap + cell[1]
+            rows.append(("row", nodes))
+        return ("delim", "{", "", ("rows", rows)) if base == "cases" else ("rows", rows)
 
     def delimiter(self) -> str:
         tok = self.next()
-        if tok in _DELIMS:
-            return _DELIMS[tok]
+        if tok in DELIMITERS:
+            return DELIMITERS[tok]
         raise MathParseError(f"unsupported delimiter {tok!r}")
 
 
@@ -341,8 +408,7 @@ def _restyle(node, style: str):
 
 def parse_math(latex: str):
     """Parse LaTeX math (without delimiters) into a tree; raises :class:`MathParseError`."""
-    latex, _label = split_label(_TAG_RE.sub("", latex or ""))
-    return _Parser(latex).parse()
+    return _Parser(_clean_source(latex)).parse()
 
 
 _M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -412,6 +478,28 @@ def _omml(node) -> str:
         )
     if kind == "rows":
         return "<m:eqArr>" + "".join(f"<m:e>{_omml(r)}</m:e>" for r in node[1]) + "</m:eqArr>"
+    if kind == "matrix":
+        columns = (
+            f'<m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="{len(node[1][0]) if node[1] else 1}"/>'
+            '<m:mcJc m:val="center"/></m:mcPr></m:mc></m:mcs></m:mPr>'
+        )
+        rows = "".join(
+            f"<m:mr>{''.join(f'<m:e>{_omml(cell)}</m:e>' for cell in row)}</m:mr>"
+            for row in node[1]
+        )
+        return f"<m:m>{columns}{rows}</m:m>"
+    if kind == "brace":
+        other = "top" if node[2] == "bot" else "bot"
+        return (
+            f'<m:groupChr><m:groupChrPr><m:chr m:val="{node[1]}"/><m:pos m:val="{node[2]}"/>'
+            f'<m:vertJc m:val="{other}"/></m:groupChrPr><m:e>{_omml(node[3])}</m:e></m:groupChr>'
+        )
+    if kind == "stack":
+        out = _omml(node[1])
+        for tag, mark in (("limLow", node[2]), ("limUpp", node[3])):
+            if mark is not None:
+                out = f"<m:{tag}><m:e>{out}</m:e><m:lim>{_omml(mark)}</m:lim></m:{tag}>"
+        return out
     raise MathParseError(f"cannot emit {kind}")  # pragma: no cover
 
 
@@ -493,14 +581,15 @@ def _markup(node) -> str:
         body = body if _is_simple(node[2]) else f"({body})"
         degree = f"<super>{_markup(node[1])}</super>" if node[1] is not None else ""
         return f"{degree}√{body}"
-    if kind == "script":
+    if kind in ("script", "stack"):
         _, base, sub, sup = node
-        out = _markup(base)
+        body = _markup(base)
+        out = body.rstrip()
         if sub is not None:
             out += f"<sub>{_markup(sub).strip()}</sub>"
         if sup is not None:
             out += f"<super>{_markup(sup).strip()}</super>"
-        return out
+        return out + body[len(body.rstrip()) :]
     if kind == "delim":
         return f"{_xml_escape(node[1])}{_markup(node[3])}{_xml_escape(node[2])}"
     if kind == "nary":
@@ -516,6 +605,11 @@ def _markup(node) -> str:
         return _markup(node[1]) + ("\u0305" if node[2] == "top" else "\u0332")
     if kind == "rows":
         return "; ".join(_markup(r).strip() for r in node[1])
+    if kind == "matrix":
+        return "; ".join(", ".join(_markup(c).strip() for c in row) for row in node[1])
+    if kind == "brace":
+        body = _markup(node[3])
+        return body if _is_simple(node[3]) else f"({body})"
     raise MathParseError(f"cannot emit {kind}")  # pragma: no cover
 
 
@@ -529,7 +623,11 @@ _MATHTEXT_REPLACEMENTS = (
     (re.compile(r"\\(?:textrm|mbox|textnormal)(?![a-zA-Z])"), r"\\text"),
     (re.compile(r"\\(?:boldsymbol|bm|textbf)(?![a-zA-Z])"), r"\\mathbf"),
     (re.compile(r"\\textit(?![a-zA-Z])"), r"\\mathit"),
-    (re.compile(r"\\(?:nonumber|notag|displaystyle|textstyle)(?![a-zA-Z])"), ""),
+    (re.compile(r"\\(?:nonumber|notag|displaystyle|textstyle|(?:no)?limits)(?![a-zA-Z])"), ""),
+    (re.compile(r"\\[lr]vert(?![a-zA-Z])"), r"\\vert"),
+    (re.compile(r"\\[lr]Vert(?![a-zA-Z])"), r"\\Vert"),
+    (re.compile(r"\\stackrel(?![a-zA-Z])"), r"\\overset"),
+    (re.compile(r"\\operatorname\*"), r"\\operatorname"),
     (re.compile(r"\\(?:bigl|bigr|Bigl|Bigr|biggl|biggr|big|Big|bigg|Bigg)(?![a-zA-Z])"), ""),
     (re.compile(r"\\le(?![a-zA-Z])"), r"\\leq"),
     (re.compile(r"\\ge(?![a-zA-Z])"), r"\\geq"),
@@ -539,6 +637,26 @@ _MATHTEXT_REPLACEMENTS = (
 _ROWS_ENV_RE = re.compile(r"^\s*\\begin\{(\w+\*?)\}(.*)\\end\{\1\}\s*$", re.DOTALL)
 
 
+_SPLIT_TOKEN_RE = re.compile(r"\\(?:begin|end)\{\w+\*?\}|\\[a-zA-Z]+|\\.|.", re.DOTALL)
+
+
+def split_cells(body: str) -> list[list[str]]:
+    """LaTeX source of the rows and ``&`` cells of *body*; nested ones stay whole."""
+    rows, depth = [[""]], 0
+    for tok in _SPLIT_TOKEN_RE.findall(body):
+        if tok == "{" or tok.startswith("\\begin{"):
+            depth += 1
+        elif tok == "}" or tok.startswith("\\end{"):
+            depth -= 1
+        if depth == 0 and tok == "\\\\":
+            rows.append([""])
+        elif depth == 0 and tok == "&":
+            rows[-1].append("")
+        else:
+            rows[-1][-1] += tok
+    return [row for row in rows if any(cell.strip() for cell in row)]
+
+
 def math_rows(latex: str) -> list[str]:
     """Lines of a multi-line display equation (aligned/gathered/split/...).
 
@@ -546,16 +664,19 @@ def math_rows(latex: str) -> list[str]:
     ``[latex]``.  Used to render each line with matplotlib mathtext, which has
     no multi-line environments.
     """
-    latex, _label = split_label(latex or "")
+    latex = _clean_source(latex)
     match = _ROWS_ENV_RE.match(latex)
     if not match or match.group(1).rstrip("*") not in _ROW_ENVS:
         return [latex.strip()]
-    rows = [r.replace("&", " ").strip() for r in re.split(r"\\\\", match.group(2))]
-    return [r for r in rows if r]
+    return [" ".join(cells).strip() for cells in split_cells(match.group(2))]
 
 
 def latex_to_text(latex: str) -> str:
-    """Readable Unicode text of LaTeX math (last-resort fallback)."""
+    """Readable Unicode text of LaTeX math (last-resort fallback).
+
+    Warns with the LaTeX source when the math cannot be parsed, because the
+    text may then be wrong.
+    """
     try:
         return (
             re.sub(r"<[^>]+>", "", latex_to_markup(latex))
@@ -566,6 +687,9 @@ def latex_to_text(latex: str) -> str:
     except MathParseError:
         from utils.equation_utils import _latex_to_readable
 
+        warnings.warn(
+            f"Unsupported LaTeX math written as plain text, check it: {latex}", stacklevel=2
+        )
         latex, _label = split_label(latex or "")
         latex = re.sub(r"\\(?:begin|end)\{[^{}]*\}", " ", latex)
         latex = re.sub(r"\\\\", "; ", latex).replace("&", " ")

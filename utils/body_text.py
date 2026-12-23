@@ -7,8 +7,10 @@ Blocks (:func:`parse_blocks`)
     * paragraphs, separated by a blank line (single line breaks inside a
       paragraph are spaces, as in LaTeX and Markdown);
     * bullet lists -- lines starting with ``- ``, ``* `` or ``• ``;
-    * numbered lists -- lines starting with ``1. `` or ``1) ``;
-    * display equations -- ``$$...$$`` or ``\\[...\\]``, numbered in document
+    * numbered lists -- lines starting with ``1. `` or ``1) ``; items indented
+      by two or more spaces are sub-items;
+    * display equations -- ``$$...$$``, ``\\[...\\]`` or a LaTeX environment
+      (``equation``, ``align``, ``gather``, ``multline``), numbered in document
       order; ``\\label{eq:name}`` inside the equation names it, and
       ``\\ref{eq:name}``/``\\eqref{eq:name}`` in the text cites its number.  A
       number written after the equation (``$$...$$ (3)``, as produced by
@@ -26,7 +28,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from utils.equation_utils import DISPLAY_EQ_PATTERN, INLINE_EQ_PATTERN
+from utils.equation_utils import (
+    DISPLAY_EQ_PATTERN,
+    INLINE_EQ_PATTERN,
+    normalize_environments,
+)
 from utils.math_render import split_label
 from utils.rich_text import parse_markup
 
@@ -34,6 +40,7 @@ __all__ = [
     "Block",
     "EquationNumbers",
     "Inline",
+    "ListMark",
     "cited_floats",
     "parse_blocks",
     "parse_inline",
@@ -55,12 +62,25 @@ class Inline:
 
 
 @dataclass
+class ListMark:
+    """Depth of a list item (0 = top level) and its number (None = bullet)."""
+
+    level: int
+    number: int | None
+
+
+@dataclass
 class Block:
-    """``kind`` is "para", "list" or "equation"."""
+    """``kind`` is "para", "list" or "equation".
+
+    A list has one :class:`ListMark` in ``marks`` per item; ``ordered`` and
+    ``start`` describe its top level.
+    """
 
     kind: str
     inlines: list = field(default_factory=list)
     items: list = field(default_factory=list)
+    marks: list = field(default_factory=list)
     ordered: bool = False
     start: int = 1
     latex: str = ""
@@ -83,7 +103,7 @@ class EquationNumbers:
         self._scanned = 0
 
     def scan(self, text: str) -> None:
-        for match in DISPLAY_EQ_PATTERN.finditer(text or ""):
+        for match in DISPLAY_EQ_PATTERN.finditer(normalize_environments(text or "")):
             self._scanned += 1
             latex = match.group(1) if match.group(1) is not None else match.group(2)
             _, label = split_label(latex or "")
@@ -98,16 +118,23 @@ class EquationNumbers:
         return self.labels.get(label)
 
 
-_EQ_NUMBER_AFTER = re.compile(r"^[ \t]*\(\d{1,3}\)")
+_EQ_NUMBER_AFTER = re.compile(r"[ \t]*\(\d{1,3}\)")
 _BULLET_RE = re.compile(r"^[ \t]*[-*•][ \t]+(\S.*)$")
 _NUMBERED_RE = re.compile(r"^[ \t]*(\d{1,3})[.)][ \t]+(\S.*)$")
 _EQREF_RE = re.compile(r"\\(eq)?ref\s*\{([^{}]*)\}")
 _SCRIPT_RE = re.compile(r"(?<!\\)\^\{([^{}]*)\}|(?<!\\)_\{([^{}]*)\}")
 _PH_BASE = 0xF0000
+_PLACEHOLDER_RE = re.compile("[\U000f0000-\U000ffffd]")
+_MAX_LIST_LEVEL = 3
 
 
 def _protect(text: str):
-    """Replace inline math and eq. references by placeholder characters."""
+    """Replace inline math and eq. references by placeholder characters.
+
+    Display math becomes inline math here: captions, cells and headings cannot
+    hold a display equation (:func:`parse_blocks` has removed the real ones).
+    """
+    text = _PLACEHOLDER_RE.sub("", text)
     stash: list[Inline] = []
 
     def keep(item: Inline) -> str:
@@ -116,9 +143,9 @@ def _protect(text: str):
 
     def math(m):
         latex = m.group(1) if m.group(1) is not None else m.group(2)
-        return keep(Inline("math", (latex or "").strip()))
+        return keep(Inline("math", split_label((latex or "").strip())[0]))
 
-    text = INLINE_EQ_PATTERN.sub(math, text)
+    text = INLINE_EQ_PATTERN.sub(math, DISPLAY_EQ_PATTERN.sub(math, text))
     text = _EQREF_RE.sub(
         lambda m: keep(Inline("eqref" if m.group(1) else "ref", m.group(2).strip())), text
     )
@@ -151,13 +178,15 @@ def parse_inline(text) -> list[Inline]:
 
     def add_text(chunk: str, style: frozenset) -> None:
         pos = 0
-        for ph in re.finditer(r"[\U000F0000-\U000FFFFD]", chunk):
+        for ph in _PLACEHOLDER_RE.finditer(chunk):
             add("text", chunk[pos : ph.start()], style)
             item = stash[ord(ph.group()) - _PH_BASE]
             if item.kind in ("sup", "sub"):
-                for sub in parse_inline(item.text):
-                    extra = {item.kind} if sub.kind == "text" else set()
-                    add(sub.kind, sub.text, (style | sub.style | extra) - {"sup", "sub"} | extra)
+                for part, pstyle in parse_markup(item.text):
+                    add_text(part, style - {"sup", "sub"} | set(pstyle) | {item.kind})
+            elif item.kind == "math" and style & {"sup", "sub"}:
+                script = "^" if "sup" in style else "_"
+                add("math", f"{script}{{{item.text}}}", style - {"sup", "sub"})
             elif item.kind == "text":
                 add("text", item.text, style)
             else:
@@ -185,11 +214,24 @@ def plain_text(text) -> str:
     return "".join(out)
 
 
+def _item_number(block: Block, level: int, ordered: bool, typed: int) -> int | None:
+    """Number of the next item: one more than the item before it on the same level."""
+    if not ordered:
+        return None
+    for mark in reversed(block.marks):
+        if mark.level < level:
+            break
+        if mark.level == level:
+            return typed if mark.number is None else mark.number + 1
+    return typed
+
+
 def _paragraph_blocks(chunk: str) -> list[Block]:
     """Blocks of one blank-line separated chunk (a paragraph and/or list)."""
     blocks: list[Block] = []
     para_lines: list[str] = []
     current: Block | None = None
+    indents: list[int] = []
 
     def flush_para():
         if para_lines:
@@ -210,12 +252,24 @@ def _paragraph_blocks(chunk: str) -> list[Block]:
         numbered = None if bullet else _NUMBERED_RE.match(line)
         if bullet or numbered:
             ordered = bool(numbered)
+            typed = int(numbered.group(1)) if numbered else 1
+            indent = len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip())
             flush_item()
-            if current is None or current.ordered != ordered:
+            nested = current is not None and indent >= indents[0] + 2
+            if current is None or (not nested and current.ordered != ordered):
                 flush_para()
-                start = int(numbered.group(1)) if numbered else 1
-                current = Block("list", ordered=ordered, start=start)
+                current = Block("list", ordered=ordered, start=typed)
                 blocks.append(current)
+                indents = [indent]
+            elif nested:
+                while indent < indents[-1]:
+                    indents.pop()
+                if indent >= indents[-1] + 2 and len(indents) <= _MAX_LIST_LEVEL:
+                    indents.append(indent)
+            else:
+                indents = [indent]
+            level = len(indents) - 1
+            current.marks.append(ListMark(level, _item_number(current, level, ordered, typed)))
             item_lines.append(numbered.group(2) if numbered else bullet.group(1))
         elif current is not None and line[:1] in (" ", "\t") and line.strip():
             item_lines.append(line)
@@ -234,7 +288,7 @@ def parse_blocks(text, numbers: EquationNumbers | None = None) -> list[Block]:
     Display equations get the next number from *numbers* (unnumbered when it
     is ``None`` or disabled, e.g. in an abstract).
     """
-    text = "" if text is None else str(text)
+    text = normalize_environments("" if text is None else str(text))
     blocks: list[Block] = []
     pos = 0
     after_equation = False

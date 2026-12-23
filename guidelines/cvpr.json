@@ -18,6 +18,9 @@
       "LLM Usage Statement",
       "References"
     ],
+    "heading_format": {
+      "style": "Numbered sections."
+    },
     "sections_note": "Two-column CVPR template; numbered sections. CVPR 2027 requires an 'LLM Usage Statement' section after the main text and before the references. Acknowledgments are omitted at submission (they can identify authors). Supplementary material is a separate file.",
     "abstract_word_limit": null,
     "abstract_note": "No word limit stated; the kit says 'Look at previous CVPR abstracts to get a feel for style and length' (single paragraph, italic, 10 pt).",
