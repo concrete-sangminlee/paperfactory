@@ -15,7 +15,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
-from utils.manuscript_model import front_matter
+from utils.manuscript_model import author_block, front_matter
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -469,6 +469,30 @@ def key_findings(abstract: str, limit: int = 3) -> list[str]:
     return [sentences[i] for i in chosen]
 
 
+def _corresponding_author(paper_content: dict, english_authors) -> str:
+    """Name, affiliations and e-mail of each author marked ``corresponding``.
+
+    The English block of a bilingual paper names its authors in the same order.
+    """
+    affiliations = paper_content.get("affiliations")
+    block = author_block(paper_content.get("authors"), affiliations)
+    english = author_block(english_authors, affiliations)
+    if english.corresponding:
+        block = english
+    plain = re.split(r"[,;&]|\band\b", english.plain)
+    names = english.names or [name.strip() for name in plain if name.strip()]
+    if len(names) != len(block.authors):
+        names = block.names
+    return "\n\n".join(
+        "\n".join(
+            [name, *(block.affiliations[i - 1] for i in author.affiliations)]
+            + ([f"E-mail: {author.email}"] if author.email else [])
+        )
+        for name, author in zip(names, block.authors, strict=True)
+        if author.corresponding
+    )
+
+
 def generate_cover_letter(
     paper_content: dict,
     journal_key: str,
@@ -487,8 +511,10 @@ def generate_cover_letter(
     :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
     Author declarations are included only when supplied as text in
     `paper_content["cover_letter_declaration"]`.
-    *novelty* adds a paragraph on the contribution; *corresponding_author*
-    (name, affiliation, e-mail) is added below the signature.  A missing title,
+    *novelty* (default: ``paper_content["cover_letter_novelty"]``) adds a paragraph
+    on the contribution; *corresponding_author* (default: the authors marked
+    ``corresponding``, with affiliation and e-mail) is added below the signature.
+    A conference letter is addressed to the program chairs.  A missing title,
     abstract or author list triggers a ``UserWarning``.
     """
     paper_content = paper_content or {}
@@ -504,6 +530,14 @@ def generate_cover_letter(
     authors = authors_text(english.get("authors")) or authors
     keyword_field = english.get("keywords") or keyword_field
     editor = text_of(editor_name).strip() or "Editor-in-Chief"
+    conference = guideline.get("venue_type") == "conference"
+    venue, readers = ("conference", "audience") if conference else ("journal", "readership")
+    if conference and editor == "Editor-in-Chief":
+        editor = "Program Chairs"
+    if novelty is None:
+        novelty = paper_content.get("cover_letter_novelty")
+    if corresponding_author is None:
+        corresponding_author = _corresponding_author(paper_content, english.get("authors"))
     missing = [
         name
         for name, value in (("title", title), ("abstract", abstract), ("authors", authors))
@@ -534,13 +568,13 @@ def generate_cover_letter(
         f"Dear {editor},",
         f"We are pleased to submit our manuscript{entitled} for consideration "
         f"for publication in {journal_name}.",
-        _get_scope_statement(guideline, keywords),
+        _get_scope_statement(guideline, keywords, venue),
         findings_paragraph,
         text_of(novelty).strip(),
         "We believe this work makes a significant contribution to the field and is "
-        f"well-suited for the readership of {journal_name}.",
+        f"well-suited for the {readers} of {journal_name}.",
         declaration.strip() if isinstance(declaration, str) else "",
-        _get_highlights_note(paper_content, guideline, checklist),
+        _get_highlights_note(paper_content, guideline, checklist, venue),
         "We look forward to your favorable consideration.",
         f"Sincerely,\n{authors or 'The Authors'}"
         + (
@@ -879,10 +913,10 @@ def _stem(word: str) -> str:
     return word[:-1] if len(word) > 4 and word.endswith("s") and not word.endswith("ss") else word
 
 
-def _get_scope_statement(guideline: dict, keywords) -> str:
+def _get_scope_statement(guideline: dict, keywords, venue: str = "journal") -> str:
     scope = text_of(guideline.get("scope", ""))
     if not scope:
-        return "This work falls within the scope of the journal."
+        return f"This work falls within the scope of the {venue}."
     if isinstance(keywords, str) or keywords is None:
         keywords = parse_keywords(keywords)
     scope_words = {_stem(w) for w in re.findall(r"[a-z0-9]+", scope.lower())}
@@ -893,14 +927,14 @@ def _get_scope_statement(guideline: dict, keywords) -> str:
             matching.append(kw.strip())
     if matching:
         return (
-            f"This work addresses topics within the journal's scope, specifically in the areas of "
+            f"This work addresses topics within the {venue}'s scope, specifically in the areas of "
             f"{', '.join(matching[:3])}."
         )
-    return "This work falls within the scope of the journal."
+    return f"This work falls within the scope of the {venue}."
 
 
 def _get_highlights_note(
-    paper_content: dict, guideline: dict, checklist: dict | None = None
+    paper_content: dict, guideline: dict, checklist: dict | None = None, venue: str = "journal"
 ) -> str:
     """Compliance sentences for the cover letter, each backed by the checklist.
 
@@ -916,7 +950,7 @@ def _get_highlights_note(
     notes = []
     if checklist and checklist.get("ready"):
         notes.append(
-            "We confirm that the manuscript complies with the journal's guidelines for authors."
+            f"We confirm that the manuscript complies with the {venue}'s guidelines for authors."
         )
     if parse_highlights(paper_content.get("highlights")) and ok("Highlights"):
         if ms.get("highlights_required"):

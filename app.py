@@ -10,6 +10,7 @@ import os
 import shutil
 import sys
 import tempfile
+import warnings
 import zipfile
 from copy import deepcopy
 from pathlib import Path
@@ -23,6 +24,7 @@ except ImportError:
     print("Then: streamlit run app.py")
     sys.exit(1)
 
+from cli import _export_blockers  # noqa: E402
 from pipeline.orchestrator import STEP_DESCRIPTIONS, WORK_STEPS, list_runs  # noqa: E402
 from utils.ai_reviewer import review_paper  # noqa: E402
 from utils.claim_evidence import (  # noqa: E402
@@ -56,7 +58,8 @@ from utils.paper_io import (  # noqa: E402
     parse_json_bytes,
     parse_paper_json,
 )
-from utils.quality_checker import abstract_for_limit, check_paper  # noqa: E402
+from utils.quality_checker import abstract_for_limit, check_paper, resolve_figures  # noqa: E402
+from utils.revision_tracker import _refresh_summary  # noqa: E402
 from utils.rule_sources import source_note  # noqa: E402
 from utils.submission_utils import generate_cover_letter, submission_checklist  # noqa: E402
 
@@ -751,7 +754,12 @@ with tabs[6]:
             else:
                 letter = generate_cover_letter(paper, cl_journal, editor)
                 st.text_area("Cover Letter", letter, height=400, key="cl_out")
-                st.download_button("Download cover letter", letter, file_name="cover_letter.txt")
+                st.download_button(
+                    "Download cover letter",
+                    letter,
+                    file_name="cover_letter.txt",
+                    on_click="ignore",
+                )
 
 
 def _latex_zip(paper: dict, journal: str, figures: list, tmp: str) -> tuple[str, bytes]:
@@ -791,30 +799,86 @@ with tabs[7]:
         if paper is None:
             st.warning("Provide paper_content JSON first.")
         else:
+            for problem in _export_blockers(paper, FIGURES or None):
+                st.warning(problem)
+            figures = resolve_figures(paper, FIGURES)["existing"]
             try:
-                with tempfile.TemporaryDirectory() as tmp:
+                with (
+                    tempfile.TemporaryDirectory() as tmp,
+                    warnings.catch_warnings(record=True) as caught,
+                ):
+                    warnings.simplefilter("always")
                     if fmt.startswith("Word"):
                         from utils.word_generator import generate_word
 
-                        path = generate_word(paper, export_journal, FIGURES or None, output_dir=tmp)
+                        path = generate_word(paper, export_journal, figures or None, output_dir=tmp)
                         name, mime = os.path.basename(path), DOCX_MIME
                     elif fmt.startswith("PDF"):
                         from utils.pdf_generator import generate_pdf
 
-                        path = generate_pdf(paper, export_journal, FIGURES or None, output_dir=tmp)
+                        path = generate_pdf(paper, export_journal, figures or None, output_dir=tmp)
                         name, mime = os.path.basename(path), "application/pdf"
                     else:
-                        name, data = _latex_zip(paper, export_journal, FIGURES, tmp)
+                        name, data = _latex_zip(paper, export_journal, figures, tmp)
                         mime, path = "application/zip", None
                     if path:
                         with open(path, "rb") as f:
                             data = f.read()
+                for message in dict.fromkeys(
+                    str(w.message) for w in caught if issubclass(w.category, UserWarning)
+                ):
+                    st.warning(message)
                 st.success(f"Generated {name}")
                 st.download_button(
-                    "Download", data, file_name=name, mime=mime, key="export_download"
+                    "Download",
+                    data,
+                    file_name=name,
+                    mime=mime,
+                    key="export_download",
+                    on_click="ignore",
                 )
             except (KeyError, TypeError, ValueError, OSError) as e:
                 st.error(f"Export failed: {type(e).__name__}: {e}")
+
+
+def _open_revision(record: dict) -> None:
+    """Show *record*; its answers replace what the answer boxes held for another record."""
+    for key in [k for k in st.session_state if str(k).startswith(("rev_resp_", "rev_chg_"))]:
+        del st.session_state[key]
+    for c in record["comments"]:
+        st.session_state[f"rev_resp_{c['id']}"] = c["response"]
+        st.session_state[f"rev_chg_{c['id']}"] = c["changes_made"]
+    st.session_state["revision"] = record
+
+
+def _keep_answers(record: dict) -> None:
+    """Copy the answers typed so far to the comments of *record* with the same text."""
+    typed = {
+        (c["reviewer"], c["comment"]): (
+            st.session_state.get(f"rev_resp_{c['id']}", ""),
+            st.session_state.get(f"rev_chg_{c['id']}", ""),
+        )
+        for c in st.session_state.get("revision", {}).get("comments", [])
+    }
+    for c in record["comments"]:
+        c["response"], c["changes_made"] = typed.get((c["reviewer"], c["comment"]), ("", ""))
+
+
+def _parse_revision_record(raw: bytes, source: str) -> dict:
+    """A saved revision record, or :class:`PaperFileError` when the file is not one."""
+    record, _ = parse_json_bytes(raw, source)
+    comments = record.get("comments") if isinstance(record, dict) else None
+    fields = ("reviewer", "comment", "section", "type", "response", "changes_made")
+    if not isinstance(comments, list) or not all(
+        isinstance(c, dict)
+        and isinstance(c.get("id"), int)
+        and all(isinstance(c.get(name), str) for name in fields)
+        for c in comments
+    ):
+        raise PaperFileError(f"{source} is not a revision record (revision_record.json)")
+    _refresh_summary(record)
+    return record
+
 
 with tabs[8]:
     st.header("Response to Reviewers")
@@ -847,7 +911,18 @@ with tabs[8]:
         ):
             st.error("Reviewer comments must be a JSON list of objects with a 'comment' key.")
         elif comments is not None:
-            st.session_state["revision"] = create_revision(paper, comments)
+            record = create_revision(paper, comments)
+            _keep_answers(record)
+            _open_revision(record)
+
+    saved_record = st.file_uploader(
+        "Resume a revision record (revision_record.json)", type=["json"], key="rev_record_file"
+    )
+    if st.button("Open record", key="rev_open", disabled=saved_record is None):
+        try:
+            _open_revision(_parse_revision_record(saved_record.getvalue(), saved_record.name))
+        except PaperFileError as e:
+            st.error(str(e))
 
     revision = st.session_state.get("revision")
     if revision:
@@ -858,16 +933,10 @@ with tabs[8]:
         for c in revision["comments"]:
             with st.expander(f"#{c['id']} {c['reviewer']} [{c['type']}] — {c['section']}"):
                 st.markdown(c["comment"])
-                st.text_area("Response", key=f"rev_resp_{c['id']}", value=c.get("response", ""))
-                st.text_area(
-                    "Changes made", key=f"rev_chg_{c['id']}", value=c.get("changes_made", "")
-                )
+                st.text_area("Response", key=f"rev_resp_{c['id']}")
+                st.text_area("Changes made", key=f"rev_chg_{c['id']}")
         if st.button("Generate response letter", key="rev_letter"):
-            from utils.revision_tracker import (
-                _refresh_summary,
-                address_comment,
-                generate_response_letter,
-            )
+            from utils.revision_tracker import address_comment, generate_response_letter
 
             for c in revision["comments"]:
                 response = st.session_state.get(f"rev_resp_{c['id']}", "").strip()
@@ -883,13 +952,17 @@ with tabs[8]:
                 st.warning(f"{pending} comment(s) are not answered yet.")
             st.text_area("Response letter", letter, height=400, key="rev_out")
             st.download_button(
-                "Download response letter", letter, file_name="response_to_reviewers.txt"
+                "Download response letter",
+                letter,
+                file_name="response_to_reviewers.txt",
+                on_click="ignore",
             )
             st.download_button(
                 "Download revision record (JSON)",
                 json.dumps(revision, indent=2, ensure_ascii=False),
                 file_name="revision_record.json",
                 key="rev_record_download",
+                on_click="ignore",
             )
 
 with tabs[9]:

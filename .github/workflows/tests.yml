@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ruff
-        run: pip install "ruff==0.16.9"
+        run: pip install "$(grep '^ruff==' requirements-dev.txt)"
       - name: ruff check
         run: ruff check --output-format=github .
       - name: ruff format
