@@ -165,7 +165,7 @@ SIGGRAPH Asia, IEEE VR, ISMAR, IEEE VIS and UbiComp. Their guidelines set the cr
 tables and 30 references); journals keep 6,000 words, 6 figures, 3 tables and 15
 references. `page_limit` adds a rough page-count warning, `anonymous_review` a checklist
 reminder to remove author names, affiliations, acknowledgments and funding from the review
-copy, and `submission_notes.checklist` (NeurIPS Paper Checklist, AAAI Reproducibility
+copy (`--blind` writes one), and `submission_notes.checklist` (NeurIPS Paper Checklist, AAAI Reproducibility
 Checklist) a checklist item. CVPR's LLM Usage Statement, ICLR's AI use statement, ICML's AI Disclosure Statement (from 2027) and the
 ACM and IEEE disclosure policies make the generative-AI declaration a critical check.
 Venues that do not accept text written by generative AI (ISMB, OSDI, NSDI, FAST, ATC) set
@@ -206,8 +206,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui]"        # installs the `paperfactory` CLI + Streamlit UI
 ```
 
-> An editable install picks up changes to this checkout. The wheel also includes all 20
-> journal guidelines for standalone CLI use. Custom journal files can live elsewhere via
+> An editable install picks up changes to this checkout. The wheel also includes
+> all bundled guidelines for standalone CLI use. Custom journal files can live elsewhere via
 > `PAPERFACTORY_GUIDELINES_DIR`: that folder is searched first and *adds* journals to the
 > 138 bundled ones (a file with a bundled key overrides it).
 
@@ -266,7 +266,7 @@ graph TB
 
     subgraph "guidelines/"
         direction TB
-        B["15 Journal JSONs\nloaded via utils/guidelines.py\n(aliases, caching, schema check)"]
+        B["Journal JSONs\nloaded via utils/guidelines.py\n(aliases, caching, schema check)"]
     end
 
     subgraph "utils/"
@@ -527,10 +527,10 @@ Validates against journal requirements and CLAUDE.md quality criteria:
 | Reference count | Critical | 15 min |
 | Figure count | Critical | 6 min |
 | Recent references | Warning | 50% within 5 years |
-| Table count | Warning | 3 min |
-| Keywords | Warning | At least 1 |
-| Highlights | Warning | If required by journal |
-| Data availability | Info | Present/missing |
+| Table count | Critical | 3 min |
+| Keywords | Critical when the journal requires it, else warning | At least 1, or the journal's range |
+| Highlights | Critical when the journal requires it, else warning | Journal's number and length |
+| Data availability | Critical when the journal requires it, else warning or info | Present/missing |
 
 </details>
 
@@ -552,7 +552,7 @@ letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith"
 new_content = reformat_paper(paper_content, from_journal="jweia", to_journal="eng_structures")
 ```
 
-To include a statement about author approval, prior publication, or simultaneous submission, put the wording confirmed by the authors in the manuscript’s optional `cover_letter_declaration` text field. The generator includes that wording as a separate paragraph.
+To include a statement about author approval, prior publication, or simultaneous submission, put the wording confirmed by the authors in the manuscript’s optional `cover_letter_declaration` text field. The generator includes that wording as a separate paragraph. An optional `cover_letter_novelty` text field supplies the paragraph on the contribution, and the signature takes the affiliation and e-mail of each author marked `corresponding`. For a conference the letter is addressed to the program chairs, and `finalize` writes none.
 
 </details>
 
@@ -733,7 +733,11 @@ print(list_runs())          # newest first: run_id, topic, journal, step, progre
 latest = find_state()       # path to the most recent pipeline_state.json
 ```
 
-Runs are stored under `outputs/papers/<run_id>/` (override with `PAPERFACTORY_RUNS_DIR`).
+Runs are stored under `outputs/papers/<run_id>/` (override with `PAPERFACTORY_RUNS_DIR`):
+in the repository when PaperFactory runs from a checkout or an editable install, and in the
+folder where you run the command when it is installed from a wheel.
+`revert_to()` and `step revert` first copy the state, with the outputs they discard, to
+`pipeline_state.before_revert_<time>.json` in the run folder.
 State files are written atomically and journal keys are validated on creation. A run's id is
 its folder name: a runs folder that is moved, synced or mounted elsewhere is resumed and saved
 in place. Unreadable state files are skipped by `list_runs()` with a warning.
@@ -774,6 +778,7 @@ paperfactory check-citations -p paper.json -j jweia     # in-text citations vs l
 paperfactory check-evidence -p paper.json --strict       # trace registered manuscript claims
 paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia   # format a reference from its DOI
 paperfactory export     -p paper.json -j jweia --format docx latex pdf -o out/
+paperfactory export     -p paper.json -j cvpr --blind -o out/   # also out/review/ without author details
 paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory cover-letter -p paper.json -j jweia -e "Prof. Kim" -o letter.txt
 
@@ -802,6 +807,16 @@ also requires figure files and verified references. Use `finalize --online` or
 `not_run`, `verified`, `failed`, or `unavailable`. Completing Step 5 through
 `finalize --complete-step` requires `--online`.
 
+Without `-r` or `-o`, `finalize` writes to `outputs/papers/<title>_<journal>/`. When files of an
+earlier `finalize` are left in the folder, the console and the report list them as out of date.
+
+For venues with anonymous review, `export --blind` and `finalize --blind` also write a copy to
+the `review` subfolder. It has no authors, affiliations, acknowledgments, funding or author
+contributions, neither as fields nor as sections, and the author in the file properties is
+anonymous. The text is not rewritten: author names, institutions, e-mail addresses, repository
+links and phrases such as "our previous work" that remain in it are printed as warnings. Check
+self-citations, figures and anything the warnings do not cover by hand.
+
 Quality checks, checklist items and final-report blockers for the bundled journals
 carry a `rule_source`. Open the linked source to see whether a threshold comes from
 PaperFactory, a journal guide or a publisher policy. Journal records include the
@@ -819,6 +834,7 @@ reviews the interpretation of external sources. `finalize` includes this review
 when the manuscript supplies claims. To include the same check before creating
 submission files, use `finalize --strict-evidence`. A missing result, altered value
 or missing manuscript passage then stops export and appears in the report.
+`step save` and `step complete` copy the result files that the claims name into the run folder.
 An external link can include a short verbatim `quote` alongside its `locator` for the
 reviewer. [Worked example](../examples/measured_nile/README.md#trace-the-manuscript-claims)
 
@@ -973,7 +989,8 @@ limit), Data Sources, Submission (checklist + downloadable cover letter), Export
 or LaTeX as a .zip with .tex/.bib/figures), Revision (response-to-reviewers letter) and
 Journals. Paper JSON can be pasted or uploaded per tab, or once in the sidebar for every tab;
 figures are uploaded (or given as server paths) in the sidebar and used by the checks and the
-export. `.streamlit/config.toml` limits uploads to 25 MB per file and disables usage statistics.
+export. The Export tab shows the warnings that the CLI prints. A downloaded
+`revision_record.json` can be opened again in the Revision tab. `.streamlit/config.toml` limits uploads to 25 MB per file and disables usage statistics.
 
 Under **Quality Check → Claim evidence**, select **Use the Nile flow example** to inspect
 the four worked claims and the two saved AI assessments. Clear **Include saved AI source reviews**

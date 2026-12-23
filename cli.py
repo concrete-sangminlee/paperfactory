@@ -26,6 +26,7 @@ import glob
 import io
 import json
 import os
+import re
 import sys
 import traceback
 import warnings
@@ -34,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pipeline.orchestrator import (  # noqa: E402
+    STATE_FILENAME,
     STEP_OUTPUTS,
     WORK_STEPS,
     PaperPipeline,
@@ -50,7 +52,9 @@ from utils.guidelines import (  # noqa: E402
     resolve_journal_key,
 )
 from utils.paper_io import (  # noqa: E402
+    DEFAULT_PAPERS_DIR,
     PaperFileError,
+    decode_json_bytes,
     load_paper_json,
     read_json_file,
     write_json_file,
@@ -122,6 +126,18 @@ def _load_paper(path: str) -> dict:
     return paper
 
 
+def _read_text(path: str) -> str:
+    """Read a text file in any encoding accepted for JSON, raising CLIError."""
+    if not os.path.isfile(path):
+        raise CLIError(f"File not found: {path}")
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        return decode_json_bytes(data, path)[0]
+    except PaperFileError as e:
+        raise CLIError(str(e)) from None
+
+
 def _write_text(path: str, text: str) -> None:
     try:
         directory = os.path.dirname(os.path.abspath(path))
@@ -139,16 +155,35 @@ def _write_json(path: str, value) -> None:
         raise CLIError(f"Cannot write {path}: {e.strerror or e}") from None
 
 
+def _digit_runs(path: str) -> list[str]:
+    return re.split(r"(\d+)", path)
+
+
+def _natural_key(path: str) -> list:
+    """Sort key that puts ``fig_2`` before ``fig_10``."""
+    return [int(part) if part.isdecimal() else part.lower() for part in _digit_runs(path)]
+
+
 def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None) -> list | None:
     """Figure paths from ``--figures``: space- and/or comma-separated paths, shell
     globs (``"outputs/figures/*.png"``) and folders (expanded to the image files
-    inside them)."""
+    inside them).
+
+    Folders and globs are read in figure-number order, and so are paths that arrive
+    in text order (``fig_1 fig_10 fig_2``), as a shell expands an unquoted glob.
+    The PNG that ``save_figure`` writes beside a vector figure is not a second figure.
+    With *paper_dir* the paths come from ``paper_content['figures']``: they are
+    looked up beside the paper too, and commas belong to the file name.
+    """
     if not value:
         return None
-    if isinstance(value, str):
-        value = [value]
+    if paper_dir is None:
+        value = [str(v) for v in value]
+        if value in (sorted(value), sorted(value, key=_digit_runs)):
+            value.sort(key=_natural_key)
+        value = [p for v in value for p in ([v] if os.path.exists(v) else v.split(","))]
     figures = []
-    for item in (p.strip() for v in value for p in str(v).split(",")):
+    for item in (v.strip() for v in value):
         if not item:
             continue
         if paper_dir is not None and not os.path.isabs(item) and not os.path.exists(item):
@@ -156,21 +191,29 @@ def _figure_list(value, warn_missing: bool = True, paper_dir: Path | None = None
             if sibling.exists():
                 item = str(sibling)
         if any(ch in item for ch in "*?[") and not os.path.exists(item):
-            matches = sorted(glob.glob(item))
+            matches = sorted(glob.glob(item), key=_natural_key)
             if not matches and paper_dir is not None:
-                matches = sorted(glob.glob(str(paper_dir / item)))
+                matches = sorted(glob.glob(str(paper_dir / item)), key=_natural_key)
             if not matches:
                 figures.append(item)
             figures += [m for m in matches if m.lower().endswith(FIGURE_EXTENSIONS)]
             continue
         if os.path.isdir(item):
             figures += sorted(
-                os.path.join(item, f)
-                for f in os.listdir(item)
-                if f.lower().endswith(FIGURE_EXTENSIONS)
+                (
+                    os.path.join(item, f)
+                    for f in os.listdir(item)
+                    if f.lower().endswith(FIGURE_EXTENSIONS)
+                ),
+                key=_natural_key,
             )
         else:
             figures.append(item)
+    if len(figures) > 1:
+        from utils.figure_utils import raster_twin
+
+        twins = {twin for p in figures if (twin := raster_twin(p)) != p}
+        figures = [p for p in figures if p not in twins]
     missing = [p for p in figures if not os.path.exists(p)]
     if missing and warn_missing:
         _warn(f"figure file(s) not found: {', '.join(missing)}")
@@ -242,8 +285,13 @@ def _paper_context(args, journal_required: bool = True):
     if figures is None and pipeline is not None and pipeline.state.figure_paths:
         figures = [str(p) for p in pipeline.state.figure_paths]
     if figures is None and isinstance(paper, dict) and paper.get("figures"):
+        from utils.quality_checker import _figure_path, list_of
+
+        if not isinstance(paper["figures"], (str, dict, list, tuple)):
+            raise CLIError("paper_content['figures'] must be a list of figure file paths")
         figures = _figure_list(
-            [str(p) for p in paper["figures"] if p], paper_dir=_paper_directory(args, pipeline)
+            [path for f in list_of(paper["figures"]) if (path := _figure_path(f))],
+            paper_dir=_paper_directory(args, pipeline),
         )
     return paper, journal, figures, pipeline
 
@@ -330,7 +378,10 @@ def _load_references_file(path: str) -> list:
 
         if not os.path.isfile(path):
             raise CLIError(f"File not found: {path}")
-        return import_bib(path)
+        references = import_bib(path)
+        if not references:
+            raise CLIError(f"No BibTeX entries found in {path}")
+        return references
     if path.lower().endswith(".json"):
         value = _read_json(path)
         if isinstance(value, dict):
@@ -338,17 +389,7 @@ def _load_references_file(path: str) -> list:
         if not isinstance(value, list):
             raise CLIError(f"{path} must hold a JSON list of references or a 'references' list")
         return value
-    if not os.path.isfile(path):
-        raise CLIError(f"File not found: {path}")
-    with open(path, "rb") as f:
-        data = f.read()
-    from utils.paper_io import decode_json_bytes
-
-    try:
-        text, _ = decode_json_bytes(data, path)
-    except PaperFileError as e:
-        raise CLIError(str(e)) from None
-    return [line.strip() for line in text.splitlines() if line.strip()]
+    return [line.strip() for line in _read_text(path).splitlines() if line.strip()]
 
 
 def _json_object(path: str, what: str) -> dict:
@@ -375,12 +416,49 @@ def _step_outputs(args) -> dict:
         outputs["analysis_results"] = _json_object(args.analysis, "analysis_results")
     if args.paper:
         outputs["paper_content"] = _load_paper(args.paper)
+    if isinstance(outputs.get("figure_paths"), list):
+        outputs["figure_paths"] = [
+            os.path.abspath(p) if isinstance(p, str) and os.path.exists(p) else p
+            for p in outputs["figure_paths"]
+        ]
     return outputs
+
+
+def _copy_claim_artifacts(args, pipeline: PaperPipeline, outputs: dict) -> None:
+    """Copy the result files that the saved paper's claims name into the run folder."""
+    from utils.claim_evidence import claim_artifact_names, read_claim_artifact
+
+    if "paper_content" not in outputs:
+        return
+    source = Path(args.paper or args.outputs).resolve().parent
+    run_dir = Path(pipeline.state.output_dir).resolve()
+    for name in claim_artifact_names(outputs["paper_content"]):
+        try:
+            target = (run_dir / name).resolve()
+            if not target.is_relative_to(run_dir) or target.name.lower() == STATE_FILENAME:
+                raise ValueError("the path is not usable inside the run folder")
+            data = read_claim_artifact(source, name)
+            if target != (source / name).resolve():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+        except (OSError, ValueError) as e:
+            detail = e.strerror if isinstance(e, OSError) and e.strerror else e
+            _warn(f"claim evidence {name} was not copied into the run: {detail}")
+
+
+def _refuse_completed(pipeline: PaperPipeline) -> None:
+    if pipeline.is_complete:
+        raise CLIError(
+            f"Run {pipeline.state.run_id} is already complete. To store a revised manuscript, "
+            f"go back first: paperfactory step revert -r {pipeline.state.run_id} "
+            "--to paper_writing"
+        )
 
 
 def cmd_step_complete(args) -> int:
     """Store the current step's outputs, mark it complete and advance."""
     pipeline = _resume(args.run_id)
+    _refuse_completed(pipeline)
     step = pipeline.state.current_step.value
     outputs = _step_outputs(args)
     try:
@@ -390,6 +468,7 @@ def cmd_step_complete(args) -> int:
         raise CLIError(f"Step '{step}' was NOT completed (--strict):\n{lines}") from None
     except (ValueError, TypeError, RuntimeError) as e:
         raise CLIError(str(e)) from None
+    _copy_claim_artifacts(args, pipeline, outputs)
     if args.json:
         _print_json(
             {
@@ -416,6 +495,7 @@ def cmd_step_save(args) -> int:
     outputs = _step_outputs(args)
     if not outputs and not args.note:
         raise CLIError("Nothing to save: pass outputs (e.g. --references, --paper) or --note")
+    _refuse_completed(pipeline)
     try:
         if outputs:
             pipeline.update_outputs(**outputs)
@@ -423,6 +503,7 @@ def cmd_step_save(args) -> int:
             pipeline.add_note(args.note)
     except (ValueError, TypeError, RuntimeError) as e:
         raise CLIError(str(e)) from None
+    _copy_claim_artifacts(args, pipeline, outputs)
     saved = ", ".join(sorted(outputs)) or "note"
     print(f"Saved {saved} for step {pipeline.state.current_step.value} ({pipeline.state.run_id})")
     return EXIT_OK
@@ -432,10 +513,12 @@ def cmd_step_revert(args) -> int:
     """Return to an earlier step, discarding its outputs and those of later steps."""
     pipeline = _resume(args.run_id)
     try:
-        pipeline.revert_to(args.to, note=args.note)
+        backup = pipeline.revert_to(args.to, note=args.note)
     except ValueError as e:
         raise CLIError(str(e)) from None
     print(f"Reverted {pipeline.state.run_id} to: {pipeline.state.current_step.value}")
+    if backup:
+        print(f"Previous state, with the discarded outputs: {backup}")
     print(f"Progress: {pipeline.progress:.0%}")
     return EXIT_OK
 
@@ -755,10 +838,32 @@ def _export(paper: dict, journal: str, figures, formats, output_dir) -> dict:
     return outputs
 
 
+def _export_blind(paper: dict, journal: str, figures, formats, output_dir) -> tuple[dict, list]:
+    """Write the review copy to ``<output_dir>/review``; return its files and warnings."""
+    from utils.blind_copy import blind_copy
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        blind = blind_copy(paper)
+    review_dir = os.path.join(output_dir, "review")
+    outputs = _export(blind, journal, figures, formats, review_dir)
+    return {f"review_{kind}": path for kind, path in outputs.items()}, [
+        str(w.message) for w in caught
+    ]
+
+
+def _warn_blind(journal: str, blind: bool, leaks: list) -> None:
+    for leak in leaks:
+        _warn(f"review copy: {leak}")
+    manuscript = load_guideline(journal).get("manuscript_structure") or {}
+    if not blind and manuscript.get("anonymous_review"):
+        _warn(f"{journal} reviews anonymously and this file names the authors; add --blind")
+
+
 def cmd_export(args) -> int:
     """Export a paper to Word, LaTeX and/or PDF."""
     paper, journal, figures, pipeline = _paper_context(args)
-    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
+    output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else DEFAULT_PAPERS_DIR)
     problems = _export_blockers(paper, figures)
     if problems and args.strict:
         lines = "\n".join(f"  - {p}" for p in problems)
@@ -766,6 +871,11 @@ def cmd_export(args) -> int:
     for problem in problems:
         _warn(problem)
     outputs = _export(paper, journal, figures, args.format, output_dir)
+    leaks = []
+    if args.blind:
+        review, leaks = _export_blind(paper, journal, figures, args.format, output_dir)
+        outputs |= review
+    _warn_blind(journal, args.blind, leaks)
     if args.json:
         _print_json(outputs)
     else:
@@ -790,9 +900,9 @@ def cmd_finalize(args) -> int:
     paper, journal, figures, pipeline = _paper_context(args)
     output_dir = args.output_dir or (pipeline.state.output_dir if pipeline else None)
     if not output_dir:
-        from utils.word_generator import DEFAULT_PAPERS_DIR
+        from utils.word_generator import _output_stem
 
-        output_dir = DEFAULT_PAPERS_DIR
+        output_dir = os.path.join(DEFAULT_PAPERS_DIR, _output_stem(paper, journal))
     output_dir = os.path.abspath(output_dir)
 
     quality = check_paper(paper, journal, figures=figures, verify_references=args.online)
@@ -847,14 +957,23 @@ def cmd_finalize(args) -> int:
                 {"kind": "Claim evidence in this report", "url": "#claim-evidence"},
             )
 
-    outputs = {}
+    report_json = os.path.join(output_dir, "submission_report.json")
+    report_md = os.path.join(output_dir, "submission_report.md")
+    earlier = _earlier_outputs(report_json)
+    outputs, leaks = {}, []
     if not blocking and not args.no_export:
         outputs = _export(paper, journal, figures, args.format, output_dir)
-        letter = generate_cover_letter(
-            paper, journal, editor_name=args.editor, checklist=checklist, figures=figures
-        )
-        outputs["cover_letter"] = os.path.join(output_dir, "cover_letter.txt")
-        _write_text(outputs["cover_letter"], letter)
+        if args.blind:
+            review_files, leaks = _export_blind(paper, journal, figures, args.format, output_dir)
+            outputs |= review_files
+        _warn_blind(journal, args.blind, leaks)
+        if load_guideline(journal).get("venue_type") != "conference":
+            letter = generate_cover_letter(
+                paper, journal, editor_name=args.editor, checklist=checklist, figures=figures
+            )
+            outputs["cover_letter"] = os.path.join(output_dir, "cover_letter.txt")
+            _write_text(outputs["cover_letter"], letter)
+    earlier = [path for path in earlier if path not in outputs.values()]
 
     checks_passed = not blocking
     ready = checks_passed and checklist["ready"]
@@ -872,6 +991,8 @@ def cmd_finalize(args) -> int:
         "checklist": checklist,
         "review": review,
         "outputs": outputs,
+        "earlier_outputs": earlier,
+        "review_copy_warnings": leaks,
     }
     if evidence is not None:
         report["claim_evidence"] = evidence
@@ -880,10 +1001,8 @@ def cmd_finalize(args) -> int:
             report["claim_evidence"]["artifact_directory"] = os.path.relpath(base, output_dir)
         except ValueError:
             report["claim_evidence"]["artifact_directory"] = str(base)
-    report_json = os.path.join(output_dir, "submission_report.json")
-    report_md = os.path.join(output_dir, "submission_report.md")
     _write_json(report_json, report)
-    _write_text(report_md, _finalize_markdown(report))
+    _write_text(report_md, _finalize_markdown(report, output_dir))
     report["report"] = {"json": report_json, "markdown": report_md}
 
     completed = None
@@ -910,6 +1029,10 @@ def cmd_finalize(args) -> int:
                 print(f"  - {_blocking_text(item)}")
         for kind, path in outputs.items():
             print(f"  {kind:<12} {path}")
+        if earlier:
+            print(f"\n{EARLIER_OUTPUTS}:")
+            for path in earlier:
+                print(f"  {path}")
         if completed:
             print(f"Pipeline step completed: {completed}")
         print(f"\nReport: {report_md}")
@@ -917,12 +1040,25 @@ def cmd_finalize(args) -> int:
     return EXIT_OK if checks_passed else EXIT_ERROR
 
 
+EARLIER_OUTPUTS = "Out of date (written by an earlier finalize, not by this one)"
+
+
+def _earlier_outputs(report_json: str) -> list[str]:
+    """Files listed by the report about to be replaced that still exist."""
+    try:
+        report = read_json_file(report_json)[0]
+        paths = [*report["outputs"].values(), *report.get("earlier_outputs", [])]
+        return [path for path in dict.fromkeys(paths) if os.path.isfile(path)]
+    except (OSError, PaperFileError, AttributeError, KeyError, TypeError):
+        return []
+
+
 def _blocking_text(item, *, markdown=False):
     source = source_note(item.get("rule_source"), markdown=markdown)
     return item["message"] + (f" — {source}" if source else "")
 
 
-def _finalize_markdown(report: dict) -> str:
+def _finalize_markdown(report: dict, output_dir: str) -> str:
     from urllib.parse import quote
 
     quality, checklist, review = report["quality"], report["checklist"], report["review"]
@@ -985,11 +1121,20 @@ def _finalize_markdown(report: dict) -> str:
                     location += f" · [Open result]({quote(target, safe='/:')})"
                 lines.append("  - " + location)
             lines.extend(f"  - {issue}" for issue in claim["issues"])
+
+    def link(path):
+        name = os.path.relpath(path, output_dir).replace(os.sep, "/")
+        return f"[{name}]({quote(name)})"
+
     if report["outputs"]:
         lines += ["", "## Files", ""]
-        for kind, path in report["outputs"].items():
-            name = Path(path).name
-            lines.append(f"- {kind} · [{name}]({quote(name)})")
+        lines += [f"- {kind} · {link(path)}" for kind, path in report["outputs"].items()]
+    if report["review_copy_warnings"]:
+        lines += ["", "## Review copy: check by hand", ""]
+        lines += [f"- {leak}" for leak in report["review_copy_warnings"]]
+    if report["earlier_outputs"]:
+        lines += ["", f"## {EARLIER_OUTPUTS}", ""]
+        lines += [f"- {link(path)}" for path in report["earlier_outputs"]]
     return "\n".join(lines) + "\n"
 
 
@@ -1228,6 +1373,8 @@ def cmd_import_bib(args) -> int:
     from utils.bibtex_import import import_bib_records
 
     records = import_bib_records(args.bib)
+    if not records:
+        raise CLIError(f"No BibTeX entries found in {args.bib}")
     if args.journal:
         from utils.citation_converter import format_references
 
@@ -1328,10 +1475,7 @@ def _load_comments(path: str) -> list:
 
 def _text_option(text: str | None, path: str | None, name: str) -> str:
     if path:
-        if not os.path.isfile(path):
-            raise CLIError(f"File not found: {path}")
-        with open(path, encoding="utf-8-sig") as f:
-            return f.read().strip()
+        return _read_text(path).strip()
     if text is None:
         raise CLIError(f"--{name} or --{name}-file is required")
     return text
@@ -1542,6 +1686,15 @@ def _add_figures_option(p) -> None:
         nargs="+",
         help="Figure files: paths, comma lists, globs (quoted) or a folder "
         "(default with -r: the run's figure_paths, else paper_content['figures'])",
+    )
+
+
+def _add_blind_option(p) -> None:
+    p.add_argument(
+        "--blind",
+        action="store_true",
+        help="Also write a copy for anonymous review to the 'review' subfolder: no authors, "
+        "affiliations, acknowledgments, funding or CRediT; names left in the text are reported",
     )
 
 
@@ -1780,6 +1933,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         help="Output directory (default: the run folder with -r, else outputs/papers)",
     )
+    _add_blind_option(p)
     p.add_argument(
         "--strict",
         action="store_true",
@@ -1807,8 +1961,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-dir",
         "-o",
         help="Folder for the exports, cover_letter.txt and submission_report.json/.md "
-        "(default: the run folder with -r, else outputs/papers)",
+        "(default: the run folder with -r, else outputs/papers/<title>_<journal>)",
     )
+    _add_blind_option(p)
     p.add_argument("--editor", "-e", default="Editor-in-Chief", help="Editor name (cover letter)")
     p.add_argument(
         "--no-export", action="store_true", help="Run the gates and write the report only"

@@ -16,16 +16,16 @@ import dataclasses
 import datetime as _dt
 import json
 import os
-import tempfile
 import warnings
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import Enum
 
-from utils.guidelines import PROJECT_ROOT, load_guideline, resolve_journal_key
+from utils.guidelines import load_guideline, resolve_journal_key
+from utils.paper_io import DEFAULT_PAPERS_DIR, write_json_file
 
 RUNS_DIR_ENV = "PAPERFACTORY_RUNS_DIR"
-DEFAULT_RUNS_DIR = os.path.join(PROJECT_ROOT, "outputs", "papers")
+DEFAULT_RUNS_DIR = DEFAULT_PAPERS_DIR
 STATE_FILENAME = "pipeline_state.json"
 
 
@@ -219,18 +219,7 @@ class PipelineState:
         """Save state to JSON atomically (write to a temp file, then rename)."""
         if path is None:
             path = self.state_path
-        directory = os.path.dirname(os.path.abspath(path))
-        os.makedirs(directory, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(dir=directory, prefix=".state-", suffix=".json")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump(self.to_dict(), f, indent=2, ensure_ascii=False, default=str)
-            os.replace(tmp, path)
-        except BaseException:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-            raise
-        return path
+        return write_json_file(path, self.to_dict(), default=str)
 
     @classmethod
     def load(cls, path: str) -> PipelineState:
@@ -393,7 +382,9 @@ class PaperPipeline:
             for name in unknown:
                 owner = next((s.value for s, f in _STEP_FIELDS.items() if name in f), None)
                 if owner:
-                    hints.append(f"'{name}' belongs to step '{owner}' (use revert_to() to redo it)")
+                    hints.append(
+                        f"'{name}' belongs to step '{owner}' (go back to that step to redo it)"
+                    )
             raise ValueError(
                 f"Unknown output(s) for step '{step.value}': {', '.join(sorted(unknown))}. "
                 f"Allowed: {', '.join(allowed)}, note" + (f". {'; '.join(hints)}" if hints else "")
@@ -504,10 +495,24 @@ class PaperPipeline:
         if current_idx < len(STEP_ORDER) - 1:
             self.state.current_step = STEP_ORDER[current_idx + 1]
 
-    def revert_to(self, step, note: str = None, save: bool = True):
+    def _backup_state(self) -> str | None:
+        """Copy the state to a new file in the run folder (``None`` for an unsaved run)."""
+        if not os.path.isfile(self.state.state_path):
+            return None
+        stem = f"pipeline_state.before_revert_{datetime.now():%Y%m%d_%H%M%S}"
+        path, n = os.path.join(self.state.output_dir, f"{stem}.json"), 2
+        while os.path.exists(path):
+            path = os.path.join(self.state.output_dir, f"{stem}_{n}.json")
+            n += 1
+        return self.state.save(path)
+
+    def revert_to(self, step, note: str = None, save: bool = True) -> str | None:
         """Return to an earlier *step*, discarding its outputs and those of later steps.
 
         Useful when, for example, Step 4 analysis shows the Step 3 code must change.
+        The state with the discarded outputs is first copied to
+        ``pipeline_state.before_revert_<time>.json`` in the run folder; the path of
+        that copy is returned (``None`` with ``save=False`` or for an unsaved run).
         """
         step = PipelineStep(step)
         if step == PipelineStep.COMPLETE:
@@ -517,6 +522,7 @@ class PaperPipeline:
             raise ValueError(
                 f"Cannot revert forward from {self.state.current_step.value} to {step.value}"
             )
+        backup = self._backup_state() if save else None
         for later in WORK_STEPS[target_idx:]:
             if later.value in self.state.steps_completed:
                 self.state.steps_completed.remove(later.value)
@@ -529,6 +535,7 @@ class PaperPipeline:
             self.state.step_notes[step.value] = note
         if save:
             self.state.save()
+        return backup
 
     @property
     def is_complete(self) -> bool:
@@ -664,19 +671,8 @@ def find_state(run_id: str = None, runs_dir: str = None) -> str | None:
     if run_id:
         path = os.path.join(runs_dir, run_id, STATE_FILENAME)
         return path if os.path.exists(path) else None
-    if not os.path.isdir(runs_dir):
-        return None
-    candidates = []
-    for name in os.listdir(runs_dir):
-        path = os.path.join(runs_dir, name, STATE_FILENAME)
-        if name.startswith("run_") and os.path.exists(path):
-            try:
-                candidates.append((os.path.getmtime(path), name, path))
-            except OSError:
-                continue
-    if not candidates:
-        return None
-    return max(candidates)[2]
+    runs = list_runs(runs_dir, skipped=[])
+    return runs[0]["path"] if runs else None
 
 
 _RUN_ERRORS = (ValueError, TypeError, AttributeError, KeyError, OSError)
