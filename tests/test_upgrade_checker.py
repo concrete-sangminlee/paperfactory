@@ -59,6 +59,18 @@ def korean_paper():
         "TODO: add the results",
         "The value is TBD",
         "TBD",
+        "TODO insert the measured RMSE here.",
+        "TODO add results",
+        "TODO(Kim): add the RMSE.",
+        "XXX specimens were tested.",
+        "The RMSE was approximately XXX kPa.",
+        "It had an accuracy between XXX and XXX.",
+        "It reached a peak load at TBD kN.",
+        "It was shown before (TODO cite).",
+        "The model (TBD) reached the target.",
+        "The bolt type is to be determined (TBD).",
+        'The prompt is "Answer: [answer]". The mean was [your value here].',
+        'The report says "[FILL result]".',
     ],
 )
 def test_leftover_template_text_is_a_placeholder(text):
@@ -74,6 +86,14 @@ def test_leftover_template_text_is_a_placeholder(text):
         "The number of XXX comments grew.",
         "The prompt ends with [REASON] and calls [TOOL].",
         "The mapper contains an <insert id='a'> element.",
+        "We mined TODO, FIXME, and XXX comments.",
+        "Markers such as TODO are counted.",
+        "TODO and FIXME are the usual markers.",
+        "Computer Vision, ECCV 2020, Part XXX, pp. 1-17.",
+        'The prompt ends with "Question: [question] Answer: [Your answer here]" for all models.',
+        "The slot is `<insert the question here>`.",
+        "We replace every citation marker with a special [CITE] token.",
+        "The [CITE] and [REF] tokens are masked.",
     ],
 )
 def test_prose_about_markers_is_not_a_placeholder(text):
@@ -111,6 +131,14 @@ def test_every_unfilled_declaration_template_is_flagged():
         ("struct_health_monit", "conflict_of_interest", "Declaration of conflicting interests"),
         ("ksce_kr", "conflict_of_interest", "이해상충"),
         ("ksce_kr", "ai_declaration", "생성형 인공지능 사용 공개"),
+        ("ksce_kr", "ai_declaration", "AI 도구 사용"),
+        ("ksce_kr", "conflict_of_interest", "이해관계 선언"),
+        ("ksce_kr", "conflict_of_interest", "이해관계의 상충"),
+        ("iclr", "ai_declaration", "AI-assisted editing"),
+        ("iclr", "ai_declaration", "AI-assisted language editing disclosure"),
+        ("iclr", "ai_declaration", "Use of LLMs"),
+        ("iclr", "ai_declaration", "Use of Large Language Models"),
+        ("iclr", "ai_declaration", "Declaration of AI Use"),
     ],
 )
 def test_venue_worded_declaration_heading_satisfies_the_gate(journal, field, heading, figs):
@@ -129,6 +157,9 @@ def test_venue_worded_declaration_heading_satisfies_the_gate(journal, field, hea
         "AI-assisted design framework",
         "이해관계자 분석",
         "생성형 AI 기반 설계 방법",
+        "인공지능 모델의 활용",
+        "건설사업 이해관계 분석",
+        "Use of LLMs for bridge inspection",
     ],
 )
 def test_research_headings_are_not_declarations(heading):
@@ -260,6 +291,24 @@ def test_korean_abstract_limit(korean_paper, journal):
         check = _check(check_paper(paper, journal), "korean_abstract")
         assert (check["passed"], check["severity"]) == (passed, "critical")
     assert "korean_abstract_words" in limits or limits["korean_abstract_max_chars"] < 1000
+
+
+@pytest.mark.parametrize(
+    "journal,severity",
+    [
+        ("jcoseik", "warning"),
+        ("jkssc", "warning"),
+        ("jkibc", "warning"),
+        ("jkosham", "warning"),
+        ("jweik", "critical"),
+    ],
+)
+def test_korean_abstract_over_the_limit_only_with_spaces(korean_paper, journal, severity):
+    paper = reformat_paper(korean_paper, "ksce_kr", journal)
+    limit = load_guideline(journal)["manuscript_structure"]["korean_abstract_max_chars"]
+    paper["abstract"] = "내진 성능 " * (limit // 5)
+    check = _check(check_paper(paper, journal), "korean_abstract")
+    assert (check["passed"], check["severity"]) == (False, severity)
 
 
 def test_english_front_matter_of_a_korean_paper(korean_paper):
@@ -417,3 +466,45 @@ def test_every_bundled_guideline_names_its_language():
     guideline["manuscript_structure"]["mandatory_sections"] = "Limitations"
     guideline["manuscript_structure"]["char_limit"] = "11000"
     assert len(validate_guideline(guideline)) == 2
+
+
+@pytest.mark.parametrize("journal,name", [("acl", "Limitations"), ("ccs", "Open Science")])
+def test_mandatory_section_needs_text_and_may_sit_in_an_appendix(journal, name, figs):
+    paper = passing_paper(journal)
+    section = next(s for s in paper["sections"] if s["heading"] == name)
+    text, section["content"] = section["content"], ""
+    assert _failures(paper, journal, figs) == ["mandatory_sections"]
+    section["subsections"] = [{"heading": "Details", "content": text}]
+    assert _failures(paper, journal, figs) == []
+    paper["sections"].remove(section)
+    paper["sections"].append({"heading": f"{name.replace(' ', '-')} Appendix", "content": text})
+    assert _failures(paper, journal, figs) == []
+    paper["sections"].pop()
+    nested = {"heading": name, "content": ""}
+    paper["appendices"] = [{"heading": "Appendix", "content": "", "subsections": [nested]}]
+    assert _failures(paper, journal, figs) == ["mandatory_sections"]
+    nested["content"] = text
+    assert _failures(paper, journal, figs) == []
+
+
+def test_reordered_figure_files_only_warn(tmp_path):
+    figs = figure_files(tmp_path, 7)
+    paper = passing_paper("eng_structures")
+    for pattern, listed in (("fig_{}.png", True), ("{}_storey.png", False)):
+        paths = [str(tmp_path / pattern.format(n)) for n in (1, 3, 2, 4, 5, 6, 7)]
+        for old, new in zip(sorted(figs), sorted(paths), strict=True):
+            os.replace(old, new)
+        figs = paths
+        result = check_paper(paper, "eng_structures", figures=paths)
+        assert result["critical_failures"] == []
+        assert (_check(result, "figure_order") is not None) == listed
+
+
+def test_truncated_image_is_not_a_figure(tmp_path):
+    from PIL import Image
+
+    path = tmp_path / "noise.png"
+    Image.effect_noise((300, 200), 90).save(path)
+    assert resolve_figures({}, [str(path)])["count"] == 1
+    path.write_bytes(path.read_bytes()[: path.stat().st_size // 3])
+    assert "cannot be read" in resolve_figures({}, [str(path)])["invalid"][0]

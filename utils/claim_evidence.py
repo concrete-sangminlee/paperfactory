@@ -30,10 +30,28 @@ _MANUSCRIPT_FIELDS = _LEGACY_FIELDS | {
     "practical_applications",
     "research_significance",
 }
+_EXPONENT = r"10\s*\^\s*\{?\s*"
 _PRINTED_NUMBER_RE = re.compile(
-    r"(?P<below><\s*)?(?<![A-Za-z_\d.,])"
+    r"(?:(?P<below><|≤|\\leq?\b|\b(?:below|less than|fewer than|at most|no more than|"
+    r"not (?:more than|exceed(?:ing)?)|under(?=QUANTITY))\b)|"
+    r"(?P<above>>|≥|\\geq?\b|\b(?:above|more than|greater than|higher than|at least|no less than|"
+    r"not less than|exceed(?:s|ed|ing)?|over(?=QUANTITY))\b))?[\s$~]*(?:the\s+|or equal to\s+)?"
+    r"(?<![A-Za-z_\d.,])(?:EXPONENT(?P<power>[-+−]?\d+)|"
     r"(?P<digits>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
-    r"(?:(?:[eE]|\s*(?:×|\\times)\s*10\s*\^\s*\{?)(?P<exponent>[-+−]?\d+))?"
+    r"(?:(?:[eE]|\s*(?:[×·x]|\\times|\\cdot)\s*EXPONENT)(?P<exponent>[-+−]?\d+))?)".replace(
+        "EXPONENT", _EXPONENT
+    ).replace("QUANTITY", r"[\s$~]*(?:[\d.]+\s*\\?%|\d+,\d)"),
+    re.IGNORECASE,
+)
+_THOUSANDS_RE = re.compile(r"(?<=\d)(?:\{,\}|\\,|[\u2009\u202f])(?=\d{3}(?!\d))")
+_SUPERSCRIPT_RE = re.compile("(?<=10)[⁺⁻]?[⁰¹²³⁴-⁹]+")
+_SUPERSCRIPTS = str.maketrans("⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "+-0123456789")
+_KOREAN_BOUND_RE = re.compile(
+    r"[\s$}\\]*(?:%|[A-Za-z/²³·]{1,8}|[가-힣]{1,2})?\s*(?:(이하|미만)|(이상(?![치적])|초과))"
+)
+_SCALED_UNIT_RE = re.compile(
+    r"(?<![A-Za-z'’])(?:[kMGmµμn]?(?:N|Pa|Hz|Wh?|J|V|g|m|s)m?|t|tons?|tonnes?|kips?|[kp]si|"
+    r"thousand|million|billion)(?![A-Za-z])"
 )
 
 
@@ -97,10 +115,11 @@ def claim_passage(paper, claim, *, legacy_rules=False):
 
 
 def _number_contradicts(value, text):
-    """Whether ``text`` prints numbers but none equals ``value`` at its printed rounding.
+    """Whether ``text`` prints numbers but none agrees with ``value`` at its printed rounding.
 
     Signs are ignored ("reduced by 22%" for -22), a fraction may be printed as a
-    percentage, and "p < .001" agrees with any smaller value.
+    percentage, a value may change its unit prefix (45300 as "45.3 kN"), and a bound
+    ("p < .001", "exceeds 90%", "5% 이하") agrees with every value that satisfies it.
     """
     if (
         isinstance(value, bool)
@@ -109,17 +128,28 @@ def _number_contradicts(value, text):
         or not isinstance(text, str)
     ):
         return False
+    value = abs(value)
+    text = _THOUSANDS_RE.sub(",", text)
+    text = _SUPERSCRIPT_RE.sub(lambda m: "^" + m.group().translate(_SUPERSCRIPTS), text)
     printed = list(_PRINTED_NUMBER_RE.finditer(text))
     for match in printed:
-        digits = match["digits"].replace(",", "")
-        exponent = int((match["exponent"] or "0").replace("−", "-"))
+        digits = (match["digits"] or "1").replace(",", "")
+        exponent = int((match["exponent"] or match["power"] or "0").replace("−", "-"))
         number = float(f"{digits}e{exponent}")
         tolerance = float(f"0.5e{exponent - len(digits.partition('.')[2])}")
-        if match["below"] and abs(value) < number:
+        scaled = []
+        if _SCALED_UNIT_RE.search(text, match.end()):
+            scaled = [value * factor for factor in (1e-6, 1e-3, 1e3, 1e6)]
+        if any(abs(c - number) <= tolerance + 1e-9 * c for c in (value, 100 * value, *scaled)):
             return False
-        for candidate in (abs(value), 100 * abs(value)):
-            if abs(candidate - number) <= tolerance + 1e-9 * candidate:
-                return False
+        bounded = [value, *(c for c in scaled if number / 10 <= c <= 10 * number)]
+        if re.match(r"[\s$}]*\\?(?:%|percent)", text[match.end() :]):
+            bounded.append(100 * value)
+        korean = _KOREAN_BOUND_RE.match(text, match.end())
+        if (match["below"] or korean and korean[1]) and min(bounded) < number:
+            return False
+        if (match["above"] or korean and korean[2]) and max(bounded) > number:
+            return False
     return bool(printed)
 
 
