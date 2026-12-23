@@ -438,8 +438,8 @@ def test_tex_and_bib_names_are_ascii(tmp_path, title, stem):
 def test_ascelike_loads_amssymb_without_a_bibliography_style(tmp_path):
     _, _, tex, _ = _gen(tmp_path, journal="asce_jse")
     assert r"\documentclass[Journal]{ascelike}" in tex
-    assert r"\usepackage{amsmath,amssymb}" in tex
+    assert r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi" in tex
     assert r"\bibliographystyle" not in tex
     _, _, elsevier, _ = _gen(tmp_path / "e", journal="eng_structures")
-    assert r"\usepackage{amsmath,amssymb}" in elsevier
+    assert r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi" in elsevier
     assert r"\bibliographystyle{" in elsevier

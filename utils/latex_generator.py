@@ -1058,7 +1058,8 @@ def generate_latex(
     kotex = _contains_hangul(_all_text(paper_content))
     if kotex:
         lines.append(r"\usepackage{kotex}")
-    lines.append(r"\usepackage{amsmath,amssymb}")
+    lines.append(r"\usepackage{amsmath}")
+    lines.append(r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi")
     lines.append(r"\usepackage{graphicx}")
     lines.append(r"\usepackage{booktabs}")
     lines.append(r"\usepackage{array}")
