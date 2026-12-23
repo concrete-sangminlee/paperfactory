@@ -9,13 +9,15 @@ closes that gap.
 Public API
 ----------
 * :func:`body_text` -- the citable text of a ``paper_content`` dict (sections
-  and subsections at any depth, table captions and cells, figure captions and
-  the data-availability statement; never the abstract, title or highlights).
+  and subsections at any depth, table captions and cells, figure captions,
+  practical applications, research significance and the data-availability
+  statement; never the abstract, title or highlights).
 * :func:`extract_numeric_citations` -- ``[1]``, ``[1,2]``, ``[2-5]``,
   ``[2–5]``, ``[3]–[6]``, ``[1, 4-6]`` ... expanded to reference numbers.
 * :func:`extract_author_date_citations` -- narrative ("Smith et al. (2020)",
   "Smith and Lee (2021)", "김철수 등(2020)") and parenthetical ("(Smith, 2020;
-  Kim and Park, 2021a)", "(FEMA, 2020)", "(ASCE 7-22, 2022)") citations.
+  Kim and Park, 2021a)", "(FEMA, 2020)", "(ASCE 7-22, 2022)") citations, also
+  in square brackets ("[Smith and Lee 2020]").
 * :func:`match_author_date` -- the references an author-date citation points to.
 * :func:`extract_figure_references` / :func:`extract_table_references` --
   "Fig. 3", "Figs. 2–4", "Figure 5(a)", "Tables 1 and 4", "그림 3", "표 2" ...
@@ -27,7 +29,10 @@ Heuristics and limits
 Everything here is regex-based and works on plain text.  Superscript
 citations (ACI) cannot be told apart from exponents (``m²``) and are not
 detected; when a journal expects them and no other citation is found the
-report says so instead of flagging every reference as uncited.  Author-date
+report says so instead of flagging every reference as uncited.  Structural
+Health Monitoring (``^{1,2}``) and JWEIK (``(1,2)``, ``^{(1,2)}``) are read
+where the group directly follows a word or punctuation, and their problems are
+warnings.  Author-date
 detection needs a capitalised surname (or a Korean name written in Hangul)
 directly before the year; place-name parentheticals such as "(Northridge,
 1994)" are indistinguishable from citations and are reported as missing
@@ -42,7 +47,14 @@ from functools import lru_cache
 
 from utils.citation_converter import first_author_family
 from utils.guidelines import load_guideline
-from utils.reference_utils import extract_year, normalize_references, strip_numbering
+from utils.reference_model import parse_reference
+from utils.reference_styles import style_for_journal
+from utils.reference_utils import (
+    _ALPHA_LABEL_RE,
+    extract_year,
+    normalize_references,
+    strip_numbering,
+)
 
 __all__ = [
     "ISSUE_CODES",
@@ -69,6 +81,8 @@ ISSUE_CODES = {
     "system_mismatch": "warning",
     "mixed_systems": "warning",
     "citations_not_detected": "warning",
+    "own_form_mismatch": "warning",
+    "author_number_mismatch": "warning",
 }
 
 MAX_NUMBER = 999
@@ -89,8 +103,17 @@ _MATH_RE = re.compile(
 )
 
 
+_LOCATOR_TOKEN = r"(?:[\w.\-\u2013()]*\d[\w.\-\u2013()]*|[ivxlcIVXLC]+(?!\w)|[A-Z](?!\w))"
+_LOCATOR = (
+    r"(?:(?i:pp?|pages?|ch|chs|chap|chapters?|secs?|sections?|eqs?|equations?|figs?|figures?"
+    r"|tab|tables?|paras?|parts?|app|appendix|appendices|annex|art|articles?|clauses?|def"
+    r"|definitions?|thm|theorems?|lem|lemmas?|prop|propositions?|cor|corollary|alg|algorithms?"
+    r"|examples?|remarks?|steps?|vol|volumes?|lines?|notes?)(?:\.|(?![^\W\d_]))|\u00a7{1,2})"
+    rf"\s*{_LOCATOR_TOKEN}(?:\s*(?:and|&|to|[{_DASH}])\s*{_LOCATOR_TOKEN})*"
+)
 _NUM_ITEM = rf"\d+(?:\s*[{_DASH}]\s*\d+)?"
-_NUM_BODY_RE = re.compile(rf"\s*{_NUM_ITEM}(?:\s*[,;]\s*{_NUM_ITEM})*\s*")
+_NUM_LIST = rf"{_NUM_ITEM}(?:\s*,\s*{_NUM_ITEM})*"
+_NUM_GROUP_RE = re.compile(rf"\s*(?P<nums>{_NUM_LIST})(?P<tail>\s*,\s*{_LOCATOR})?\s*")
 _NUM_CITE_RE = re.compile(
     rf"\[\s*(?P<a>\d+)\s*\]\s*[{_DASH}]\s*\[\s*(?P<b>\d+)\s*\]"
     r"|\[(?P<body>[^\[\]\n]{1,120})\]"
@@ -100,6 +123,22 @@ _INTERVAL_BEFORE_RE = re.compile(
     r"(?:[=\u2208\u2264\u2265<>]|\\in|\b(?:range|ranges|interval|intervals|domain|bounds?)"
     r"(?:\s+of)?)\s*$",
     re.IGNORECASE,
+)
+_NUM_LEFTOVER_RE = re.compile(
+    r"\[\s*(?P<first>\d{1,3})\s*[,;][^\[\]\n]*(?:[^\W\d_]{2}|p\.)[^\[\]\n]*\]"
+)
+_SUPERSCRIPT_CITE_RE = re.compile(rf"\^\{{\s*(?P<body>{_NUM_LIST})\s*\}}")
+_JWEIK_CITE_RE = re.compile(
+    rf"\^\{{\(?\s*(?P<body>{_NUM_LIST})\s*\)?\}}|\(\s*(?P<paren>{_NUM_LIST})\s*\)"
+)
+_OWN_FORM_RES = {"sage_vancouver": _SUPERSCRIPT_CITE_RE, "weik": _JWEIK_CITE_RE}
+_OWN_FORM_BEFORE_RE = re.compile(
+    rf"(?:(?<![\d\s])[.,;:!?\"\u201d\u2019]|(?<!\w)(?:[^\W\d_]{{3,}}|[{_HANGUL}]{{2,}}))$"
+)
+_OWN_FORM_WORD_RE = re.compile(r"([^\W\d_]+)[.\"\u201d\u2019]?$")
+_NOT_CITED_AFTER = frozenset(
+    "mol rad sec min deg psi ksi kips kip kpa mpa gpa lbs mm "
+    "\uc218\uc2dd \uadf8\ub9bc \uc0ac\uc9c4 \ub2e8\uacc4 \uc870\uac74".split()
 )
 _INDEX_BEFORE_RE = re.compile(r"(?:(?<![^\W\d_])[^\W\d_]|_)$")
 _REF_LABEL_AFTER_RE = re.compile(
@@ -132,25 +171,37 @@ _CORPORATE = (
 )
 _YEAR = r"(?:1[89]\d{2}|20\d{2})(?:[a-rt-z](?![a-z]))?"
 _YEARS = rf"{_YEAR}(?:\s*,\s*(?:{_YEAR}|[a-z](?![\w.])))*"
-_LOCATOR = r"(?i:p|pp|ch|chap|sec|eq|eqs|fig|figs|tab|table|para)\.?\s*[\w\-\u2013.]+"
 _LEADIN = r"(?:(?:[a-z][a-z.]*)\s*,?\s+){0,4}?"
 
 _YEAR_RE = re.compile(rf"({_YEAR})")
 _YEAR_TOKEN_RE = re.compile(_YEAR)
-_NARRATIVE_PAREN_RE = re.compile(rf"\(\s*(?P<years>{_YEARS})(?:\s*,\s*{_LOCATOR})?\s*\)")
+_NARRATIVE_PAREN_RE = re.compile(
+    rf"\(\s*(?P<years>{_YEARS})(?P<tail>\s*,\s*{_LOCATOR})?\s*\)"
+    rf"|\[\s*(?P<byears>{_YEARS})(?P<btail>\s*,\s*{_LOCATOR})?\s*\]"
+)
 _NAME_TAIL_RE = re.compile(
     rf"(?<![\w'\u2019\-])(?P<author>{_AUTHOR})(?P<etal>{_ETAL})?(?:['\u2019]s)?\s*$"
 )
 _NAME_EXTEND_RE = re.compile(
     rf"(?<![\w'\u2019\-])(?P<author>{_AUTHOR})(?:(?P<and>{_AND})|(?P<comma>{_COMMA}))$"
 )
-_PAREN_RE = re.compile(r"\(([^()]{4,400})\)")
+_PAREN_RE = re.compile(r"\((?P<paren>[^()]{4,400})\)|\[(?P<bracket>[^\[\]()]{4,400})\]")
 _COMPOUND_HEAD_RE = re.compile(rf"(?<![\w'\u2019\-])(?P<head>{_SURNAME}) $")
+_TAIL = (
+    rf"(?P<tail>\s*,\s*{_LOCATOR}"
+    rf"|(?P<prose>\s*,\s+(?!.*(?<!\d)(?:1[89]|20)\d{{2}}(?!\d))[^\[\];]+?))?"
+)
 _PAREN_ITEM_RE = re.compile(
     rf"\s*{_LEADIN}(?P<names>(?P<persons>{_NAMES})|(?P<corp>{_CORPORATE}))"
-    rf"(?:\s*,\s*|\s+)(?P<years>{_YEARS})(?:\s*,\s*{_LOCATOR})?\s*[.,]?\s*"
+    rf"(?:\s*,\s*|\s+)(?P<years>{_YEARS}){_TAIL}\s*[.,]?\s*"
 )
-_YEARS_ONLY_RE = re.compile(rf"\s*(?P<years>{_YEARS})(?:\s*,\s*{_LOCATOR})?\s*")
+_YEARS_ONLY_RE = re.compile(rf"\s*(?P<years>{_YEARS})(?P<tail>\s*,\s*{_LOCATOR})?\s*")
+_NEXT_ITEM_RE = re.compile(rf",\s+(?={_LEADIN}(?:{_NAMES}|{_CORPORATE})(?:\s*,\s*|\s+){_YEAR})")
+_INITIALS_RE = re.compile(
+    rf"(?<![\w.])(?:[{_UPPER}]\.[ \-]{{0,2}}){{1,4}}(?=(?:{_PARTICLE} )?[{_UPPER}][^\W\d_])"
+)
+_NAME_SUFFIX_RE = re.compile(r"(?<=[^\W\d_]),? (?:Jr|Sr)\b\.?(?=\s*[,&(\[]| and | et )")
+_LITERAL_TOKEN_RE = re.compile(r"Q([\u4e00-\u9fff])\1+")
 _ETAL_TAIL_RE = re.compile(rf"(?P<core>.*?)(?P<etal>{_ETAL})?\s*$", re.DOTALL)
 _SPLIT_AUTHORS_RE = re.compile(rf"{_AND}|{_COMMA}")
 _AND_RE = re.compile(_AND)
@@ -227,11 +278,12 @@ _CAPTION_LABEL_RE = re.compile(
 
 _LABEL_RE = re.compile(r"^\s*(?:\[\s*(\d{1,3})\s*\]|\(\s*(\d{1,3})\s*\)|(\d{1,3})\s*[.)](?!\d))")
 _NUMBERED_HINT_RE = re.compile(
-    r"numbered|\[\s*1\s*\]|vancouver|superscript|citation numbers?|cited as \[|use numbers",
+    r"(?<!un)numbered|\bnumeric\b|\[\s*1\s*\]|vancouver|superscript"
+    r"|citation numbers?|cited as \[|use numbers",
     re.IGNORECASE,
 )
 _AUTHOR_DATE_HINT_RE = re.compile(
-    r"author[\s\-]*date|harvard|\bapa\b|author\s*\(\s*year\s*\)|name[\s\-]*(?:and[\s\-]*)?year"
+    r"author[\s\-]*(?:date|year)|harvard|\bapa\b|author\s*\(\s*year\s*\)|name[\s\-]*(?:and[\s\-]*)?year"
     r"|\(\s*author,?\s+year\s*\)",
     re.IGNORECASE,
 )
@@ -282,8 +334,9 @@ def body_text(paper_content) -> str:
 
     Included, in this order: the ``content`` of every section and subsection
     (any nesting depth; a list of paragraphs is joined), table captions,
-    headers and cells, figure captions and the ``data_availability``
-    statement (which often cites a dataset).  A caption's own leading label
+    headers and cells, figure captions, ``practical_applications``,
+    ``research_significance`` and the ``data_availability`` statement (which
+    often cites a dataset).  A caption's own leading label
     ("Fig. 3.", "Table 2:", "그림 1") is removed so that a caption never
     "cites" its own float.  The abstract, title, keywords and highlights are
     excluded -- abstracts must not cite -- as is the reference list itself.
@@ -321,9 +374,8 @@ def body_text(paper_content) -> str:
             caption = caption.get("caption") or caption.get("text") or ""
         parts.append(_strip_caption_label(_text(caption)))
 
-    data_availability = _text(pc.get("data_availability"))
-    if data_availability.strip():
-        parts.append(data_availability)
+    for key in ("practical_applications", "research_significance", "data_availability"):
+        parts.append(_text(pc.get(key)))
 
     return "\n\n".join(p for p in parts if p.strip())
 
@@ -334,9 +386,7 @@ def _mask_math(text: str) -> str:
 
 
 def _expand_numeric(body: str) -> list[int] | None:
-    """Numbers of a bracket body such as ``1, 4-6`` (``None``: not a citation)."""
-    if not _NUM_BODY_RE.fullmatch(body):
-        return None
+    """Numbers of a list such as ``1, 4-6`` (``None``: not a citation)."""
     numbers: list[int] = []
     for part in _NUM_PART_RE.finditer(body):
         start = int(part.group(1))
@@ -347,30 +397,90 @@ def _expand_numeric(body: str) -> list[int] | None:
     return numbers
 
 
-def _numeric_spans(text: str) -> list[tuple[int, int]]:
-    """``(position, number)`` for every numeric citation in *text*."""
-    text = _mask_math(text)
-    out: list[tuple[int, int]] = []
-    for m in _NUM_CITE_RE.finditer(text):
-        before = text[: m.start()]
+def _numeric_groups(body: str) -> list[tuple[list[int], str]] | None:
+    """``(numbers, locator)`` of each ``;`` part of a bracket body (``None``: not a citation)."""
+    groups = []
+    for part in body.split(";"):
+        m = _NUM_GROUP_RE.fullmatch(part)
+        numbers = _expand_numeric(m.group("nums")) if m else None
+        if not numbers:
+            return None
+        groups.append((numbers, m.group("tail") or ""))
+    return groups
+
+
+def _label_groups(body: str, labels: dict[str, int]) -> list[tuple[list, str]] | None:
+    """Like :func:`_numeric_groups` for alphanumeric labels (``KL20, BDS22``).
+
+    Only a group with a label of the list is a citation; its unknown labels
+    stay strings.
+    """
+    groups: list[tuple[list, str]] = []
+    for part in re.split(r"\s*[,;]\s*", body.strip()):
+        if part in labels:
+            groups.append(([labels[part]], ""))
+        elif groups and re.fullmatch(_LOCATOR, part):
+            groups[-1] = (groups[-1][0], f"{groups[-1][1]}, {part}")
+        elif _ALPHA_LABEL_RE.match(f"[{part}]"):
+            groups.append(([part], ""))
+        else:
+            return None
+    known = any(isinstance(n, int) for numbers, _tail in groups for n in numbers)
+    return groups if known else None
+
+
+def _follows_cited_text(before: str) -> bool:
+    """Can a superscript or ``(1,2)`` right after *before* be a citation (not an exponent)?"""
+    if not _OWN_FORM_BEFORE_RE.search(before[-60:]):
+        return False
+    word = _OWN_FORM_WORD_RE.search(before[-60:])
+    return not (word and word.group(1).lower() in _LABEL_WORDS | _NOT_CITED_AFTER)
+
+
+@lru_cache(maxsize=64)
+def _alpha_labels(refs: tuple[str, ...]) -> dict[str, int]:
+    """1-based position of every unique ``[KL20]`` label of the list."""
+    found = [m.group(1) if (m := _ALPHA_LABEL_RE.match(ref)) else None for ref in refs]
+    return {label: i for i, label in enumerate(found, 1) if label and found.count(label) == 1}
+
+
+def numeric_matches(text: str, refs=(), own_form: re.Pattern | None = None) -> list[tuple]:
+    """``(start, end, groups, own)`` of every numbered or labelled citation in *text*.
+
+    *groups* is a list of ``(numbers, locator)``: ``[1, 2, p. 45]`` gives
+    ``[([1, 2], ", p. 45")]``.  *refs* supplies alphanumeric labels and
+    *own_form* the regex of a journal's superscript or parenthesised form
+    (``own`` is then true).
+    """
+    masked = _mask_math(text)
+    labels = _alpha_labels(tuple(refs))
+    out = []
+    for m in _NUM_CITE_RE.finditer(masked):
+        before = masked[: m.start()]
         if _INTERVAL_BEFORE_RE.search(before[-40:]) or _INDEX_BEFORE_RE.search(before[-2:]):
             continue
         if m.group("body") is None:
-            numbers = _expand_numeric(f"{m.group('a')}-{m.group('b')}")
+            groups = _numeric_groups(f"{m.group('a')}-{m.group('b')}")
         else:
-            body = m.group("body")
-            numbers = _expand_numeric(body)
+            groups = _numeric_groups(m.group("body"))
+            if groups is None and labels:
+                groups = _label_groups(m.group("body"), labels)
             line_start = before.rfind("\n") + 1
             if (
-                numbers
-                and len(numbers) == 1
+                groups
+                and sum(len(numbers) for numbers, _tail in groups) == 1
+                and not groups[0][1]
                 and not before[line_start:].strip()
-                and _REF_LABEL_AFTER_RE.match(text, m.end())
+                and _REF_LABEL_AFTER_RE.match(masked, m.end())
             ):
                 continue
-        if numbers:
-            out.extend((m.start(), n) for n in numbers)
-    return out
+        if groups:
+            out.append((m.start(), m.end(), groups, False))
+    for m in own_form.finditer(masked) if own_form else ():
+        groups = _numeric_groups(next(g for g in m.groups() if g))
+        if groups and _follows_cited_text(masked[: m.start()]):
+            out.append((m.start(), m.end(), groups, True))
+    return sorted(out, key=lambda match: match[0])
 
 
 def extract_numeric_citations(text: str) -> list[int]:
@@ -379,13 +489,14 @@ def extract_numeric_citations(text: str) -> list[int]:
     Numbers are returned in order of appearance, one entry per occurrence
     (duplicates kept), with ranges expanded: ``[1]``, ``[1,2]``, ``[1, 3]``,
     ``[2-5]``, ``[2–5]`` (en dash), ``[3]–[6]`` and ``[1, 4-6]`` are all
-    recognised.  Not citations: brackets inside LaTeX math, intervals
+    recognised, with an optional locator (``[2, p. 45]``, ``[3, Ch. 4]``).  Not
+    citations: brackets inside LaTeX math, intervals
     (``[0, 1]``, ``[0.8, 1.2]``, ``x ∈ [1, 10]``, "range [1, 5]"), indices on
     one-letter identifiers (``x[1]``), years and other numbers above
     :data:`MAX_NUMBER` (``[2020]``), and a single ``[n]`` label at the start
     of a line (a reference-list entry).
     """
-    return [n for _pos, n in _numeric_spans(text)]
+    return [n for _s, _e, groups, _own in numeric_matches(text) for ns, _tail in groups for n in ns]
 
 
 def _fold(text: str) -> str:
@@ -509,69 +620,150 @@ def _narrative_group(before: str, compound: bool = False):
     return start, names, authors, et_al
 
 
-def _author_date_spans(text: str) -> list[tuple[int, dict]]:
-    """``(position, citation)`` for every author-date citation in *text*."""
-    text = _mask_math(text)
-    found: list[tuple[int, dict]] = []
+def _blank(match: re.Match) -> str:
+    return " " * len(match.group())
 
-    for m in _NARRATIVE_PAREN_RE.finditer(text):
-        line_start = text.rfind("\n", 0, m.start()) + 1
+
+def _mask_names(text: str, literals: tuple[str, ...]) -> str:
+    """*text* (same length) with initials and Jr./Sr. blanked and *literals* as one-word names."""
+    for i, literal in enumerate(literals):
+        if literal in text:
+            token = "Q" + chr(0x4E00 + i) * (len(literal) - 1)
+            text = re.sub(rf"(?<!\w){re.escape(literal)}(?!\w)", token, text)
+    return _NAME_SUFFIX_RE.sub(_blank, _INITIALS_RE.sub(_blank, text))
+
+
+def author_date_matches(text: str, refs=()) -> list[dict]:
+    """Every author-date citation group in *text*, in order of position.
+
+    A group is a dict with ``start``/``end`` (the parenthetical, or only the
+    ``(2020)`` of a narrative citation), ``kind`` (``"paren"`` or
+    ``"narrative"``), ``items`` and ``complete`` (False when a part of the
+    parenthetical was not understood).  An item has ``position``, ``lead``
+    ("see"), ``tail`` (", p. 45"), ``prose`` (the tail is free text) and
+    ``citations`` (see :func:`extract_author_date_citations`).  Names of
+    organisations and compound surnames are read from *refs*.
+    """
+    text = text or ""
+    entries = _reference_entries(tuple(refs))
+    names = {name for e in entries for name in e.names if re.search(r"[\s\d]", name)}
+    literals = tuple(sorted(names, key=lambda name: (-len(name), name)))
+    masked = _mask_names(_mask_math(text), literals)
+    groups: list[dict] = []
+
+    def restore(name: str) -> str:
+        name = _LITERAL_TOKEN_RE.sub(lambda m: literals[ord(m.group(1)) - 0x4E00], name)
+        return " ".join(name.split())
+
+    def citation(year, raw, names, authors, et_al) -> dict:
+        authors = [restore(a) for a in authors]
+        return _citation(authors[0], year, raw, restore(names), authors, et_al)
+
+    for m in _NARRATIVE_PAREN_RE.finditer(masked):
+        line_start = masked.rfind("\n", 0, m.start()) + 1
         window = max(line_start, m.start() - 200)
-        before = text[window : m.start()]
+        before = masked[window : m.start()]
         group = _narrative_group(before)
         if group is None:
             continue
-        start, names, authors, et_al = group
-        if _THE_BEFORE_RE.search(before[:start]) or _NOT_CITATION_AFTER_RE.match(text, m.end()):
+        start = group[0]
+        literal = _LITERAL_TOKEN_RE.match(group[2][0])
+        if (_THE_BEFORE_RE.search(before[:start]) and not literal) or _NOT_CITATION_AFTER_RE.match(
+            masked, m.end()
+        ):
             continue
-        raw = text[window + start : m.end()]
         alt = _narrative_group(before, compound=True)
-        for year in _split_years(m.group("years")):
-            cit = _citation(authors[0], year, raw, names, authors, et_al)
+        citations = []
+        for year in _split_years(m.group("years") or m.group("byears")):
+            cit = citation(year, text[window + start : m.end()], *group[1:])
             if alt is not None:
-                a_start, a_names, a_authors, a_et_al = alt
-                a_raw = text[window + a_start : m.end()]
-                cit["alternative"] = _citation(
-                    a_authors[0], year, a_raw, a_names, a_authors, a_et_al
-                )
-            found.append((window + start, cit))
+                cit["alternative"] = citation(year, text[window + alt[0] : m.end()], *alt[1:])
+            citations.append(cit)
+        item = {
+            "position": window + start,
+            "lead": "",
+            "tail": m.group("tail") or m.group("btail") or "",
+            "prose": False,
+            "citations": citations,
+        }
+        groups.append(
+            {
+                "start": m.start(),
+                "end": m.end(),
+                "kind": "narrative",
+                "items": [item],
+                "complete": True,
+            }
+        )
 
-    for m in _PAREN_RE.finditer(text):
-        offset = m.start(1)
+    for m in _PAREN_RE.finditer(masked):
+        body = m.group(m.lastgroup)
+        items: list[dict] = []
+        complete = True
         previous = None
-        for item_match in re.finditer(r"[^;]+", m.group(1)):
-            item = item_match.group()
-            position = offset + item_match.start()
-            im = _PAREN_ITEM_RE.fullmatch(item)
+        for start, end in _item_spans(body):
+            part = body[start:end]
+            im = _PAREN_ITEM_RE.fullmatch(part)
+            found = im or (_YEARS_ONLY_RE.fullmatch(part) if previous else None)
             if im:
-                names = im.group("names")
-                if im.group("corp") is not None:
-                    surname = re.split(r"[\s/]+", names.strip())[0]
-                    authors, et_al = [surname], False
-                    if surname.lower() in _LABEL_WORDS | _FUNCTION_WORDS:
-                        previous = None
-                        continue
-                else:
-                    authors, et_al = _split_names(names)
-                    linked = et_al or bool(_AND_RE.search(names))
-                    if not authors or not all(_valid_author(a, linked) for a in authors):
-                        previous = None
-                        continue
-                    surname = authors[0]
-                previous = (surname, names, authors, et_al)
-                years = im.group("years")
-            else:
-                ym = _YEARS_ONLY_RE.fullmatch(item)
-                if not (ym and previous):
-                    previous = None
-                    continue
-                years = ym.group("years")
-            surname, names, authors, et_al = previous
-            for year in _split_years(years):
-                found.append((position, _citation(surname, year, item, names, authors, et_al)))
+                previous = _item_names(im)
+            elif not found:
+                previous = None
+            if not previous:
+                complete = False
+                continue
+            raw = text[m.start() + 1 + start : m.start() + 1 + end]
+            items.append(
+                {
+                    "position": m.start() + 1 + start,
+                    "lead": part[: im.start("names")].strip() if im else "",
+                    "tail": raw[slice(*found.span("tail"))] if found.group("tail") else "",
+                    "prose": bool(im and im.group("prose")),
+                    "citations": [
+                        citation(year, raw, *previous)
+                        for year in _split_years(found.group("years"))
+                    ],
+                }
+            )
+        if items and (complete or m.lastgroup == "paren"):
+            groups.append(
+                {
+                    "start": m.start(),
+                    "end": m.end(),
+                    "kind": "paren",
+                    "items": items,
+                    "complete": complete,
+                }
+            )
 
-    found.sort(key=lambda pair: pair[0])
-    return found
+    return sorted(groups, key=lambda g: g["items"][0]["position"])
+
+
+def _item_spans(body: str) -> list[tuple[int, int]]:
+    """Spans of the citations in ``A, 2020; B, 2021`` or ``A et al. 2020, B 2021``."""
+    spans = []
+    for part in re.finditer(r"[^;]+", body):
+        start = part.start()
+        for sep in _NEXT_ITEM_RE.finditer(body, part.start(), part.end()):
+            if _YEAR_RE.search(body, start, sep.start()):
+                spans.append((start, sep.start()))
+                start = sep.end()
+        spans.append((start, part.end()))
+    return spans
+
+
+def _item_names(match: re.Match) -> tuple[str, list[str], bool] | None:
+    """``(names, authors, et_al)`` of a parenthetical item (``None``: not a citation)."""
+    names = match.group("names")
+    if match.group("corp") is not None:
+        surname = re.split(r"[\s/]+", names.strip())[0]
+        invalid = surname.lower() in _LABEL_WORDS | _FUNCTION_WORDS
+        return None if invalid else (names, [surname], False)
+    authors, et_al = _split_names(names)
+    linked = et_al or bool(_AND_RE.search(names))
+    if not authors or not all(_valid_author(a, linked) for a in authors):
+        return None
+    return names, authors, et_al
 
 
 def extract_author_date_citations(text: str) -> list[dict]:
@@ -587,7 +779,8 @@ def extract_author_date_citations(text: str) -> list[dict]:
     entry per year.
 
     Recognised: "Smith (2020)", "Smith et al. (2020)", "Smith and Lee
-    (2021)", "Smith & Lee (2021)", "Smith's (2020)", "(Smith, 2020)",
+    (2021)", "Smith & Lee (2021)", "Smith's (2020)", "Smith et al. [2020]",
+    "[Smith and Lee 2020]", "(Smith 2020, Lee 2021)", "(Smith, 2020)",
     "(Smith 2020)", "(Smith et al., 2020; Kim and Park, 2021a)", "(e.g.,
     Smith 2020, p. 5)", particles and punctuation in surnames ("van der Berg",
     "Al-Kodmany", "O'Brien", "Müller"), Korean names ("김철수 등(2020)",
@@ -598,17 +791,26 @@ def extract_author_date_citations(text: str) -> list[dict]:
     earthquake", sentence words such as "However, Smith (2020)" (only "Smith"
     is taken) and anything inside LaTeX math.
     """
-    return [cit for _pos, cit in _author_date_spans(text)]
+    return [
+        cit
+        for group in author_date_matches(text)
+        for item in group["items"]
+        for cit in item["citations"]
+    ]
 
 
 class _RefEntry:
-    __slots__ = ("keys", "year", "suffix", "lead", "folded")
+    __slots__ = ("keys", "year", "suffix", "lead", "folded", "names")
 
     def __init__(self, ref: str):
         clean = strip_numbering(ref)
         family = first_author_family(ref) or ""
         if len(family) > 60 or family.strip() == clean.strip():
             family = ""
+        parsed = parse_reference(ref)
+        if parsed.parsed and parsed.authors:
+            family = parsed.authors[0].literal or family
+        self.names = {family} - {""}
         self.keys = {_name_key(family), _name_key(_strip_particles(family))} - {""}
         self.year = extract_year(ref)
         self.suffix = None
@@ -684,14 +886,15 @@ def match_author_date(citation, references) -> list[int]:
     the second author of a "Smith and Lee" citation.  More than one result
     means the citation is ambiguous; none means it is dangling.
     """
+    refs = tuple(normalize_references(references))
     if isinstance(citation, str):
-        parsed = extract_author_date_citations(citation)
-        if not parsed:
+        groups = author_date_matches(citation, refs)
+        if not groups:
             return []
-        citation = parsed[0]
+        citation = groups[0]["items"][0]["citations"][0]
     if not isinstance(citation, dict):
         return []
-    entries = _reference_entries(tuple(normalize_references(references)))
+    entries = _reference_entries(refs)
     return _match_entries(citation, entries)
 
 
@@ -785,6 +988,36 @@ def _expects_superscript(guideline: dict) -> bool:
     return bool(_SUPERSCRIPT_HINT_RE.search(text))
 
 
+def own_form_regex(guideline: dict | None) -> re.Pattern | None:
+    """Regex of the superscript or ``(1,2)`` citations a guideline prescribes, if any."""
+    if not guideline:
+        return None
+    renderer = style_for_journal(guideline).renderer
+    superscript = _SUPERSCRIPT_CITE_RE if _expects_superscript(guideline) else None
+    return _OWN_FORM_RES.get(renderer, superscript)
+
+
+def _misnumbered(text: str, matches, numbers: list[int], entries) -> list[str]:
+    """``Kim et al. [3]`` where Kim is the first author of another entry and absent from [3]."""
+    out = []
+    masked = _mask_names(_mask_math(text), ())
+    for start, _end, groups, _own in matches:
+        cited = [n for ns, _tail in groups for n in ns]
+        group = _narrative_group(masked[max(masked.rfind("\n", 0, start) + 1, start - 200) : start])
+        if len(cited) != 1 or cited[0] not in numbers or not group:
+            continue
+        name = group[2][0]
+        entry = entries[numbers.index(cited[0])]
+        pattern = _word_pattern(name, False)
+        if (
+            pattern
+            and not pattern.search(entry.folded)
+            and any(_name_key(name) in e.keys for e in entries)
+        ):
+            out.append(f"{' '.join(group[1].split())} [{cited[0]}]")
+    return out
+
+
 def _dedupe(values) -> list:
     seen = set()
     out = []
@@ -854,8 +1087,9 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         ``ambiguous`` (author-date citations matching 2+ references),
         ``first_appearance`` (numbered references in order of first
         citation), ``out_of_order`` (numbered system only: first citations
-        not ascending), ``figures`` / ``tables`` (``count``, ``cited``,
-        ``missing``, ``uncited``, ``out_of_order``, ``first_appearance``),
+        not ascending; never for alphabetical lists), ``figures`` /
+        ``tables`` (``count``, ``cited``, ``missing``, ``uncited``,
+        ``out_of_order``, ``first_appearance``),
         ``counts`` (numbers of numeric and author-date citations and of
         references), ``issues`` (``{"severity", "code", "message"}``, codes in
         :data:`ISSUE_CODES`) and ``ok`` (no critical issue).
@@ -876,8 +1110,23 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
     entries = _reference_entries(tuple(refs))
 
     text = body_text(pc)
-    numeric = _numeric_spans(text)
-    author_date = _author_date_spans(text)
+    spec = style_for_journal(guideline) if guideline else None
+    own_form = _OWN_FORM_RES.get(spec.renderer) if spec else None
+    numeric_groups = numeric_matches(text, refs, own_form)
+    numeric = [
+        (start, n, own)
+        for start, _end, groups, own in numeric_groups
+        for ns, _tail in groups
+        for n in ns
+    ]
+    author_date_groups = author_date_matches(text, refs)
+    author_date = [
+        (item["position"], cit)
+        for group in author_date_groups
+        for item in group["items"]
+        for cit in item["citations"]
+        if not item["prose"] or _match_entries(cit, entries)
+    ]
 
     if numeric and author_date:
         system = "mixed"
@@ -891,9 +1140,12 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
     cited: set[int] = set()
     missing_events: list[tuple[int, str]] = []
     ambiguous: list[str] = []
-    for position, number in numeric:
+    own_missing: list[str] = []
+    for position, number, own in numeric:
         if number in valid:
             cited.add(number)
+        elif own:
+            own_missing.append(f"[{number}]")
         else:
             missing_events.append((position, f"[{number}]"))
     for position, citation in author_date:
@@ -910,13 +1162,23 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
     cited_missing = _dedupe(label for _pos, label in missing_events)
     ambiguous = _dedupe(ambiguous)
     uncited = [n for n in numbers if n not in cited]
-    first_appearance = _dedupe(n for _pos, n in numeric if n in valid)
-    out_of_order = system == "numbered" and not _is_ascending(first_appearance)
+    first_appearance = _dedupe(n for _pos, n, _own in numeric if n in valid)
+    alphabetical = bool(spec and not spec.numbered) or bool(_alpha_labels(tuple(refs)))
+    out_of_order = system == "numbered" and not alphabetical and not _is_ascending(first_appearance)
+    misnumbered = _dedupe(_misnumbered(text, numeric_groups, numbers, entries))
+    uses_own_form = any(own for _pos, _n, own in numeric)
 
     figure_list = _items(figures)
     figure_count = len(figure_list) if figure_list else len(_items(pc.get("figure_captions")))
-    figure_report = _float_report(_float_spans(text, "fig"), figure_count)
-    table_report = _float_report(_float_spans(text, "tab"), len(_items(pc.get("tables"))))
+    float_text = text
+    for start, end in [m[:2] for m in numeric_groups if any(tail for _ns, tail in m[2])] + [
+        (g["start"], g["end"])
+        for g in author_date_groups
+        if any(i["tail"] and not i["prose"] for i in g["items"])
+    ]:
+        float_text = float_text[:start] + " " * (end - start) + float_text[end:]
+    figure_report = _float_report(_float_spans(float_text, "fig"), figure_count)
+    table_report = _float_report(_float_spans(float_text, "tab"), len(_items(pc.get("tables"))))
 
     issues: list[dict] = []
 
@@ -929,8 +1191,20 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
             f"{len(cited_missing)} in-text citation(s) have no entry in the reference list: "
             f"{_listing(cited_missing)}",
         )
+    if own_missing:
+        add(
+            "own_form_mismatch",
+            "Superscript or parenthesised citation(s) have no entry in the reference list: "
+            f"{_listing(_dedupe(own_missing))}",
+        )
     if uncited:
-        if system == "none" and guideline and _expects_superscript(guideline):
+        if uses_own_form:
+            add(
+                "own_form_mismatch",
+                f"{len(uncited)} reference(s) are not found among the superscript or "
+                f"parenthesised citations: {_listing(f'[{n}]' for n in uncited)}",
+            )
+        elif system == "none" and guideline and _expects_superscript(guideline):
             add(
                 "citations_not_detected",
                 f"No bracketed or author-date citations found; {journal_label or 'the journal'} "
@@ -949,6 +1223,12 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
             "reference_out_of_order",
             "Numbered references are not cited in order of first appearance "
             f"(first citations: {_listing(first_appearance)}); renumber the list.",
+        )
+    if misnumbered:
+        add(
+            "author_number_mismatch",
+            "The author named before a citation number is not an author of that entry: "
+            f"{_listing(misnumbered)}; check the numbering.",
         )
     if ambiguous:
         add(
@@ -996,6 +1276,7 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
                 f"(first citations: {_listing(report['first_appearance'])}).",
             )
 
+    cited_missing = _dedupe(cited_missing + own_missing)
     return {
         "system": system,
         "expected_system": expected,

@@ -230,7 +230,7 @@ class TestReformatPaper:
         new = reformat_paper(paper, "asce_jse", "jweia")
         new["sections"][0]["heading"] = "CHANGED"
         assert paper == snapshot
-        assert new["_warnings"][0] == "pre-existing" and len(new["_warnings"]) > 1
+        assert new["_warnings"] and "pre-existing" not in new["_warnings"]
 
     def test_numbered_to_author_date_converts_and_sorts(self):
         paper = _paper(references=list(reversed(ELSEVIER_REFS)))

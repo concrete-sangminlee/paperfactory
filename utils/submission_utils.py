@@ -7,7 +7,7 @@ import re
 import warnings
 from datetime import datetime
 
-from utils.citation_rewrite import citation_order, rewrite_citations
+from utils.citation_rewrite import citation_update_note, convert_manuscript
 from utils.guidelines import (  # noqa: F401  (re-exported)
     GUIDELINES_DIR,
     UnknownJournalError,
@@ -39,11 +39,7 @@ from utils.quality_checker import (
     resolve_figures,
     text_of,
 )
-from utils.reference_model import parse_reference
 from utils.reference_styles import (
-    _add_year_suffixes,
-    order_references,
-    render,
     style_for_journal,
 )
 from utils.reference_utils import (
@@ -554,7 +550,8 @@ def reformat_paper(
     to_name = to_guideline.get("journal_name", to_key)
 
     new_content = copy.deepcopy(paper_content or {})
-    warnings = list(new_content.get("_warnings") or [])
+    new_content.pop("_warnings", None)
+    warnings = []
 
     try:
         from_guideline = _load_guideline(from_journal)
@@ -625,29 +622,21 @@ def reformat_paper(
     to_ref_style = to_guideline.get("references", {}).get("style", "")
     from_ref_style = (from_guideline or {}).get("references", {}).get("style", "")
     refs = normalize_references(new_content.get("references"))
-    src_family = _detected_family(refs) or reference_style_family(from_ref_style)
-    variant = "parenthetical" if src_family == "author_date" else None
-    to_spec = style_for_journal(to_guideline, variant)
+    family = _detected_family(refs) or reference_style_family(from_ref_style)
     converted = False
     if refs:
-        parsed = [parse_reference(r) for r in refs]
-        if to_spec.numbered:
-            order = citation_order(paper_content, refs, src_family) if src_family else None
-            order = order or list(range(len(refs)))
-        else:
-            order = order_references(parsed, to_spec)
-        ordered = [parsed[i] for i in order]
-        if not to_spec.numbered:
-            ordered = _add_year_suffixes(ordered)
-        new_refs = [render(r, to_spec, n) for n, r in enumerate(ordered, 1)]
-        if new_refs != refs and convert_references:
+        to_spec = style_for_journal(
+            to_guideline, "parenthetical" if family == "author_date" else None
+        )
+        converted_content, stats = convert_manuscript(
+            new_content, to_spec, family, from_guideline, by_citation=True
+        )
+        src_family = stats["family"]
+        if stats["changed"] and convert_references:
+            new_content = converted_content
             new_content["_original_references"] = copy.deepcopy(paper_content.get("references"))
-            new_content["references"] = new_refs
-            records = new_content.get("reference_records")
-            if isinstance(records, list) and len(records) == len(refs):
-                new_content["reference_records"] = [records[i] for i in order]
             converted = True
-            unparsed = sum(1 for r in parsed if not r.parsed)
+            unparsed = stats["unparsed"]
             message = (
                 f"References reformatted from {from_ref_style or src_family or 'the source style'}"
                 f" to {to_ref_style} for {to_name}"
@@ -667,22 +656,13 @@ def reformat_paper(
             )
             warnings.append(message)
             if src_family:
-                new_content, stats = rewrite_citations(
-                    new_content, refs, src_family, order, ordered, to_spec
-                )
-                note = f"In-text citations updated: {stats['rewritten']} rewritten"
-                if stats["unresolved"]:
-                    note += (
-                        f", {stats['unresolved']} could not be matched to exactly one reference"
-                        " -- check them by hand"
-                    )
-                warnings.append(note + ".")
+                warnings.append(citation_update_note(stats))
             else:
                 warnings.append(
                     "The source citation system is unknown; update the in-text citations "
                     "to match the new reference list."
                 )
-        elif new_refs != refs:
+        elif stats["changed"]:
             warnings.append(
                 f"{to_name} uses {to_ref_style} references but the list is not in that format; "
                 "conversion was skipped."
