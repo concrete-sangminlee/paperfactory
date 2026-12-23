@@ -7,7 +7,7 @@ import re
 import warnings
 from datetime import datetime
 
-from utils.citation_rewrite import citation_order, rewrite_citations
+from utils.citation_rewrite import citation_update_note, convert_manuscript
 from utils.guidelines import (  # noqa: F401  (re-exported)
     GUIDELINES_DIR,
     UnknownJournalError,
@@ -15,7 +15,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
-from utils.manuscript_model import front_matter
+from utils.manuscript_model import author_block, front_matter
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -39,11 +39,7 @@ from utils.quality_checker import (
     resolve_figures,
     text_of,
 )
-from utils.reference_model import parse_reference
 from utils.reference_styles import (
-    _add_year_suffixes,
-    order_references,
-    render,
     style_for_journal,
 )
 from utils.reference_utils import (
@@ -213,7 +209,7 @@ def submission_checklist(
         )
 
     analysis = analyze_sections(paper_content, guideline, figures=figures)
-    for sec in ("INTRODUCTION", "CONCLUSION"):
+    for sec in analysis["critical_required"]:
         items.append(_check(f"Section '{sec}' present", sec not in analysis["critical_missing"]))
         items[-1]["check"] = "required_sections"
     for name in analysis["required"]:
@@ -227,11 +223,19 @@ def submission_checklist(
             )
         )
         items[-1]["check"] = "journal_sections"
+    mirror("Sections the venue makes mandatory", "mandatory_sections")
     mirror("Research Significance within the journal limit", "research_significance")
     body_min = min_body_words(guideline)
     mirror(f"Body length ({body_min:,}+ words)", "body_word_count")
+    mirror("Manuscript written in the venue's language", "manuscript_language")
+    mirror("English title (title_en)", "english_title")
+    mirror("Korean abstract within the journal limit", "korean_abstract")
+    mirror("English keywords (keywords_en)", "english_keywords")
+    mirror("Korean and English keywords match in number", "keyword_pairs")
     mirror("Abstract, references and captions in English (journal rule)", "english_elements")
     mirror("Length within the journal's word limit", "body_word_limit")
+    mirror("Abstract within the venue's character limit", "abstract_char_limit")
+    mirror("Text within the venue's character limit", "body_char_limit")
     mirror("Word-equivalents within the journal cap", "word_equivalents")
     mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")
     mirror("Length within the journal's page guidance", "page_estimate")
@@ -271,7 +275,20 @@ def submission_checklist(
         + (" (from captions; no figure files supplied)" if fig["source"] == "captions" else "")
         + (f"; missing files: {', '.join(fig['missing'][:4])}" if fig["missing"] else ""),
     )
-    mirror("Figure files exist", "figure_files")
+    mirror("Figure files exist and are distinct, readable images", "figure_files")
+    if fig["existing"]:
+        from utils.figure_utils import check_figure_file
+
+        artwork = [i for p in fig["existing"] for i in check_figure_file(p, journal_key)]
+        items.append(
+            _check(
+                "Figure files meet the journal's artwork rules",
+                not artwork,
+                note="; ".join(artwork),
+                required=False,
+            )
+        )
+        items[-1]["check"] = "figure_artwork"
     if "figure_captions" in qc:
         mirror("Figure captions provided", "figure_captions")
     else:
@@ -452,6 +469,30 @@ def key_findings(abstract: str, limit: int = 3) -> list[str]:
     return [sentences[i] for i in chosen]
 
 
+def _corresponding_author(paper_content: dict, english_authors) -> str:
+    """Name, affiliations and e-mail of each author marked ``corresponding``.
+
+    The English block of a bilingual paper names its authors in the same order.
+    """
+    affiliations = paper_content.get("affiliations")
+    block = author_block(paper_content.get("authors"), affiliations)
+    english = author_block(english_authors, affiliations)
+    if english.corresponding:
+        block = english
+    plain = re.split(r"[,;&]|\band\b", english.plain)
+    names = english.names or [name.strip() for name in plain if name.strip()]
+    if len(names) != len(block.authors):
+        names = block.names
+    return "\n\n".join(
+        "\n".join(
+            [name, *(block.affiliations[i - 1] for i in author.affiliations)]
+            + ([f"E-mail: {author.email}"] if author.email else [])
+        )
+        for name, author in zip(names, block.authors, strict=True)
+        if author.corresponding
+    )
+
+
 def generate_cover_letter(
     paper_content: dict,
     journal_key: str,
@@ -470,8 +511,10 @@ def generate_cover_letter(
     :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
     Author declarations are included only when supplied as text in
     `paper_content["cover_letter_declaration"]`.
-    *novelty* adds a paragraph on the contribution; *corresponding_author*
-    (name, affiliation, e-mail) is added below the signature.  A missing title,
+    *novelty* (default: ``paper_content["cover_letter_novelty"]``) adds a paragraph
+    on the contribution; *corresponding_author* (default: the authors marked
+    ``corresponding``, with affiliation and e-mail) is added below the signature.
+    A conference letter is addressed to the program chairs.  A missing title,
     abstract or author list triggers a ``UserWarning``.
     """
     paper_content = paper_content or {}
@@ -487,6 +530,14 @@ def generate_cover_letter(
     authors = authors_text(english.get("authors")) or authors
     keyword_field = english.get("keywords") or keyword_field
     editor = text_of(editor_name).strip() or "Editor-in-Chief"
+    conference = guideline.get("venue_type") == "conference"
+    venue, readers = ("conference", "audience") if conference else ("journal", "readership")
+    if conference and editor == "Editor-in-Chief":
+        editor = "Program Chairs"
+    if novelty is None:
+        novelty = paper_content.get("cover_letter_novelty")
+    if corresponding_author is None:
+        corresponding_author = _corresponding_author(paper_content, english.get("authors"))
     missing = [
         name
         for name, value in (("title", title), ("abstract", abstract), ("authors", authors))
@@ -517,13 +568,13 @@ def generate_cover_letter(
         f"Dear {editor},",
         f"We are pleased to submit our manuscript{entitled} for consideration "
         f"for publication in {journal_name}.",
-        _get_scope_statement(guideline, keywords),
+        _get_scope_statement(guideline, keywords, venue),
         findings_paragraph,
         text_of(novelty).strip(),
         "We believe this work makes a significant contribution to the field and is "
-        f"well-suited for the readership of {journal_name}.",
+        f"well-suited for the {readers} of {journal_name}.",
         declaration.strip() if isinstance(declaration, str) else "",
-        _get_highlights_note(paper_content, guideline, checklist),
+        _get_highlights_note(paper_content, guideline, checklist, venue),
         "We look forward to your favorable consideration.",
         f"Sincerely,\n{authors or 'The Authors'}"
         + (
@@ -553,8 +604,9 @@ def reformat_paper(
     to_ms = to_guideline.get("manuscript_structure", {}) or {}
     to_name = to_guideline.get("journal_name", to_key)
 
-    new_content = copy.deepcopy(paper_content or {})
-    warnings = list(new_content.get("_warnings") or [])
+    new_content = _front_matter_for(copy.deepcopy(paper_content or {}), to_guideline)
+    new_content.pop("_warnings", None)
+    warnings = []
 
     try:
         from_guideline = _load_guideline(from_journal)
@@ -625,29 +677,21 @@ def reformat_paper(
     to_ref_style = to_guideline.get("references", {}).get("style", "")
     from_ref_style = (from_guideline or {}).get("references", {}).get("style", "")
     refs = normalize_references(new_content.get("references"))
-    src_family = _detected_family(refs) or reference_style_family(from_ref_style)
-    variant = "parenthetical" if src_family == "author_date" else None
-    to_spec = style_for_journal(to_guideline, variant)
+    family = _detected_family(refs) or reference_style_family(from_ref_style)
     converted = False
     if refs:
-        parsed = [parse_reference(r) for r in refs]
-        if to_spec.numbered:
-            order = citation_order(paper_content, refs, src_family) if src_family else None
-            order = order or list(range(len(refs)))
-        else:
-            order = order_references(parsed, to_spec)
-        ordered = [parsed[i] for i in order]
-        if not to_spec.numbered:
-            ordered = _add_year_suffixes(ordered)
-        new_refs = [render(r, to_spec, n) for n, r in enumerate(ordered, 1)]
-        if new_refs != refs and convert_references:
+        to_spec = style_for_journal(
+            to_guideline, "parenthetical" if family == "author_date" else None
+        )
+        converted_content, stats = convert_manuscript(
+            new_content, to_spec, family, from_guideline, by_citation=True
+        )
+        src_family = stats["family"]
+        if stats["changed"] and convert_references:
+            new_content = converted_content
             new_content["_original_references"] = copy.deepcopy(paper_content.get("references"))
-            new_content["references"] = new_refs
-            records = new_content.get("reference_records")
-            if isinstance(records, list) and len(records) == len(refs):
-                new_content["reference_records"] = [records[i] for i in order]
             converted = True
-            unparsed = sum(1 for r in parsed if not r.parsed)
+            unparsed = stats["unparsed"]
             message = (
                 f"References reformatted from {from_ref_style or src_family or 'the source style'}"
                 f" to {to_ref_style} for {to_name}"
@@ -667,22 +711,13 @@ def reformat_paper(
             )
             warnings.append(message)
             if src_family:
-                new_content, stats = rewrite_citations(
-                    new_content, refs, src_family, order, ordered, to_spec
-                )
-                note = f"In-text citations updated: {stats['rewritten']} rewritten"
-                if stats["unresolved"]:
-                    note += (
-                        f", {stats['unresolved']} could not be matched to exactly one reference"
-                        " -- check them by hand"
-                    )
-                warnings.append(note + ".")
+                warnings.append(citation_update_note(stats))
             else:
                 warnings.append(
                     "The source citation system is unknown; update the in-text citations "
                     "to match the new reference list."
                 )
-        elif new_refs != refs:
+        elif stats["changed"]:
             warnings.append(
                 f"{to_name} uses {to_ref_style} references but the list is not in that format; "
                 "conversion was skipped."
@@ -703,11 +738,38 @@ def reformat_paper(
     return new_content
 
 
+def _front_matter_for(paper_content: dict, guideline: dict) -> dict:
+    """Make the English title/abstract/keywords the main ones for a non-Korean journal.
+
+    The replaced Korean texts move to ``_korean_front_matter``.
+    """
+    language = str(guideline.get("language") or "Korean")
+    front = front_matter(paper_content)
+    if not front["korean"] or "korean" in language.lower():
+        return paper_content
+    original = {}
+    for name in ("title", "authors", "abstract", "keywords"):
+        english = (front["english"] or {}).get(name)
+        for key in (f"{name}_en", f"{name}_ko"):
+            if key in paper_content:
+                original[key] = paper_content.pop(key)
+        if english:
+            original[name] = paper_content.get(name)
+            paper_content[name] = english
+    for key in ("english", "language"):
+        if key in paper_content:
+            original[key] = paper_content.pop(key)
+    paper_content["_korean_front_matter"] = original
+    return paper_content
+
+
 def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name: str) -> list:
     """reformat_paper warnings for the target journal's mandatory items (guideline data)."""
     from utils.quality_checker import (
         _category_text,
         has_ai_declaration,
+        korean_parts,
+        missing_mandatory_sections,
         resolve_figures,
         table_is_filled,
         word_equivalents,
@@ -715,6 +777,13 @@ def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name:
 
     req = journal_requirements(guideline)
     out = []
+    language = str(guideline.get("language") or "")
+    if language and "korean" not in language.lower() and (korean := korean_parts(paper_content)):
+        out.append(
+            f"The {', '.join(korean)} must be translated: {journal_name} publishes in {language}."
+        )
+    if absent := missing_mandatory_sections(paper_content, guideline):
+        out.append(f"{journal_name} makes these sections mandatory: {', '.join(absent)}.")
     if req["ai_declaration"]["required"] and not has_ai_declaration(paper_content):
         out.append(
             f"{journal_name} requires a generative-AI declaration "
@@ -844,10 +913,10 @@ def _stem(word: str) -> str:
     return word[:-1] if len(word) > 4 and word.endswith("s") and not word.endswith("ss") else word
 
 
-def _get_scope_statement(guideline: dict, keywords) -> str:
+def _get_scope_statement(guideline: dict, keywords, venue: str = "journal") -> str:
     scope = text_of(guideline.get("scope", ""))
     if not scope:
-        return "This work falls within the scope of the journal."
+        return f"This work falls within the scope of the {venue}."
     if isinstance(keywords, str) or keywords is None:
         keywords = parse_keywords(keywords)
     scope_words = {_stem(w) for w in re.findall(r"[a-z0-9]+", scope.lower())}
@@ -858,14 +927,14 @@ def _get_scope_statement(guideline: dict, keywords) -> str:
             matching.append(kw.strip())
     if matching:
         return (
-            f"This work addresses topics within the journal's scope, specifically in the areas of "
+            f"This work addresses topics within the {venue}'s scope, specifically in the areas of "
             f"{', '.join(matching[:3])}."
         )
-    return "This work falls within the scope of the journal."
+    return f"This work falls within the scope of the {venue}."
 
 
 def _get_highlights_note(
-    paper_content: dict, guideline: dict, checklist: dict | None = None
+    paper_content: dict, guideline: dict, checklist: dict | None = None, venue: str = "journal"
 ) -> str:
     """Compliance sentences for the cover letter, each backed by the checklist.
 
@@ -881,7 +950,7 @@ def _get_highlights_note(
     notes = []
     if checklist and checklist.get("ready"):
         notes.append(
-            "We confirm that the manuscript complies with the journal's guidelines for authors."
+            f"We confirm that the manuscript complies with the {venue}'s guidelines for authors."
         )
     if parse_highlights(paper_content.get("highlights")) and ok("Highlights"):
         if ms.get("highlights_required"):

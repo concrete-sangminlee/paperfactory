@@ -137,7 +137,11 @@ def verify_evidence_zip(
     max_mib: int = DEFAULT_BUNDLE_LIMIT_MIB,
     max_differences: int = DEFAULT_MAX_DIFFERENCES,
 ) -> dict:
-    """Recheck the enclosed inputs in memory and compare the two archived reports."""
+    """Recheck the enclosed inputs in memory and compare the two archived reports.
+
+    A ZIP whose saved report follows the rules of releases up to 1.10.0 is rechecked with
+    those rules, and the result then has ``legacy_rules: True``.
+    """
     if max_differences < 0:
         raise ValueError("The number of differences to show must be zero or greater.")
     try:
@@ -157,7 +161,14 @@ def verify_evidence_zip(
                 for name in claim_artifact_names(paper)
             }
             report = review_uploaded_claims(paper, artifacts)
-            diff = compare_saved_report(archive.read("evidence.json"), report, max_differences)
+            saved = archive.read("evidence.json")
+            diff = compare_saved_report(saved, report, max_differences)
+            legacy_rules = False
+            if diff["total"]:
+                earlier = review_uploaded_claims(paper, artifacts, legacy_rules=True)
+                if compare_saved_report(saved, earlier, 0)["total"] == 0:
+                    legacy_rules = True
+                    report, diff = earlier, {"total": 0, "changes": []}
             html = render_evidence_html(paper.get("title"), report).encode("utf-8")
             comparisons = {
                 "evidence.json": diff["total"] == 0,
@@ -173,6 +184,8 @@ def verify_evidence_zip(
         "json_diff": diff,
         "report": report,
     }
+    if legacy_rules:
+        result["legacy_rules"] = True
     raw_claims = paper.get("claims")
     if isinstance(raw_claims, list):
         ids, warnings = read_claim_ids(raw_claims)

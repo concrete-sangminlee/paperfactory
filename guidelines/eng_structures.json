@@ -2,6 +2,7 @@
   "journal_name": "Engineering Structures",
   "abbreviation": "ENG_STRUCT",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Structural engineering across all material types (steel, concrete, timber, composites, masonry). Infrastructure engineering, earthquake engineering, structural dynamics, structure-fluid-soil interaction, wind engineering, fire engineering, blast engineering, structural reliability/stability, structural health monitoring, multi-hazard engineering, structural optimization, digital design methods, data-driven analysis, experimental methods, performance-based design, additive manufacturing, tall buildings, bridges, stadiums, smart structures.",
   "manuscript_structure": {
     "sections": [

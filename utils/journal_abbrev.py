@@ -120,6 +120,19 @@ JOURNALS: dict[str, str] = {
     "Engineering, Construction and Architectural Management": "Eng. Constr. Archit. Manag.",
     "CMC-Computers, Materials & Continua": "CMC-Comput. Mater. Contin.",
     "Journal of Architectural Conservation": "J. Archit. Conserv.",
+    "Journal of Machine Learning Research": "J. Mach. Learn. Res.",
+    "Nature Communications": "Nat. Commun.",
+    "Expert Systems with Applications": "Expert Syst. Appl.",
+    "Case Studies in Construction Materials": "Case Stud. Constr. Mater.",
+    "Engineering Fracture Mechanics": "Eng. Fract. Mech.",
+    "Neural Networks": "Neural Netw.",
+    "Journal of the Structural Division": "J. Struct. Div.",
+    "Solar Energy": "Sol. Energy",
+    "Machine Learning": "Mach. Learn.",
+    "Scientific Reports": "Sci. Rep.",
+    "Transportation Research Record": "Transp. Res. Rec.",
+    "Journal of Meteorology": "J. Meteorol.",
+    "Physics of Fluids": "Phys. Fluids",
 }
 
 LTWA: dict[str, str] = {
@@ -129,6 +142,7 @@ LTWA: dict[str, str] = {
     "american": "Am.",
     "analysis": "Anal.",
     "annals": "Ann.",
+    "applications": "Appl.",
     "applied": "Appl.",
     "architectural": "Archit.",
     "architecture": "Archit.",
@@ -153,6 +167,7 @@ LTWA: dict[str, str] = {
     "construction": "Constr.",
     "constructional": "Constr.",
     "design": "Des.",
+    "division": "Div.",
     "dynamics": "Dyn.",
     "earthquake": "Earthq.",
     "electrical": "Electr.",
@@ -162,6 +177,7 @@ LTWA: dict[str, str] = {
     "environmental": "Environ.",
     "experimental": "Exp.",
     "facilities": "Facil.",
+    "fracture": "Fract.",
     "geotechnical": "Geotech.",
     "graphics": "Graph.",
     "hydraulic": "Hydraul.",
@@ -176,6 +192,7 @@ LTWA: dict[str, str] = {
     "journal": "J.",
     "knowledge": "Knowl.",
     "languages": "Lang.",
+    "learning": "Learn.",
     "letters": "Lett.",
     "logic": "Log.",
     "machine": "Mach.",
@@ -191,6 +208,8 @@ LTWA: dict[str, str] = {
     "methods": "Methods",
     "monitoring": "Monit.",
     "natural": "Nat.",
+    "nature": "Nat.",
+    "networks": "Netw.",
     "numerical": "Numer.",
     "performance": "Perform.",
     "philosophical": "Philos.",
@@ -200,7 +219,9 @@ LTWA: dict[str, str] = {
     "proceedings": "Proc.",
     "processing": "Process.",
     "reasoning": "Reason.",
+    "record": "Rec.",
     "reliability": "Reliab.",
+    "reports": "Rep.",
     "research": "Res.",
     "resources": "Resour.",
     "review": "Rev.",
@@ -208,12 +229,16 @@ LTWA: dict[str, str] = {
     "safety": "Saf.",
     "science": "Sci.",
     "sciences": "Sci.",
+    "scientific": "Sci.",
     "seismological": "Seismol.",
     "simulation": "Simul.",
     "society": "Soc.",
+    "solar": "Sol.",
     "structural": "Struct.",
     "structure": "Struct.",
     "structures": "Struct.",
+    "studies": "Stud.",
+    "study": "Stud.",
     "sustainable": "Sustain.",
     "symposium": "Symp.",
     "systems": "Syst.",
@@ -226,6 +251,12 @@ LTWA: dict[str, str] = {
     "vibration": "Vib.",
     "visualization": "Vis.",
 }
+
+_ARXIV_MARK = "arXiv:"
+_SOCIETY_TAIL_RE = re.compile(
+    r"(?<!(?i: of))(?<!(?i: the))(?<!Proc)(?<!Proc\.)(?<!Trans)(?<!Trans\.)"
+    r",?\s+(?:ASCE|ASME|ACI|IEEE|KSCE|KSSC|KCI)$"
+)
 
 _OMIT = {"a", "an", "the", "and", "&", "of", "in", "on", "for", "to", "at", "by", "with"}
 
@@ -279,6 +310,8 @@ def abbreviate(name: str, dots: bool = True) -> str:
     name = str(name or "").strip()
     if not name:
         return ""
+    if _ARXIV_MARK in name:
+        return name
     hit = _lookup(name)
     abbr = hit[1] if hit else _rule_based(name)
     return abbr if dots else _strip_dots(abbr)
@@ -311,6 +344,7 @@ def same_journal(a: str, b: str) -> bool:
     """True when two journal names denote the same journal (full or abbreviated)."""
     if not a or not b:
         return False
+    a, b = (_SOCIETY_TAIL_RE.sub("", re.sub(r"^The\s+", "", name.strip())) for name in (a, b))
     if _key(a) == _key(b):
         return True
     return _key(abbreviate(a, dots=False)) == _key(abbreviate(b, dots=False))

@@ -26,6 +26,7 @@ from utils.guidelines import UnknownJournalError
 from utils.reference_model import Reference, parse_reference, reference_from_fields
 from utils.reference_styles import (
     STYLES,
+    StyleSpec,
     format_references,
     render,
     style_for_journal,
@@ -78,24 +79,30 @@ def convert_style(references: list, target_style: str, markup: bool | None = Non
     list[str]
         Converted references (same length as the cleaned input).
     """
-    key = str(target_style).strip()
-    style = _STYLE_ALIASES.get(key.lower())
-    if style is None:
-        if key in STYLES:
-            return format_references(references, key, markup=bool(markup))
-        try:
-            style_for_journal(key)
-        except UnknownJournalError as exc:
-            raise ValueError(
-                f"Unknown style '{target_style}'. Choose: ['numbered', 'author_date', 'apa'] "
-                "or a journal key / journal style name"
-            ) from exc
-        return format_references(references, key, markup=bool(markup))
+    if journal_spec(target_style) is not None:
+        return format_references(references, str(target_style).strip(), markup=bool(markup))
+    style = _STYLE_ALIASES[str(target_style).strip().lower()]
     if markup is None:
         markup = style == "apa"
     renderer = _LEGACY_RENDERERS[style]
     parsed = [parse_reference(ref) for ref in normalize_references(references)]
     return [render(p, renderer, i + 1, markup=markup) for i, p in enumerate(parsed)]
+
+
+def journal_spec(target_style: str) -> StyleSpec | None:
+    """Style of a journal key or renderer name; ``None`` for the generic styles."""
+    key = str(target_style).strip()
+    if key.lower() in _STYLE_ALIASES:
+        return None
+    if key in STYLES:
+        return STYLES[key]
+    try:
+        return style_for_journal(key)
+    except UnknownJournalError as exc:
+        raise ValueError(
+            f"Unknown style '{target_style}'. Choose: ['numbered', 'author_date', 'apa'] "
+            "or a journal key / journal style name"
+        ) from exc
 
 
 def first_author_family(reference: str) -> str:

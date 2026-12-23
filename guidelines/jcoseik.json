@@ -23,6 +23,7 @@
     ],
     "sections_note": "Official order (Instructions for Authors): 'title, author, affiliation, abstract in English, keywords, introduction, main body, conclusion, acknowledgement, nomenclature, references, abstract in Korean and appendix'. Published papers use numbered Korean headings ('1. 서 론', '2.2', '2.2.1', '5. 결 론'), the acknowledgement heading '감사의 글', the list heading 'References', and the Korean abstract '요 지' with '핵심용어' after the references.",
     "abstract_word_limit": 200,
+    "korean_abstract_max_chars": 400,
     "abstract_language": "en",
     "abstract_note": "'The length of English abstract must not exceed 200 words while that of Korean abstract must not exceed 400 characters.' The gate applies 200 words to the English abstract (abstract_en for a Korean manuscript); the Korean abstract (요지, 400 characters) is placed after the references.",
     "min_body_words": 2500,

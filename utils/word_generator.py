@@ -15,6 +15,7 @@ import datetime
 import os
 import re
 import struct
+import unicodedata
 import warnings
 from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
@@ -27,6 +28,7 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
+from utils.blind_copy import review_figures
 from utils.body_text import (
     Block,
     EquationNumbers,
@@ -66,11 +68,8 @@ from utils.math_render import (
     math_rows,
     mathtext_source,
 )
+from utils.paper_io import DEFAULT_PAPERS_DIR
 from utils.reference_styles import reference_runs, style_for_journal
-
-DEFAULT_PAPERS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
-)
 
 KOREAN_FONT = "Batang"
 
@@ -214,11 +213,13 @@ def _table_parts(tbl_info) -> tuple[str, list[str], list[list[str]]]:
     if not isinstance(tbl_info, dict):
         return "", [], []
     caption = _as_text(tbl_info.get("caption")).strip()
-    headers = [_as_text(h) for h in _as_list(tbl_info.get("headers"))]
+    keys = _as_list(tbl_info.get("headers"))
+    headers = [_as_text(h) for h in keys]
     rows = []
     for row in _as_list(tbl_info.get("rows")):
         if isinstance(row, dict):
-            row = list(row.values())
+            matches = keys and (all(k in row for k in keys) or all(k in keys for k in row))
+            row = [row.get(k) for k in keys] if matches else list(row.values())
         rows.append([_as_text(cell) for cell in _as_list(row)])
     n_cols = max([len(headers)] + [len(r) for r in rows])
     if n_cols == 0:
@@ -227,6 +228,11 @@ def _table_parts(tbl_info) -> tuple[str, list[str], list[list[str]]]:
         headers += [""] * (n_cols - len(headers))
     rows = [r + [""] * (n_cols - len(r)) for r in rows]
     return caption, headers, rows
+
+
+def _table_notes(tbl_info: dict) -> list[str]:
+    """Lines printed under a table (``tbl["notes"]``: a string or a list)."""
+    return _as_items(tbl_info.get("notes"))
 
 
 def _figure_entries(figures, captions) -> list[tuple[str | None, str]]:
@@ -354,6 +360,14 @@ def _heading_rules(guideline: dict) -> dict:
 
 
 _HEADING_NUMBER_RE = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.|\d+(?:\.\d+)+)\s+")
+_DOTTED_NUMBER_RE = re.compile(r"^\s*\d+(?:\.\d+)*\.\s+")
+_QUANTITY_RE = re.compile(
+    r"\s*\d+\.\d+\s+(?:[munkcdµμ]?m|[kMG]?(?:N|Pa|Hz|W)|kN[·-]?m|kg|g|s|ms|h|t|%|°C?|k?V|[kMG]?B)\b(?![-\u2013])"
+)
+_FIRST_NUMBER_RE = re.compile(r"^\s*(?:1\.?|I\.|Ⅰ\.?)\s+\S")
+_AUTHOR_NUMBER_RE = re.compile(
+    r"^\s*(?:\d+(?:\.\d+)*\.?|[IVXLC]+\.|[Ⅰ-Ⅻ]\.?|[A-Z]\.|\(\d+\)|\d+\))\s+"
+)
 _UNNUMBERED_HEADINGS = (
     "abstract",
     "highlights",
@@ -378,10 +392,6 @@ _UNNUMBERED_HEADINGS = (
 )
 
 
-def _has_heading_number(text: str) -> bool:
-    return bool(_HEADING_NUMBER_RE.match(text or ""))
-
-
 def _strip_heading_number(text: str) -> str:
     """Remove a manual ``"1."``/``"2.3"`` prefix from a heading."""
     return _HEADING_NUMBER_RE.sub("", text or "", count=1)
@@ -390,13 +400,6 @@ def _strip_heading_number(text: str) -> str:
 def _is_unnumbered_heading(text: str) -> bool:
     """Back-matter style headings that journals never number."""
     return _strip_heading_number(text).strip().lower().startswith(_UNNUMBERED_HEADINGS)
-
-
-def _all_headings(sections: list[dict]):
-    for sec in sections:
-        heading, _content, subs = _section_parts(sec)
-        yield heading
-        yield from _all_headings(subs)
 
 
 def _walk_sections(sections: list[dict], level: int = 1):
@@ -410,15 +413,15 @@ def _walk_sections(sections: list[dict], level: int = 1):
 class _HeadingNumberer:
     """Produce ``"1."``, ``"1.1."``, ``"1.1.1."``, ... labels for numbered journals.
 
-    Numbering is disabled when the author already numbered any heading, and
-    back-matter headings (Acknowledgements, Appendix, ...) and their children
-    stay unnumbered.  Up to :attr:`DEPTH` levels are numbered.
+    Numbering is disabled when the author already numbered the headings
+    (:func:`_author_numbered`), and back-matter headings (Acknowledgements,
+    Appendix, ...) and their children stay unnumbered.  Up to :attr:`DEPTH` levels are numbered.
     """
 
     DEPTH = 6
 
     def __init__(self, enabled: bool, sections: list[dict] = ()):
-        self.enabled = enabled and not any(_has_heading_number(h) for h in _all_headings(sections))
+        self.enabled = enabled and not (sections and _author_numbered(sections))
         self._counters = [0] * self.DEPTH
         self._active = [False] * self.DEPTH
 
@@ -435,7 +438,78 @@ class _HeadingNumberer:
         for j in range(idx + 1, depth):
             self._counters[j] = 0
             self._active[j] = False
-        return ".".join(str(c) for c in self._counters[: idx + 1]) + ". " + text
+        number = ".".join(str(c) for c in self._counters[: idx + 1])
+        return f"{number}. {_DOTTED_NUMBER_RE.sub('', text)}"
+
+    def position(self, level: int) -> tuple:
+        """Outline numbers of the last labelled heading, down to *level*: ``(2, 1)``."""
+        return tuple(self._counters[: min(max(level, 1), self.DEPTH)])
+
+
+def _author_numbered(sections: list[dict]) -> bool:
+    """True when the author typed the section numbers.
+
+    Either the first numberable section starts with "1", "1." or "I.", or a
+    typed number fits its place in the outline ("2.1 Data" as the first
+    subsection).  "1.5 mm plate tests" and "2 mm plates" are plain headings.
+    """
+    outline = _HeadingNumberer(True)
+    first = True
+    for level, heading, _content in _walk_sections(sections):
+        if not _strip_heading_number(heading).strip() or _is_unnumbered_heading(heading):
+            continue
+        outline.label(level, heading)
+        if level == 1 and first:
+            first = False
+            if _FIRST_NUMBER_RE.match(heading):
+                return True
+        typed = _HEADING_NUMBER_RE.match(heading)
+        parts = typed.group().strip().rstrip(".").split(".") if typed else []
+        if len(parts) == level <= outline.DEPTH and int(parts[-1]) == outline._counters[level - 1]:
+            return True
+    return False
+
+
+_ROMAN_NUMERALS = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX".split()
+
+
+def _fits_outline(text: str, position: tuple) -> bool:
+    """True when *text* starts with the number of its place in the outline.
+
+    "28 day strength", "1.5 mm plates" and "C. elegans data" start with content.
+    A section number may lag behind when an earlier heading has none.
+    """
+    typed = _AUTHOR_NUMBER_RE.match(text)
+    if not typed:
+        return False
+    label = unicodedata.normalize("NFKC", typed.group()).strip().strip("()").rstrip(".")
+    if re.fullmatch(r"\d+(?:\.\d+)+", label):
+        parts = tuple(int(part) for part in label.split("."))
+        if parts != position and _QUANTITY_RE.match(text):
+            return False
+        if len(parts) != len(position):
+            return len(parts) > len(position)
+        return parts[-1] == position[-1] or parts[:-1] == position[:-1]
+    if re.match(r"\s*(?:\d+|[A-Z]\.)\s+[a-z]", text):
+        return False
+    count = position[-1]
+    if len(position) == 1 and (label.isdigit() or len(label) > 1):
+        numbers = [str(n) for n in range(1, count + 1)]
+        return label in (*numbers, *_ROMAN_NUMERALS[:count])
+    return label in (str(count), chr(64 + count), *_ROMAN_NUMERALS[count - 1 : count])
+
+
+def _bare_heading(text: str, position: tuple = ()) -> str:
+    """Heading without the number the author typed, for generators that number themselves.
+
+    *position* (:meth:`_HeadingNumberer.position`) is given when the author numbered the
+    headings; other number forms than "2." are then removed where they fit.
+    """
+    text = text or ""
+    if position and _is_unnumbered_heading(text):
+        return _strip_heading_number(text).strip()
+    fits = position and _fits_outline(text, position)
+    return (_AUTHOR_NUMBER_RE if fits else _DOTTED_NUMBER_RE).sub("", text, count=1).strip()
 
 
 _BLOCK_ALIASES = {
@@ -537,10 +611,7 @@ def _document_layout(guideline: dict) -> dict:
                 return i
         return None
 
-    placement = _as_text(
-        (guideline.get("figures_tables") or {}).get("placement", "end of manuscript")
-    ).lower()
-    floats_at_end = "end" in placement or "separate" in placement or "embedded" not in placement
+    floats_at_end = float_rules(guideline)["at_end"]
     back = ["notation", "credit", "data_availability", "funding", "acknowledgments"]
     back += ["competing_interests", "ai_declaration", "references"]
     order = back + ["tables", "figures"] if floats_at_end else ["tables", "figures"] + back
@@ -784,10 +855,6 @@ def _omml_element(latex: str, size: float, display: bool = False):
     return element
 
 
-def _readable_math(latex: str) -> str:
-    return latex_to_text(latex)
-
-
 def _ref_text(item, ctx) -> str:
     number = ctx.numbers.lookup(item.text) if ctx is not None else None
     if number is None:
@@ -803,7 +870,8 @@ def _add_inlines(para, inlines, formatting: dict, ctx=None, bold=None, italic=No
     size = size or _font_size(formatting)
     for item in inlines:
         if item.kind == "math":
-            if getattr(ctx, "equations", "native") == "native":
+            bare_script = item.text[:1] in ("^", "_")
+            if getattr(ctx, "equations", "native") == "native" and not bare_script:
                 try:
                     para._p.append(_omml_element(item.text, size))
                     continue
@@ -840,7 +908,7 @@ def _add_math_runs(para, latex: str, formatting: dict, size: float, style=frozen
     try:
         markup = latex_to_markup(latex)
     except MathParseError:
-        markup = _xml_escape(_readable_math(latex))
+        markup = _xml_escape(latex_to_text(latex))
     active: list[str] = []
     for closing, tag, text in _MARKUP_TOKEN_RE.findall(markup):
         if tag:
@@ -891,8 +959,7 @@ def _fill_display_math(para, latex: str, formatting: dict, mode: str = "native")
             return
         except Exception:
             pass
-    run = para.add_run(_readable_math(latex))
-    _apply_font(run, formatting)
+    _add_math_runs(para, latex, formatting, size)
 
 
 def _add_equation(doc, block: Block, formatting: dict, ctx) -> None:
@@ -919,10 +986,10 @@ def _add_equation(doc, block: Block, formatting: dict, ctx) -> None:
     _apply_font(number.add_run(f"({block.number})"), formatting)
 
 
-def _new_list_numbering(doc, start: int):
-    """A fresh numbering instance of the "List Number" style restarting at *start*."""
+def _new_list_numbering(doc, start: int, style: str):
+    """A fresh numbering instance of the list *style* restarting at *start*."""
     try:
-        style_ppr = doc.styles["List Number"].element.pPr
+        style_ppr = doc.styles[style].element.pPr
         base_id = style_ppr.numPr.numId.val
         numbering = doc.part.numbering_part.numbering_definitions._numbering
         abstract_id = numbering.num_having_numId(base_id).abstractNumId.val
@@ -934,14 +1001,25 @@ def _new_list_numbering(doc, start: int):
 
 
 def _add_list(doc, block: Block, formatting: dict, ctx) -> None:
-    style = "List Number" if block.ordered else "List Bullet"
-    num_id = _new_list_numbering(doc, block.start) if block.ordered else None
-    for item in block.items:
+    """List items in Word's "List Bullet"/"List Number" styles, "... 2"/"... 3" when nested."""
+    running: dict[int, tuple] = {}
+    for item, mark in zip(block.items, block.marks, strict=True):
+        style = "List Bullet" if mark.number is None else "List Number"
+        if mark.level:
+            style += f" {min(mark.level + 1, 3)}"
         para = doc.add_paragraph(style=style)
-        if num_id is not None:
-            num_pr = para._p.get_or_add_pPr().get_or_add_numPr()
-            num_pr.get_or_add_ilvl().val = 0
-            num_pr.get_or_add_numId().val = num_id
+        running = {level: run for level, run in running.items() if level <= mark.level}
+        if mark.number is None:
+            running.pop(mark.level, None)
+        else:
+            num_id, last = running.get(mark.level, (None, None))
+            if last != mark.number - 1:
+                num_id = _new_list_numbering(doc, mark.number, style)
+            running[mark.level] = (num_id, mark.number)
+            if num_id is not None:
+                num_pr = para._p.get_or_add_pPr().get_or_add_numPr()
+                num_pr.get_or_add_ilvl().val = 0
+                num_pr.get_or_add_numId().val = num_id
         _add_inlines(para, item, formatting, ctx)
         _set_spacing(para, formatting)
         if ctx is not None and ctx.justified:
@@ -1052,6 +1130,15 @@ def _table_full_borders(table) -> None:
     _set_borders(table, dict.fromkeys(("top", "left", "bottom", "right", "insideH", "insideV"), 1))
 
 
+def _keep_rows_whole(table, header: bool) -> None:
+    """No row splits over a page break; the header row repeats on every page."""
+    for i, row in enumerate(table.rows):
+        tr_pr = row._tr.get_or_add_trPr()
+        tr_pr.append(OxmlElement("w:cantSplit"))
+        if header and i == 0:
+            tr_pr.append(OxmlElement("w:tblHeader"))
+
+
 def _write_cell(cell, text: str, formatting: dict, bold: bool = False, size_delta=-2, ctx=None):
     cell.text = ""
     p = cell.paragraphs[0]
@@ -1097,6 +1184,7 @@ def _insert_table(
             size=_font_size(formatting) - 1,
         )
         _set_spacing(cap_para, formatting)
+        cap_para.paragraph_format.keep_with_next = not caption_below
 
     if not caption_below:
         add_caption()
@@ -1116,6 +1204,10 @@ def _insert_table(
             _table_no_vertical_borders(table, header=bool(headers))
         else:
             _table_full_borders(table)
+        _keep_rows_whole(table, header=bool(headers))
+    for note in _table_notes(tbl_info):
+        note_size = max(_font_size(formatting) - 3, 8)
+        _add_inlines(doc.add_paragraph(), parse_inline(note), formatting, ctx, size=note_size)
     if caption_below:
         add_caption()
     doc.add_paragraph()
@@ -1433,6 +1525,7 @@ def generate_word(
         add_notation()
 
     tables_data = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, journal_key)
     references = _as_items(paper_content.get("references"))
@@ -1476,6 +1569,7 @@ def generate_word(
             else:
                 fig_para.add_run(f"[Figure {n}: {name} not found]")
             _set_spacing(fig_para, formatting)
+            fig_para.paragraph_format.keep_with_next = True
         _add_caption(doc, figure_caption(n), formatting, ctx)
 
     def place_cited(block):

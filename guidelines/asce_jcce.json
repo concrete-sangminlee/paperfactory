@@ -2,6 +2,7 @@
   "journal_name": "ASCE Journal of Computing in Civil Engineering",
   "abbreviation": "ASCE_JCCE",
   "publisher": "American Society of Civil Engineers",
+  "language": "English",
   "scope": "Advances and innovative ideas in computing as applicable to the civil engineering profession, for researchers, practitioners, and students: emerging areas such as big data analytics, artificial intelligence, building information modeling, sensors and sensing systems, automation, and robotics, applied across structures, materials, water resources, geotechnical engineering, construction, transportation, and infrastructure systems, including climate change impacts on infrastructure resilience and sustainable development.",
   "manuscript_structure": {
     "sections": [

@@ -23,8 +23,10 @@ following the standard pattern: purpose, methods, results, conclusions.
 import re
 import warnings
 
+from utils.equation_utils import INLINE_EQ_PATTERN
 from utils.paper_analytics import split_sentences
 from utils.quality_checker import classify_heading, text_of
+from utils.rich_text import strip_markup
 
 DEFAULT_MAX_WORDS = 250
 
@@ -131,13 +133,16 @@ _LEADING_REF_RE = re.compile(
     r"|depicted|given|plotted|shown)\s+in\s+"
     + _REF_WORD
     + r"[^,]*,\s*"
+    + r"|(?:according to|in|from)\s+"
+    + _REF_WORD
+    + r"\s*\(?\d[\w.]*\)?(?:\s*(?:,|and|to|[-–&])\s*\d[\w.]*\)?)*\s*,\s*"
     + r"|(?:그림|표)\s*\d+[^\s,]*\s*(?:에서\s*(?:보듯이|보는\s*바와\s*같이|알\s*수\s*있듯이)"
     r"|와\s*같이|과\s*같이)\s*,?\s*)",
     re.IGNORECASE,
 )
 _REMAINING_REF_RE = re.compile(
     r"\b(?:Figs?\.|Figures?|Tables?|Eqs?\.|Equations?|Sections?)\s*\(?\d"
-    r"|\bet al\.|\[\d|(?:그림|표|식)\s*\(?\d",
+    r"|\bet al\.|\[\d|(?:그림|표|식)\s*\(?\d|\\(?:eq)?ref\{",
     re.IGNORECASE,
 )
 _ANAPHORA_RE = re.compile(
@@ -146,7 +151,8 @@ _ANAPHORA_RE = re.compile(
     r"|shortcomings?|challenges?|questions?|purpose|need)\b"
     r"|\b(?:described|mentioned|discussed|explained|defined)\s+(?:above|below|earlier"
     r"|previously)\b|\bfollowing\s+(?:sub)?sections?\b|\bas follows\b"
-    r"|^(?:이러한|이와\s*같은|이에|이를)",
+    r"|^(?:이러한|이와\s*같은|이에|이를)"
+    r"|(?:이러한|이와\s*같은)\s*(?:공백|문제|한계|목적|필요)|다음과\s*같다\.?$",
     re.IGNORECASE,
 )
 _METHOD_STRONG_RE = re.compile(
@@ -369,14 +375,22 @@ def _clean_all(section) -> list:
     return cleaned
 
 
+def _strip_markup_outside_math(text: str) -> str:
+    parts, end = [], 0
+    for match in INLINE_EQ_PATTERN.finditer(text):
+        parts += [strip_markup(text[end : match.start()]), match.group()]
+        end = match.end()
+    return "".join([*parts, strip_markup(text[end:])])
+
+
 def clean_sentence(sentence: str) -> str:
     """Remove citations and figure/table lead-ins; "" if the sentence still needs them.
 
     ``"As shown in Fig. 4, RF achieved R2 = 0.95 [7]."`` -> ``"RF achieved R2 = 0.95."``;
     ``"Table 3 summarizes the errors."`` -> ``""``.  Sentences ending with a colon
-    (the start of a list) are dropped too.
+    (the start of a list) are dropped too.  ``*italic*`` and ``**bold**`` markers are removed.
     """
-    s = _NUMERIC_CITATION_RE.sub("", sentence)
+    s = _NUMERIC_CITATION_RE.sub("", _strip_markup_outside_math(sentence))
     s = _AUTHOR_YEAR_RE.sub("", s)
     s = _PAREN_REF_RE.sub("", s)
     stripped = _LEADING_REF_RE.sub("", s, count=1)

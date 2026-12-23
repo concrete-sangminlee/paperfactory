@@ -221,6 +221,14 @@ def passing_paper(journal="eng_structures", cite=True, **overrides):
         "figure_captions": [f"Fig. {i}. Caption {i}." for i in range(1, n_figs + 1)],
         "data_availability": "Data will be made available on request.",
     }
+    ms = guideline["manuscript_structure"]
+    for heading in ms.get("mandatory_sections", []) + ms.get("mandatory_statements", []):
+        base["sections"].append({"heading": heading, "content": "Stated for this venue."})
+    if journal == "isscc":
+        base["abstract"] = "Results show that the model achieved R2 = 0.95."
+        for section in base["sections"]:
+            words = section["content"].split()
+            section["content"] = " ".join(words[: max(20, len(words) * 1400 // 6000)])
     if journal == "aci_sj":
         base["title"] = "Shear Strength of Reinforced Concrete Beams"
         base["sections"].insert(

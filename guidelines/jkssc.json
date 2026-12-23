@@ -21,6 +21,7 @@
     ],
     "sections_note": "Official order: Korean title, Korean names and affiliations, English title, English names and affiliations, Abstract, Key words, Introduction, Main Subject, Conclusions, Acknowledgement, References, Appendices, Korean abstract, Korean key words. Published papers use numbered Korean headings ('1. 서 론', '2. 본 론', '4. 결 론', '2.1', '2.1.1'), '감사의 글' and '참고문헌(References)'. PaperFactory prints the Korean abstract in the front matter.",
     "abstract_word_limit": 99,
+    "korean_abstract_max_chars": 299,
     "abstract_language": "en",
     "abstract_note": "'The abstract should summarize the contents of the article in a concise and written in one paragraph using less than 100 words' (Submission Regulations 1.4.3), so at most 99 words on the English abstract (abstract_en for a Korean manuscript). The Korean abstract is 'one paragraph using less than 300 letters' after the References or Appendices.",
     "min_body_words": 2500,

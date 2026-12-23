@@ -409,7 +409,9 @@ def float_rules(guideline: dict) -> dict:
     """Interpret ``figures_tables`` placement rules.
 
     * ``near_citation``: embed each float after the paragraph that first cites
-      it ("embedded in text near first citation", MDPI);
+      it ("embedded in text near first citation", MDPI; "In the text", Techno-Press);
+    * ``at_end``: remaining floats follow the references instead of the body
+      (also when the guideline states no placement);
     * ``separate_pages``: one float per page ("each on separate page", ASCE/ACI);
     * ``caption_list``: list all figure captions on a page of their own
       ("listed on separate page", ACI; "listed/provided in separate file").
@@ -417,8 +419,11 @@ def float_rules(guideline: dict) -> dict:
     ft = guideline.get("figures_tables") or {}
     placement = _text(ft.get("placement")).lower()
     caption_pos = _text(ft.get("caption_position_figure")).lower()
+    near = placement.startswith("in the text") or ("near" in placement and "citation" in placement)
     return {
-        "near_citation": "near" in placement and "citation" in placement,
+        "near_citation": near,
+        "at_end": not near
+        and ("end" in placement or "separate" in placement or "embedded" not in placement),
         "separate_pages": "separate page" in placement,
         "caption_list": "listed" in caption_pos
         or ("separate" in caption_pos and "caption" not in placement),

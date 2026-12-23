@@ -2,6 +2,7 @@
   "journal_name": "ASCE Journal of Materials in Civil Engineering",
   "abbreviation": "ASCE_JMCE",
   "publisher": "American Society of Civil Engineers",
+  "language": "English",
   "scope": "Development, processing, evaluation, applications, and performance of construction materials in civil engineering, organized in four sections: (A) cements and concretes (processing-microstructure-performance of cementitious binders and concretes); (B) bituminous/flexible pavement materials (asphalt binders, mixtures, and related materials); (C) geo-materials (soils in and around civil infrastructure, natural or improved); (D) hybrid, masonry, metals, and timber (FRP, steel, wood and timber, masonry and historic materials, nondestructive testing). Pure chemistry papers and papers that only report large experimental data sets without materials-science or mechanics insight are discouraged.",
   "manuscript_structure": {
     "sections": [

@@ -15,9 +15,26 @@ from __future__ import annotations
 import codecs
 import json
 import os
-import tempfile
+import shutil
+import uuid
+
+from utils.guidelines import PROJECT_ROOT
 
 FALLBACK_ENCODINGS = ("utf-8-sig", "cp949")
+
+
+def outputs_root(project_root: str = PROJECT_ROOT) -> str:
+    """``outputs/`` of a repository checkout, else of the current folder.
+
+    An installed wheel has no ``pyproject.toml`` beside its packages; writing next
+    to them would put the user's runs and manuscripts inside site-packages.
+    """
+    checkout = os.path.isfile(os.path.join(project_root, "pyproject.toml"))
+    return os.path.join(project_root if checkout else os.getcwd(), "outputs")
+
+
+OUTPUTS_ROOT = outputs_root()
+DEFAULT_PAPERS_DIR = os.path.join(OUTPUTS_ROOT, "papers")
 
 _NOT_JSON_SIGNATURES = (
     (b"PK\x03\x04", "a .docx/.zip file"),
@@ -98,16 +115,22 @@ def load_paper_json(path: str | os.PathLike) -> tuple[dict, str]:
     return parse_paper_json(data, source=os.fspath(path))
 
 
-def write_json_file(path: str | os.PathLike, value) -> str:
-    """Write *value* as UTF-8 JSON atomically (temp file + rename); return the path."""
+def write_json_file(path: str | os.PathLike, value, default=None) -> str:
+    """Write *value* as UTF-8 JSON atomically (temp file + rename); return the path.
+
+    An existing file keeps its permissions and a new one follows the umask.
+    *default* is passed to :func:`json.dump`.
+    """
     path = os.fspath(path)
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".tmp-", suffix=".json")
+    tmp = os.path.join(directory, f".tmp-{uuid.uuid4().hex}.json")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(value, f, indent=2, ensure_ascii=False)
+        with open(tmp, "x", encoding="utf-8") as f:
+            json.dump(value, f, indent=2, ensure_ascii=False, default=default)
             f.write("\n")
+        if os.path.exists(path):
+            shutil.copymode(path, tmp)
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):

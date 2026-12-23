@@ -167,13 +167,13 @@ class TestRef06LatexBib:
         assert bib.count("@article") == 2
         assert "number = {6}" in bib and "pages = {449--472}" in bib
 
-    def test_article_class_bst_prints_dois(self, tmp_path):
+    def test_article_class_list_prints_dois(self, tmp_path):
         tex, _ = generate_latex(
             {"title": "T", "references": SAMPLE}, "eesd", output_dir=str(tmp_path)
         )
         with open(tex, encoding="utf-8") as f:
             src = f.read()
-        assert r"\bibliographystyle{unsrtnat}" in src
+        assert r"\begin{thebibliography}" in src and "https://doi.org/10." in src
 
 
 BIB = r"""

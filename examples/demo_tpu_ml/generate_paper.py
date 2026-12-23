@@ -2324,6 +2324,7 @@ paper_content["claims"] = write_result_claims(
         ],
         "/highlights/3": ["/signal_r2", "/spatial_r2"],
     },
+    derived=("/best_rmse", "/gaussian_rmse"),
 )
 with open(os.path.join(papers_dir, "paper_content.json"), "w", encoding="utf-8") as f:
     json.dump(paper_content, f, indent=2, ensure_ascii=False)

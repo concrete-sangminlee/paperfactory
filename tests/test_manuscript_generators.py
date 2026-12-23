@@ -400,7 +400,8 @@ def test_latex_authors(tmp_path):
     assert "\\ead{lee@snu.ac.kr}" in els and "\\cortext[cor1]{Corresponding author.}" in els
     assert "\\affiliation[aff2]{organization={KAIST}}" in els
     _, art = _tex(tmp_path / "a", {**BASE, "authors": AUTHORS}, "buildings_mdpi")
-    assert "S.M. Lee\\thanks{Seoul National University}" in art
+    assert "S.M. Lee\\textsuperscript{a,*}, J.H. Kim\\textsuperscript{b}" in art
+    assert art.count("\\textsuperscript{a}Seoul National University") == 1
 
 
 def test_float_caption_rules():
@@ -679,7 +680,6 @@ def test_math_converters():
     assert "<m:eqArr>" in latex_to_omml(r"\begin{aligned} a &= b \\ c &= d \end{aligned}")
     assert latex_to_markup(r"x^{-3}") == "<i>x</i><super>−3</super>"
     assert math_rows(r"\begin{aligned} a &= b \\ c &= d \end{aligned}") == ["a  = b", "c  = d"]
-    with pytest.raises(MathParseError):
-        latex_to_omml(r"\begin{pmatrix} a \end{pmatrix}")
+    assert "<m:m>" in latex_to_omml(r"\begin{pmatrix} a \end{pmatrix}")
     with pytest.raises(MathParseError):
         latex_to_omml(r"\unknowncommand{x}")

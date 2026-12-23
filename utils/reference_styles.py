@@ -433,6 +433,12 @@ def _minimal_pages(pages: str, dash: str) -> str:
 
 
 def _journal(ref: Reference, form: str) -> str:
+    """The journal in the style's form, with "(in press)" while it has no volume or pages."""
+    status = ref.note.lower()
+    if status in ("in press", "forthcoming", "accepted"):
+        name = _journal(replace(ref, note=""), form)
+        placed = ref.volume or ref.pages or ref.article_number
+        return name if placed else f"{name} ({status})"
     name = ref.container
     if form == "iso":
         return ref.journal_abbrev or abbreviate(name)
@@ -478,6 +484,8 @@ def _name(a: Author, fmt: str) -> str:
     if a.literal or not a.family:
         return a.literal or a.family
     suffix = f" {a.suffix}" if a.suffix else ""
+    if a.suffix.startswith("("):
+        return _name(replace(a, suffix=""), fmt) + suffix
     if fmt == "initials_first":
         return f"{a.initials()} {a.family}{suffix}".strip()
     if fmt == "initials_first_spaced":
@@ -514,6 +522,17 @@ def _place_publisher(ref: Reference, order: str = "place_first") -> str:
     return ref.publisher or ref.place
 
 
+def _designation(ref: Reference) -> str:
+    """The report number, or a standard's designation when its authors head the entry.
+
+    A standard without authors is headed by its designation; one that names it in the
+    title does not repeat it.
+    """
+    if ref.type == "standard" and (not ref.authors or ref.number in ref.title):
+        return ""
+    return ref.number
+
+
 def _report_number(ref: Reference) -> str:
     """'TN-1' -> 'Report TN-1' for reports (a number that is already labelled is kept)."""
     if ref.type == "report" and not re.match(
@@ -542,7 +561,7 @@ def details_text(ref: Reference, with_year: bool = True, edition: str = "word") 
         parts.append("in: " + ", ".join(inner))
     if ref.note and ref.type == "thesis":
         parts.append(ref.note)
-    if ref.number and ref.type != "standard":
+    if _designation(ref):
         parts.append(_report_number(ref))
     if ref.volume and ref.type != "article":
         parts.append(f"vol. {ref.volume}")
@@ -595,7 +614,8 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
     year = ref.year + ref.year_suffix
     if ref.type == "article" and ref.container:
         out.add(", ")
-        out.add(_journal(ref, spec.journal_form), "i" if spec.italic_journal else "")
+        journal = _journal(replace(ref, note=""), spec.journal_form)
+        out.add(journal, "i" if spec.italic_journal else "")
         if ref.volume:
             out.add(f" {ref.volume}")
         if ref.issue and (spec.include_issue or generic):
@@ -610,7 +630,8 @@ def _r_elsevier_numbered(ref: Reference, spec: StyleSpec, generic: bool = False)
         if ref.note:
             out.add(f", {ref.note.lower() if ref.note.lower() == 'in press' else ref.note}")
     else:
-        details = details_text(ref, with_year=True)
+        headed = ref.type == "standard" and ref.number
+        details = details_text(replace(ref, number="") if headed else ref, with_year=True)
         if ref.pages:
             details = details.replace(
                 f"pp. {ref.pages}", f"pp. {_pages(ref.pages, spec.page_dash)}"
@@ -665,12 +686,13 @@ def _r_elsevier_vancouver(ref: Reference, spec: StyleSpec) -> list[Run]:
                 out.add(f" In: {eds}, {'editors' if len(ref.editors) > 1 else 'editor'}.")
                 out.add(f" {_sentence(ref.container)}")
             else:
-                out.add(f" {_sentence(ref.container)}")
+                label = "In: " if ref.type == "chapter" else ""
+                out.add(f" {label}{_sentence(ref.container)}")
         if ref.edition:
             out.add(" " + _edition(ref.edition, "ordinal"))
         if ref.type == "thesis" and ref.note:
             out.runs[-1] = (out.runs[-1][0].rstrip(".") + f" [{ref.note}].", out.runs[-1][1])
-        if ref.number and ref.type != "standard":
+        if _designation(ref):
             out.add(f" {_sentence(ref.number)}")
         pub = _place_publisher(ref)
         tail = "; ".join(p for p in (pub, year) if p)
@@ -727,12 +749,18 @@ def _r_elsevier_harvard(ref: Reference, spec: StyleSpec) -> list[Run]:
             if ref.editors:
                 eds = ", ".join(_name(a, "family_compact") for a in ref.editors)
                 inner = f"{eds} ({'Eds.' if len(ref.editors) > 1 else 'Ed.'}), "
-            out.add(f", in: {inner}{ref.container}.")
+            out.add(f", in: {inner}{ref.container}")
         if ref.type == "thesis" and ref.note:
             bits.append(ref.note)
         if ref.number and ref.type not in ("standard",):
             bits.append(ref.number)
         pub = ", ".join(p for p in (ref.publisher, ref.place) if p)
+        if (
+            ref.container
+            and ref.type in ("chapter", "conference")
+            and (bits or pub or not ref.pages)
+        ):
+            out.end()
         if bits:
             out.add(" " + _sentence(", ".join(bits)))
         if pub:
@@ -1802,7 +1830,7 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
             bits.append(ref.container)
         if ref.edition:
             bits.append(_edition(ref.edition, "aci"))
-        if ref.number and ref.type != "standard":
+        if _designation(ref):
             bits.append(ref.number)
         bits += [p for p in (ref.publisher, ref.place) if p]
         if year and not parenthetical:
@@ -1861,7 +1889,7 @@ def _r_wiley(ref: Reference, spec: StyleSpec) -> list[Run]:
         bits = []
         if ref.container and ref.type in ("chapter", "conference"):
             bits.append(("In " if ref.type == "chapter" or ref.editors else "") + ref.container)
-        if ref.number and ref.type != "standard":
+        if _designation(ref):
             bits.append(ref.number)
         if ref.type == "thesis" and ref.note:
             bits.append(ref.note)
@@ -1918,7 +1946,7 @@ def _r_mdpi(ref: Reference, spec: StyleSpec) -> list[Run]:
             out.add(" In ").add(ref.container, "i")
         pub = _place_publisher(ref, "publisher_first")
         if book:
-            number = _report_number(ref) if ref.type != "standard" else ""
+            number = _report_number(ref) if _designation(ref) else ""
             tail = "; ".join(p for p in (pub, number) if p)
             if year:
                 tail = f"{tail}, {year}" if tail else year
@@ -1939,7 +1967,8 @@ def _vancouver_names(authors: list[Author]) -> list[str]:
     out = []
     for a in authors:
         name = _name(replace(a, suffix=""), "vancouver")
-        out.append(f"{name}, {a.suffix}" if a.suffix and not a.literal else name)
+        comma = "" if a.suffix.startswith("(") else ","
+        out.append(f"{name}{comma} {a.suffix}" if a.suffix and not a.literal else name)
     return out
 
 
@@ -2429,7 +2458,8 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
     Surname and compact initials separated by commas (no "and"), a colon, the journal
     as written with the volume in bold, ``(Issue), pages (Year)`` and no final period;
     a DOI follows as ``(Year). https://doi.org/...``.
-    Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``.
+    Proceedings read ``In: Booktitle. pp. a–b. Publisher (Year)``, with a comma before
+    the pages when the name ends in a series volume (``LNCS, vol. 9351, pp. a–b``).
     """
     out = _Out()
     names = [_name(a, "family_compact") for a in ref.authors]
@@ -2451,11 +2481,14 @@ def _r_lncs(ref: Reference, spec: StyleSpec) -> list[Run]:
             out.add(f", {page}")
         out.add(f" {year}" if year else "")
     else:
-        if ref.container and ref.type in ("conference", "chapter"):
-            out.add(f" In: {_sentence(ref.container)}")
-            if ref.pages:
-                out.add(f" pp. {page}.")
         details = details_text(replace(ref, container="", pages="", editors=[]), with_year=False)
+        if ref.container and ref.type in ("conference", "chapter"):
+            in_series = ref.pages and re.search(r", vol\. \w+$", ref.container)
+            bare = not ref.pages and not details
+            name = ref.container + "," if in_series else _sentence(ref.container)
+            out.add(f" In: {ref.container if bare else name}")
+            if ref.pages:
+                out.add(f" pp. {page}{'.' if details else ''}")
         if details:
             out.add(f" {details}")
         out.add(f" {year}" if year else "")
@@ -2735,7 +2768,8 @@ def format_references(
         items = [replace(r, year_suffix="") if r.parsed and r.year_suffix else r for r in items]
     order = order_references(items, spec) if sort else list(range(len(items)))
     ordered = [items[i] for i in order]
-    if disambiguate and not spec.numbered:
+    cites_numbers = spec.numbered or ("{n}" in spec.label and spec.renderer != "jkta")
+    if disambiguate and not cites_numbers:
         ordered = _add_year_suffixes(ordered)
     out = [render(ref, spec, n, markup=markup) for n, ref in enumerate(ordered, 1)]
     return (out, order) if return_order else out

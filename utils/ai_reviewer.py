@@ -38,6 +38,8 @@ from utils.quality_checker import (
     check_paper,
     classify_heading,
     critical_failures,
+    expected_categories,
+    hangul_share,
     iter_sections,
     list_of,
     text_of,
@@ -83,7 +85,6 @@ _METRIC_TERMS = (
     "오차",
 )
 
-_HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
 _OBJECTIVE_TERMS = (
     "this study", "this paper", "this work", "the present", "this review",
     "본 연구", "본 논문", "이 연구", "본고", "본 고", "연구 목적", "목적으로",
@@ -119,9 +120,7 @@ def _has_any(text: str, terms) -> bool:
 
 def _length_factor(text: str) -> float:
     """Word-count thresholds for Korean text (eojeol are ~1.5 English words): 0.65."""
-    letters = re.findall(r"[^\W\d_]", text)
-    hangul = len(_HANGUL_RE.findall(text))
-    return 0.65 if letters and hangul / len(letters) > 0.5 else 1.0
+    return 0.65 if hangul_share(text) > 0.5 else 1.0
 
 
 _ML_RE = re.compile(
@@ -242,7 +241,10 @@ def review_paper(
     generic = analyze_sections(paper_content, None, figures=figures)
     found = generic["found"]
     gate_reported_sections = "required_sections" in qc and not qc["required_sections"]["passed"]
+    expected = expected_categories(guideline)
     for category, label in _CORE_SECTIONS:
+        if category not in expected:
+            continue
         if is_review and category in ("methodology", "results"):
             continue
         if category in ("introduction", "conclusions") and gate_reported_sections:

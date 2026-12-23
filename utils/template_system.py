@@ -422,6 +422,38 @@ def _guideline_names(structure: dict) -> list:
     return [str(n).strip().lower() for n in structure.get("sections") or []]
 
 
+_KOREAN_HEADINGS = {
+    "INTRODUCTION": "서론",
+    "METHODOLOGY": "연구 방법",
+    "EXPERIMENTAL PROGRAM": "실험 방법",
+    "NUMERICAL MODEL": "수치해석 모델",
+    "PARAMETRIC STUDY": "매개변수 해석 결과",
+    "CLASSIFICATION FRAMEWORK": "분류 체계",
+    "REVIEW OF METHODS": "기존 방법 검토",
+    "RESULTS": "결과",
+    "DISCUSSION": "고찰",
+    "RESULTS AND DISCUSSION": "결과 및 고찰",
+    "CONCLUSIONS": "결론",
+}
+
+
+def _apply_bilingual_front_matter(skeleton: dict, structure: dict) -> None:
+    """Korean headings and the English front matter of journals with an English abstract."""
+    skeleton["language"] = "ko"
+    skeleton["abstract"] = "[FILL KOREAN ABSTRACT]"
+    skeleton["title_en"] = "[FILL ENGLISH TITLE]"
+    skeleton["authors_en"] = "[FILL ENGLISH AUTHOR NAMES]"
+    skeleton["abstract_en"] = (
+        f"[FILL ENGLISH ABSTRACT — max {structure.get('abstract_word_limit') or 250} words]"
+    )
+    skeleton["keywords_en"] = (
+        f"[FILL ENGLISH KEYWORDS — {structure.get('keywords_count') or '3-7'} terms "
+        "separated by semicolons]"
+    )
+    for section in skeleton["sections"]:
+        section["heading"] = _KOREAN_HEADINGS.get(section["heading"], section["heading"])
+
+
 def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str) -> None:
     """Add the journal's required elements and sections (``manuscript_structure``).
 
@@ -432,13 +464,16 @@ def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str)
     * body sections of ``manuscript_structure.sections`` that the template does
       not cover (e.g. ACI "RESEARCH SIGNIFICANCE" right after the Introduction,
       separate Results/Discussion), found with the same matcher as
-      ``check_paper()``'s ``journal_sections`` check.
+      ``check_paper()``'s ``journal_sections`` check;
+    * Korean headings and English title, authors, abstract and keywords when the
+      journal takes a Korean manuscript with an English abstract.
     """
     from utils.quality_checker import (
         analyze_sections,
         classify_heading,
         highlight_rules,
         journal_requirements,
+        missing_mandatory_sections,
     )
 
     structure = guideline.get("manuscript_structure", {}) or {}
@@ -533,3 +568,11 @@ def _apply_journal_structure(skeleton: dict, guideline: dict, template_key: str)
             conclusions,
             {"heading": heading, "content": _outline_text([f"Content of the {name} section"])},
         )
+    for name in [
+        *(structure.get("mandatory_sections") or []),
+        *(structure.get("mandatory_statements") or []),
+    ]:
+        if name in missing_mandatory_sections(skeleton, guideline):
+            sections.append({"heading": name, "content": f"[FILL {name}]"})
+    if structure.get("abstract_language") == "en":
+        _apply_bilingual_front_matter(skeleton, structure)

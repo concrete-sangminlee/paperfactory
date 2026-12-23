@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import date, datetime, timezone
 from functools import cache
@@ -13,6 +14,48 @@ from utils.paper_io import parse_json_bytes, write_json_file
 
 SOURCE_DECISIONS = {"supports": "Supports the claim", "needs_revision": "Needs revision"}
 SOURCE_STATUSES = {"source_review", "source_supported", "source_disputed"}
+
+_LEGACY_FIELDS = {
+    "abstract",
+    "abstract_en",
+    "sections",
+    "tables",
+    "figure_captions",
+    "highlights",
+    "title",
+    "title_en",
+}
+_MANUSCRIPT_FIELDS = _LEGACY_FIELDS | {
+    "novelty_statement",
+    "practical_applications",
+    "research_significance",
+}
+_EXPONENT = r"10\s*\^\s*\{?\s*"
+_PRINTED_NUMBER_RE = re.compile(
+    r"(?:(?P<below><|≤|\\leq?\b|\b(?:below|less than|fewer than|at most|no more than|"
+    r"not (?:more than|exceed(?:ing)?)|under(?=QUANTITY))\b)|"
+    r"(?P<above>>|≥|\\geq?\b|\b(?:above|more than|greater than|higher than|at least|no less than|"
+    r"not less than|exceed(?:s|ed|ing)?|over(?=QUANTITY))\b))?[\s$~]*(?:the\s+|or equal to\s+)?"
+    r"(?<![A-Za-z_\d.,])(?:EXPONENT(?P<power>[-+−]?\d+)|"
+    r"(?P<digits>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
+    r"(?:(?:[eE]|\s*(?:[×·x]|\\times|\\cdot)\s*EXPONENT)(?P<exponent>[-+−]?\d+))?)".replace(
+        "EXPONENT", _EXPONENT
+    ).replace("QUANTITY", r"[\s$~]*(?:[\d.]+\s*\\?%|\d+,\d)"),
+    re.IGNORECASE,
+)
+_THOUSANDS_RE = re.compile(r"(?<=\d)(?:\{,\}|\\,|[\u2009\u202f])(?=\d{3}(?!\d))")
+_SUPERSCRIPT_RE = re.compile("(?<=10)[⁺⁻]?[⁰¹²³⁴-⁹]+")
+_SUPERSCRIPTS = str.maketrans("⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "+-0123456789")
+_KOREAN_BOUND_RE = re.compile(
+    r"[\s$}\\]*(?:%|[A-Za-z/²³·]{1,8}|[가-힣]{1,2}?)?\s*(?:을|를|보다)?\s*"
+    r"(?:(이하|미만|하회(?!하지)|넘지\s*(?:않|못)|(?:초과|상회)하지\s*(?:않|못)"
+    r"|(?<=보다 )(?:작|낮|(?:크|높)지\s*않))"
+    r"|(이상(?![치적])|초과|상회|하회하지\s*(?:않|못)|넘[는었어으]|(?<=보다 )(?:크|큰|높)))"
+)
+_SCALED_UNIT_RE = re.compile(
+    r"(?<![A-Za-z'’])(?:[kMGmµμn]?(?:N|Pa|Hz|Wh?|J|V|g|m|s)m?|t|tons?|tonnes?|kips?|[kp]si|"
+    r"thousand|million|billion)(?![A-Za-z])"
+)
 
 
 def _pointer(document, pointer):
@@ -33,26 +76,85 @@ def _pointer(document, pointer):
     return document
 
 
-def claim_passage(paper, claim):
+def _text_locations(value, text, pointer=""):
+    """Yield the JSON Pointer of each string below ``value`` that contains ``text``."""
+    if isinstance(value, str):
+        if text in value:
+            yield pointer
+    elif isinstance(value, (dict, list)):
+        for key, item in value.items() if isinstance(value, dict) else enumerate(value):
+            token = str(key).replace("~", "~0").replace("/", "~1")
+            yield from _text_locations(item, text, f"{pointer}/{token}")
+
+
+def _require_unmoved(paper, text):
+    """Name the new passage when the claim text now occurs in exactly one other place."""
+    if isinstance(text, str) and text.strip():
+        content = {key: paper[key] for key in paper if key in _MANUSCRIPT_FIELDS}
+        locations = list(_text_locations(content, text))
+        if len(locations) == 1:
+            raise ValueError(f"claim text moved to {locations[0]}; update passage")
+
+
+def claim_passage(paper, claim, *, legacy_rules=False):
     """Return the cited manuscript passage containing the registered claim text."""
-    passage = _pointer(paper, claim.get("passage"))
     text = claim.get("text")
+    try:
+        passage = _pointer(paper, claim.get("passage"))
+    except (KeyError, IndexError):
+        if not legacy_rules:
+            _require_unmoved(paper, text)
+        raise
     if not isinstance(text, str) or not text.strip():
         raise ValueError("missing claim text")
     if not isinstance(passage, str) or text not in passage:
+        if not legacy_rules:
+            _require_unmoved(paper, text)
         raise ValueError("claim text missing from its manuscript passage")
-    if claim["passage"].split("/")[1] not in {
-        "abstract",
-        "abstract_en",
-        "sections",
-        "tables",
-        "figure_captions",
-        "highlights",
-        "title",
-        "title_en",
-    }:
+    fields = _LEGACY_FIELDS if legacy_rules else _MANUSCRIPT_FIELDS
+    if claim["passage"].split("/")[1] not in fields:
         raise ValueError("passage must identify manuscript content")
     return passage
+
+
+def _number_contradicts(value, text):
+    """Whether ``text`` prints numbers but none agrees with ``value`` at its printed rounding.
+
+    Signs are ignored ("reduced by 22%" for -22), a fraction may be printed as a
+    percentage, a value may change its unit prefix (45300 as "45.3 kN"), and a bound
+    ("p < .001", "exceeds 90%", "5% 이하") agrees with every value that satisfies it.
+    """
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or not isinstance(text, str)
+    ):
+        return False
+    value = abs(value)
+    text = _THOUSANDS_RE.sub(",", re.sub(r"\s+", " ", text))
+    text = _SUPERSCRIPT_RE.sub(lambda m: "^" + m.group().translate(_SUPERSCRIPTS), text)
+    printed = list(_PRINTED_NUMBER_RE.finditer(text))
+    for match in printed:
+        digits = (match["digits"] or "1").replace(",", "")
+        exponent = int((match["exponent"] or match["power"] or "0").replace("−", "-"))
+        number = float(f"{digits}e{exponent}")
+        tolerance = float(f"0.5e{exponent - len(digits.partition('.')[2])}")
+        scaled = []
+        if _SCALED_UNIT_RE.search(text, match.end()):
+            scaled = [value * factor for factor in (1e-9, 1e-6, 1e-3, 1e3, 1e6, 1e9)]
+        if any(abs(c - number) <= tolerance + 1e-9 * c for c in (value, 100 * value, *scaled)):
+            return False
+        bounded = [value, *(c for c in scaled if number / 10 <= c <= 10 * number)]
+        ratio = value <= 2 or value <= 20 and number >= 100
+        if ratio and re.match(r"[\s$}]*\\?(?:%|percent)", text[match.end() :]):
+            bounded.append(100 * value)
+        korean = _KOREAN_BOUND_RE.match(text, match.end())
+        if (match["below"] or korean and korean[1]) and min(bounded) < number:
+            return False
+        if (match["above"] or korean and korean[2]) and max(bounded) > number:
+            return False
+    return bool(printed)
 
 
 def _review_basis(paper, claim, link, passage):
@@ -135,15 +237,26 @@ def _source_review_status(checked, paper, claim, passage):
     return "source_supported" if record["decision"] == "supports" else "source_disputed"
 
 
-def write_result_claims(paper: dict, directory, results: dict, passages: dict) -> list[dict]:
-    """Save computed results and link manuscript passages to the selected JSON pointers."""
+def write_result_claims(
+    paper: dict, directory, results: dict, passages: dict, derived=()
+) -> list[dict]:
+    """Save computed results and link manuscript passages to the selected JSON pointers.
+
+    Pointers in ``derived`` support a number computed from them, so the passage need
+    not print their own value.
+    """
     artifact = "analysis_results.json"
     claims = [
         {
             "passage": passage,
             "text": _pointer(paper, passage),
             "evidence": [
-                {"artifact": artifact, "pointer": pointer, "value": _pointer(results, pointer)}
+                {
+                    "artifact": artifact,
+                    "pointer": pointer,
+                    "value": _pointer(results, pointer),
+                    **({"derived": True} if pointer in derived else {}),
+                }
                 for pointer in pointers
             ],
         }
@@ -231,8 +344,12 @@ def review_claims(paper: dict, directory: Path) -> dict:
     )
 
 
-def review_uploaded_claims(paper: dict, uploads: dict[str, bytes]) -> dict:
-    """Resolve each manuscript artifact from its assigned upload."""
+def review_uploaded_claims(paper: dict, uploads: dict[str, bytes], *, legacy_rules=False) -> dict:
+    """Resolve each manuscript artifact from its assigned upload.
+
+    ``legacy_rules`` repeats the review of releases up to 1.10.0, which did not
+    compare printed numbers, locate moved text or accept the journal-specific fields.
+    """
 
     def load_artifact(name):
         path = Path(name)
@@ -242,10 +359,10 @@ def review_uploaded_claims(paper: dict, uploads: dict[str, bytes]) -> dict:
             raise ValueError(f"Upload {name} to check this value")
         return parse_json_bytes(uploads[name], name)[0]
 
-    return _review_claims(paper, load_artifact)
+    return _review_claims(paper, load_artifact, legacy_rules)
 
 
-def _review_claims(paper, load_artifact):
+def _review_claims(paper, load_artifact, legacy_rules=False):
     """A source locator still needs a human reader."""
     claims = paper.get("claims", [])
     if not isinstance(claims, list):
@@ -263,7 +380,7 @@ def _review_claims(paper, load_artifact):
         issues = []
         passage = None
         try:
-            passage = claim_passage(paper, claim)
+            passage = claim_passage(paper, claim, legacy_rules=legacy_rules)
         except (KeyError, IndexError, ValueError) as error:
             issues.append(f"Passage: {error}")
         evidence = claim.get("evidence")
@@ -290,6 +407,18 @@ def _review_claims(paper, load_artifact):
                             f"{issue_prefix}recorded value differs from the artifact "
                             f"(found {short_repr(observed)})"
                         )
+                    elif (
+                        status == "matched"
+                        and not legacy_rules
+                        and link.get("derived") is not True
+                        and _number_contradicts(observed, text)
+                    ):
+                        status = "needs_attention"
+                        issues.append(
+                            f"{issue_prefix}value {short_repr(observed)} does not appear in the "
+                            'claim text; correct the text, or set "derived": true if the text '
+                            "states a number computed from it"
+                        )
                 except (
                     KeyError,
                     IndexError,
@@ -297,6 +426,7 @@ def _review_claims(paper, load_artifact):
                     TypeError,
                     OSError,
                     RuntimeError,
+                    OverflowError,
                 ) as error:
                     issues.append(f"{issue_prefix}{error}")
                     if status == "source_review":

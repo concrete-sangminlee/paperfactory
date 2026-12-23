@@ -22,6 +22,7 @@
     ],
     "sections_note": "논문투고 세부지침 2.1: '① 전문분야 ② 제목(국문 및 영문) ③ 저자명⋅소속기관⋅직위 기재(국문 및 영문) ④ 요지(국문 및 영문) ⑤ 핵심용어(국문 및 영문) ⑥ 서론 ⑦ 본론 ⑧ 결론 ⑨ 감사의 글 ⑩ 참고문헌(Reference)(영문) ⑪ 부록'; notation '기호' (2.9). The subject category (전문분야, e.g. 지진방재, 풍수해방재, 시설물방재, 건축물방재) is printed at the top right of the first page. Published papers print 'Abstract' and 'Key words :' and then '요 지' and '핵심용어 :' on the first page. English titles and headings in title case. At most six authors in principle.",
     "abstract_word_limit": 300,
+    "korean_abstract_max_chars": 900,
     "abstract_language": "en",
     "abstract_note": "'900자 이내의 국문요약과 300단어 이내의 영문요약을 작성한다. 순서는 영문요지, 국문요지의 순서로 한다 … 각각 한 문단(one paragraph)으로 작성한다.' The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript).",
     "min_body_words": 2500,

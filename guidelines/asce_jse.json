@@ -2,6 +2,7 @@
   "journal_name": "ASCE Journal of Structural Engineering",
   "abbreviation": "ASCE_JSE",
   "publisher": "American Society of Civil Engineers",
+  "language": "English",
   "scope": "Art and science of structural modeling and design. Novel analytical, computational, and experimental simulation techniques. Proposal and evaluation of new structural systems; study of existing systems. Methods for maintenance, rehabilitation, and monitoring of existing structures. Properties of engineering materials as related to structural behavior. Contributions at the intersection of structural engineering and other disciplines including AI/ML.",
   "manuscript_structure": {
     "sections": [

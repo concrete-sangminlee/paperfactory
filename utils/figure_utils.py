@@ -12,9 +12,9 @@ import re
 
 import matplotlib.pyplot as plt
 
-FIGURES_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "figures"
-)
+from utils.paper_io import OUTPUTS_ROOT
+
+FIGURES_DIR = os.path.join(OUTPUTS_ROOT, "figures")
 
 
 def luminance(color: str) -> float:

@@ -19,7 +19,7 @@ in ``analysis.json`` as it is.  Test results share these keys:
 ``notes``           list of caveats worth reporting
 
 :func:`format_apa` turns a result into an APA-like sentence fragment, e.g.
-``"t(9) = 2.31, p = .046, d = 0.73, 95% CI [0.01, 0.12]"``.
+``"t(9) = 2.31, p = .046, difference = 0.06, 95% CI [0.00, 0.12], d_z = 0.73"``.
 
 Model comparison with cross-validation
 --------------------------------------
@@ -125,6 +125,15 @@ def _check_alternative(alternative: str) -> str:
     if alternative not in _ALTERNATIVES:
         raise ValueError(f"alternative must be one of {_ALTERNATIVES} (got {alternative!r})")
     return alternative
+
+
+_ZERO_VARIANCE_NOTE = "zero variance: test undefined"
+
+
+def _no_spread(values, *raw) -> bool:
+    """Whether ``values`` vary only by the rounding error of the ``raw`` data behind them."""
+    scale = max(float(np.abs(r).max()) for r in (raw or (values,)))
+    return float(np.ptp(values)) <= 1e-12 * scale
 
 
 def _t_p_value(t: float, df: float, alternative: str) -> float:
@@ -250,8 +259,8 @@ def cohens_d(
         n = len(diff)
         if n < 2:
             raise ValueError("need at least 2 observations")
-        sd = diff.std(ddof=1)
-        d = diff.mean() / sd if sd > 0 else float("nan")
+        raw = (x, mu) if y is None else (x, y)
+        d = float("nan") if _no_spread(diff, *raw) else diff.mean() / diff.std(ddof=1)
         corr = 1 - 3 / (4 * (n - 1) - 1) if hedges_correction else 1.0
         value = d * corr
         se = math.sqrt(1 / n + value**2 / (2 * n)) if math.isfinite(value) else float("nan")
@@ -265,7 +274,7 @@ def cohens_d(
         if n1 < 2 or n2 < 2:
             raise ValueError("each group needs at least 2 observations")
         sp = math.sqrt(((n1 - 1) * x.var(ddof=1) + (n2 - 1) * y.var(ddof=1)) / (n1 + n2 - 2))
-        d = (x.mean() - y.mean()) / sp if sp > 0 else float("nan")
+        d = float("nan") if _no_spread(x) and _no_spread(y) else (x.mean() - y.mean()) / sp
         corr = 1 - 3 / (4 * (n1 + n2) - 9) if hedges_correction else 1.0
         value = d * corr
         se = (
@@ -488,6 +497,7 @@ def bootstrap_ci(
         ci=ci,
         confidence=confidence,
         n=n,
+        estimate_name="M" if statistic is np.mean else "estimate",
         n_resamples=n_resamples,
         seed=seed,
         notes=notes,
@@ -531,8 +541,10 @@ def corrected_resampled_ttest(
         if len(b) != len(a):
             raise ValueError("scores_a and scores_b must have one score per fold, same order")
         d = a - b
+        constant = _no_spread(d, a, b)
     else:
         d = a
+        constant = _no_spread(d)
     j = len(d)
     if n_repeats < 1:
         raise ValueError("n_repeats must be >= 1")
@@ -562,15 +574,22 @@ def corrected_resampled_ttest(
     var = float(d.var(ddof=1))
     se = math.sqrt((1 / j + ratio) * var)
     df = j - 1
-    t = mean / se if se > 0 else (0.0 if mean == 0 else math.copysign(math.inf, mean))
-    p = _t_p_value(t, df, alternative) if se > 0 else (1.0 if mean == 0 else 0.0)
-    ci = _t_ci(mean, se, df, confidence, alternative)
+    identical = not d.any()
+    undefined = constant and not identical
+    if constant:
+        t, p = (0.0, 1.0) if identical else (None, None)
+    else:
+        t = mean / se
+        p = _t_p_value(t, df, alternative)
+    ci = None if undefined else _t_ci(mean, se, df, confidence, alternative)
     notes = [
         f"variance inflated by (1/J + n_test/n_train) with J = {j}, "
         f"n_test/n_train = {ratio:.4g} (Nadeau and Bengio, 2003)"
     ]
     if n_repeats > 1:
         notes.append(f"{n_repeats} x {j // n_repeats}-fold cross-validation")
+    if undefined:
+        notes.append(_ZERO_VARIANCE_NOTE)
     return _result(
         test="Corrected resampled t-test",
         method="corrected_resampled_t",
@@ -606,14 +625,22 @@ def paired_5x2cv_ttest(scores_a, scores_b=None, *, method: str = "t") -> dict:
     d = a - np.asarray(scores_b, dtype=float) if scores_b is not None else a
     if d.size != 10:
         raise ValueError("5x2cv needs 5 replications x 2 folds = 10 scores per model")
+    if d.ndim != 1 and d.shape != (5, 2):
+        raise ValueError(
+            f"scores must have shape (5, 2): 5 replications in rows, 2 folds in columns "
+            f"(got {d.shape})"
+        )
     d = d.reshape(5, 2)
     if not np.isfinite(d).all():
         raise ValueError("scores contain NaN or inf")
     s2 = ((d - d.mean(axis=1, keepdims=True)) ** 2).sum(axis=1)
     denom = s2.sum()
     mean = float(d.mean())
+    raw = (a,) if scores_b is None else (a, np.asarray(scores_b, dtype=float))
+    undefined = _no_spread(d - d[:, :1], *raw)
+    notes = [_ZERO_VARIANCE_NOTE] if undefined else []
     if method == "t":
-        t = d[0, 0] / math.sqrt(denom / 5) if denom > 0 else float("nan")
+        t = float("nan") if undefined else d[0, 0] / math.sqrt(denom / 5)
         p = _t_p_value(t, 5, "two-sided")
         return _result(
             test="5x2cv paired t-test",
@@ -625,9 +652,9 @@ def paired_5x2cv_ttest(scores_a, scores_b=None, *, method: str = "t") -> dict:
             estimate=mean,
             effect_size=_effect("mean difference", "Delta", mean),
             n=10,
-            notes=["Dietterich (1998); 5 replications of 2-fold cross-validation"],
+            notes=["Dietterich (1998); 5 replications of 2-fold cross-validation", *notes],
         )
-    f = (d**2).sum() / (2 * denom) if denom > 0 else float("nan")
+    f = float("nan") if undefined else (d**2).sum() / (2 * denom)
     p = float(stats.f.sf(f, 10, 5)) if math.isfinite(f) else None
     return _result(
         test="Combined 5x2cv F test",
@@ -639,7 +666,7 @@ def paired_5x2cv_ttest(scores_a, scores_b=None, *, method: str = "t") -> dict:
         estimate=mean,
         effect_size=_effect("mean difference", "Delta", mean),
         n=10,
-        notes=["Alpaydin (1999) combined F version of the Dietterich (1998) 5x2cv test"],
+        notes=["Alpaydin (1999) combined F version of the Dietterich (1998) 5x2cv test", *notes],
     )
 
 
@@ -819,7 +846,7 @@ def welch_anova(*groups) -> dict:
         raise ValueError("each group needs at least 2 observations")
     m = np.array([g.mean() for g in data])
     v = np.array([g.var(ddof=1) for g in data])
-    if np.any(v == 0):
+    if any(_no_spread(g) for g in data):
         raise ValueError("Welch's ANOVA is undefined for a group with zero variance")
     w = n / v
     sw = w.sum()
@@ -855,9 +882,11 @@ def repeated_measures_anova(data) -> dict:
     grand = arr.mean()
     ss_cond = n * ((arr.mean(axis=0) - grand) ** 2).sum()
     ss_subj = k * ((arr.mean(axis=1) - grand) ** 2).sum()
+    residuals = arr - arr.mean(axis=0) - arr.mean(axis=1, keepdims=True) + grand
+    undefined = _no_spread(residuals, arr)
     ss_err = ((arr - grand) ** 2).sum() - ss_cond - ss_subj
     df1, df2 = k - 1, (n - 1) * (k - 1)
-    f = (ss_cond / df1) / (ss_err / df2) if ss_err > 0 else float("nan")
+    f = float("nan") if undefined else (ss_cond / df1) / (ss_err / df2)
     contrasts = np.linalg.qr(np.eye(k) - 1 / k)[0][:, : k - 1].T
     cov = contrasts @ np.cov(arr, rowvar=False) @ contrasts.T
     eps = np.trace(cov) ** 2 / ((k - 1) * np.trace(cov @ cov)) if np.trace(cov) > 0 else 1.0
@@ -876,7 +905,10 @@ def repeated_measures_anova(data) -> dict:
         gg_epsilon=eps,
         effect_size=_effect("partial eta-squared", "eta2_p", peta),
         n=n,
-        notes=[f"Greenhouse-Geisser corrected (epsilon = {eps:.3f})"],
+        notes=[
+            f"Greenhouse-Geisser corrected (epsilon = {eps:.3f})",
+            *([_ZERO_VARIANCE_NOTE] if undefined else []),
+        ],
     )
 
 
@@ -958,6 +990,10 @@ def compare_groups(
         raise ValueError("omnibus tests are two-sided")
     x = data[0]
     y = data[1] if k > 1 else None
+    if test == "paired_t":
+        undefined = _no_spread(x - y, x, y)
+    else:
+        undefined = test in ("t", "welch", "anova") and all(_no_spread(g) for g in data)
 
     if test == "paired_t":
         diff = x - y
@@ -1048,6 +1084,9 @@ def compare_groups(
     else:
         return friedman_test(np.column_stack(data), labels, posthoc=posthoc, adjust=adjust)
 
+    if undefined:
+        out.update(statistic=None, p_value=None, ci=None)
+        out["notes"].append(_ZERO_VARIANCE_NOTE)
     out["labels"] = _jsonable(labels)
     if posthoc and k >= 3:
         if test == "anova":
@@ -1116,36 +1155,50 @@ def _fmt_df(df) -> str:
 _SYMBOLS = {"chi2": "χ²", "eta2": "η²", "eta2_p": "η²p", "epsilon2": "ε²", "delta": "δ"}
 
 
+def _fmt_ci(interval, confidence, digits: int) -> str:
+    lo, hi = interval
+    lo = -math.inf if lo is None and hi is not None else lo
+    hi = math.inf if hi is None and lo is not None and lo != -math.inf else hi
+    level = round(100 * (confidence or 0.95))
+    return f"{level}% CI [{_fmt_num(lo, digits)}, {_fmt_num(hi, digits)}]"
+
+
 def format_apa(result: dict, digits: int = 2, *, effect: bool = True, ci: bool = True) -> str:
     """Format a ``stats_utils`` result as an APA-like sentence fragment.
 
     >>> format_apa(res)                                    # doctest: +SKIP
-    't(9) = 2.31, p = .046, d = 0.73, 95% CI [0.01, 0.12]'
+    't(9) = 2.31, p = .046, difference = 0.06, 95% CI [0.00, 0.12], d_z = 0.73, 95% CI [0.03, 1.43]'
 
-    The CI is the CI of ``estimate`` (e.g. the mean difference); a bootstrap
-    result is formatted as ``"M = 0.12, 95% CI [0.05, 0.20]"``.
+    Each CI follows the number it belongs to: first ``estimate`` (e.g. the mean
+    difference), then the effect size.  When the estimate is itself the effect
+    size (corrected resampled t-test) only its CI is printed.  A bootstrap result
+    is ``"M = 0.12, 95% CI [0.05, 0.20]"`` for a mean and ``"estimate = ..."`` for
+    any other statistic.
     """
     parts = []
     name = result.get("statistic_name")
     stat = result.get("statistic")
+    estimate = _fmt_num(result.get("estimate"), digits)
     if name and stat is not None:
         sym = _SYMBOLS.get(name, name)
         df = result.get("df")
         head = f"{sym}({_fmt_df(df)})" if df is not None else sym
         parts.append(f"{head} = {_fmt_num(stat, digits)}")
     elif result.get("method", "").startswith("bootstrap"):
-        parts.append(f"M = {_fmt_num(result.get('estimate'), digits)}")
+        parts.append(f"{result.get('estimate_name', 'estimate')} = {estimate}")
     if result.get("p_value") is not None or name:
         parts.append(_fmt_p(result.get("p_value")))
+    confidence = result.get("confidence")
     es = result.get("effect_size") if effect else None
+    effect_parts = []
     if es and es.get("value") is not None and es.get("symbol") not in ("Delta",):
         sym = _SYMBOLS.get(es["symbol"], es["symbol"])
-        parts.append(f"{sym} = {_fmt_num(es['value'], digits)}")
-    interval = result.get("ci")
-    if ci and interval:
-        level = round(100 * (result.get("confidence") or 0.95))
-        lo, hi = interval
-        lo = -math.inf if lo is None and hi is not None else lo
-        hi = math.inf if hi is None and lo is not None and lo != -math.inf else hi
-        parts.append(f"{level}% CI [{_fmt_num(lo, digits)}, {_fmt_num(hi, digits)}]")
+        effect_parts.append(f"{sym} = {_fmt_num(es['value'], digits)}")
+        if ci and es.get("ci"):
+            effect_parts.append(_fmt_ci(es["ci"], confidence, digits))
+    interval = _fmt_ci(result["ci"], confidence, digits) if ci and result.get("ci") else None
+    if interval and effect_parts and result.get("estimate") is not None:
+        parts += [f"difference = {estimate}", interval, *effect_parts]
+    else:
+        parts += effect_parts + ([interval] if interval else [])
     return ", ".join(parts)

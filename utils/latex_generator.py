@@ -1,8 +1,12 @@
 """Generate journal-formatted LaTeX documents for PaperFactory.
 
 The ``.tex`` file follows the journal guideline (document class, paper size,
-spacing, line numbers, heading numbering, back-matter order) and cites every
-entry of the companion ``.bib`` file via ``\\nocite{*}``.  The ``.bib`` is built
+spacing, line numbers, heading numbering, back-matter order).  elsarticle and
+ascelike documents take their list from the companion ``.bib`` file
+(``\\nocite{*}``); the ``article`` class has no journal ``.bst``, so there the
+references are typeset as written, in a ``thebibliography`` environment.  Body
+citations that match the list become ``\\cite``/``\\citep`` when the printed text
+stays the same.  The ``.bib`` is built
 from the structured reference model (:mod:`utils.reference_model`): free-text
 references are parsed by the same parser as the citation converter and become
 ``@article``, ``@book``, ``@incollection``, ``@inproceedings``, ``@techreport``,
@@ -18,10 +22,23 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import unicodedata
+import warnings
+from math import ceil
 
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from utils.body_text import EquationNumbers, cited_floats, parse_blocks, parse_inline, plain_text
+from utils.blind_copy import review_figures
+from utils.body_text import (
+    EquationNumbers,
+    Inline,
+    cited_floats,
+    parse_blocks,
+    parse_inline,
+    plain_text,
+)
+from utils.citation_check import author_date_matches, numeric_matches
+from utils.citation_rewrite import _resolve, in_text_citation
 from utils.equation_utils import DISPLAY_EQ_PATTERN, INLINE_EQ_PATTERN
 from utils.guidelines import (
     UnknownJournalError,
@@ -32,18 +49,26 @@ from utils.guidelines import (
 from utils.manuscript_model import (
     author_block,
     caption_parts,
+    corresponding_note,
     float_rules,
     front_matter,
+    orcid_note,
     strip_caption_label,
 )
+from utils.math_render import TAG_RE
+from utils.paper_io import DEFAULT_PAPERS_DIR
 from utils.reference_model import Reference, cite_key, parse_reference, to_bibtex
-from utils.rich_text import parse_markup
+from utils.reference_styles import reference_runs, style_for_journal
+from utils.rich_text import escape_markup, parse_markup
 from utils.word_generator import (
+    _REFERENCE_LABEL_RE,
     _all_text,
     _as_items,
     _as_list,
     _as_sections,
     _as_text,
+    _author_numbered,
+    _bare_heading,
     _check_content,
     _check_figure_files,
     _contains_hangul,
@@ -51,6 +76,7 @@ from utils.word_generator import (
     _document_layout,
     _figure_entries,
     _heading_rules,
+    _HeadingNumberer,
     _highlight_items,
     _is_unnumbered_heading,
     _journal_features,
@@ -61,7 +87,7 @@ from utils.word_generator import (
     _parse_margin,
     _resolve_output_dir,
     _statements,
-    _strip_heading_number,
+    _table_notes,
     _table_parts,
     _walk_sections,
 )
@@ -77,10 +103,6 @@ def _latex_stem(paper_content: dict, journal_key: str) -> str:
     """
     return _output_stem(paper_content, journal_key, ascii_only=True)
 
-
-DEFAULT_PAPERS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "outputs", "papers"
-)
 
 _DOCUMENT_CLASSES = {
     "asce_jse": "ascelike",
@@ -157,6 +179,33 @@ _MATH_SYMBOLS = {
     "∓": r"\mp", "≪": r"\ll", "≫": r"\gg", "∠": r"\angle", "⊥": r"\perp",
     "∥": r"\parallel", "′": r"^{\prime}", "″": r"^{\prime\prime}",
     "℃": r"^{\circ}\mathrm{C}",
+    "ℝ": r"\mathbb{R}", "ℕ": r"\mathbb{N}", "ℤ": r"\mathbb{Z}", "ℚ": r"\mathbb{Q}",
+    "ℂ": r"\mathbb{C}", "ℓ": r"\ell", "∅": r"\emptyset", "≲": r"\lesssim",
+    "≳": r"\gtrsim", "∴": r"\therefore", "∵": r"\because", "⌈": r"\lceil",
+    "⌉": r"\rceil", "⌊": r"\lfloor", "⌋": r"\rfloor", "⊆": r"\subseteq",
+    "⊕": r"\oplus", "⊗": r"\otimes", "∧": r"\wedge", "∨": r"\vee", "∣": r"\mid",
+    "∗": r"\ast", "≜": r"\triangleq", "∙": r"\bullet", "●": r"\bullet", "○": r"\circ",
+    "■": r"\blacksquare", "□": r"\square", "▲": r"\blacktriangle", "△": r"\triangle",
+    "▼": r"\blacktriangledown", "▽": r"\triangledown", "◆": r"\blacklozenge",
+    "◇": r"\lozenge", "★": r"\bigstar",
+    "⅓": r"\tfrac{1}{3}", "⅔": r"\tfrac{2}{3}", "⅛": r"\tfrac{1}{8}",
+    "⅜": r"\tfrac{3}{8}", "⅝": r"\tfrac{5}{8}", "⅞": r"\tfrac{7}{8}",
+}
+_UNIT_SQUARES = {
+    "㎜": "mm", "㎝": "cm", "㎞": "km", "㎟": "mm2", "㎠": "cm2", "㎡": "m2", "㎢": "km2",
+    "㎣": "mm3", "㎤": "cm3", "㎥": "m3", "㎎": "mg", "㎏": "kg", "㎐": "Hz", "㎑": "kHz",
+    "㎒": "MHz", "㎩": "Pa", "㎪": "kPa", "㎫": "MPa", "㎬": "GPa", "㎳": "ms",
+}
+_TEXT_SPACES = {
+    "\u2002": " ", "\u2003": " ", "\u2009": r"\,", "\u200a": r"\,", "\u202f": r"\,",
+    "\u200b": "", "\u2060": "",
+}
+_COMBINING_ACCENTS = {
+    "\u0300": ("`", "grave"), "\u0301": ("'", "acute"), "\u0302": ("^", "hat"),
+    "\u0303": ("~", "tilde"), "\u0304": ("=", "bar"), "\u0305": ("=", "bar"),
+    "\u0306": ("u", "breve"), "\u0307": (".", "dot"), "\u0308": ('"', "ddot"),
+    "\u030a": ("r", "mathring"), "\u030c": ("v", "check"), "\u0323": ("d", "underline"),
+    "\u0331": ("b", "underline"), "\u0332": ("b", "underline"), "\u20d7": ("", "vec"),
 }
 # fmt: on
 _UNICODE_LATEX = {ch: f"\\ensuremath{{\\{name}}}" for ch, name in _GREEK.items()}
@@ -164,9 +213,67 @@ _UNICODE_LATEX.update({ch: f"\\ensuremath{{{cmd}}}" for ch, cmd in _MATH_SYMBOLS
 _UNICODE_LATEX.update({"‰": r"\textperthousand{}", "✓": r"\ensuremath{\checkmark}"})
 for _digit, _sup in zip("0456789+-", "⁰⁴⁵⁶⁷⁸⁹⁺⁻", strict=True):
     _UNICODE_LATEX[_sup] = f"\\textsuperscript{{{_digit}}}"
-for _digit, _sub in zip("0123456789", "₀₁₂₃₄₅₆₇₈₉", strict=True):
+_UNICODE_LATEX.update({"ⁿ": r"\textsuperscript{n}", "ⁱ": r"\textsuperscript{i}"})
+for _digit, _sub in zip(
+    "0123456789+-aehijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ", strict=True
+):
     _UNICODE_LATEX[_sub] = f"\\textsubscript{{{_digit}}}"
+for _square, _unit in _UNIT_SQUARES.items():
+    _UNICODE_LATEX[_square] = re.sub(r"(\d)", r"\\textsuperscript{\1}", _unit)
+_UNICODE_LATEX.update(_TEXT_SPACES)
 _UNICODE_RE = re.compile("|".join(re.escape(ch) for ch in _UNICODE_LATEX))
+
+_INPUTENC_RE = re.compile(
+    "[\x00-\x7f\u00a0-\u017e\u0192\u01c4-\u01d4\u01e2\u01e3\u01e6-\u01eb\u01f0\u01f4\u01f5"
+    "\u0218-\u021b\u0232\u0233\u0237\u02c7\u02d8\u02d9\u02db\u02dd\u1e9e\u1ef2\u1ef3\u200c"
+    "\u2010-\u2016\u2018-\u201a\u201c-\u201e\u2020-\u2022\u2026\u2030\u2031\u2039-\u203b"
+    "\u2044\u20a9\u20ab\u20ac\u2116\u2117\u2120\u2122\u2127\u212e\u25e6\u25ef\u27e8\u27e9"
+    "\ufb00-\ufb06\ufeff]"
+)
+_KOTEX_RE = re.compile(
+    "[\u1100-\u11ff\u2460-\u27bf\u2e80-\u9fff\uac00-\ud7ff\uf900-\ufaff\uff00-\uffef]"
+)
+_ACCENTED_RE = re.compile(rf"([^\W_])([{''.join(_COMBINING_ACCENTS)}]+)")
+
+
+def _pdflatex_characters(text: str, math: bool = False) -> str:
+    """Rewrite the characters pdfLaTeX's inputenc cannot set as LaTeX commands.
+
+    Text is composed first (NFC); an accented letter that inputenc still lacks
+    ("ễ", "x̄") is decomposed into accent commands, innermost accent first.
+    """
+    text = "".join(
+        ch if _INPUTENC_RE.match(ch) or _contains_hangul(ch) else unicodedata.normalize("NFD", ch)
+        for ch in unicodedata.normalize("NFC", text)
+    )
+
+    def accented(match) -> str:
+        base, marks = match.groups()
+        marks = sorted(marks, key=unicodedata.combining, reverse=True)
+        in_text = not math and base.isascii() and all(_COMBINING_ACCENTS[m][0] for m in marks)
+        for mark in marks:
+            text_accent, math_accent = _COMBINING_ACCENTS[mark]
+            base = f"\\{text_accent if in_text else math_accent}{{{base}}}"
+        if in_text:
+            return f"{{{base}}}"
+        return base if math else f"\\ensuremath{{{base}}}"
+
+    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], _ACCENTED_RE.sub(accented, text))
+
+
+def _warn_unsupported_characters(source: str, kotex: bool) -> None:
+    """One warning listing the characters pdfLaTeX will drop with an error."""
+    missing = sorted(
+        ch for ch in set(source) if not (_INPUTENC_RE.match(ch) or kotex and _KOTEX_RE.match(ch))
+    )
+    if missing:
+        listed = ", ".join(f"{ch} (U+{ord(ch):04X})" for ch in missing)
+        warnings.warn(
+            f"pdfLaTeX cannot typeset these characters; replace them or compile with "
+            f"XeLaTeX/LuaLaTeX: {listed}",
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 def _escape_text_segment(part: str) -> str:
@@ -176,13 +283,13 @@ def _escape_text_segment(part: str) -> str:
     for char, replacement in _LATEX_SPECIAL.items():
         escaped = escaped.replace(char, replacement)
     escaped = escaped.replace("\x00BACKSLASH\x00", r"\textbackslash{}")
-    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], escaped)
+    return _pdflatex_characters(escaped)
 
 
 def _math_source(latex: str) -> str:
     """Math source for pdfLaTeX: Unicode Greek/symbols become commands."""
     latex = re.sub(r"(?<!\\)%", r"\\%", (latex or "").strip())
-    return _UNICODE_RE.sub(lambda m: _UNICODE_LATEX[m.group()], latex)
+    return _pdflatex_characters(latex, math=True)
 
 
 def _escape_inline(text: str) -> str:
@@ -258,7 +365,27 @@ def _equation_body(latex: str) -> str:
     )
     if "eqnarray" in latex:  # pragma: no cover - rare
         latex = latex.replace("&=&", "&=")
-    return _math_source(latex)
+    return _math_source(TAG_RE.sub("", latex))
+
+
+def _latex_list(block) -> str:
+    """Nested ``itemize``/``enumerate`` environments of a list block."""
+    lines: list[str] = []
+    envs: list[str] = []
+    for item, mark in zip(block.items, block.marks, strict=True):
+        env = "itemize" if mark.number is None else "enumerate"
+        while len(envs) > mark.level + 1 or (len(envs) == mark.level + 1 and envs[-1] != env):
+            lines.append(f"\\end{{{envs.pop()}}}")
+        if len(envs) == mark.level:
+            envs.append(env)
+            lines.append(f"\\begin{{{env}}}")
+            if mark.number not in (None, 1):
+                counter = "enum" + "i" * envs.count("enumerate")
+                counter = {"enumiiii": "enumiv"}.get(counter, counter)
+                lines.append(f"\\setcounter{{{counter}}}{{{mark.number - 1}}}")
+        lines.append(f"\\item {''.join(_latex_inline_items(item))}")
+    lines += [f"\\end{{{env}}}" for env in reversed(envs)]
+    return "\n".join(lines)
 
 
 def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
@@ -272,13 +399,7 @@ def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
             else:
                 out.append(para)
         elif block.kind == "list":
-            env = "enumerate" if block.ordered else "itemize"
-            lines = [f"\\begin{{{env}}}"]
-            if block.ordered and block.start != 1:
-                lines.append(f"\\setcounter{{enumi}}{{{block.start - 1}}}")
-            lines += [f"\\item {''.join(_latex_inline_items(item))}" for item in block.items]
-            lines.append(f"\\end{{{env}}}")
-            out.append("\n".join(lines))
+            out.append(_latex_list(block))
         else:
             body = _equation_body(block.latex)
             if block.number is None:
@@ -293,6 +414,36 @@ def _latex_blocks(text, numbers: EquationNumbers | None = None) -> str:
     return "\n\n".join(out)
 
 
+_URL_RE = re.compile(r"https?://[!#-\[\]_a-z|~]+")
+
+_LONG_PATH_RE = re.compile(r"(?=[\w.~-]*/)[\w.~/-]{30,}", re.ASCII)
+
+
+def _escape_with_paths(text: str) -> str:
+    r"""Escaped text in which a long file path may break after a slash or underscore."""
+    out, pos = [], 0
+    for match in _LONG_PATH_RE.finditer(text):
+        out.append(_escape_text_segment(text[pos : match.start()]))
+        out.append(re.sub(r"(/|\\_)", r"\1\\allowbreak{}", _escape_text_segment(match.group())))
+        pos = match.end()
+    out.append(_escape_text_segment(text[pos:]))
+    return "".join(out)
+
+
+def _escape_with_urls(text: str) -> str:
+    r"""Escaped text whose web addresses are breakable, clickable ``\url``s."""
+    out, pos = [], 0
+    for match in _URL_RE.finditer(text):
+        url = match.group().rstrip(".,;:!?'")
+        while url.endswith((")", "]")) and url.count(url[-1]) > url.count("(["[url[-1] == "]"]):
+            url = url[:-1].rstrip(".,;:!?'")
+        out.append(_escape_with_paths(text[pos : match.start()]))
+        out.append("\\url{" + re.sub(r"([%#])", r"\\\1", url) + "}")
+        pos = match.start() + len(url)
+    out.append(_escape_with_paths(text[pos:]))
+    return "".join(out)
+
+
 def _latex_inline_items(inlines) -> list[str]:
     out = []
     for item in inlines:
@@ -303,7 +454,7 @@ def _latex_inline_items(inlines) -> list[str]:
         elif item.kind == "ref":
             chunk = f"\\ref{{{_label_name(item.text)}}}"
         else:
-            chunk = _escape_text_segment(item.text)
+            chunk = _escape_with_urls(item.text)
         style = item.style
         if "sup" in style:
             chunk = f"\\textsuperscript{{{chunk}}}"
@@ -347,15 +498,6 @@ def _author_year(guideline: dict) -> bool:
     refs = guideline.get("references") or {}
     family = reference_style_family(refs.get("style")) or reference_style_family(refs.get("format"))
     return family == "author_date"
-
-
-def _bibliography_style(doc_class: str, guideline: dict) -> str:
-    numbered = not _author_year(guideline)
-    if doc_class == "elsarticle":
-        return "elsarticle-num" if numbered else "elsarticle-harv"
-    if doc_class == "ascelike":
-        return "ascelike"
-    return "unsrtnat" if numbered else "plainnat"
 
 
 def _strip_caption_label(caption: str, kind: str = "figure") -> str:
@@ -410,8 +552,8 @@ def _bundle_figures(fig_entries, output_dir: str, stem: str) -> list[str | None]
     return rel_paths
 
 
-def _latex_heading(command: str, text: str) -> str:
-    clean = _strip_heading_number(text).strip()
+def _latex_heading(command: str, text: str, position: tuple = ()) -> str:
+    clean = _bare_heading(text, position)
     star = "*" if _is_unnumbered_heading(clean) else ""
     return f"\\{command}{star}{{{_inline_line(clean)}}}"
 
@@ -419,53 +561,125 @@ def _latex_heading(command: str, text: str) -> str:
 _SECTION_COMMANDS = ("section", "subsection", "subsubsection", "paragraph", "subparagraph")
 
 
-def _estimated_width(cells, size: float = 10.0) -> float:
-    return max((stringWidth(plain_text(c), "Times-Roman", size) for c in cells), default=0) + 12
+_COLUMN_PADDING = 12.0
+_CM_TO_TIMES_WIDTH = 1.08
+_MAX_FLOAT_LINES = 25
 
 
-def _table_column_spec(headers, rows, available: float = 430.0) -> str:
-    """``l c c`` when the table fits the text width, else wrapping ``p{}`` columns."""
-    n_cols = len(headers) if headers else (len(rows[0]) if rows else 0)
-    columns = [
-        [*(headers[j : j + 1] if headers else []), *(r[j] for r in rows)] for j in range(n_cols)
-    ]
-    natural = [_estimated_width(col) for col in columns]
+def _text_width(text: str, size: float) -> float:
+    return stringWidth(text, "Times-Roman", size) * _CM_TO_TIMES_WIDTH
+
+
+def _table_layout(headers, rows, size: float, available: float) -> tuple[str, float, int]:
+    """``(column spec, scale, printed lines)`` of a table.
+
+    ``l c c`` when the table fits the text width, else wrapping ``p{}`` columns,
+    each at least as wide as its longest word so that columns never overprint.
+    A *scale* below 1 is the reduction the whole table then needs to fit.
+    """
+    cells = [[plain_text(c) for c in row] for row in ([headers] if headers else []) + list(rows)]
+    columns = list(zip(*cells, strict=True))
+    natural = [max(_text_width(c, size) for c in col) + _COLUMN_PADDING for col in columns]
     if sum(natural) <= available:
-        return "l" + "c" * (n_cols - 1)
-    total = sum(natural)
-    usable = max(0.5, 1 - 0.035 * n_cols)
-    minimum = usable / (2 * n_cols)
-    fractions = [max(minimum, usable * w / total) for w in natural]
-    scale = usable / sum(fractions)
-    return "".join(
-        f">{{\\raggedright\\arraybackslash}}p{{{f * scale:.3f}\\linewidth}}" for f in fractions
-    )
-
-
-def _latex_table(tbl_info: dict, number: int, caption_below: bool = False) -> list[str]:
-    caption, headers, rows = _table_parts(tbl_info)
-    caption_lines = [
-        f"\\caption{{{_inline_line(_strip_caption_label(caption, 'table'))}}}",
-        f"\\label{{tab:{number}}}",
+        return "l" + "c" * (len(columns) - 1), 1.0, len(cells)
+    widths = [
+        max((_text_width(w, size) for c in col for w in _URL_RE.sub("", c).split()), default=0)
+        + _COLUMN_PADDING
+        for col in columns
     ]
+    spare = available - sum(widths)
+    if spare > 0:
+        demand = [n - w for n, w in zip(natural, widths, strict=True)]
+        widths = [w + spare * d / sum(demand) for w, d in zip(widths, demand, strict=True)]
+    text_widths = [w - _COLUMN_PADDING for w in widths]
+    lines = sum(
+        max(ceil(_text_width(c, size) / max(w, 1)) for c, w in zip(row, text_widths, strict=True))
+        for row in cells
+    )
+    spec = "".join(
+        f">{{\\raggedright\\arraybackslash}}p{{{w / available:.3f}\\linewidth}}"
+        for w in text_widths
+    )
+    return spec, min(1.0, available / sum(widths)), lines
+
+
+def _latex_table(
+    tbl_info: dict,
+    number: int,
+    caption_below: bool = False,
+    size: float = 10.0,
+    available: float = 430.0,
+) -> list[str]:
+    """Table float; a table too long for one page becomes a ``longtable``."""
+    caption, headers, rows = _table_parts(tbl_info)
+    caption_tex = f"\\caption{{{_inline_line(_strip_caption_label(caption, 'table'))}}}"
+    label = f"\\label{{tab:{number}}}"
+    body = [" & ".join(_inline_line(c) for c in row) + r" \\" for row in rows]
+    body = ["{}" + line if line.startswith("[") else line for line in body]
+    notes = "".join(_inline_line(note) + r"\par " for note in _table_notes(tbl_info)).strip()
+    head = [r"\toprule"]
+    if headers:
+        head += [" & ".join(_inline_line(h) for h in headers) + r" \\", r"\midrule"]
+    spec, scale, n_lines = (
+        _table_layout(headers, rows, size, available) if headers or rows else ("", 1.0, 0)
+    )
+    if n_lines > _MAX_FLOAT_LINES:
+        return _latex_longtable(caption_tex + label, spec, scale, size, head, body, notes)
     lines = [r"\begin{table}[htbp]", r"\centering"]
     if not caption_below:
-        lines += caption_lines
-    n_cols = len(headers) if headers else (len(rows[0]) if rows else 0)
-    if n_cols:
-        lines.append(f"\\begin{{tabular}}{{{_table_column_spec(headers, rows)}}}")
-        lines.append(r"\toprule")
-        if headers:
-            lines.append(" & ".join(_inline_line(h) for h in headers) + r" \\")
-            lines.append(r"\midrule")
-        for row in rows:
-            lines.append(" & ".join(_inline_line(c) for c in row) + r" \\")
-        lines.append(r"\bottomrule")
-        lines.append(r"\end{tabular}")
+        lines += [caption_tex, label]
+    if spec:
+        shrink = scale < 1
+        if shrink:
+            lines.append(r"\resizebox{\linewidth}{!}{%")
+        lines += [f"\\begin{{tabular}}{{{spec}}}", *head, *body, r"\bottomrule"]
+        lines.append(r"\end{tabular}}" if shrink else r"\end{tabular}")
+    if notes:
+        lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {notes}}}")
     if caption_below:
-        lines += caption_lines
+        lines += [caption_tex, label]
     lines += [r"\end{table}", ""]
     return lines
+
+
+_ASCELIKE_KEEP_FLOAT_ORDER = r"\documentclass[Journal,InsideFigs]{ascelike}"
+_ASCELIKE_LONGTABLE_CAPTION = r"""\makeatletter
+\long\def\LT@makecaption#1#2#3{\LT@mcol\LT@cols c{\hbox to\z@{\hss\parbox[t]\LTcapwidth{%
+  \centering\sffamily\bfseries #2. #3\endgraf\vskip\baselineskip}\hss}}}
+\makeatother"""
+
+
+def _latex_longtable(caption, spec, scale, size, head, body, notes="") -> list[str]:
+    """Single-spaced table that continues over pages, repeating its header.
+
+    A longtable cannot go into ``\\resizebox``; a too wide one is set in Times, whose
+    widths shrink in proportion (Computer Modern gets relatively wider below 8 pt).
+    """
+    lines = [r"\begingroup", r"\renewcommand{\baselinestretch}{1}\selectfont"]
+    if scale < 1:
+        spec = re.sub(r"p\{([\d.]+)", lambda m: f"p{{{float(m.group(1)) * scale:.4f}", spec)
+        lines += [
+            f"\\fontsize{{{size * scale:.1f}}}{{{size * scale * 1.2:.1f}}}"
+            r"\fontfamily{ptm}\selectfont",
+            f"\\setlength{{\\tabcolsep}}{{{_COLUMN_PADDING / 2 * scale:.2f}pt}}",
+        ]
+    return [
+        *lines,
+        r"\setlength{\LTcapwidth}{\linewidth}",
+        f"\\begin{{longtable}}{{{spec}}}",
+        caption + r" \\",
+        *head,
+        r"\endfirsthead",
+        *head,
+        r"\endhead",
+        r"\bottomrule",
+        r"\endfoot",
+        *body,
+        r"\end{longtable}",
+        *([f"{{\\footnotesize\\noindent\\raggedright {notes}\\par}}"] if notes else []),
+        r"\endgroup",
+        "",
+    ]
 
 
 def _latex_figure(path, custom_caption: str, number: int, include: str | None = "") -> list[str]:
@@ -493,10 +707,13 @@ def _latex_figure(path, custom_caption: str, number: int, include: str | None = 
 
 
 def _latex_notation(label: str, entries) -> list[str]:
-    lines = [f"\\section*{{{_escape_line(label)}}}", r"\begin{tabular}{@{}lp{0.75\linewidth}@{}}"]
+    lines = [
+        f"\\section*{{{_escape_line(label)}}}",
+        r"\begin{longtable}[l]{@{}lp{0.75\linewidth}@{}}",
+    ]
     for symbol, definition in entries:
         lines.append(f"{_inline_line(symbol)} & {_inline_line(definition)} \\\\")
-    lines += [r"\end{tabular}", ""]
+    lines += [r"\end{longtable}", r"\addtocounter{table}{-1}", ""]
     return lines
 
 
@@ -551,24 +768,34 @@ def _elsarticle_authors(block, korean: bool) -> list[str]:
     return lines
 
 
-def _thanks_authors(block, korean: bool) -> str:
-    """``\\author{...}`` with affiliations as ``\\thanks`` footnotes (article, ascelike)."""
-    if not block.structured:
-        thanks = "".join(f"\\thanks{{{_escape_line(a)}}}" for a in block.affiliations)
-        return f"\\author{{{_escape_line(block.plain)}{thanks}}}"
-    parts = []
-    for author in block.authors:
-        notes = [block.affiliations[i - 1] for i in author.affiliations]
-        if author.corresponding:
-            label = "교신저자" if korean else "Corresponding author"
-            notes.append(f"{label}. E-mail: {author.email}" if author.email else label)
-        elif author.email:
-            notes.append(f"E-mail: {author.email}")
-        if author.orcid:
-            notes.append(f"ORCID: https://orcid.org/{author.orcid}")
-        thanks = "".join(f"\\thanks{{{_escape_line(n)}}}" for n in notes if n)
-        parts.append(f"{_escape_line(author.name)}{thanks}")
-    return "\\author{" + ", ".join(parts) + "}"
+def _article_authors(block, korean: bool) -> str:
+    """``\\author{...}`` laid out as in Word and PDF: names with superscript markers,
+    then each affiliation once, in a box because ``\\author`` itself never wraps."""
+    names = _escape_line(block.plain)
+    others = ""
+    if block.structured:
+        names = ", ".join(
+            _escape_line(a.name)
+            + (f"\\textsuperscript{{{marks}}}" if (marks := block.author_markers(a, True)) else "")
+            for a in block.authors
+        )
+        others = "; ".join(
+            f"{a.email} ({a.name})" for a in block.authors if a.email and not a.corresponding
+        )
+    small = [
+        (
+            f"\\textsuperscript{{{block.marker(i, True)}}}"
+            if block.show_affiliation_markers()
+            else ""
+        )
+        + _escape_line(affiliation)
+        for i, affiliation in enumerate(block.affiliations, 1)
+    ]
+    notes = [corresponding_note(block, korean), f"E-mail: {others}" if others else ""]
+    small += [_escape_with_urls(note) for note in (*notes, orcid_note(block)) if note]
+    lines = [names, *(f"{{\\small {line}}}" for line in small)]
+    content = "\\\\\n".join(line for line in lines if line)
+    return f"\\author{{\\parbox{{0.95\\textwidth}}{{\\centering {content}}}}}"
 
 
 def _english_block(english: dict) -> list[str]:
@@ -590,6 +817,138 @@ def _english_block(english: dict) -> list[str]:
         lines.append(f"\\noindent\\textbf{{Keywords:}} {kw_text}")
     lines.append("")
     return lines
+
+
+def _reference_label(ref: str) -> tuple[str, str]:
+    """``("[3]", "Kim, S. ...")``: the number or alpha label an entry starts with."""
+    match = _REFERENCE_LABEL_RE.match(ref)
+    return (match.group().strip(), ref[match.end() :]) if match else ("", ref)
+
+
+def _author_year_text(ref: Reference, spec, doc_class: str) -> tuple[str, str]:
+    """``("Kim and Lee", "2020")`` as the document's ``\\citep`` prints the reference."""
+    year = (ref.year + ref.year_suffix) if ref.year else "n.d."
+    who = in_text_citation(ref, spec).removesuffix(year).rstrip(" ,")
+    return (who.replace(" & ", " and ") if doc_class == "elsarticle" else who), year
+
+
+def _thebibliography(references, bib, journal_key: str, guideline: dict) -> list[str]:
+    """The reference list as written in the paper, i.e. in the journal's own format."""
+    spec = style_for_journal(guideline)
+    alpha = "{alpha}" in spec.label
+    entries, labels = [], [""]
+    for n, (text, (ref, key)) in enumerate(zip(references, bib, strict=True), 1):
+        label, body = _reference_label(text)
+        option = ""
+        if alpha:
+            labels.append(label.strip("[]"))
+            option = f"[{{{_escape_line(labels[-1])}}}]" if label else ""
+        elif _author_year(guideline):
+            who, year = _author_year_text(ref, spec, "article")
+            option = f"[{{{_escape_line(who)}({year})}}]"
+            body = spec.label.format(n=n) + body
+        inlines = [
+            Inline(item.kind, item.text, item.style | frozenset(style))
+            for chunk, style in reference_runs(body, journal_key)
+            for item in parse_inline(escape_markup(chunk))
+        ]
+        entries.append(f"\\bibitem{option}{{{key}}} {''.join(_latex_inline_items(inlines))}")
+    widest = _escape_line(max(labels, key=len)) or str(len(references))
+    return [
+        f"\\begin{{thebibliography}}{{{widest}}}",
+        *entries,
+        r"\end{thebibliography}",
+        "",
+    ]
+
+
+_CITE_MARK_RE = re.compile("\ue000(\\d+)\ue001")
+
+
+def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_class: str):
+    """Replace the citations that match the list by marks; return ``(content, commands)``.
+
+    ``commands[i]`` is the ``\\cite`` command of mark *i* (put in place by the
+    caller once the text is escaped).  Only citations the command prints as
+    written are replaced: ascending number groups inside the list, alpha labels, and
+    parenthetical author-year groups in the exact form of the citation style.
+    """
+    spec = style_for_journal(guideline)
+    keys = [key for _ref, key in bib]
+    labels = [_reference_label(r)[0] for r in references]
+    commands: list[str] = []
+
+    def alpha_edits(text):
+        by_label = {label.strip("[]"): key for label, key in zip(labels, keys, strict=True)}
+        for match in re.finditer(r"\[([^\[\]\n]{2,120})\]", text):
+            cited = [by_label.get(part.strip()) for part in re.split("[,;]", match.group(1))]
+            if all(cited):
+                yield match.start(), match.end(), f"\\cite{{{','.join(cited)}}}"
+
+    def number_edits(text):
+        if any(label and int(re.sub(r"\D", "", label)) != n for n, label in enumerate(labels, 1)):
+            return
+        for start, end, groups, own_form in numeric_matches(text):
+            if own_form or len(groups) > 1 or groups[0][1]:
+                continue
+            numbers = groups[0][0]
+            if numbers == sorted(set(numbers)) and 1 <= numbers[0] <= numbers[-1] <= len(keys):
+                cited = [keys[n - 1] for n in numbers]
+                yield start, end, f"\\cite{{{','.join(cited)}}}"
+
+    def printable(ref):
+        """ascelike.bst keeps only the last four characters of a year ("2020a")."""
+        labelled = doc_class == "article" or ref.year
+        return ref.parsed and labelled and not (doc_class == "ascelike" and ref.year_suffix)
+
+    def author_year_edits(text):
+        sep = " " if doc_class == "ascelike" else ", "
+        for match in author_date_matches(text, references):
+            start, end, items = match["start"], match["end"], match["items"]
+            resolved = [_resolve(item, references) for item in items]
+            if match["kind"] != "paren" or not match["complete"] or None in resolved:
+                continue
+            indices = [i for group in resolved for i in group]
+            if not all(printable(bib[i][0]) for i in indices):
+                continue
+            lead = items[0]["lead"]
+            cited = [_author_year_text(bib[i][0], spec, doc_class) for i in indices]
+            printed = "; ".join(who + sep + year for who, year in cited)
+            printed = f"({lead} {printed})" if lead else f"({printed})"
+            if len({who for who, _ in cited}) < len(cited) or printed != text[start:end]:
+                continue
+            group = ",".join(keys[i] for i in indices)
+            if doc_class != "ascelike":
+                note = f"[{_escape_line(lead)}][]" if lead else ""
+                yield start, end, f"\\citep{note}{{{group}}}"
+            elif lead:
+                yield start, end, f"({_escape_line(lead)} \\citeNP{{{group}}})"
+            else:
+                yield start, end, f"\\cite{{{group}}}"
+
+    if _author_year(guideline):
+        edits = author_year_edits
+    else:
+        edits = alpha_edits if "{alpha}" in spec.label else number_edits
+
+    def mark(value):
+        if isinstance(value, str):
+            out, pos = [], 0
+            for start, end, command in edits(value):
+                if start >= pos:
+                    out += [value[pos:start], f"\ue000{len(commands)}\ue001"]
+                    commands.append(command)
+                    pos = end
+            return "".join([*out, value[pos:]])
+        if isinstance(value, (list, tuple)):
+            return [mark(v) for v in value]
+        if isinstance(value, dict):
+            return {k: v if k == "heading" else mark(v) for k, v in value.items()}
+        return value
+
+    fields = ("sections", "tables", "figure_captions", "data_availability")
+    marked = {k: mark(paper_content[k]) for k in fields if k in paper_content}
+    return {**paper_content, **marked}, commands
 
 
 def generate_latex(
@@ -644,6 +1003,13 @@ def generate_latex(
     stem = _latex_stem(paper_content, key)
 
     doc_class = _get_document_class(key)
+    references = _as_items(paper_content.get("references"))
+    bib = _bib_items(references, paper_content.get("reference_records"))
+    citations: list[str] = []
+    if references:
+        paper_content, citations = _mark_citations(
+            paper_content, references, bib, guideline, doc_class
+        )
     formatting = guideline.get("formatting") or {}
     fig_config = guideline.get("figures_tables") or {}
     features = _journal_features(guideline, key)
@@ -663,42 +1029,48 @@ def generate_latex(
     sections = _as_sections(paper_content.get("sections"))
     notation = _notation_entries(paper_content.get("notation"))
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, key)
     includes = _bundle_figures(fig_entries, output_dir, stem)
-    references = _as_items(paper_content.get("references"))
     statements = _statements(paper_content)
     depth = max((level for level, _h, _c in _walk_sections(sections)), default=1)
 
     lines = []
+    text_size, text_width = 10.0, 468.0
 
     if doc_class == "elsarticle":
         options = "review,3p,authoryear" if _author_year(guideline) else "review,3p"
         lines.append(f"\\documentclass[{options}]{{elsarticle}}")
     elif doc_class == "ascelike":
         lines.append(r"\documentclass[Journal]{ascelike}")
+        text_size = 12.0
     else:
         size = _as_text(formatting.get("font_size", 12)).strip()
         size = size if size in ("10", "11", "12") else "12"
         letter = "letter" in _as_text(formatting.get("page_size")).lower()
         paper = "letterpaper" if letter else "a4paper"
         lines.append(f"\\documentclass[{size}pt,{paper}]{{article}}")
+        text_size = float(size)
 
     lines.append(r"\usepackage[T1]{fontenc}")
     lines.append(r"\usepackage[utf8]{inputenc}")
-    if _contains_hangul(_all_text(paper_content)):
+    kotex = _contains_hangul(_all_text(paper_content))
+    if kotex:
         lines.append(r"\usepackage{kotex}")
-    if doc_class == "ascelike":
-        lines.append(r"\usepackage{amsmath}")
-    else:
-        lines.append(r"\usepackage{amsmath,amssymb}")
+    lines.append(r"\usepackage{amsmath}")
+    lines.append(r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi")
     lines.append(r"\usepackage{graphicx}")
     lines.append(r"\usepackage{booktabs}")
     lines.append(r"\usepackage{array}")
+    lines.append(r"\usepackage{longtable}")
+    if doc_class == "ascelike":
+        lines.append(_ASCELIKE_LONGTABLE_CAPTION)
     if doc_class == "article":
         margins = _as_text(formatting.get("margins", "1 inch"))
         margin = 1.0 if margins.lower() in ("standard", "") else _parse_margin(margins)
         lines.append(f"\\usepackage[margin={margin:.2f}in]{{geometry}}")
+        text_width = ((8.5 if letter else 8.27) - 2 * margin) * 72.27
         spacing = _line_spacing_value(formatting.get("line_spacing", "double"))
         if spacing >= 2:
             lines += [r"\usepackage{setspace}", r"\doublespacing"]
@@ -709,7 +1081,9 @@ def generate_latex(
     if formatting.get("line_numbers"):
         lines.append(r"\usepackage{lineno}")
         lines.append(r"\linenumbers")
+    lines.append(r"\usepackage{xurl}")
     lines.append(r"\usepackage{hyperref}")
+    lines.append(r"\urlstyle{same}")
 
     if not rules["numbered"]:
         lines.append(r"\setcounter{secnumdepth}{0}")
@@ -723,16 +1097,25 @@ def generate_latex(
         if doc_class == "elsarticle":
             lines.append(f"\\abstracttitle{{{labels['abstract']}}}")
             lines.append(f"\\keywordtitle{{{labels['keywords']}}}")
-    if references and doc_class == "ascelike":
-        pass
-    elif references:
-        if doc_class == "article":
-            natbib = "numbers" if not _author_year(guideline) else "round"
-            lines.append(f"\\usepackage[{natbib}]{{natbib}}")
-        lines.append(f"\\bibliographystyle{{{_bibliography_style(doc_class, guideline)}}}")
+    label_format = style_for_journal(guideline).label
+    if references and doc_class == "elsarticle":
+        if _author_year(guideline):
+            lines.append(r"\bibliographystyle{elsarticle-harv}")
+        else:
+            lines += [r"\biboptions{sort&compress}", r"\bibliographystyle{elsarticle-num}"]
+    elif references and doc_class == "article" and "{alpha}" not in label_format:
+        if _author_year(guideline):
+            lines.append(r"\usepackage[round]{natbib}")
+        else:
+            lines.append(r"\usepackage[numbers,sort&compress]{natbib}")
+            number = label_format.format(n="#1").strip().replace("[#1]", "[{#1}]")
+            lines.append(f"\\renewcommand{{\\bibnumfmt}}[1]{{{number}}}")
     lines.append("")
     lines.append(r"\begin{document}")
     lines.append("")
+    if citations and doc_class == "elsarticle" and not _author_year(guideline):
+        lines.append("% Keeps the numbers of the list; delete to number by first citation.")
+        lines += [f"\\nocite{{{','.join(key for _ref, key in bib)}}}", ""]
 
     show_highlights = features["highlights"] and highlights
     english = front["english"]
@@ -755,7 +1138,7 @@ def generate_latex(
             lines += _english_block(english)
     else:
         lines.append(f"\\title{{{_inline_line(title)}}}")
-        lines.append(_thanks_authors(authors, korean))
+        lines.append(_article_authors(authors, korean))
         lines.append(r"\maketitle")
         if abstract:
             lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]
@@ -785,17 +1168,21 @@ def generate_latex(
 
     def float_lines(kind, n):
         if kind == "table":
-            return _latex_table(tables[n - 1], n, caption_below=table_caption_below)
+            return _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
         path, caption = fig_entries[n - 1]
         return _latex_figure(path, caption, n, includes[n - 1])
 
+    author_numbered = _author_numbered(sections)
+    outline = _HeadingNumberer(True)
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)
     for level, heading, content in _walk_sections(sections):
         if heading:
             command = _SECTION_COMMANDS[min(level, len(_SECTION_COMMANDS)) - 1]
-            lines.append(_latex_heading(command, heading))
+            outline.label(level, heading)
+            position = outline.position(level) if author_numbered else ()
+            lines.append(_latex_heading(command, heading, position))
         if content.strip():
             lines.append(_latex_blocks(content, numbers))
             if placement["near_citation"]:
@@ -825,17 +1212,26 @@ def generate_latex(
                 _latex_blocks(statements[block]),
                 "",
             ]
+        elif block == "references" and references and doc_class == "article":
+            lines += _thebibliography(references, bib, key, guideline)
         elif block == "references" and references:
             lines += [r"\nocite{*}", f"\\bibliography{{{stem}}}", ""]
 
     lines.append(r"\end{document}")
 
+    if doc_class == "ascelike" and r"\endhead" in lines:
+        lines[0] = _ASCELIKE_KEEP_FLOAT_ORDER
+
+    source = _CITE_MARK_RE.sub(lambda m: citations[int(m.group(1))], "\n".join(lines) + "\n")
+    entries = [to_bibtex(ref, bib_key, escape=_bib_escape) for ref, bib_key in bib]
+    printed = source if doc_class == "article" else source + "".join(entries)
+    _warn_unsupported_characters(printed, kotex)
+
     tex_path = os.path.join(output_dir, f"{stem}.tex")
     with open(tex_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write(source)
 
     bib_path = os.path.join(output_dir, f"{stem}.bib")
-    entries = bib_entries(references, paper_content.get("reference_records"))
     with open(bib_path, "w", encoding="utf-8") as f:
         f.write("\n".join(entries))
 
@@ -897,8 +1293,8 @@ def _parse_reference(ref_text: str) -> dict:
     return {k: v for k, v in fields.items() if v}
 
 
-def bib_entries(references, records=None) -> list[str]:
-    """BibTeX entries for a reference list, with unique, stable cite keys.
+def _bib_items(references, records=None) -> list[tuple[Reference, str]]:
+    """``(reference, cite key)`` per list entry, with unique, stable cite keys.
 
     *records* (``paper_content["reference_records"]``: :class:`Reference`
     objects or their dicts) are used instead of parsing when there is one per
@@ -926,5 +1322,10 @@ def bib_entries(references, records=None) -> list[str]:
             key = base + "abcdefghijklmnopqrstuvwxyz"[n % 26] + ("" if n < 26 else str(n // 26))
             n += 1
         used.add(key)
-        out.append(to_bibtex(ref, key, escape=_bib_escape))
+        out.append((ref, key))
     return out
+
+
+def bib_entries(references, records=None) -> list[str]:
+    """BibTeX entries for a reference list (see :func:`_bib_items`)."""
+    return [to_bibtex(ref, key, escape=_bib_escape) for ref, key in _bib_items(references, records)]

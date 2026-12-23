@@ -2,6 +2,7 @@
   "journal_name": "Journal of Fluids and Structures",
   "abbreviation": "JFS",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "Original papers on all aspects of the interaction between fluids and solids, regardless of scale; theoretical, computational and experimental studies that provide new insight. Single-physics fluid or solid mechanics studies are welcome if motivated by and directly contributing to the understanding of fluid-structure interaction; engineering applications must address clearly posed questions of wider interest. Numerical studies must assess errors (mesh and time-step convergence) and experimental studies their uncertainties; authors must clearly identify the novelty of their work.",
   "manuscript_structure": {
     "sections": [

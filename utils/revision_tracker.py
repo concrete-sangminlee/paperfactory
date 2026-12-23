@@ -24,7 +24,7 @@ def create_revision(
         - reviewer (str): e.g. "Reviewer 1"
         - comment (str): the reviewer's comment
         - section (str, optional): which section the comment refers to
-        - type (str): "major" or "minor"
+        - type (str): "major" (or "Major revision" etc.); anything else is minor
 
     Returns
     -------
@@ -45,12 +45,13 @@ def create_revision(
     }
 
     for i, comment in enumerate(reviewer_comments, 1):
+        is_major = _normalize_type(comment.get("type")).startswith("major")
         entry = {
             "id": i,
             "reviewer": str(comment.get("reviewer") or "Reviewer").strip() or "Reviewer",
             "comment": str(comment.get("comment") or ""),
             "section": str(comment.get("section") or "General").strip() or "General",
-            "type": "major" if _normalize_type(comment.get("type")) == "major" else "minor",
+            "type": "major" if is_major else "minor",
             "status": "pending",
             "response": "",
             "changes_made": "",
@@ -134,9 +135,9 @@ def address_comment(
     comment_id : int
         ID of the comment to address.
     response : str
-        Response to the reviewer.
+        Response to the reviewer (required).
     changes_made : str
-        Description of changes made.
+        Description of changes made; blank when the manuscript was not changed.
 
     Returns
     -------
@@ -147,7 +148,11 @@ def address_comment(
     ------
     KeyError
         If no comment has ``comment_id`` (an int, or a string of digits).
+    ValueError
+        If ``response`` is blank.
     """
+    if not str(response or "").strip():
+        raise ValueError(f"The response to comment {comment_id} is empty")
     if isinstance(comment_id, str) and comment_id.strip().isdigit():
         comment_id = int(comment_id)
     for comment in revision["comments"]:
@@ -249,7 +254,8 @@ def generate_response_letter(revision: dict, strict: bool = False) -> str:
                 lines.append("  Response:")
                 lines.append(_indent(comment["response"]))
                 lines.append("\n  Changes made:")
-                lines.append(_indent(comment["changes_made"]))
+                changes = str(comment["changes_made"] or "").strip()
+                lines.append(_indent(changes or "No change to the manuscript."))
             else:
                 lines.append("  [PENDING - Not yet addressed]")
             lines.append("")
@@ -461,18 +467,18 @@ def _ref_key(reference: str) -> str:
 
 
 def _section_texts(paper_content: dict) -> dict:
-    """Map each section heading to its full text (including subsections)."""
+    """Map each section heading to its full text (including headings and subsections)."""
     texts = {}
     for i, sec in enumerate(paper_content.get("sections") or [], 1):
         if not isinstance(sec, dict):
             continue
         heading = str(sec.get("heading") or f"Section {i}")
-        parts = [_flatten(sec.get("content"))]
+        parts = [_flatten(sec.get("heading")), _flatten(sec.get("content"))]
         stack = list(sec.get("subsections") or [])
         while stack:
             sub = stack.pop(0)
             if isinstance(sub, dict):
-                parts.append(_flatten(sub.get("content")))
+                parts += [_flatten(sub.get("heading")), _flatten(sub.get("content"))]
                 stack[:0] = list(sub.get("subsections") or [])
         key, n = heading, 2
         while key in texts:
