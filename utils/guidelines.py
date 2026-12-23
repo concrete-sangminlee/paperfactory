@@ -296,12 +296,20 @@ def validate_guideline(guideline: dict) -> list[str]:
             not isinstance(sections, list) or not all(isinstance(s, str) for s in sections)
         ):
             issues.append("manuscript_structure.sections must be a list of strings")
+        for key in ("mandatory_sections", "mandatory_statements"):
+            if key in ms and not (
+                isinstance(ms[key], list) and all(isinstance(s, str) and s for s in ms[key])
+            ):
+                issues.append(f"manuscript_structure.{key} must be a list of strings")
         for key in (
             "abstract_word_limit",
             "abstract_word_recommended_minimum",
             "word_limit",
             "page_limit",
             "min_body_words",
+            "char_limit",
+            "abstract_char_limit",
+            "korean_abstract_max_chars",
         ):
             value = ms.get(key)
             if value is not None and (

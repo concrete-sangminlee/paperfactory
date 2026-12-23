@@ -79,6 +79,7 @@ FIXED_SEVERITY = {
     "abstract_word_count": "critical",
     "body_word_count": "critical",
     "required_sections": "critical",
+    "manuscript_language": "critical",
     "reference_count": "critical",
     "duplicate_references": "critical",
     "figure_count": "critical",

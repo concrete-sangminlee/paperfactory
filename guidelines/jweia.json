@@ -2,6 +2,7 @@
   "journal_name": "Journal of Wind Engineering and Industrial Aerodynamics",
   "abbreviation": "JWEIA",
   "publisher": "Elsevier",
+  "language": "English",
   "scope": "All aspects of wind engineering: wind effects on structures and buildings, bluff body aerodynamics, wind energy, atmospheric boundary layer, wind tunnel testing, computational wind engineering (CFD, LES), wind-induced vibrations, wind loads, pedestrian wind comfort, wind-driven rain, pollutant dispersion, codification of wind effects, aerodynamics of vehicles. Application of AI/ML for wind engineering problems.",
   "manuscript_structure": {
     "sections": [

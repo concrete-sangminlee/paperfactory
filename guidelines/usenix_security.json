@@ -25,6 +25,9 @@
       "Appendix"
     ],
     "sections_note": "USENIX Security LaTeX template (two columns, LaTeX only). Mandatory 'Open Science' appendix at submission; an appendix on ethics and disclosure ('Ethics' / 'Ethical Considerations') is strongly recommended. Final papers list all funding sources in an acknowledgments section. Middle section names are the usual pattern in sampled '26 papers, not a USENIX rule.",
+    "mandatory_sections": [
+      "Open Science"
+    ],
     "abstract_word_limit": null,
     "abstract_note": "No word limit; a non-blank abstract is registered one week before the deadline.",
     "keywords_count": null,

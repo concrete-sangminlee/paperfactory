@@ -213,7 +213,7 @@ def submission_checklist(
         )
 
     analysis = analyze_sections(paper_content, guideline, figures=figures)
-    for sec in ("INTRODUCTION", "CONCLUSION"):
+    for sec in analysis["critical_required"]:
         items.append(_check(f"Section '{sec}' present", sec not in analysis["critical_missing"]))
         items[-1]["check"] = "required_sections"
     for name in analysis["required"]:
@@ -227,11 +227,19 @@ def submission_checklist(
             )
         )
         items[-1]["check"] = "journal_sections"
+    mirror("Sections the venue makes mandatory", "mandatory_sections")
     mirror("Research Significance within the journal limit", "research_significance")
     body_min = min_body_words(guideline)
     mirror(f"Body length ({body_min:,}+ words)", "body_word_count")
+    mirror("Manuscript written in the venue's language", "manuscript_language")
+    mirror("English title (title_en)", "english_title")
+    mirror("Korean abstract within the journal limit", "korean_abstract")
+    mirror("English keywords (keywords_en)", "english_keywords")
+    mirror("Korean and English keywords match in number", "keyword_pairs")
     mirror("Abstract, references and captions in English (journal rule)", "english_elements")
     mirror("Length within the journal's word limit", "body_word_limit")
+    mirror("Abstract within the venue's character limit", "abstract_char_limit")
+    mirror("Text within the venue's character limit", "body_char_limit")
     mirror("Word-equivalents within the journal cap", "word_equivalents")
     mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")
     mirror("Length within the journal's page guidance", "page_estimate")
@@ -271,7 +279,20 @@ def submission_checklist(
         + (" (from captions; no figure files supplied)" if fig["source"] == "captions" else "")
         + (f"; missing files: {', '.join(fig['missing'][:4])}" if fig["missing"] else ""),
     )
-    mirror("Figure files exist", "figure_files")
+    mirror("Figure files exist and are distinct, readable images", "figure_files")
+    if fig["existing"]:
+        from utils.figure_utils import check_figure_file
+
+        artwork = [i for p in fig["existing"] for i in check_figure_file(p, journal_key)]
+        items.append(
+            _check(
+                "Figure files meet the journal's artwork rules",
+                not artwork,
+                note="; ".join(artwork),
+                required=False,
+            )
+        )
+        items[-1]["check"] = "figure_artwork"
     if "figure_captions" in qc:
         mirror("Figure captions provided", "figure_captions")
     else:
@@ -553,7 +574,7 @@ def reformat_paper(
     to_ms = to_guideline.get("manuscript_structure", {}) or {}
     to_name = to_guideline.get("journal_name", to_key)
 
-    new_content = copy.deepcopy(paper_content or {})
+    new_content = _front_matter_for(copy.deepcopy(paper_content or {}), to_guideline)
     warnings = list(new_content.get("_warnings") or [])
 
     try:
@@ -703,11 +724,38 @@ def reformat_paper(
     return new_content
 
 
+def _front_matter_for(paper_content: dict, guideline: dict) -> dict:
+    """Make the English title/abstract/keywords the main ones for a non-Korean journal.
+
+    The replaced Korean texts move to ``_korean_front_matter``.
+    """
+    language = str(guideline.get("language") or "Korean")
+    front = front_matter(paper_content)
+    if not front["korean"] or "korean" in language.lower():
+        return paper_content
+    original = {}
+    for name in ("title", "authors", "abstract", "keywords"):
+        english = (front["english"] or {}).get(name)
+        for key in (f"{name}_en", f"{name}_ko"):
+            if key in paper_content:
+                original[key] = paper_content.pop(key)
+        if english:
+            original[name] = paper_content.get(name)
+            paper_content[name] = english
+    for key in ("english", "language"):
+        if key in paper_content:
+            original[key] = paper_content.pop(key)
+    paper_content["_korean_front_matter"] = original
+    return paper_content
+
+
 def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name: str) -> list:
     """reformat_paper warnings for the target journal's mandatory items (guideline data)."""
     from utils.quality_checker import (
         _category_text,
         has_ai_declaration,
+        korean_parts,
+        missing_mandatory_sections,
         resolve_figures,
         table_is_filled,
         word_equivalents,
@@ -715,6 +763,13 @@ def _mandatory_item_warnings(paper_content: dict, guideline: dict, journal_name:
 
     req = journal_requirements(guideline)
     out = []
+    language = str(guideline.get("language") or "")
+    if language and "korean" not in language.lower() and (korean := korean_parts(paper_content)):
+        out.append(
+            f"The {', '.join(korean)} must be translated: {journal_name} publishes in {language}."
+        )
+    if absent := missing_mandatory_sections(paper_content, guideline):
+        out.append(f"{journal_name} makes these sections mandatory: {', '.join(absent)}.")
     if req["ai_declaration"]["required"] and not has_ai_declaration(paper_content):
         out.append(
             f"{journal_name} requires a generative-AI declaration "

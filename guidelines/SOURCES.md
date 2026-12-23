@@ -2820,6 +2820,16 @@ Wiley journals: Times New Roman 12 pt, double spacing, A4, 1-inch margins.
 `struct_control_hm` and `struct_health_monit` state no keyword count, so no
 `keywords_count` is stored and the keyword gate does not apply.
 
+## Korean-abstract limits and publication language
+
+The Korean-abstract limits quoted in the journal sections above are stored as
+`manuscript_structure.korean_abstract_max_chars` (JCOSEIK 400, JKSSC 299 for "less than 300
+letters", JKIBC 300, KOSHAM 900, JWEIK 600) and `korean_abstract_words` (JKSMI 50-150).
+Characters are counted with spaces; only JWEIK states this ("빈칸 포함"), for the others it is
+PaperFactory's stricter reading. The other Korean journals have no Korean-abstract gate.
+`language` is the publication language: a manuscript written in Korean fails at a venue
+whose `language` does not include Korean.
+
 ## Conference venues (added 2026-12-18)
 
 Eleven conferences are bundled with `venue_type: "conference"` (journals default to
@@ -2839,7 +2849,12 @@ statements (CVPR LLM Usage Statement, ICLR AI use statement) and the ACM authors
 (KDD) are stored as `submission_notes.ai_policy`, so the generative-AI declaration is a
 critical check there; the ISSCC, VLSI and IEDM guidelines store the IEEE disclosure policy
 as `submission_notes.ai_declaration`. Other statements (ICML Impact Statement, ICLR
-Ethics and Reproducibility statements) are `submission_notes` advice. PaperFactory's LaTeX
+Ethics and Reproducibility statements) are `submission_notes` advice.
+`mandatory_sections` (ACL, EMNLP, NAACL: Limitations; CCS, USENIX Security: Open Science) and
+`mandatory_statements` (CoNEXT: Ethics, which may be a sentence of the text) repeat the rules
+quoted in each `sections_note` and are critical. ISSCC's `char_limit` (fewer than 11,000)
+and `abstract_char_limit` (at most 500) are critical too. An Introduction or Conclusion is
+critical only where the venue's `sections` list has one. PaperFactory's LaTeX
 export keeps the generic `article` class for conferences; `submission_notes.latex_template`
 names the venue template to move the content into. The Word export needs a page size,
 margins, line spacing and one font name; where a venue states none (margins set by a

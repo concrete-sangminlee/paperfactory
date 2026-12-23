@@ -23,6 +23,7 @@
     ],
     "sections_note": "Official order (국문논문집 작성 및 투고지침 제3조): title (Korean and English), authors (Korean and English), abstract and keywords (Korean and English), body (introduction, main body, conclusions), acknowledgement, references, notation and appendices. Published papers print the English 'Abstract:' and 'Keywords:' on the first page and the Korean '요 지' with '핵심용어' on the last page; headings '1. 서 론', '2.1', '2.1.1', '4. 결 론', '감사의 글', 'References'. At most five authors.",
     "abstract_word_limit": 300,
+    "korean_abstract_words": "50-150",
     "abstract_language": "en",
     "abstract_note": "'국문 50~150단어, 영문 100∼300단어 … 본문의 도표, 수식 및 참고문헌 등을 포함하지 않도록' (제3조). The gate applies 300 words to the English abstract (abstract_en for a Korean manuscript).",
     "min_body_words": 2500,
