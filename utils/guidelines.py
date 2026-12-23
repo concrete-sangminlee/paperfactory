@@ -327,6 +327,7 @@ def validate_guideline(guideline: dict) -> list[str]:
         for key in (
             "highlights_required",
             "highlights_recommended",
+            "korean_abstract_chars_with_spaces",
             "graphical_abstract_required",
             "practical_applications_required",
             "anonymous_review",

@@ -2831,8 +2831,9 @@ Wiley journals: Times New Roman 12 pt, double spacing, A4, 1-inch margins.
 The Korean-abstract limits quoted in the journal sections above are stored as
 `manuscript_structure.korean_abstract_max_chars` (JCOSEIK 400, JKSSC 299 for "less than 300
 letters", JKIBC 300, KOSHAM 900, JWEIK 600) and `korean_abstract_words` (JKSMI 50-150).
-Characters are counted with spaces; only JWEIK states this ("빈칸 포함"), for the others it is
-PaperFactory's stricter reading. The other Korean journals have no Korean-abstract gate.
+Only JWEIK states that spaces count ("빈칸 포함", stored as `korean_abstract_chars_with_spaces`).
+For the others an abstract over the limit without spaces fails the gate, and one over it only
+with spaces is a warning. The other Korean journals have no Korean-abstract gate.
 `language` is the publication language: a manuscript written in Korean fails at a venue
 whose `language` does not include Korean.
 
