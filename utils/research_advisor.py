@@ -629,8 +629,9 @@ def recommend_statistical_tests(
         if y is not None and len(data) >= 3:
             recommendations.append(_correlation(data, y))
 
-        normal_single = recommendations[0].get("conclusion") in ("Normal",)
-        recommendations.append(_effect_size_item(group_rec, normal_single))
+        if y is None or group_rec is not None:
+            normal_single = recommendations[0].get("conclusion") in ("Normal",)
+            recommendations.append(_effect_size_item(group_rec, normal_single))
         return recommendations
 
     if data.ndim != 2:
@@ -639,6 +640,10 @@ def recommend_statistical_tests(
         raise ValueError("y is only used with 1-D data; pass the variables as columns")
     if design in ("cv", "5x2cv"):
         raise ValueError("design='cv' expects 1-D fold scores with model labels in groups")
+    if paired and groups is None:
+        raise ValueError(
+            "paired data needs groups: pass 1-D data with the condition label of each value"
+        )
     _, n_features = data.shape
     recommendations.append(
         {
