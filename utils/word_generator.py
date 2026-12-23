@@ -15,6 +15,7 @@ import datetime
 import os
 import re
 import struct
+import unicodedata
 import warnings
 from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
@@ -27,6 +28,7 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 
+from utils.blind_copy import review_figures
 from utils.body_text import (
     Block,
     EquationNumbers,
@@ -436,6 +438,10 @@ class _HeadingNumberer:
         number = ".".join(str(c) for c in self._counters[: idx + 1])
         return f"{number}. {_DOTTED_NUMBER_RE.sub('', text)}"
 
+    def position(self, level: int) -> tuple:
+        """Outline numbers of the last labelled heading, down to *level*: ``(2, 1)``."""
+        return tuple(self._counters[: min(max(level, 1), self.DEPTH)])
+
 
 def _author_numbered(sections: list[dict]) -> bool:
     """True when the author typed the section numbers.
@@ -461,10 +467,40 @@ def _author_numbered(sections: list[dict]) -> bool:
     return False
 
 
-def _bare_heading(text: str, author_numbered: bool) -> str:
-    """Heading without the number the author typed, for generators that number themselves."""
-    pattern = _AUTHOR_NUMBER_RE if author_numbered else _DOTTED_NUMBER_RE
-    return pattern.sub("", text or "", count=1).strip()
+_ROMAN_NUMERALS = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX".split()
+
+
+def _fits_outline(text: str, position: tuple) -> bool:
+    """True when *text* starts with the number of its place in the outline.
+
+    "28 day strength", "1.5 mm plates" and "C. elegans data" start with content.
+    """
+    typed = _AUTHOR_NUMBER_RE.match(text)
+    if not typed:
+        return False
+    label = unicodedata.normalize("NFKC", typed.group()).strip().strip("()").rstrip(".")
+    if re.fullmatch(r"\d+(?:\.\d+)+", label):
+        parts = tuple(int(part) for part in label.split("."))
+        if len(parts) != len(position):
+            return len(parts) > len(position)
+        return parts[-1] == position[-1] or parts[:-1] == position[:-1]
+    if re.match(r"\s*(?:\d+|[A-Z]\.)\s+[a-z]", text):
+        return False
+    count = position[-1]
+    return label in (str(count), chr(64 + count), *_ROMAN_NUMERALS[count - 1 : count])
+
+
+def _bare_heading(text: str, position: tuple = ()) -> str:
+    """Heading without the number the author typed, for generators that number themselves.
+
+    *position* (:meth:`_HeadingNumberer.position`) is given when the author numbered the
+    headings; other number forms than "2." are then removed where they fit.
+    """
+    text = text or ""
+    if position and _is_unnumbered_heading(text):
+        return _strip_heading_number(text).strip()
+    fits = position and _fits_outline(text, position)
+    return (_AUTHOR_NUMBER_RE if fits else _DOTTED_NUMBER_RE).sub("", text, count=1).strip()
 
 
 _BLOCK_ALIASES = {
@@ -1480,6 +1516,7 @@ def generate_word(
         add_notation()
 
     tables_data = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, journal_key)
     references = _as_items(paper_content.get("references"))

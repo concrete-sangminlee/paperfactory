@@ -50,6 +50,7 @@ from reportlab.platypus import (
 )
 from reportlab.platypus.flowables import HRFlowable
 
+from utils.blind_copy import review_figures
 from utils.body_text import EquationNumbers, cited_floats, parse_blocks, parse_inline, plain_text
 from utils.equation_utils import render_equation_image
 from utils.guidelines import load_guideline
@@ -1025,6 +1026,7 @@ def generate_pdf(
         add_notation()
 
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, journal_key)
     references = _as_items(paper_content.get("references"))

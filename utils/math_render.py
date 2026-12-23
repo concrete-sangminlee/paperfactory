@@ -127,14 +127,14 @@ MATRIX_DELIMS = {
 _BRACES = {"underbrace": ("⏟", "bot"), "overbrace": ("⏞", "top")}
 _TOKEN_RE = re.compile(r"\\[a-zA-Z]+\*?|\\.|\s+|.", re.DOTALL)
 _LABEL_RE = re.compile(r"\\label\s*\{([^{}]*)\}")
-_TAG_RE = re.compile(r"\\(?:nonumber|notag)\b")
-_ROW_SPACING_RE = re.compile(r"\\\\\*?[ \t]*\[\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm|in)\s*\]")
+TAG_RE = re.compile(r"\\(?:nonumber|notag)\b")
+ROW_SPACING_RE = re.compile(r"\\\\\*?[ \t]*\[\s*-?[\d.]+\s*(?:pt|em|ex|mm|cm|in)\s*\]")
 
 
 def _clean_source(latex: str) -> str:
     """Equation source without its label, ``\\nonumber`` and row spacing (``\\\\[4pt]``)."""
-    latex, _label = split_label(_TAG_RE.sub("", latex or ""))
-    return _ROW_SPACING_RE.sub(r"\\\\", latex)
+    latex, _label = split_label(TAG_RE.sub("", latex or ""))
+    return ROW_SPACING_RE.sub(r"\\\\", latex)
 
 
 def split_label(latex: str) -> tuple[str, str | None]:

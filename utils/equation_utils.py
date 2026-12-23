@@ -24,7 +24,13 @@ from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 
-from utils.math_render import DELIMITERS, MATRIX_DELIMS, split_cells
+from utils.math_render import (
+    DELIMITERS,
+    MATRIX_DELIMS,
+    ROW_SPACING_RE,
+    TAG_RE,
+    split_cells,
+)
 from utils.paper_io import OUTPUTS_ROOT
 
 DISPLAY_EQ_PATTERN = re.compile(
@@ -61,9 +67,11 @@ def _display_sources(match: re.Match) -> list:
     """
     if match.group("env") is None:
         return [_match_latex(match).strip()]
-    body, wrapper = match.group("body").strip(), _ENV_WRAPPERS[match.group("base")]
+    body = TAG_RE.sub("", match.group("body")).strip()
+    wrapper = _ENV_WRAPPERS[match.group("base")]
     if wrapper is None:
         return [body]
+    body = ROW_SPACING_RE.sub(r"\\\\", body)
     groups = [[]]
     for cells in split_cells(re.sub(r"&\s*(=|\\\w+)\s*&", r"&\1 ", body)):
         labelled = any("\\label" in cell for row in groups[-1] for cell in row)
