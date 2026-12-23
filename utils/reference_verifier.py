@@ -7,7 +7,7 @@ the registered metadata with what the reference says:
 
 * :func:`verify_references` / :func:`verify_reference` -- one status per
   reference: ``verified``, ``mismatch`` (title, first author, year, volume or
-  pages differ from the registered record), ``not_found`` (the DOI is not
+  pages differ from the registered record, or the work is retracted), ``not_found`` (the DOI is not
   registered anywhere), ``no_doi``, ``error`` (Crossref could not be reached)
   or ``skipped`` (offline and nothing cached).  A reference without a DOI, or
   with a DOI that does not exist, gets a ``suggestion``: the best Crossref
@@ -62,7 +62,12 @@ from utils.citation_converter import (
 )
 from utils.guidelines import UnknownJournalError
 from utils.journal_abbrev import expand as _expand_journal
-from utils.reference_model import reference_from_fields
+from utils.journal_abbrev import same_journal
+from utils.reference_model import (
+    _ORGANISATION_RE,
+    _title_case_caps,
+    reference_from_fields,
+)
 from utils.reference_styles import render, style_for_journal
 from utils.reference_utils import (
     _indexed_references,
@@ -111,8 +116,8 @@ NEGATIVE_TTL = 7 * 24 * 3600
 STATUSES = ("verified", "mismatch", "not_found", "no_doi", "error", "skipped")
 
 _SEARCH_FIELDS = (
-    "DOI,title,subtitle,original-title,author,issued,published-print,published-online,journal-issue,"
-    "container-title,volume,issue,page,article-number,type,publisher,score"
+    "DOI,title,subtitle,original-title,author,issued,published-print,published-online,"
+    "container-title,volume,issue,page,article-number,type,publisher,score,updated-by,update-to"
 )
 _CSL_ACCEPT = "application/vnd.citationstyles.csl+json"
 _DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
@@ -369,21 +374,59 @@ _AFFILIATION_RE = re.compile(
 )
 
 
-def _normalise_record(msg: dict, source: str = "crossref") -> dict:
-    """Map a Crossref ``message`` (or doi.org CSL-JSON) onto a flat record dict."""
+_PERSON_WORD = r"[^\W\d_](?:\.|[\w'\u2019-]*[a-z][\w'\u2019-]*)"
+_PERSON_RE = re.compile(
+    rf"(?P<given>{_PERSON_WORD}(?:\s{_PERSON_WORD})?)\s(?P<family>[^\W\d_][\w'\u2019-]*[a-z])"
+)
+
+
+def _split_literal(name: str) -> dict:
+    """A DataCite person ("Family, Given" or "Given Family") as parts; else the literal."""
+    if _AFFILIATION_RE.search(name) or _ORGANISATION_RE.search(name):
+        return {"literal": name}
+    family, comma, given = name.partition(", ")
+    if comma and given and "," not in given and len(name.split()) <= 5:
+        return {"family": family, "given": given}
+    m = _PERSON_RE.fullmatch(name)
+    if m and all(word[0].isupper() for word in name.split()):
+        return m.groupdict()
+    return {"literal": name}
+
+
+def _names(people, source: str) -> list[dict]:
+    """``{"family", "given"}`` or ``{"literal"}`` dicts of a Crossref/CSL contributor list."""
     details = []
-    for author in msg.get("author") or []:
-        if not isinstance(author, dict):
+    for person in people or []:
+        if not isinstance(person, dict):
             continue
-        family = _clean_text(author.get("family"))
-        given = _clean_text(author.get("given"))
-        literal = _clean_text(author.get("name") or author.get("literal"))
+        family = _clean_text(person.get("family"))
+        given = _clean_text(person.get("given"))
+        literal = _clean_text(person.get("name") or person.get("literal"))
         if family:
             details.append({"family": family, "given": given})
+        elif literal and source != "crossref":
+            details.append(_split_literal(literal))
         elif literal or given:
             details.append({"literal": literal or given})
     if any("family" in d for d in details):
         details = [d for d in details if "family" in d or not _AFFILIATION_RE.search(d["literal"])]
+    return details
+
+
+def _updates(msg: dict, field: str) -> list[dict]:
+    """Distinct ``{"type", "doi"}`` pairs of a Crossref ``updated-by``/``update-to`` list."""
+    out = []
+    for item in msg.get(field) or []:
+        if isinstance(item, dict) and item.get("type"):
+            update = {"type": str(item["type"]).lower(), "doi": str(item.get("DOI") or "")}
+            if update not in out:
+                out.append(update)
+    return out
+
+
+def _normalise_record(msg: dict, source: str = "crossref") -> dict:
+    """Map a Crossref ``message`` (or doi.org CSL-JSON) onto a flat record dict."""
+    details = _names(msg.get("author"), source)
     issue = msg.get("journal-issue") if isinstance(msg.get("journal-issue"), dict) else {}
     dated = [
         issue.get("published-print"),
@@ -407,7 +450,7 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
     article_number = _clean_text(msg.get("article-number")) or None
     first = details[0] if details else {}
     record = {
-        "doi": _clean_text(msg.get("DOI")) or None,
+        "doi": html.unescape(str(msg.get("DOI") or "")).strip() or None,
         "title": _clean_text(msg.get("title")) or None,
         "subtitle": _clean_text(msg.get("subtitle")) or None,
         "original_title": _clean_text(msg.get("original-title")) or None,
@@ -424,6 +467,9 @@ def _normalise_record(msg: dict, source: str = "crossref") -> dict:
         "type": _clean_text(msg.get("type")) or None,
         "publisher": _clean_text(msg.get("publisher")) or None,
         "author_details": details,
+        "editor_details": _names(msg.get("editor"), source),
+        "updated_by": _updates(msg, "updated-by"),
+        "update_to": _updates(msg, "update-to"),
         "source": source,
     }
     if msg.get("score") is not None:
@@ -708,12 +754,16 @@ class _MemoryCache:
 
 
 def _cache_get(cache, key: str, *, allow_stale: bool = False):
+    """The cached entry; records stored before retraction data was kept count as a miss."""
     if cache is None:
         return None
     try:
-        return cache.get(key, allow_stale=allow_stale)
+        entry = cache.get(key, allow_stale=allow_stale)
     except TypeError:
-        return cache.get(key)
+        entry = cache.get(key)
+    data = entry.get("data") if entry else None
+    records = data if isinstance(data, list) else [data] if data else []
+    return entry if all("updated_by" in record for record in records) else None
 
 
 def crossref_lookup(doi: str, *, fetch: Fetch | None = None, cache=None) -> dict | None:
@@ -803,10 +853,9 @@ def _resolve_elsewhere(doi: str, *, online: bool, fetch, cache):
         return None, "not_found"
     if status != 200:
         raise CrossrefUnavailable(f"doi.org returned HTTP {status} for {doi}")
-    try:
-        status, payload = _get(fetch, f"{DOI_RESOLVER}/{quoted}")
-    except CrossrefUnavailable:
-        status, payload = 0, None
+    status, payload = _get(fetch, f"{DOI_RESOLVER}/{quoted}")
+    if status == 429 or status >= 500:
+        raise CrossrefUnavailable(f"doi.org returned HTTP {status} for the metadata of {doi}")
     if status == 200 and isinstance(payload, dict) and payload.get("title"):
         record = _normalise_record(payload, source="doi.org")
         record["doi"] = record["doi"] or doi
@@ -884,7 +933,7 @@ def _compare_first_author(fields: dict, text: str, record: dict) -> tuple[list, 
     verdict = _author_matches(first, details[0])
     if verdict == "match":
         return [], _initial_warnings(first, details[0], record) + _coauthor_warnings(
-            ref_authors, details
+            ref_authors, details, bool(fields.get("et_al"))
         )
     if verdict == "swapped":
         label = f"{details[0].get('family')}, {details[0].get('given')}"
@@ -918,22 +967,56 @@ def _initial_warnings(ref_author: dict, rec_author: dict, record: dict) -> list[
     return [f"first author initial '{given}' differs from registered '{registered}'"]
 
 
-def _coauthor_warnings(ref_authors: list, details: list) -> list[str]:
-    """Warn about listed co-authors that do not appear in the registered author list."""
-    missing = []
+def _coauthor_warnings(ref_authors: list, details: list, et_al: bool) -> list[str]:
+    """Warn about co-authors listed but not registered, or registered but left out."""
+    extra = []
     for author in ref_authors[1:]:
         name = author.get("family") or author.get("literal")
         if name and not any(_author_matches(author, other) for other in details):
-            missing.append(f"'{name}'")
-    if not missing:
-        return []
-    return [f"author(s) not in the Crossref record: {', '.join(missing)}"]
+            extra.append(f"'{name}'")
+    warnings = [f"author(s) not in the Crossref record: {', '.join(extra)}"] if extra else []
+    omitted = [
+        f"'{other.get('family') or other.get('literal')}'"
+        for other in details
+        if not any(_author_matches(author, other) for author in ref_authors)
+    ]
+    if omitted and not et_al:
+        warnings.append(f"registered author(s) missing from the reference: {', '.join(omitted)}")
+    return warnings
+
+
+_JOURNAL_TYPES = {"journal-article", "article-journal"}
+_RETRACTION_TYPES = {"retraction", "partial_retraction", "withdrawal", "removal"}
+_RETRACTED_TITLE_RE = re.compile(r"(?:RETRACTED|WITHDRAWN)\b")
+_NOTICE_TITLE_RE = re.compile(r"(?:RETRACTION\s*:|(?:Retraction|Withdrawal) (?:notice|note)\b)")
+
+
+def _retraction(record: dict) -> str | None:
+    """Why *record* must not be cited as valid work (retracted, or itself a retraction notice)."""
+    title = record.get("title") or ""
+    for update in record.get("updated_by") or []:
+        if update["type"] in _RETRACTION_TYPES:
+            kind = update["type"].replace("_", " ")
+            notice = f": see https://doi.org/{update['doi']}" if update["doi"] else ""
+            return f"RETRACTED: Crossref registers a {kind} of this work{notice}"
+    if _RETRACTED_TITLE_RE.match(title):
+        return f"RETRACTED: the registered title is '{title}'"
+    if _NOTICE_TITLE_RE.match(title) or any(
+        update["type"] in _RETRACTION_TYPES for update in record.get("update_to") or []
+    ):
+        return f"RETRACTED: the DOI belongs to a retraction notice, '{title}'"
+    return None
 
 
 def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float | None]:
     """Compare a parsed reference with a record: ``(hard_issues, warnings, title_score)``."""
-    hard: list[str] = []
-    warn: list[str] = []
+    retraction = _retraction(record)
+    hard: list[str] = [retraction] if retraction else []
+    warn: list[str] = [
+        f"expression of concern registered: see https://doi.org/{update['doi']}"
+        for update in record.get("updated_by") or []
+        if update["type"] == "expression_of_concern"
+    ]
     registered_title = record.get("title") or ""
     if record.get("subtitle") and _norm_title(record["subtitle"]) not in _norm_title(
         registered_title
@@ -964,6 +1047,11 @@ def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float |
             warn.append(f"year {ref_year} != {closest} (within one year: online vs issue date)")
         else:
             hard.append(f"year {ref_year} != {closest}")
+
+    journal, rec_journal = fields.get("journal"), record.get("journal")
+    if journal and rec_journal and record.get("type") in _JOURNAL_TYPES:
+        if not same_journal(journal, rec_journal):
+            warn.append(f"journal '{journal}' != '{rec_journal}'")
 
     ref_volume, rec_volume = fields.get("volume"), record.get("volume")
     if ref_volume and rec_volume and _norm_volume(ref_volume) != _norm_volume(rec_volume):
@@ -1001,7 +1089,7 @@ def _suggest(text: str, fields: dict, *, online: bool, fetch, cache):
     ref_year = extract_year(text)
     best = None
     for rank, cand in enumerate(candidates):
-        if not cand.get("doi") or not cand.get("title"):
+        if not cand.get("doi") or not cand.get("title") or _retraction(cand):
             continue
         score, verdict = _compare_title(fields, text_norm, cand)
         details = cand.get("author_details") or []
@@ -1059,8 +1147,10 @@ def verify_reference(
     family name must match the registered first author (case and accent
     insensitive).  The year may differ by one (online-first vs issue year,
     reported as a warning).  A different volume or first page is a mismatch.
-    A different first initial, or co-authors missing from the registered
-    author list, are reported as warnings.
+    A work that Crossref marks as retracted or withdrawn, and a retraction
+    notice, is a mismatch.  A different journal or first initial, co-authors
+    missing on either side and an expression of concern are reported as
+    warnings.
 
     With ``online=False`` nothing is fetched: the result is ``skipped`` unless
     *cache* holds an answer for the DOI.  Network failures give ``error``,
@@ -1223,6 +1313,12 @@ def _record_fields(record: dict) -> dict:
         for label in record.get("authors") or []:
             family, _sep, given = str(label).partition(", ")
             details.append({"family": family, "given": given} if given else {"literal": family})
+    rtype = record.get("type") or ""
+    edited = not details and rtype in _BOOK_TYPES and bool(record.get("editor_details"))
+    if edited:
+        details = record["editor_details"]
+    elif not details and record.get("publisher") and rtype not in _JOURNAL_TYPES:
+        details = [{"literal": record["publisher"]}]
     authors_list = []
     for author in details[:_MAX_FORMATTED_AUTHORS]:
         if "literal" in author:
@@ -1233,7 +1329,11 @@ def _record_fields(record: dict) -> dict:
             authors_list.append(
                 {"given": _initials(author.get("given") or ""), "family": author["family"]}
             )
+    if edited and "family" in authors_list[-1]:
+        authors_list[-1]["suffix"] = "(Eds.)" if len(authors_list) > 1 else "(Ed.)"
     title = record.get("title") or ""
+    if len(title.split()) > 2:
+        title = _title_case_caps(title)
     subtitle = record.get("subtitle") or ""
     if subtitle and _norm_title(subtitle) not in _norm_title(title):
         title = f"{title}: {subtitle}"
@@ -1256,7 +1356,6 @@ def _record_fields(record: dict) -> dict:
         fields["doi"] = "https://doi.org/" + record["doi"]
     journal = record.get("journal")
     pages = (record.get("pages") or "").replace("\u2013", "-")
-    rtype = record.get("type") or ""
     if journal and rtype not in _CONTAINER_TYPES and rtype not in _BOOK_TYPES:
         fields["journal"] = journal
         for key in ("volume", "issue"):
