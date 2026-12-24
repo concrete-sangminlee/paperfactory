@@ -41,7 +41,11 @@
     "min_references": 30,
     "minimums_note": "Figures 0-19 (median 9.5), tables 0-1 (median 0.5), references 33-67 (median 47). Per paper: arXiv 2503.10863 '2-Functoriality of Initial Semantics, and Applications' (ICFP 2025, DOI 10.1145/3747527, 'identical to the one published'): 13,602 words, 0 fig, 0 tab, 43 refs; arXiv 2602.18602 'Package Managers a la Carte' (ICFP 2026, PACMPL 10 ICFP Article 301, DOI 10.1145/3828699): 12,093 words, 12 fig, 1 tab, 67 refs; arXiv 2606.22616 'Compositional Generator Equivalence (Extended Version)' (ICFP 2026; author-year list, count approximate): 10,745 words, 19 fig, 1 tab, 33 refs; arXiv 2606.28042 'Same Coeffect, Different Base' (ICFP 2026, DOI 10.1145/3828697; author-year list, count approximate): 13,524 words, 7 fig, 0 tab, 51 refs. URLs: https://arxiv.org/abs/2503.10863, https://arxiv.org/abs/2602.18602, https://arxiv.org/abs/2606.22616, https://arxiv.org/abs/2606.28042.",
     "anonymous_review": true,
-    "camera_ready_note": "Final versions: 27 pages plus bibliography (regular paper or Functional Pearl), 14 pages plus bibliography (Experience Report)."
+    "camera_ready_note": "Final versions: 27 pages plus bibliography (regular paper or Functional Pearl), 14 pages plus bibliography (Experience Report).",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, acmsmall (PACMPL)",

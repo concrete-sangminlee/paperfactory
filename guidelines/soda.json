@@ -34,7 +34,11 @@
     "min_references": 15,
     "minimums_note": "SODA 2026 sample (arXiv full versions; DOIs 10.1137/1.9781611978971.*): 2411.02122 Centered colorings in minor-closed graph classes (.8) 12,275 words / 10 figures / 0 tables / 16 refs; 2510.01916 Short circuit walks in fixed dimension (.23) 14,409 / 5 / 0 / 32; 2507.13296 Efficiently Constructing Sparse Navigable Graphs (.59) 16,347 / 6 / 0 / 56; 2504.00544 Expander Pruning with Polylogarithmic Worst-Case Recourse and Update Time (.103) 20,387 / 2 / 0 / 27.",
     "anonymous_review_note": "Lightweight double-blind reviewing, from a search excerpt of the SIAM SODA27 submission page (the page itself returns HTTP 403).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1. Introduction, 2.1. Subsection",
+      "number_format": "arabic"
+    }
   },
   "formatting": {
     "template": "SIAM proceedings macros (single column)",

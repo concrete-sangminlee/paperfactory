@@ -33,7 +33,11 @@
     "min_tables": 0,
     "min_references": 20,
     "minimums_note": "EUROCRYPT 2026 sample (LNCS DOIs from Crossref): 2510.06432 Proofs of No Intrusion (10.1007/978-3-032-25291-3_18) 15,937 words / 0 figures / 0 tables / 24 refs; HAL hal-05634406 Solving the Shortest Vector Problem in 2^0.63269n+o(n) Time on Random Lattices (978-3-032-25327-9_4) 10,004 / 2 / 0 / 43; HAL hal-05634621 Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves (978-3-032-25291-3_13) 10,980 / 1 / 8 / 37; HAL lirmm-05396888 Leftover Hash Lemma(s) Over Cyclotomic Rings (978-3-032-25327-9_3) 18,774 (count includes a table of contents) / 0 / 0 / 56.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "Springer LNCS (\\documentclass{llncs}, no other layout or font package), LaTeX2e mandatory; BibTeX splncs04 strongly recommended; CryptoBib encouraged",

@@ -36,7 +36,11 @@
     "min_tables": 2,
     "min_references": 30,
     "minimums_note": "Sample of 8 NeurIPS 2025 papers: figures 0-6 (median 3.5; theory papers have none), tables 0-4 (median 2), references 9-113 (median 65). Values are floors for an empirical application paper.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "neurips_2026.sty (LaTeX only; Word template discontinued)",

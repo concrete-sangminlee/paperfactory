@@ -37,7 +37,14 @@
     "min_tables": 1,
     "min_references": 25,
     "minimums_note": "Sample of 4 INFOCOM 2027 papers: figures 4-12 (median 7.5), tables 0-5 (median 4; ELIAS has none), references 28-51 (median 45). arXiv 2612.28163 (BehaveFL), 2612.20180 (PRISMA), 2612.13901 (ELIAS), 2612.23383 (DT-Ops).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "IEEE Transactions template, unmodified IEEEtran.cls 1.8: \\documentclass[10pt, conference, letterpaper]{IEEEtran}; or the unmodified Word IEEE Transactions template (US letter)",

@@ -38,7 +38,11 @@
     "min_references": 25,
     "minimums_note": "Sample of 4 KDD 2026 papers: figures 3-6 (median 4), tables 3 each, references 22-49 (median 37.5).",
     "anonymous_review": true,
-    "camera_ready_total_pages": 12
+    "camera_ready_total_pages": 12,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf), Word Interim Template allowed",

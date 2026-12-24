@@ -47,6 +47,7 @@ from functools import lru_cache
 
 from utils.citation_converter import first_author_family
 from utils.guidelines import load_guideline
+from utils.manuscript_model import arabic_table_numbers
 from utils.reference_model import parse_reference
 from utils.reference_styles import style_for_journal
 from utils.reference_utils import (
@@ -82,6 +83,7 @@ ISSUE_CODES = {
     "mixed_systems": "warning",
     "citations_not_detected": "warning",
     "own_form_mismatch": "warning",
+    "table_numerals": "warning",
     "author_number_mismatch": "warning",
 }
 
@@ -908,7 +910,7 @@ def match_author_date(citation, references) -> list[int]:
 def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
     """``(position, number)`` of every figure (``kind="fig"``) or table reference."""
     out: list[tuple[int, int]] = []
-    for m in _FLOAT_REF_RE.finditer(text or ""):
+    for m in _FLOAT_REF_RE.finditer(arabic_table_numbers(text or "")):
         if kind == "fig" and not (m.group("fig") or m.group("kfig")):
             continue
         if kind == "tab" and not (m.group("tab") or m.group("ktab")):
@@ -1282,6 +1284,22 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
                 f"{name}s are not first cited in numerical order "
                 f"(first citations: {_listing(report['first_appearance'])}).",
             )
+
+    table_style = str(((guideline or {}).get("figures_tables") or {}).get("table_caption_style"))
+    roman_text = arabic_table_numbers(float_text) != float_text
+    arabic_text = re.search(r"\bTables?\s+\d", float_text)
+    if "{roman}" in table_style and arabic_text:
+        add(
+            "table_numerals",
+            f"{journal_label or 'The venue'} numbers tables with Roman numerals; "
+            f"write 'Table I' instead of '{arabic_text.group()}' in the text.",
+        )
+    elif "{n}" in table_style and roman_text:
+        add(
+            "table_numerals",
+            f"{journal_label or 'The venue'} numbers tables 1, 2, 3; "
+            "do not cite them with Roman numerals in the text.",
+        )
 
     cited_missing = _dedupe(cited_missing + own_missing)
     return {

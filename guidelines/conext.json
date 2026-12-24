@@ -44,7 +44,11 @@
     "min_references": 30,
     "minimums_note": "Sample: figures 6-11 (median 8.5), tables 1-11 (median 1.5), references 33-51 (median 45.5). arXiv 2610.21069 (CoNEXT 2026, PACMNET 4(CoNEXT4)), 2510.19322 (SWOT, PACMNET 4(CoNEXT2)), 2402.05709 (Nostr, CoNEXT '25), 2505.09222 (QUIC Steps, PACMNET 3(CoNEXT2), 14 pages).",
     "anonymous_review": true,
-    "short_paper_page_limit": 10
+    "short_paper_page_limit": 10,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart acmsmall (single column, 10 pt): \\documentclass[acmsmall,anonymous,review]{acmart}",

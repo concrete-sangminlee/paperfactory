@@ -35,7 +35,11 @@
     "min_references": 30,
     "minimums_note": "Sample of 7 ICCV 2025 papers: figures 3-10 (median 5), tables 2-8 (median 4), references 40-104 (median 51).",
     "anonymous_review": true,
-    "rebuttal_page_limit": null
+    "rebuttal_page_limit": null,
+    "heading_format": {
+      "style": "1. Introduction, 2.1. Subsection",
+      "number_format": "arabic"
+    }
   },
   "formatting": {
     "template": "ICCV 2025 LaTeX author kit (ICCV style, ieeenat_fullname.bst)",

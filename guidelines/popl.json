@@ -38,7 +38,11 @@
     "min_tables": 0,
     "min_references": 15,
     "minimums_note": "Figures 0-3 (median 3), tables 0-5 (median 0.5), references 18-66 (median 37.5). Per paper: arXiv 2504.12158 'What is a monoid?' (POPL 2026, DOI 10.1145/3776727, 'Version accepted to POPL 2026'): 8,184 words, 3 fig, 1 tab, 18 refs; arXiv 2511.17374 'Characterizing Sets of Theories That Can Be Disjointly Combined' (POPL 2026): 14,177 words, 3 fig, 5 tab, 43 refs; arXiv 2512.00314 'Counting and Sampling Traces in Regular Languages' (POPL 2026, DOI 10.1145/3776723): 12,282 words, 3 fig, 0 tab, 32 refs; arXiv 2512.11762 'The Relative Monadic Metalanguage' (POPL 2026, DOI 10.1145/3776702): 11,685 words, 0 fig, 0 tab, 66 refs. URLs: https://arxiv.org/abs/2504.12158, https://arxiv.org/abs/2511.17374, https://arxiv.org/abs/2512.00314, https://arxiv.org/abs/2512.11762.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, acmsmall (PACMPL)",

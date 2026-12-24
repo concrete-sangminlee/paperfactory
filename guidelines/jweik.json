@@ -43,7 +43,8 @@
     "graphical_abstract_required": false,
     "graphical_abstract_note": "Not requested.",
     "heading_format": {
-      "style": "Roman-numeral chapters (I. 서 론), sections 2.1, items (1) and 1)"
+      "style": "Roman-numeral chapters (I. 서 론), sections 2.1, items (1) and 1)",
+      "number_format": "roman_chapters"
     },
     "credit_author_statement": false
   },

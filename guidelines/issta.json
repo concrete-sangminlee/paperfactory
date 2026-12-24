@@ -40,7 +40,11 @@
     "min_tables": 3,
     "min_references": 30,
     "minimums_note": "Sample of 5 ISSTA 2026 papers: figures 1-13 (median 5), tables 3-14 (median 9), references 32-87 (median 65). Papers: arXiv 2608.02974 (ConFL), 2608.06848 (Understanding and Improving Model Editing for Secure Code Generation), 2608.09530 (The Unseen Delta), 2608.15225 (Inferring 1-Minimal Trigger Configurations ...), 2608.26209 (Fairness Invariants). Venue in journal-like series: PACMSE.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM Primary Article Template, acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}); Word ACM Small templates allowed",

@@ -41,7 +41,11 @@
     "min_references": 45,
     "minimums_note": "Sample of 4 IMWUT 2026 papers (arXiv 2608.03152, 2610.24389, 2611.08795, 2612.08917): figures 1-33 (median 15; the 1-figure paper is an interview study), tables 0-5 (median 2), references 49-77 (median 71.5).",
     "anonymous_review": true,
-    "anonymous_review_note": "Not confirmed: set to true only because the schema requires a boolean and anonymizing is the safe default; the IMWUT guidelines were not readable. UbiComp/ISWC conference tracks (not IMWUT) use acmart 'anonymous'."
+    "anonymous_review_note": "Not confirmed: set to true only because the schema requires a boolean and anonymizing is the safe default; the IMWUT guidelines were not readable. UbiComp/ISWC conference tracks (not IMWUT) use acmart 'anonymous'.",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (journal format, acmsmall) for IMWUT; conference tracks other than IMWUT use sigconf",

@@ -38,7 +38,11 @@
     "min_references": 25,
     "minimums_note": "Sample of 4 DAC 2026 papers: figures 4-9 (median 8), tables 0-6 (median 2), references 28-39 (median 34). Papers: https://arxiv.org/abs/2606.03046, https://arxiv.org/abs/2608.28412, https://arxiv.org/abs/2608.30394, https://arxiv.org/abs/2608.30410.",
     "anonymous_review": true,
-    "max_submissions_per_author": 20
+    "max_submissions_per_author": 20,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "IEEE conference templates (submission); sampled DAC 2026 camera-ready papers use ACM acmart sigconf",

@@ -40,7 +40,14 @@
     "min_tables": 2,
     "min_references": 40,
     "minimums_note": "Sample of 5 ICSE 2025 papers: figures 0-12 (median 6; the 0 is a caption-extraction failure in 2503.12309, whose captions are not extractable text), tables 2-13 (median 6), references 41-82 (median 59). Papers: arXiv 2502.15830 (Show Me Your Code! Kill Code Poisoning ...), 2503.12309 (How Scientists Use Jupyter Notebooks ...), 2503.12873 (SeeAction), 2504.15474 (Agent for User: Testing Multi-User Interactive Features in TikTok), 2505.07768 (Enhancing Code Generation via Bidirectional Comment-Level Mutual Grounding).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "IEEE Conference Proceedings template (\\documentclass[10pt,conference]{IEEEtran}, without compsoc/compsocconf)",
@@ -74,7 +81,7 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}. Description",
-    "table_caption_style": "TABLE {n}: Description",
+    "table_caption_style": "TABLE {roman}: Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
     "caption_note": "IEEEtran conference: 'Fig. N.' (default) or 'Fig. N:' (caption package) and Roman-numbered 'TABLE I' above tables; in the 5 sampled ICSE 2025 papers 'Fig. N:' (17), 'Fig. N.' (9), 'TABLE N:' (13), 'TABLE N' on its own line (10).",

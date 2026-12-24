@@ -40,7 +40,11 @@
     "min_tables": 2,
     "min_references": 50,
     "minimums_note": "Sample of 4 FSE 2026 papers: figures 4-7 (median 4.5), tables 0-7 (median 3.5), references 53-84 (median 59). Papers: arXiv 2605.28602 (Satisfiability Solving with LLMs ...), 2606.21919 (Bringing Managed Language Support to WebAssembly ...), 2606.25863 (Automated Detection of Configuration-Specific Security Vulnerabilities via Patch Analysis), 2606.27747 (UNICS). Venue in journal-like series: PACMSE.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM Primary Article Template, acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}); Word ACM Small templates allowed",

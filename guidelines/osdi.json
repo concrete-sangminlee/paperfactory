@@ -39,7 +39,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample of 4 OSDI '26 papers (USENIX open-access PDFs): figures 6-19 (median 13), tables 1-6 (median 3.5), references 47-113 (median 66). Per paper: WiseCode: Breaking the Scalability Barriers of Wide-Stripe Vector Codes (https://www.usenix.org/system/files/osdi26-cai.pdf): 9,398 words, 18 figures, 5 tables, 65 references; Ichnaea: A Framework for Precise Tracking of Memory Objects (https://www.usenix.org/system/files/osdi26-haque.pdf): 10,440 words, 6 figures, 6 tables, 47 references; Cocoon: A System Architecture for Differentially Private Training with Correlated Noises (https://www.usenix.org/system/files/osdi26-kim-donghwan.pdf): 9,235 words, 19 figures, 1 tables, 113 references; hS: Speculative Script Reordering at Subprocess Granularity (https://www.usenix.org/system/files/osdi26-liargkovas.pdf): 10,374 words, 8 figures, 2 tables, 67 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template",

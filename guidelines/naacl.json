@@ -22,7 +22,8 @@
       "Appendix"
     ],
     "heading_format": {
-      "style": "Numbered sections: 1 Introduction, 6.1 File Format."
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
     },
     "sections_note": "*ACL two-column A4 style (acl-style-files). Numbered sections ('1 Introduction', '6.1 File Format'). A section titled 'Limitations' is required after the conclusion and before the references (does not count toward the page limit; no new results); papers without it are desk rejected. 'Ethical considerations' is optional and also unpaged. Acknowledgments (unnumbered, immediately before References) are not included in the review version. References come before the lettered appendices ('Appendix A. Title'). No keywords.",
     "mandatory_sections": [

@@ -40,7 +40,11 @@
     "min_references": 45,
     "minimums_note": "Sample of 4 SIGGRAPH Asia 2025 papers (arXiv 2512.07807, 2512.10424, 2512.20479 Conference Papers; 2512.14284 TOG): figures 5-8 (median 6.5), tables 2-6 (median 3), references 56-63 (median 58.5; approximate year-pattern count).",
     "anonymous_review": true,
-    "rebuttal_word_limit": 1000
+    "rebuttal_word_limit": 1000,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart acmtog \\documentclass[acmtog,anonymous,review]{acmart} (acmart 2.16 or newer)",

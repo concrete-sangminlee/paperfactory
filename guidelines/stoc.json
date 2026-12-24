@@ -36,7 +36,11 @@
     "min_tables": 0,
     "min_references": 25,
     "minimums_note": "STOC 2026 sample (arXiv full versions; proceedings DOIs 10.1145/3798129.*): 2512.19515 Negations Are Powerful Even in Small Depth (.3800911) 14,994 words / 0 figures / 0 tables / 66 refs; 2510.09002 Planar Length-Constrained Minimum Spanning Trees (.3800861) 20,654 / 8 / 0 / 43; 2603.23119 Compressing Dynamic Fully Indexable Dictionaries in Word-RAM (.3800839) 12,588 / 1 / 2 / 43; 2510.00076 Private Learning of Littlestone Classes, Revisited (.3800924) 10,730 / 0 / 0 / 29.",
-    "anonymous_review": false
+    "anonymous_review": false,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "Submission: no template (11-pt single-column); camera-ready: ACM acmart v2.16+ \\documentclass[sigconf,screen]{acmart}",

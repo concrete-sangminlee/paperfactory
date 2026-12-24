@@ -45,7 +45,11 @@
     "min_tables": 2,
     "min_references": 40,
     "minimums_note": "Sample of 7 USENIX Security '26 papers (every 60th presentation on the technical-sessions page): figures 1-17 (median 8; the two 1-figure papers are an SoK and a cryptography paper), tables 0-10 (median 3), references 44-115 (median 54). PDFs: https://www.usenix.org/system/files/usenixsecurity26-alam.pdf, -dellepere.pdf, -hochrainer.pdf, -li-zhihao.pdf, -qi-bing.pdf, -wang-han.pdf, -zhang-zheng.pdf.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "USENIX Security 2027 LaTeX template (LaTeX only)",

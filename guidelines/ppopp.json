@@ -38,7 +38,11 @@
     "min_references": 30,
     "minimums_note": "Sample of 4 PPoPP 2027 papers: figures 6-14 (median 10), tables 2-5 (median 5), references 35-46 (median 45). arXiv 2611.04469 (EvoCG), 2610.39216 (PDScope), 2611.32008 (LIBRA), 2605.26599 (tridiagonal eigensolver).",
     "anonymous_review": true,
-    "abstract_word_minimum": 100
+    "abstract_word_minimum": 100,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigplan option, 10 pt); Word or other LaTeX templates only if all formatting rules are followed",

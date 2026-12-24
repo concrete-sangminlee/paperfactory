@@ -40,7 +40,11 @@
     "min_tables": 0,
     "min_references": 30,
     "minimums_note": "Figures 0-19 (median 10.5), tables 0-2 (median 1), references 33-107 (median 49.5). Per paper: arXiv 2504.04132 'Supermartingales for Unique Fixed Points' (PLDI 2026 camera ready): 11,401 words, 0 fig, 2 tab, 39 refs; arXiv 2511.12253 'The Search for Constrained Random Generators' (PLDI 2026, DOI 10.1145/3808329): 12,158 words, 19 fig, 0 tab, 60 refs; arXiv 2511.15028 'Decoupling Data Layouts from Bounding Volume Hierarchies' (PLDI 2026 camera ready, DOI 10.1145/3808253): 12,037 words, 19 fig, 1 tab, 107 refs; arXiv 2512.00270 'A Hierarchy of Supermartingales for omega-Regular Verification' (PLDI 2026 camera ready): 10,574 words, 2 fig, 1 tab, 33 refs. URLs: https://arxiv.org/abs/2504.04132, https://arxiv.org/abs/2511.12253, https://arxiv.org/abs/2511.15028, https://arxiv.org/abs/2512.00270.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, acmsmall (PACMPL)",

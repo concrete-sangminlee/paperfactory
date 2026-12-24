@@ -33,6 +33,7 @@ from utils.equation_utils import (
     INLINE_EQ_PATTERN,
     normalize_environments,
 )
+from utils.manuscript_model import arabic_table_numbers
 from utils.math_render import split_label
 from utils.rich_text import parse_markup
 
@@ -330,11 +331,11 @@ _FLOAT_CITE_RE = re.compile(
 def cited_floats(text) -> list[tuple[str, int]]:
     """``("figure"|"table", n)`` citations in *text*, in order of appearance.
 
-    Understands "Fig. 3", "Figs. 2 and 4", "Figures 2–4", "Table 1", "Tables
+    Understands "Fig. 3", "Figs. 2 and 4", "Figures 2–4", "Table 1", "Table II", "Tables
     1-3" and the Korean "그림 3"/"표 2".
     """
     found: list[tuple[str, int]] = []
-    for m in _FLOAT_CITE_RE.finditer(str(text or "")):
+    for m in _FLOAT_CITE_RE.finditer(arabic_table_numbers(str(text or ""))):
         if m.group("kind"):
             kind = "table" if m.group("kind").lower().startswith("tab") else "figure"
             nums = m.group("nums")

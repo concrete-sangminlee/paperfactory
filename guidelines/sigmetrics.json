@@ -40,7 +40,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample of 3 SIGMETRICS 2026 / POMACS papers (arXiv copies in acmsmall format): figures 5-12 (median 10), tables 1-15 (median 3), references 55-86 (median 64). Per paper: Geographical Centralization Resilience in Ethereum's Block-Building Paradigms (POMACS 10(2), Article 39) (https://arxiv.org/abs/2509.21475): 11,596 words, 12 figures, 3 tables, 64 references; Assessing Resilience in Authoritative DNS Infrastructure Supporting Government Services (https://arxiv.org/abs/2512.13946): 11,060 words, 10 figures, 1 tables, 86 references; The Price of Interoperability: Exploring Cross-Chain Bridges and Their Economic Consequences (POMACS 10(2), Article 52) (https://arxiv.org/abs/2604.03083): 9,518 words, 5 figures, 15 tables, 55 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, acmsmall format: \\documentclass[acmsmall, screen, review]{acmart}",

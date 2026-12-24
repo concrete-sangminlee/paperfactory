@@ -58,6 +58,19 @@ _SCALED_UNIT_RE = re.compile(
 )
 
 
+_STATED_UNIT_RE = re.compile(rf"[\s$}}]*(?:\\?%|percent\b|(?:{_SCALED_UNIT_RE.pattern}))?")
+_OTHER_VALUE_RE = re.compile(
+    r"(?:=|\b(?:than|from|against|versus|vs\.?|with|under|at|to|between|and|by|for|"
+    r"of only|baseline|previous\w*)|기준|대비|기존|에서|및|과|와)[\s$~(]*$",
+    re.IGNORECASE,
+)
+_OTHER_USE_RE = re.compile(
+    r"[\s$}]*\\?(?:%|percent)?\s*(?:confidence|CI\b|of\b|for\b|in the\b|less\b|more\b|lower\b|"
+    r"higher\b|better\b|the baseline|신뢰|유의|에서|대비|보다|의\s)",
+    re.IGNORECASE,
+)
+
+
 def _pointer(document, pointer):
     if (
         not isinstance(pointer, str)
@@ -122,7 +135,8 @@ def _number_contradicts(value, text):
 
     Signs are ignored ("reduced by 22%" for -22), a fraction may be printed as a
     percentage, a value may change its unit prefix (45300 as "45.3 kN"), and a bound
-    ("p < .001", "exceeds 90%", "5% 이하") agrees with every value that satisfies it.
+    ("p < .001", "exceeds 90%", "5% 이하") agrees with every value that satisfies it,
+    unless the text also states another number for it ("4.1%, below the 5% limit").
     """
     if (
         isinstance(value, bool)
@@ -135,6 +149,7 @@ def _number_contradicts(value, text):
     text = _THOUSANDS_RE.sub(",", re.sub(r"\s+", " ", text))
     text = _SUPERSCRIPT_RE.sub(lambda m: "^" + m.group().translate(_SUPERSCRIPTS), text)
     printed = list(_PRINTED_NUMBER_RE.finditer(text))
+    bounds, stated = [], []
     for match in printed:
         digits = (match["digits"] or "1").replace(",", "")
         exponent = int((match["exponent"] or match["power"] or "0").replace("−", "-"))
@@ -150,11 +165,31 @@ def _number_contradicts(value, text):
         if ratio and re.match(r"[\s$}]*\\?(?:%|percent)", text[match.end() :]):
             bounded.append(100 * value)
         korean = _KOREAN_BOUND_RE.match(text, match.end())
-        if (match["below"] or korean and korean[1]) and min(bounded) < number:
-            return False
-        if (match["above"] or korean and korean[2]) and max(bounded) > number:
-            return False
-    return bool(printed)
+        unit = re.sub(r"[\s$}\\]", "", _STATED_UNIT_RE.match(text, match.end()).group())
+        unit = "%" if unit == "percent" else unit
+        below = match["below"] or korean and korean[1]
+        above = match["above"] or korean and korean[2]
+        if below and min(bounded) < number or above and max(bounded) > number:
+            bounds.append((number, unit, bool(below)))
+        elif not (
+            below
+            or above
+            or _OTHER_VALUE_RE.search(
+                text[: match.start("digits") if match["digits"] else match.start()]
+            )
+        ):
+            if not _OTHER_USE_RE.match(text, match.end()):
+                stated.append((number, unit))
+    if not bounds:
+        return bool(printed)
+    return all(
+        any(
+            (number < limit if below else number > limit)
+            for number, unit in (*stated, *((100 * n, "%") for n, u in stated if not u and n < 1))
+            if unit == bound_unit != ""
+        )
+        for limit, bound_unit, below in bounds
+    )
 
 
 def _review_basis(paper, claim, link, passage):

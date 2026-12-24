@@ -37,7 +37,11 @@
     "min_tables": 1,
     "min_references": 30,
     "minimums_note": "Sample of 8 ICML 2026 papers: figures 1-6 (median 5), tables 0-8 (median 1), references 35-88 (median 45).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1. Introduction, 2.1. Subsection",
+      "number_format": "arabic"
+    }
   },
   "formatting": {
     "template": "icml2026.sty / icml2026.bst",

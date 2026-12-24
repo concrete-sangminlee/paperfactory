@@ -35,7 +35,11 @@
     "min_tables": 0,
     "min_references": 20,
     "minimums_note": "CRYPTO 2025 sample (LNCS DOIs from Crossref, PDFs from arXiv): 2502.12491 PKE and ABE with Collusion-Resistant Secure Key Leasing (10.1007/978-3-032-01881-6_2) 25,233 words / 0 figures / 1 table / 53 refs; 2502.15629 Computationally Differentially Private Inner-Product Protocols Imply Oblivious Transfer (978-3-032-01884-7_6) 12,861 / 0 / 0 / 33; 2504.01230 Highway to Hull (978-3-032-01855-7_9) 10,152 / 2 / 0 / 30; 2502.07159 Pseudorandomness Properties of Random Reversible Circuits (978-3-032-01855-7_21) 22,372 / 3 / 0 / 25.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "Springer LNCS (llncs class), LaTeX required; BibTeX splncs04 strongly recommended; CryptoBib encouraged",

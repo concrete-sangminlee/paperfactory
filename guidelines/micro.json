@@ -38,7 +38,14 @@
     "min_tables": 2,
     "min_references": 40,
     "minimums_note": "Sample of 4 MICRO 2026 papers: figures 9-26 (median 18), tables 2-4 (median 3), references 41-95 (median 59.5). Papers: https://arxiv.org/abs/2610.12940, https://arxiv.org/abs/2610.30990, https://arxiv.org/abs/2610.39797, https://arxiv.org/abs/2611.01904.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "MICRO 2026 LaTeX template (acmart sigconf, screen, review)",
@@ -74,7 +81,7 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}. Description",
-    "table_caption_style": "TABLE {n} Description (Roman numerals, caption above)",
+    "table_caption_style": "TABLE {roman} Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
     "caption_note": "Published MICRO 2026 papers (IEEEtran): 34 'Fig. N.' and 34 'Fig. N:' captions and 'TABLE I' above tables. The acmart submission template prints 'Figure N:'/'Table N:'.",

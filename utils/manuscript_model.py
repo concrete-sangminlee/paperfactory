@@ -313,6 +313,30 @@ def front_matter(paper_content: dict) -> dict:
     }
 
 
+ROMAN_NUMERALS = (
+    "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX "
+    "XXI XXII XXIII XXIV XXV XXVI XXVII XXVIII XXIX XXX"
+).split()
+_ROMAN = f"(?:{'|'.join(sorted(ROMAN_NUMERALS, key=len, reverse=True))})(?![\\w])"
+_ROMAN_TABLES_RE = re.compile(
+    rf"\b(?:Tables?|TABLES?)\.?[\s~]+{_ROMAN}(?:(?:,\s*(?:and\s+)?|\s+(?:and|to)\s+|\s*[-–—&]\s*){_ROMAN})*"
+)
+
+
+def arabic_table_numbers(text: str) -> str:
+    """Write "Table II" and "Tables I and III" as "Table 2" and "Tables 1 and 3"."""
+
+    def arabic(match: re.Match) -> str:
+        return str(ROMAN_NUMERALS.index(match.group()) + 1)
+
+    return _ROMAN_TABLES_RE.sub(lambda m: re.sub(rf"\b{_ROMAN}", arabic, m.group()), text)
+
+
+def roman(number: int) -> str:
+    """Upper-case Roman numeral; numbers above 30 stay Arabic."""
+    return ROMAN_NUMERALS[number - 1] if 0 < number <= len(ROMAN_NUMERALS) else str(number)
+
+
 _FIG_LABEL_RE = re.compile(
     r"^\s*(?:fig(?:ure)?s?\.?|그림)\s*(\d+)(?-i:[a-z])?(?=[\s.:—–|-]|$)\s*(?:[.:—–|-]\s*)?",
     re.IGNORECASE,
@@ -327,15 +351,23 @@ _FIG_STEM_PREFIX_RE = re.compile(
 _CAPTION_PREFIX_RE = re.compile(r"^(.*?\{n\}[^\w\s{]*\s*)")
 
 
+def _arabic_label(caption: str | None, kind: str) -> str:
+    caption = caption or ""
+    match = _ROMAN_TABLES_RE.match(caption.lstrip()) if kind == "table" else None
+    if not match:
+        return caption
+    return arabic_table_numbers(match.group()) + caption.lstrip()[match.end() :]
+
+
 def strip_caption_label(caption: str, kind: str = "figure") -> str:
     """Drop a manual "Fig. 1." / "Table 2." / "그림 1." prefix from a caption."""
     pattern = _TAB_LABEL_RE if kind == "table" else _FIG_LABEL_RE
-    return pattern.sub("", caption or "", count=1).strip()
+    return pattern.sub("", _arabic_label(caption, kind), count=1).strip()
 
 
 def caption_label_number(caption: str, kind: str = "figure") -> int | None:
     pattern = _TAB_LABEL_RE if kind == "table" else _FIG_LABEL_RE
-    match = pattern.match(caption or "")
+    match = pattern.match(_arabic_label(caption, kind))
     return int(match.group(1)) if match else None
 
 
@@ -361,12 +393,14 @@ def default_caption(style, number: int, desc: str = "") -> str:
     kept.  An explicit ``{desc}`` placeholder is honoured when present.
     """
     style = _text(style) or "Fig. {n}. {desc}"
+    printed = roman(number) if "{roman}" in style else str(number)
+    style = style.replace("{roman}", "{n}")
     if "{n}" not in style:
         style = "Fig. {n}. {desc}"
     if "{desc}" in style:
-        return style.replace("{n}", str(number)).replace("{desc}", desc).strip()
+        return style.replace("{n}", printed).replace("{desc}", desc).strip()
     match = _CAPTION_PREFIX_RE.match(style)
-    prefix = match.group(1).replace("{n}", str(number))
+    prefix = match.group(1).replace("{n}", printed)
     if not desc:
         return prefix.rstrip().rstrip("—–-:").rstrip()
     if style.rstrip().endswith(".") and not desc.endswith((".", "?", "!")):
@@ -377,6 +411,7 @@ def default_caption(style, number: int, desc: str = "") -> str:
 def caption_parts(style, kind: str = "figure") -> tuple[str, str]:
     """``(label word, separator)`` of a caption style: ("Fig.", ". "), ("Table", " ")."""
     style = _text(style) or ("Table {n}. {desc}" if kind == "table" else "Fig. {n}. {desc}")
+    style = style.replace("{roman}", "{n}")
     if "{n}" not in style:
         style = "Table {n}. " if kind == "table" else "Fig. {n}. "
     word = style.split("{n}", 1)[0].strip()
@@ -409,7 +444,8 @@ def float_rules(guideline: dict) -> dict:
     """Interpret ``figures_tables`` placement rules.
 
     * ``near_citation``: embed each float after the paragraph that first cites
-      it ("embedded in text near first citation", MDPI; "In the text", Techno-Press);
+      it ("embedded in text near first citation", MDPI; "In the text", Techno-Press;
+      conferences without a placement rule, whose papers print floats in the body);
     * ``at_end``: remaining floats follow the references instead of the body
       (also when the guideline states no placement);
     * ``separate_pages``: one float per page ("each on separate page", ASCE/ACI);
@@ -420,6 +456,7 @@ def float_rules(guideline: dict) -> dict:
     placement = _text(ft.get("placement")).lower()
     caption_pos = _text(ft.get("caption_position_figure")).lower()
     near = placement.startswith("in the text") or ("near" in placement and "citation" in placement)
+    near = near or (not placement and guideline.get("venue_type") == "conference")
     return {
         "near_citation": near,
         "at_end": not near

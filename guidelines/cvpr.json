@@ -19,7 +19,8 @@
       "References"
     ],
     "heading_format": {
-      "style": "Numbered sections."
+      "style": "1. Introduction, 2.1. Subsection",
+      "number_format": "arabic"
     },
     "sections_note": "Two-column CVPR template; numbered sections. CVPR 2027 requires an 'LLM Usage Statement' section after the main text and before the references. Acknowledgments are omitted at submission (they can identify authors). Supplementary material is a separate file.",
     "abstract_word_limit": null,

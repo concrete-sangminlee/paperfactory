@@ -41,7 +41,11 @@
     "minimums_note": "Sample of 6 ASPLOS 2026 papers: figures 10-17 (median 13), tables 1-8 (median 2), references 39-73 (median 54). Papers: https://arxiv.org/abs/2511.10397, https://arxiv.org/abs/2512.00722, https://arxiv.org/abs/2601.19213, https://arxiv.org/abs/2602.12422, https://arxiv.org/abs/2601.17580, https://arxiv.org/abs/2602.17119.",
     "anonymous_review": true,
     "rebuttal_word_limit": 800,
-    "rebuttal_note": "No hard limit, but reviewers are not expected to read beyond 800 words; text only in HotCRP."
+    "rebuttal_note": "No hard limit, but reviewers are not expected to read beyond 800 words; text only in HotCRP.",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigplan), options sigplan, anonymous, review, nonacm",

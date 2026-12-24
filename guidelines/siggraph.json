@@ -40,7 +40,11 @@
     "min_references": 45,
     "minimums_note": "Sample of 4 SIGGRAPH 2026 papers (arXiv 2606.23489 and 2607.11644 Conference Papers; 2607.08741 and 2608.30184 TOG): figures 6-11 (median 8.5), tables 2-9 (median 4.5), references 56-105 (median 74; approximate: unnumbered lists counted by year pattern).",
     "anonymous_review": true,
-    "rebuttal_word_limit": 1000
+    "rebuttal_word_limit": 1000,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart acmtog \\documentclass[acmtog,anonymous,review]{acmart} (acmart 2.21 or newer; LuaLaTeX with TeX Live 2025+ recommended)",

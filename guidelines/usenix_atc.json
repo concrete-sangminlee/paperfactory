@@ -40,7 +40,11 @@
     "min_tables": 1,
     "min_references": 35,
     "minimums_note": "Sample of 6 ATC 2026 papers (arXiv copies in acmart sigplan format, comments state acceptance at SIGOPS ATC 2026): figures 4-22 (median 15), tables 1-6 (median 3), references 37-74 (median 60). Per paper: D-Pingmesh: Dynamic Probing and Fault Localization for Reconfigurable Datacenter Networks (https://arxiv.org/abs/2610.29787): 8,639 words, 13 figures, 1 tables, 37 references; gKSM: GPU Memory Deduplication at Driver Layer for Serverless LLM Inference (https://arxiv.org/abs/2610.25219): 9,428 words, 17 figures, 2 tables, 64 references; ELDR: Expert-Locality-Aware Decode Routing for PD-Disaggregated MoE Serving (https://arxiv.org/abs/2607.00466): 8,671 words, 19 figures, 3 tables, 46 references; PrefixFlow: Training-Time KV Caching for Schedule-Level Prefix Reuse in LLM RL Training (https://arxiv.org/abs/2606.01143): 9,119 words, 11 figures, 3 tables, 56 references; NosRacer: Dynamic Detection of Race Conditions in On-Device Network Operating Systems (https://arxiv.org/abs/2610.11875): 9,396 words, 4 figures, 6 tables, 64 references; Scaling LLM Agent Tool Access: The MCP Gateway (https://arxiv.org/abs/2607.15593): 9,744 words, 22 figures, 6 tables, 74 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",

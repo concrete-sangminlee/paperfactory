@@ -41,7 +41,11 @@
     "min_references": 30,
     "minimums_note": "Figures 3-8 (median 5.5), tables 0-1 (median 0), references 34-49 (median 35.5). Per paper: Springer OA PDF 10.1007/978-3-032-32526-6_15 'SMT-Based Active Learning of Weighted Automata' (CAV 2026): 7,668 words, 4 fig, 0 tab, 36 refs; Springer OA PDF 10.1007/978-3-032-32526-6_3 'String Solving with Stabilization and Transducers' (CAV 2026): 9,992 words, 3 fig, 1 tab, 49 refs; Springer OA PDF 10.1007/978-3-032-32537-2_10 'Consistency-Based Software Diagnosis' (CAV 2026): 7,990 words, 8 fig, 0 tab, 35 refs; Springer OA PDF 10.1007/978-3-032-32537-2_24 'Tensor Probabilistic Model Checking of Finite-Horizon Markov Chains' (CAV 2026): 7,934 words, 7 fig, 0 tab, 34 refs. URLs: https://link.springer.com/content/pdf/10.1007/978-3-032-32526-6_15.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32526-6_3.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_10.pdf, https://link.springer.com/content/pdf/10.1007/978-3-032-32537-2_24.pdf.",
     "anonymous_review": true,
-    "anonymous_review_note": "Double-blind for regular papers only; tool and application papers are single-blind."
+    "anonymous_review_note": "Double-blind for regular papers only; tool and application papers are single-blind.",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "Springer LNCS (llncs class, splncs04 bibliography style)",

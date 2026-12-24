@@ -39,7 +39,11 @@
     "min_references": 30,
     "minimums_note": "Figures 0-10 (median 4), tables 0-0 (median 0), references 38-48 (median 40). Per paper: LIPIcs PDF 10.4230/LIPIcs.LICS.2026.32 'A categorical account of the Metropolis-Hastings algorithm' (26 pp.): 9,895 words, 0 fig, 0 tab, 38 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.43 'Guarded Negation Transitive Closure Logic' (29 pp.): 13,471 words, 7 fig, 0 tab, 48 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.59 'Generalized Decidability via Brouwer Trees' (27 pp.): 11,367 words, 1 fig, 0 tab, 40 refs; LIPIcs PDF 10.4230/LIPIcs.LICS.2026.76 'Fixed-parameter tractable inference for discrete probabilistic programs' (30 pp.): 11,887 words, 10 fig, 0 tab, 40 refs. URLs: https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.32/LIPIcs.LICS.2026.32.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.43/LIPIcs.LICS.2026.43.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.59/LIPIcs.LICS.2026.59.pdf, https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/LIPIcs.LICS.2026.76/LIPIcs.LICS.2026.76.pdf.",
     "anonymous_review": false,
-    "anonymous_review_note": "New for 2027: single-blind; the submitted version must be posted on arXiv within one week after the deadline."
+    "anonymous_review_note": "New for 2027: single-blind; the submitted version must be posted on arXiv within one week after the deadline.",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "LIPIcs LaTeX class (Dagstuhl)",

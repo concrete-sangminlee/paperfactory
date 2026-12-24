@@ -42,7 +42,11 @@
     "min_tables": 2,
     "min_references": 60,
     "minimums_note": "Sample of 5 CHI 2026 papers (arXiv 2604.17843, 2605.15812, 2606.29808, 2607.00518, 2611.40473): figures 5-12 (median 5), tables 2-10 (median 6), references 73-124 (median 84).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM Primary Article Template (acmart): \\documentclass[manuscript,review,anonymous]{acmart} for review, \\documentclass[sigconf]{acmart} for publication; 1-column Word submission template",

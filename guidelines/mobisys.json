@@ -38,7 +38,11 @@
     "min_tables": 0,
     "min_references": 50,
     "minimums_note": "Sample: Physical Self-Supervised Learning (MobiSys '26), https://arxiv.org/abs/2607.18361: 8,258 words, 20 figures, 5 tables, 90 references (acmart, 15 pp.); Fine-grained Soundscape Control (MobiSys '26), https://arxiv.org/abs/2603.00395: 8,967 words, 10 figures, 4 tables, 66 references (acmart, 21 pp. incl. appendix); OrbitTransit (MobiSys '26), https://arxiv.org/abs/2604.04368: 8,140 words, 21 figures, 0 tables, 75 references (17 pp.); Needle in a Haystack (MobiSys '26), https://arxiv.org/abs/2603.29187: 8,388 words, 25 figures, 0 tables, 68 references (acmart, 14 pp.). Range: words 8,140-8,967 (median 8,323), figures 10-25 (median 20.5), tables 0-5 (median 2), references 66-90 (median 71.5).",
-    "anonymous_review": false
+    "anonymous_review": false,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf, 10pt)",

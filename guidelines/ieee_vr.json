@@ -39,7 +39,12 @@
     "min_tables": 0,
     "min_references": 45,
     "minimums_note": "Sample of 4 IEEE VR 2026 papers (arXiv 2602.00793, 2602.03059, 2603.07627, 2603.19529): figures 5-10 (median 7.5), tables 0-2 (median 0.5), references 52-77 (median 63).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain",
+      "level_1": "Capitals"
+    }
   },
   "formatting": {
     "template": "IEEE Computer Society VGTC conference style (vgtc_conference_latex; Word users: the .dotx file)",

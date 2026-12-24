@@ -39,7 +39,14 @@
     "min_tables": 3,
     "min_references": 40,
     "minimums_note": "Sample of 5 ASE 2025 papers: figures 3-12 (median 7), tables 3-8 (median 5), references 48-78 (median 50). Papers: arXiv 2510.00532 (LSPFuzz), 2510.01994 (Clarifying Semantics of In-Context Examples for Unit Test Generation), 2510.07604 (RustAssure), 2510.13078 (ADPerf), 2601.14912 (AlertGuardian). Short 4-6 page ASE 2025 papers found in the same arXiv search were excluded.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "IEEE Conference Proceedings template (\\documentclass[10pt,conference]{IEEEtran}, without compsoc/compsocconf)",
@@ -73,7 +80,7 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}: Description",
-    "table_caption_style": "TABLE {n}: Description",
+    "table_caption_style": "TABLE {roman}: Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
     "caption_note": "IEEEtran conference captions with Roman table numbers; in the 5 sampled ASE 2025 papers 'Fig. N:' (22), 'Fig. N.' (11), 'TABLE N:' (6) and 'TABLE N' on its own line (7).",

@@ -47,7 +47,11 @@
     "min_tables": 2,
     "min_references": 40,
     "minimums_note": "Sample of 5 CCS '26 papers: figures 4-16 (median 11), tables 2-10 (median 8), references 43-87 (median 67). Papers: arXiv 2608.05870 (RustGo), 2609.03280 (Long-Range Indirect Control-Flow Prediction ...), 2609.16336 (Illusion of Depth), 2609.26352 (HYDRA), 2610.26174 (PhantomTac).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf), unaltered; CCS 2026 minimal sample-ccs2026.tex",
