@@ -373,7 +373,9 @@ def test_figures_embedded_with_captions(journal, exported):
     in_text = placement.startswith("in the text") or (not placement and journal in CONFERENCES)
     if in_text or ("near" in placement and "citation" in placement):
         assert pictures[-1] < first_ref
-        assert pictures[0] < _index(texts, next(t for t in texts if t.lower().endswith("conclusions")))
+        assert pictures[0] < _index(
+            texts, next(t for t in texts if t.lower().endswith("conclusions"))
+        )
     else:
         assert pictures[0] > first_ref
 
