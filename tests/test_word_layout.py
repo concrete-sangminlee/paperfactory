@@ -23,6 +23,7 @@ from utils.quality_checker import min_references
 from utils.word_generator import generate_word
 
 BUNDLED = sorted(f[:-5] for f in os.listdir(DEFAULT_GUIDELINES_DIR) if f.endswith(".json"))
+CONFERENCES = {k for k in BUNDLED if load_guideline(k).get("venue_type") == "conference"}
 
 AFFILIATIONS = [
     "Department of Civil Engineering, Example University, Seoul, Korea",
@@ -121,7 +122,7 @@ def _heading_format(journal):
         return False, True, False
     text = " ".join(str(v) for v in hf.values()).lower()
     level1 = str(hf.get("level_1") or hf.get("major_headings") or "").lower()
-    numbered = "numbered sections" in text
+    numbered = hf.get("number_format") or ("arabic" if "numbered sections" in text else "")
     upper = "capital" in level1 or "uppercase" in level1
     l2_italic = "italic" in str(hf.get("level_2") or "").lower()
     return numbered, upper, l2_italic
@@ -175,11 +176,17 @@ def test_heading_case_numbering_and_style(journal, exported):
     numbered, upper, l2_italic = _heading_format(journal)
     texts = _texts(doc)
     intro = "Introduction".upper() if upper else "Introduction"
-    expected = f"1. {intro}" if numbered else intro
+    first, second = {
+        "arabic": ("1. ", "2.1. "),
+        "plain": ("1 ", "2.1 "),
+        "ieee": ("I. ", "A. "),
+        "roman_chapters": ("I. ", "2.1 "),
+    }.get(numbered, ("", ""))
+    expected = first + intro
     para = doc.paragraphs[_index(texts, expected)]
     assert para.runs[0].bold is True
-    assert ("2.1. Data Sources" if numbered else "Data Sources") in texts
-    sub = doc.paragraphs[texts.index("2.1. Data Sources" if numbered else "Data Sources")]
+    assert f"{second}Data Sources" in texts
+    sub = doc.paragraphs[texts.index(f"{second}Data Sources")]
     assert bool(sub.runs[0].italic) is l2_italic
     closing = _index(texts, "A separate closing paragraph of the discussion.")
     assert texts[closing - 1].split()[-1] == "discussion"
@@ -315,9 +322,10 @@ def test_tables_follow_rules(journal, exported):
 
 def _caption_text(style: str, n: int, description: str) -> str:
     """Expected caption: the journal's label ("Fig. {n}—", "Figure {n}. ") + description."""
-    m = re.match(r"(.*?)\{n\}(\W*)", style)
+    m = re.match(r"(.*?)\{(n|roman)\}(\W*)", style)
     assert m, style
-    return f"{m.group(1)}{n}{m.group(2)}{description}"
+    number = ["I", "II", "III"][n - 1] if m.group(2) == "roman" else n
+    return f"{m.group(1)}{number}{m.group(3)}{description}"
 
 
 def _is_picture(paragraph) -> bool:
@@ -362,10 +370,12 @@ def test_figures_embedded_with_captions(journal, exported):
         for prev, nxt in zip(pictures, pictures[1:], strict=False):
             assert any(_has_page_break(p) for p in paragraphs[prev + 1 : nxt + 1])
     first_ref = _index(texts, paper["references"][0])
-    in_text = placement.startswith("in the text")
+    in_text = placement.startswith("in the text") or (not placement and journal in CONFERENCES)
     if in_text or ("near" in placement and "citation" in placement):
         assert pictures[-1] < first_ref
-        assert pictures[0] < _index(texts, next(t for t in texts if t.endswith("Conclusions")))
+        assert pictures[0] < _index(
+            texts, next(t for t in texts if t.lower().endswith("conclusions"))
+        )
     else:
         assert pictures[0] > first_ref
 

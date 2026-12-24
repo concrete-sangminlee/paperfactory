@@ -21,7 +21,8 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: BibTeX titles keep inline math as text (P-Δ, 2nd, `m^{2}`) and escaped dollar signs.
 - Fixed: 'in press' status is kept, and chapters keep all editors and their book when converted from ASCE or ACI.
 - Fixed: `verify-refs` accepts correct ISO 4 abbreviations of the registered journal name.
-- Fixed: LNCS entries without a period after the book title (`In: CVPR, pp. 1–9`), ACM article pages (`27:1–27:27`) and `Smith Jr., R.B.` are parsed. ACI book entries without quotation marks around the title are kept as written.
+- Fixed: LNCS entries without a period after the book title (`In: CVPR, pp. 1–9`), ACM article pages (`27:1–27:27`) and `Smith Jr., R.B.` are parsed. ACI book entries without quotation marks around the title are parsed when the publisher is recognised; others are kept as written.
+- Fixed: `John Wiley & Sons, Inc., New York` no longer puts "Inc" into the place, and ACI entries keep "PhD thesis".
 - Fixed: a Korean article with a DOI (`pp. 11-20, https://doi.org/... (in Korean).`) is read as an article, not a book, and `.bib` entries keep `(in Korean)`.
 
 ### Citations and reformatting
@@ -40,6 +41,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 ### Quality gates
 
 - Fixed: unfilled declaration templates ([NAME OF TOOL / SERVICE], [REASON]), [REF], [?] and 'Fig. ??' now fail the placeholders gate; prose about TODO comments or a TBD abbreviation no longer does.
+- Added: `table_numerals` warning when the text cites "Table 1" at a venue that prints "TABLE I", or the reverse.
 - Fixed: AI, data-availability and competing-interest sections under each venue's own title, and Korean statements in 감사의 글 or under Korean headings, are recognised.
 - Fixed: Korean headings such as 'Ⅰ. 서 론', '5. 결 론 및 제언', '들어가며' and '맺는말' are recognised.
 - Changed: at conferences, Introduction and Conclusion are required only where the venue's guideline lists them; an unsectioned ISSCC draft can pass.
@@ -60,6 +62,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 
 - check-evidence marks a claim as needs_attention when it prints numbers but none matches the linked numeric result at the printed rounding; set "derived": true on a link whose value the text does not print itself.
 - Bounds ("exceeds 90%", "5% 이하", "90%를 초과"), unit prefixes (45300 as 45.3 kN, 27e9 as 27 GPa), LaTeX thousands separators and powers of ten match the linked value.
+- A bound no longer hides a number printed right before it: "4.1%, below the 5% limit" contradicts a value of 3.2.
 - Evidence ZIPs of earlier releases still verify: they are rechecked with their own rules, and the JSON result then has legacy_rules: true.
 - check-evidence names the new passage when a claim's text has moved, and accepts claims in Practical Applications, Research Significance and the novelty statement.
 - format_apa prints the difference with its CI and the effect size with its own CI; bootstrap results other than a mean are labelled 'estimate'.
@@ -87,7 +90,9 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: PDF falls back per character to a font that has the glyph and names characters that none has.
 - Fixed: numbers added by number_equations() are not printed twice, and display math in captions and cells is typeset inline.
 - Fixed: create_table_figure() renders math, scripts, italic and bold.
-- Changed: jaik, jkibc, ksce_kr and neurips tables have no vertical rules in Word; acl, emnlp, naacl, cvpr and ismb headings are numbered; the Techno-Press journals and jktua place figures and tables after the paragraph that cites them.
+- Changed: jaik, jkibc, ksce_kr and neurips tables have no vertical rules in Word; every conference except AAAI, ISSCC and the VLSI Symposium numbers its headings in its own form ("1 Introduction", "1. Introduction", or "I. / A. / 1)" at IEEE venues), and JWEIK has "I." chapters; the Techno-Press journals and jktua place figures and tables after the paragraph that cites them, and so do conferences without a placement rule (they were put after the references).
+- Fixed: IEEE venues number tables with Roman numerals (`TABLE I`); a caption typed "TABLE II" and references such as "Tables I and II" are understood.
+- Fixed: LaTeX floats placed near their first citation keep their numbers when they are cited out of order; "Table V in [1]" is not taken for a table of the paper.
 
 ### LaTeX
 

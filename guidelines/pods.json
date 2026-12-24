@@ -37,7 +37,11 @@
     "min_tables": 0,
     "min_references": 25,
     "minimums_note": "Sample: Near-Optimality for Single-Source Personalized PageRank (PODS 2026, PACMMOD 4(2) Art. 110), https://arxiv.org/abs/2507.14462: 9,043 words, 3 figures, 1 tables, 52 references (acmsmall, 55 pp.); On Sketching Trimmed Statistics (PODS 2026, PACMMOD 4(2) Art. 111), https://arxiv.org/abs/2506.07342: 9,937 words, 1 figures, 1 tables, 48 references (acmsmall, 27 pp.); Bounding the Fragmentation of B-trees Subject to Batched Insertions (PODS 2026), https://arxiv.org/abs/2603.12211: 12,699 words, 5 figures, 1 tables, 26 references (arXiv full version, 30 pp.); Towards Parameterized Hardness on Maintaining Conjunctive Queries (PODS 2026), https://arxiv.org/abs/2603.14754: 15,158 words, 3 figures, 0 tables, 38 references (arXiv version, 28 pp.). Range: words 9,043-15,158 (median 11,318), figures 1-5 (median 3), tables 0-1 (median 1), references 26-52 (median 43).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (acmsmall, review, anonymous)",

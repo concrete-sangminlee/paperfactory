@@ -43,7 +43,12 @@
     "min_references": 45,
     "minimums_note": "Sample of 4 IEEE VIS 2026 papers (arXiv 2609.33403, 2609.37964, 2610.12371, 2610.34652): figures 2-7 (median 5), tables 2-5 (median 3.5), references 53-77 (median 60).",
     "anonymous_review": false,
-    "anonymous_review_note": "Single- or double-blind at the authors' choice; double-blind strongly recommended; the second-round revision is single-blind."
+    "anonymous_review_note": "Single- or double-blind at the authors' choice; double-blind strongly recommended; the second-round revision is single-blind.",
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain",
+      "level_1": "Capitals"
+    }
   },
   "formatting": {
     "template": "IEEE VIS TVCG journal track template (tvcg-journal-latex / tvcg-journal-word)",

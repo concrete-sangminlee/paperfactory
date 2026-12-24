@@ -37,7 +37,11 @@
     "min_tables": 1,
     "min_references": 20,
     "minimums_note": "Sample of 4 SIGIR 2026 full papers: figures 3-9 (median 6), tables 0-13 (median 4.5; a reproducibility paper and a click-model paper had no tables), references 22-64 (median 37.5). arXiv 2605.27105 (https://arxiv.org/pdf/2605.27105v2), 2607.06765 (https://arxiv.org/pdf/2607.06765v1), 2607.18712 (https://arxiv.org/pdf/2607.18712v1), 2610.02572 (https://arxiv.org/pdf/2610.02572v1). Two 5-6-page SIGIR '26 short papers found by the same search were excluded.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf, natbib=true, anonymous=true), Word Interim Template or Overleaf allowed",

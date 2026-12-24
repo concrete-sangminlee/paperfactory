@@ -38,7 +38,11 @@
     "min_tables": 3,
     "min_references": 30,
     "minimums_note": "Sample of 4 CIKM 2026 full papers: figures 3-12 (median 6), tables 5-14 (median 7), references 34-40 (median 38.5). arXiv 2609.39007 (https://arxiv.org/pdf/2609.39007v1), 2610.02345 (https://arxiv.org/pdf/2610.02345v1), 2610.25121 (https://arxiv.org/pdf/2610.25121v1), 2611.04217 (https://arxiv.org/pdf/2611.04217v1).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM Master Article Submission Templates (acmart sigconf, 2-column)",

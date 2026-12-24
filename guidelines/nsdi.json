@@ -39,7 +39,11 @@
     "min_tables": 1,
     "min_references": 25,
     "minimums_note": "Sample of 4 NSDI '26 papers (USENIX open-access PDFs): figures 12-19 (median 16), tables 1-4 (median 1.5), references 25-126 (median 50.5). Per paper: Hierarchical Integration of WebAssembly in Serverless for Efficiency and Interoperability (https://www.usenix.org/system/files/nsdi26-baqershahi.pdf): 8,961 words, 12 figures, 2 tables, 126 references; RollPacker: Taming Long-Tail Rollouts for RL Post-Training with Tail Batching (https://www.usenix.org/system/files/nsdi26-gao-wei.pdf): 9,963 words, 16 figures, 4 tables, 56 references; Express Lane to Efficiency and Reliability: Multi-Dimensional Control in Meta's Express Backbone Network (https://www.usenix.org/system/files/nsdi26-iqbal.pdf): 8,241 words, 16 figures, 1 tables, 25 references; Decoding RSSI Compression in RFID: Dynamic RCS Modeling and Tag-Intrinsic Power Metrics for Reliable Backscatter Networks (https://www.usenix.org/system/files/nsdi26-liu-jia.pdf): 8,727 words, 19 figures, 1 tables, 45 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "USENIX LaTeX template (usenix-2020-09.sty) or USENIX Word template",

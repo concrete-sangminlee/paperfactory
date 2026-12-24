@@ -41,7 +41,12 @@
     "min_references": 35,
     "minimums_note": "Sample of 4 PACT 2026 papers: figures 12-18 (median 16), tables 3-7 (median 5), references 40-112 (median 48). Papers: https://arxiv.org/abs/2609.22335, https://arxiv.org/abs/2609.31551, https://arxiv.org/abs/2610.05123, https://arxiv.org/abs/2610.30448.",
     "anonymous_review": true,
-    "poster_page_limit": 2
+    "poster_page_limit": 2,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain",
+      "level_1": "Capitals"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf)",

@@ -39,7 +39,11 @@
     "min_tables": 2,
     "min_references": 30,
     "minimums_note": "Sample of 4 SC25 papers: figures 7-15 (median 8.5), tables 2-4 (median 2), references 31-62 (median 44.5). arXiv 2507.11512 (HPG-MxP), 2505.01864 (LCI), 2509.02480 (MLP-Offload), 2510.23330 (star-by-star galaxy simulation; possibly the Gordon Bell track).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf; 'review' option recommended), Word Interim Layout allowed",

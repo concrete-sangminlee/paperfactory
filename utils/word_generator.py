@@ -50,6 +50,7 @@ from utils.manuscript_model import (  # noqa: F401  (caption helpers are re-expo
     _FIG_STEM_PREFIX_RE,
     ENGLISH_LABELS,
     KOREAN_LABELS,
+    ROMAN_NUMERALS,
     author_block,
     corresponding_note,
     float_caption,
@@ -57,6 +58,7 @@ from utils.manuscript_model import (  # noqa: F401  (caption helpers are re-expo
     front_matter,
     orcid_note,
     output_stem,
+    roman,
 )
 from utils.manuscript_model import default_caption as _default_caption  # noqa: F401
 from utils.manuscript_model import describe_figure as _describe_figure  # noqa: F401
@@ -328,7 +330,8 @@ def _journal_features(guideline: dict, journal_key: str) -> dict:
 def _heading_rules(guideline: dict) -> dict:
     """Interpret ``manuscript_structure.heading_format``.
 
-    Returns flags for automatic numbering ("1., 1.1., 1.1.1."), upper-casing of
+    Returns the numbering scheme ("arabic" 1., 1.1.; "plain" 1, 1.1; "ieee" I., A., 1);
+    "roman_chapters" I., 1.1, (1); from ``number_format`` or the word "numbered"), upper-casing of
     level-1 headings and bold/italic for levels 2 and 3.  Without a heading
     format the historical PaperFactory style (ASCE-like) is used.
     """
@@ -338,6 +341,7 @@ def _heading_rules(guideline: dict) -> dict:
     if not hf:
         return {
             "numbered": False,
+            "numbering": "",
             "upper": True,
             "l2_bold": True,
             "l2_italic": False,
@@ -349,8 +353,12 @@ def _heading_rules(guideline: dict) -> dict:
     level2 = _as_text(hf.get("level_2")).lower()
     level3 = _as_text(hf.get("level_3")).lower()
     l2_italic = "italic" in level2
+    numbering = _as_text(hf.get("number_format")) or (
+        "arabic" if "numbered" in joined.replace("unnumbered", "") else ""
+    )
     return {
-        "numbered": "numbered" in joined.replace("unnumbered", ""),
+        "numbered": bool(numbering),
+        "numbering": numbering,
         "upper": any(w in level1 for w in ("capital", "uppercase", "upper case")),
         "l2_bold": "bold" in level2 or not l2_italic,
         "l2_italic": l2_italic,
@@ -420,7 +428,8 @@ class _HeadingNumberer:
 
     DEPTH = 6
 
-    def __init__(self, enabled: bool, sections: list[dict] = ()):
+    def __init__(self, enabled: bool, sections: list[dict] = (), numbering: str = "arabic"):
+        self.numbering = numbering
         self.enabled = enabled and not (sections and _author_numbered(sections))
         self._counters = [0] * self.DEPTH
         self._active = [False] * self.DEPTH
@@ -438,8 +447,18 @@ class _HeadingNumberer:
         for j in range(idx + 1, depth):
             self._counters[j] = 0
             self._active[j] = False
-        number = ".".join(str(c) for c in self._counters[: idx + 1])
-        return f"{number}. {_DOTTED_NUMBER_RE.sub('', text)}"
+        number = self._number(self._counters[: idx + 1])
+        return f"{number} {_DOTTED_NUMBER_RE.sub('', text)}"
+
+    def _number(self, counters: list[int]) -> str:
+        level, last = len(counters), counters[-1]
+        if self.numbering == "ieee" and level <= 4:
+            letter = chr(64 + last) if last <= 26 else str(last)
+            return (f"{roman(last)}.", f"{letter}.", f"{last})", f"{letter.lower()})")[level - 1]
+        if self.numbering == "roman_chapters" and level <= 4:
+            section = f"{counters[0]}.{last}"
+            return (f"{roman(last)}.", section, f"({last})", f"{last})")[level - 1]
+        return ".".join(str(c) for c in counters) + ("" if self.numbering == "plain" else ".")
 
     def position(self, level: int) -> tuple:
         """Outline numbers of the last labelled heading, down to *level*: ``(2, 1)``."""
@@ -470,9 +489,6 @@ def _author_numbered(sections: list[dict]) -> bool:
     return False
 
 
-_ROMAN_NUMERALS = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX".split()
-
-
 def _fits_outline(text: str, position: tuple) -> bool:
     """True when *text* starts with the number of its place in the outline.
 
@@ -495,8 +511,8 @@ def _fits_outline(text: str, position: tuple) -> bool:
     count = position[-1]
     if len(position) == 1 and (label.isdigit() or len(label) > 1):
         numbers = [str(n) for n in range(1, count + 1)]
-        return label in (*numbers, *_ROMAN_NUMERALS[:count])
-    return label in (str(count), chr(64 + count), *_ROMAN_NUMERALS[count - 1 : count])
+        return label in (*numbers, *ROMAN_NUMERALS[:count])
+    return label in (str(count), chr(64 + count), *ROMAN_NUMERALS[count - 1 : count])
 
 
 def _bare_heading(text: str, position: tuple = ()) -> str:
@@ -1426,7 +1442,7 @@ def generate_word(
     _setup_styles(doc, formatting, rules)
 
     sections = _as_sections(paper_content.get("sections"))
-    numberer = _HeadingNumberer(rules["numbered"], sections)
+    numberer = _HeadingNumberer(rules["numbered"], sections, rules["numbering"])
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)

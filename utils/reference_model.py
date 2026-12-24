@@ -960,6 +960,7 @@ def _parse_details(text: str, year: str | None, layout: str) -> dict:
     out: dict = {}
     text = text.strip().strip(",;").strip()
     text = re.sub(r";\s*", ", ", text)
+    text = re.sub(r",\s+(Inc|Ltd|LLC)\b", r" \1", text)
     if re.match(r"In\s+Proc\.,\s*", text):
         text = re.sub(r"^In\s+Proc\.,\s*", "in: ", text)
         out["type"] = "conference"
@@ -2202,6 +2203,50 @@ def _parse_quoted(work: str, year: str | None) -> dict | None:
     return out
 
 
+_ACI_NAME = (
+    r"[A-Z][\w'’\-]+(?:\s[A-Z][\w'’\-]+)*,\s[A-Z]\.(?:[\s\-]?[A-Z]\.)*(?:,\s(?:Jr\.|Sr\.|I{2,3}))?"
+)
+_ACI_BOOK_RE = re.compile(
+    rf"(?P<names>{_ACI_NAME}(?:(?:[;,]\s(?:and\s)?|\sand\s){_ACI_NAME})*),\s"
+    r"(?P<body>[^\"\u201c]+,\s(?:19|20)\d{2}(?:,\s\d+\spp)?)\.?"
+)
+_NOT_A_BOOK_RE = re.compile(
+    r"\b(?:V|No|Vol)\.\s?\d|\bpp\.\s?\d|,\s[Ii]n:?\s|\b(?:J\.|Journal)\s"
+    r"|,\s(?!(?:19|20)\d{2},\s\d+\spp)\d+(?:\s?\(\d+\))?,\s"
+)
+_BOOK_PUBLISHER_RE = re.compile(
+    rf"{_PUBLISHER_WORDS.pattern}|\b(?:Publications|Dover|Macmillan|Kluwer|Addison|Sohn)\b"
+)
+
+
+def _parse_aci_book(work: str, year: str | None) -> dict | None:
+    """Park, R., and Paulay, T., Title, [edition,] Publisher, Place, Year[, 769 pp]. -- ACI book.
+
+    Without quotation marks only a known publisher shows where the title ends.
+    """
+    m = _ACI_BOOK_RE.fullmatch(work.strip())
+    if not m or _NOT_A_BOOK_RE.search(m["body"]):
+        return None
+    tokens = re.split(r",\s+(?!(?:Inc|Ltd|LLC)\b)", m["body"])
+    ends = (
+        i
+        for i, token in enumerate(tokens)
+        if i and any(r.search(token) for r in (_EDITION_RE, _THESIS_RE, _BOOK_PUBLISHER_RE))
+    )
+    end = next(ends, None)
+    names = parse_authors(m["names"]) or _inverted_names(m["names"])
+    title = ", ".join(tokens[: end or 0])
+    if not title or not names or re.search(r"^(?:and|et al)\b|\.\s|,\s\w\.", title):
+        return None
+    return {
+        "authors": names[0],
+        "et_al": names[1],
+        "title": title,
+        "rest": ", ".join(tokens[end:]),
+        "_layout": "quoted",
+    }
+
+
 _ELSEVIER_JOURNAL_RE = re.compile(
     r"^(?P<journal>.*?[^\d\s(])\s*(?:\s(?P<vol>\d+[A-Za-z]?))?\s*(?:\((?P<issue>[^()]+)\)\s*)?"
     r"\(\s*(?P<year>(?:18|19|20)\d{2})(?P<suffix>[a-z])?\s*\)\s*(?P<pages>.*)$"
@@ -2559,6 +2604,7 @@ def parse_reference(text) -> Reference:
         _parse_ieee_short,
         _parse_author_date,
         _parse_quoted,
+        _parse_aci_book,
         _parse_elsevier,
         _parse_full_names,
         _parse_sentence,

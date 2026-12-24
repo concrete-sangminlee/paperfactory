@@ -39,7 +39,11 @@
     "min_tables": 2,
     "min_references": 60,
     "minimums_note": "Sample: EPIC (SIGCOMM '26), https://arxiv.org/abs/2605.18683: 10,063 words, 17 figures, 6 tables, 92 references (acmart, 12 pp. body, 28 pp. total); DynamiQ (SIGCOMM '26), https://arxiv.org/abs/2602.08923: 9,394 words, 18 figures, 7 tables, 94 references (acmart, 17 pp.); MonkeyTree (SIGCOMM '26), https://arxiv.org/abs/2602.08296: 10,452 words, 17 figures, 3 tables, 75 references (acmart, 16 pp.); Presto (SIGCOMM '26), https://arxiv.org/abs/2504.19058: 10,082 words, 14 figures, 3 tables, 107 references (19 pp.). Range: words 9,394-10,452 (median 10,072), figures 14-18 (median 17), tables 3-7 (median 4.5), references 75-107 (median 93).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (official SIGCOMM 2027 template; '\\documentclass[sigplan,review]' recommended)",

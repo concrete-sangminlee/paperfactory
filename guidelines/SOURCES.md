@@ -16,6 +16,17 @@ vertical rules") for `jaik`, `jkibc`, `ksce_kr` and `neurips`, and
 `manuscript_structure.heading_format` (numbered sections) for `acl`, `emnlp`, `naacl`,
 `cvpr` and `ismb`.
 
+On 2026-12-24 `heading_format` and the Roman table numbers (`TABLE {roman}`) were read from the
+sample papers recorded per conference below (one to three published PDFs each, 130 in total,
+`pdftotext`): "I. INTRODUCTION / A. / 1)" and "TABLE I" at `ase`, `hpca`, `icde`, `icdm`, `icse`,
+`infocom`, `micro`, `ndss`, `rtas` and `rtss` (the HPCA 2027 template and IEEEtran.cls give the
+same form) and "I. / A." in both open IEDM papers; "1. Introduction" at `icml`, `soda` and `sp`,
+and in cvpr.sty for `cvpr` and `iccv`; "1 Introduction" at the others (`eurocrypt` and `ismb`
+follow the LNCS class and the earlier note). `aaai` (samples differ), `isscc` and `vlsi_symp`
+stay unnumbered. In the same PDFs figures and tables stand in the body before the reference
+list. No conference states this as a rule; where `placement` is empty, PaperFactory now puts
+each float after the paragraph that cites it. `jweik` chapters "I." come from its section below.
+
 ## How the checks were made
 
 - **Official author guides.** ScienceDirect (Elsevier), ascelibrary.org (ASCE) and

@@ -35,7 +35,14 @@
     "anonymous_review": false,
     "review_note": "Not anonymous: the camera-ready paper with authors and affiliations is submitted once and published as submitted; the checklist asks to confirm author names and the funding acknowledgement before upload. No review-anonymity statement exists; inferred.",
     "highlights_required": false,
-    "graphical_abstract_required": false
+    "graphical_abstract_required": false,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "font": "Times New Roman",

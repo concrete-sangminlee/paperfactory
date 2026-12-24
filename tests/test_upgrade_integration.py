@@ -7,9 +7,12 @@ import pytest
 import cli
 from tests._paper_fixtures import passing_paper
 from utils.blind_copy import blind_copy
+from utils.body_text import cited_floats
+from utils.citation_check import extract_table_references
 from utils.citation_converter import format_references
 from utils.claim_evidence import _number_contradicts
 from utils.latex_generator import generate_latex
+from utils.manuscript_model import strip_caption_label
 from utils.math_render import ROW_SPACING_RE
 from utils.quality_checker import check_paper, find_placeholders, is_placeholder, raw_latex
 from utils.reference_model import parse_reference, to_bibtex
@@ -305,3 +308,53 @@ def test_a_comma_after_a_unit_stays_after_the_citation():
     paper = {**_paper(text), "references": refs}
     new = reformat_paper(paper, "struct_health_monit", "asce_jse")["sections"][0]["content"]
     assert "m^{2} (Kim 2021), and strain 10^{-3} (Lee 2022), was low" in new
+
+
+@pytest.mark.parametrize(
+    ("value", "text", "contradicts"),
+    [
+        (3.2, "The error was 4.1%, below the 5% limit.", True),
+        (3.2, "오차는 4.1%로 5% 이하였다", True),
+        (45.3, "The load was 47.3 kN, exceeding 40 kN.", True),
+        (3.2, "The damping ratio was 2% and the error stayed below 5%.", False),
+        (92.5, "Accuracy exceeds 90% and recall reaches 95%.", False),
+        (92.5, "정확도는 90% 이상이고 재현율은 95%이다.", False),
+        (93, "The accuracy exceeds 90% with 95% confidence.", False),
+    ],
+)
+def test_a_bound_hides_only_other_quantities(value, text, contradicts):
+    assert _number_contradicts(value, text) is contradicts
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Kim, S., and Lee, J., Shear strength of beams, ACI Structural Journal, 110(3), "
+        "257-269, 2013.",
+        "Ersoy, U., Özcebe, G., Reinforced Concrete, METU Press, Ankara, 2005.",
+        "Smith, J., de Borst, R., Computational Methods, Wiley, New York, 2005.",
+        "Lin, T. Y., Design of Prestressed Concrete Structures, unknown house, New York, 1981.",
+    ],
+)
+def test_unquoted_entries_that_are_not_clearly_books_stay_as_written(text):
+    assert format_references([text], "ksce_jce") == [text]
+
+
+def test_publisher_suffix_and_thesis_note():
+    book = "Park, R., and Paulay, T., Reinforced Concrete Structures, John Wiley & Sons, Inc., "
+    ref = parse_reference(book + "New York, 1975, 769 pp.")
+    assert (ref.publisher, ref.place) == ("John Wiley & Sons Inc", "New York")
+    thesis = "Smith, J., Shear of Slabs, PhD thesis, University of Toronto, Toronto, Canada, 2001."
+    assert "“Shear of Slabs,” PhD thesis, University" in format_references([thesis], "aci_sj")[0]
+
+
+def test_table_numbers_of_other_papers_and_roman_labels():
+    assert cited_floats("Tables I, II, and III; Table 5 of [1]; Table V in Kim et al.") == [
+        ("table", 1),
+        ("table", 2),
+        ("table", 3),
+    ]
+    assert cited_floats("Figures 1, 2, and 3") == [("figure", n) for n in (1, 2, 3)]
+    assert extract_table_references("Table V in [1] and Tables 1 through 3") == [1, 2, 3]
+    assert strip_caption_label("TABLE I—I-beam sections", "table") == "I-beam sections"
+    assert strip_caption_label("Table I – X-ray results", "table") == "X-ray results"

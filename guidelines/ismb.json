@@ -23,7 +23,8 @@
       "References"
     ],
     "heading_format": {
-      "style": "Numbered sections: 1 Introduction, 2 Materials and methods (as in published papers)."
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
     },
     "sections_note": "OUP Bioinformatics template (oup-authoring-template). 'The order and titles of the remaining paper sections can be chosen by the authors.' Published ISMB 2025/2026 papers use numbered sections (1 Introduction, 2 Materials and methods, 3 Results, 4 Discussion/Conclusion) and unnumbered back matter: Acknowledgements, Author contributions (CRediT), Supplementary data, Conflict of interest(s), Funding, Data availability. 'Conflict of interest' and 'Data availability' appear in the ISMB 2026 papers but not in every ISMB/ECCB 2025 paper (btaf212 has neither), so they are not listed as required sections. A link to public source code is mandatory in the abstract's 'Availability and Implementation' part.",
     "abstract_word_limit": 250,

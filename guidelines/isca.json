@@ -40,7 +40,11 @@
     "min_references": 50,
     "minimums_note": "Sample of 4 ISCA 2025 papers: figures 14-17 (median 14), tables 3-4, references 66-134 (median 84.5). ISCA 2026 papers were not sampled. Papers: https://arxiv.org/abs/2503.23076, https://arxiv.org/abs/2504.16339, https://arxiv.org/abs/2505.06901, https://arxiv.org/abs/2505.23073.",
     "anonymous_review": true,
-    "max_submissions_per_author": 8
+    "max_submissions_per_author": 8,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ISCA 2027 ACM LaTeX template (acmart sigconf, screen, review)",

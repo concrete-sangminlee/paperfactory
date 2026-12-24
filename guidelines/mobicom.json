@@ -38,7 +38,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample: QuinID (MobiCom '25), https://arxiv.org/abs/2504.03412: 9,265 words, 29 figures, 1 tables, 75 references (acmart, 15 pp.); Nexus (MobiCom '26), https://arxiv.org/abs/2509.04625: 7,964 words, 8 figures, 5 tables, 46 references (acmart, 14 pp.); IoT-Brain (MobiCom '26), https://arxiv.org/abs/2604.08033: 8,923 words, 11 figures, 2 tables, 85 references (acmart, 16 pp.); GRADE (MobiCom '26), https://arxiv.org/abs/2609.10756: 7,879 words, 14 figures, 7 tables, 64 references (acmart, 15 pp.). Range: words 7,879-9,265 (median 8,444), figures 8-29 (median 12.5), tables 1-7 (median 3.5), references 46-85 (median 69.5).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf, 10pt)",

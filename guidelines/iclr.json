@@ -38,7 +38,12 @@
     "min_tables": 2,
     "min_references": 35,
     "minimums_note": "Sample of 14 ICLR 2026 papers: figures 4-14 (median 6.5), tables 1-9 (median 3), references 38-119 (median 72).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain",
+      "level_1": "Capitals"
+    }
   },
   "formatting": {
     "template": "iclr2027_conference.sty / iclr2027_conference.bst",

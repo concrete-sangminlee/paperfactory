@@ -904,7 +904,7 @@ def generate_pdf(
     )
 
     sections = _as_sections(paper_content.get("sections"))
-    numberer = _HeadingNumberer(rules["numbered"], sections)
+    numberer = _HeadingNumberer(rules["numbered"], sections, rules["numbering"])
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)

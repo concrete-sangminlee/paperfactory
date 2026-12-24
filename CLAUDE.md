@@ -508,7 +508,7 @@ paper_content["affiliations"] = ["Dept. of Civil Eng., Seoul National University
 | `^{2}`, `_{c}` | 위첨자, 아래첨자 (중괄호 필수: `m^2`, `50_000`은 그대로) |
 | `\$`, `\*`, `\^`, `\_` | 문자 그대로 |
 
-섹션은 깊이 제한이 없다 (4단계 이상은 Word `Heading 4`, LaTeX `\paragraph`/`\subparagraph`). 캡션의 "Fig. 1."/"Table 2." 라벨은 저널 캡션 스타일(`figure_caption_style`)과 위치 순번으로 다시 만든다 (번호가 다르면 경고). 그림·표 배치는 가이드라인을 따른다: MDPI·Techno-Press 6곳·JKTA는 처음 인용한 문단 바로 뒤, ASCE/ACI는 한 페이지에 하나씩, ACI는 Figure Captions 목록 페이지 추가. 번호식 참고문헌에 `[n]` 라벨이 없으면 자동으로 붙인다. 출력 파일 이름은 제목이 잘리거나 비라틴 문자(한글 등)가 빠질 때 제목 해시를 붙여(`paper_1a2b3c_ksce_jce.tex`) 다른 논문 파일을 덮어쓰지 않는다. Word/PDF/LaTeX 출력 시 그림 파일이 저널 artwork 규정(형식, 해상도)에 맞지 않으면 `FigureSpecWarning`을 낸다 (`check_figure_file(path, journal)`).
+절 번호는 가이드라인 `heading_format.number_format`(`arabic` 1., `plain` 1, `ieee` I./A./1), `roman_chapters`)을, 표 번호는 캡션 형식의 `{n}`/`{roman}`을 따른다 (IEEE 학회 본문에는 "Table I"로 쓴다). 섹션은 깊이 제한이 없다 (4단계 이상은 Word `Heading 4`, LaTeX `\paragraph`/`\subparagraph`). 캡션의 "Fig. 1."/"Table 2." 라벨은 저널 캡션 스타일(`figure_caption_style`)과 위치 순번으로 다시 만든다 (번호가 다르면 경고). 그림·표 배치는 가이드라인을 따른다: MDPI·Techno-Press 6곳·JKTA와 배치 규정이 없는 학술대회는 처음 인용한 문단 바로 뒤, ASCE/ACI는 한 페이지에 하나씩, ACI는 Figure Captions 목록 페이지 추가. 번호식 참고문헌에 `[n]` 라벨이 없으면 자동으로 붙인다. 출력 파일 이름은 제목이 잘리거나 비라틴 문자(한글 등)가 빠질 때 제목 해시를 붙여(`paper_1a2b3c_ksce_jce.tex`) 다른 논문 파일을 덮어쓰지 않는다. Word/PDF/LaTeX 출력 시 그림 파일이 저널 artwork 규정(형식, 해상도)에 맞지 않으면 `FigureSpecWarning`을 낸다 (`check_figure_file(path, journal)`).
 
 ### LaTeX Generator (`utils/latex_generator.py`)
 

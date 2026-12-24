@@ -38,7 +38,11 @@
     "min_tables": 2,
     "min_references": 25,
     "minimums_note": "Sample of 4 WSDM 2027 papers: figures 5-7 (median 5), tables 2-6 (median 4.5), references 28-47 (median 33). arXiv 2611.34436 (https://arxiv.org/pdf/2611.34436v1), 2611.35455 (https://arxiv.org/pdf/2611.35455v1), 2611.37305 (https://arxiv.org/pdf/2611.37305v1), 2612.01200 (https://arxiv.org/pdf/2612.01200v1).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf, anonymous, review)",

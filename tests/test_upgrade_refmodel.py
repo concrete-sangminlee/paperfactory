@@ -480,8 +480,9 @@ def test_book_headed_by_editors():
     ],
 )
 def test_an_initial_is_never_the_title(text):
-    assert not parse_reference(text).parsed
-    assert format_references([text], "ksce_jce") == [text]
+    ref = parse_reference(text)
+    assert (ref.type, ref.place) == ("book", "New York")
+    assert ref.title.endswith(("Masonry Buildings", "Concrete Structures"))
 
 
 def test_lncs_proceedings_pages_and_series():

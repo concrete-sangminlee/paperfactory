@@ -37,7 +37,11 @@
     "min_tables": 2,
     "min_references": 45,
     "minimums_note": "Sample: DFLOP (SIGMOD 2026, PACMMOD 4(3) Art. 160), https://arxiv.org/abs/2603.25120: 9,846 words, 16 figures, 4 tables, 73 references (acmsmall PACMMOD, 28 pp.); GEM (SIGMOD 2026), https://arxiv.org/abs/2603.20336: 10,246 words, 16 figures, 3 tables, 66 references (acmart, 15 pp.); Fair Data Pre-Processing with Imperfect Attribute Space (SIGMOD 2026), https://arxiv.org/abs/2603.26456: 10,238 words, 12 figures, 2 tables, 56 references (acmart, 15 pp.); Acyclic Graph Pattern Counting under LDP (SIGMOD 2026, PACMMOD 4(3) Art. 129), https://arxiv.org/abs/2603.19671: 10,648 words, 6 figures, 5 tables, 55 references (acmsmall PACMMOD, 40 pp.). Range: words 9,846-10,648 (median 10,242), figures 6-16 (median 14), tables 2-5 (median 3.5), references 55-73 (median 61).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart sigconf (sample-sigconf.tex, version 2e) for submission; PACMMOD (acmsmall) for the final version",

@@ -36,7 +36,11 @@
     "min_references": 30,
     "minimums_note": "Sample of 5 ECCV 2024 papers: figures 3-7 (median 6), tables 1-8 (median 5), references 30-92 (median 44).",
     "anonymous_review": true,
-    "rebuttal_page_limit": 1
+    "rebuttal_page_limit": 1,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography)",

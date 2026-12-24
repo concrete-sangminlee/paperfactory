@@ -561,6 +561,20 @@ def _latex_heading(command: str, text: str, position: tuple = ()) -> str:
 _SECTION_COMMANDS = ("section", "subsection", "subsubsection", "paragraph", "subparagraph")
 
 
+_SECTION_NUMBER_FORMATS = {
+    "ieee": [
+        r"\renewcommand{\thesection}{\Roman{section}.}",
+        r"\renewcommand{\thesubsection}{\Alph{subsection}.}",
+        r"\renewcommand{\thesubsubsection}{\arabic{subsubsection})}",
+        r"\renewcommand{\theparagraph}{\alph{paragraph})}",
+    ],
+    "roman_chapters": [
+        r"\renewcommand{\thesection}{\Roman{section}.}",
+        r"\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}",
+        r"\renewcommand{\thesubsubsection}{(\arabic{subsubsection})}",
+        r"\renewcommand{\theparagraph}{\arabic{paragraph})}",
+    ],
+}
 _COLUMN_PADDING = 12.0
 _CM_TO_TIMES_WIDTH = 1.08
 _MAX_FLOAT_LINES = 25
@@ -737,6 +751,8 @@ def _caption_setup(fig_config: dict) -> list[str]:
     tab_sep_name = separator(tab_sep, "pftab")
     lines.append(f"\\captionsetup[figure]{{labelsep={fig_sep_name}}}")
     lines.append(f"\\captionsetup[table]{{labelsep={tab_sep_name}}}")
+    if "{roman}" in str(fig_config.get("table_caption_style")):
+        lines.append(r"\renewcommand{\thetable}{\Roman{table}}")
     lines.append(
         f"\\AtBeginDocument{{\\renewcommand{{\\figurename}}{{{_escape_line(fig_word)}}}"
         f"\\renewcommand{{\\tablename}}{{{_escape_line(tab_word)}}}}}"
@@ -1085,6 +1101,7 @@ def generate_latex(
     lines.append(r"\usepackage{hyperref}")
     lines.append(r"\urlstyle{same}")
 
+    lines += _SECTION_NUMBER_FORMATS.get(rules["numbering"], [])
     if not rules["numbered"]:
         lines.append(r"\setcounter{secnumdepth}{0}")
     elif depth > 3:
@@ -1167,10 +1184,12 @@ def generate_latex(
     table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
 
     def float_lines(kind, n):
+        counter = [f"\\setcounter{{{kind}}}{{{n - 1}}}"] if placement["near_citation"] else []
         if kind == "table":
-            return _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
+            table = _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
+            return counter + table
         path, caption = fig_entries[n - 1]
-        return _latex_figure(path, caption, n, includes[n - 1])
+        return counter + _latex_figure(path, caption, n, includes[n - 1])
 
     author_numbered = _author_numbered(sections)
     outline = _HeadingNumberer(True)

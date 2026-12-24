@@ -41,7 +41,14 @@
     "min_tables": 2,
     "min_references": 40,
     "minimums_note": "Sample of 7 NDSS 2026 papers (every 40th entry of https://www.ndss-symposium.org/ndss2026/accepted-papers/): figures 3-12 (median 8), tables 3-13 (median 5), references 40-80 (median 57). PDFs: https://www.ndss-symposium.org/wp-content/uploads/2026-f797-paper.pdf, 2026-f94-paper.pdf, 2026-f1200-paper.pdf, 2026-f634-paper.pdf, 2026-s148-paper.pdf, 2026-s1243-paper.pdf, 2026-f2857-paper.pdf.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "NDSS 2027 IEEEtran template (bare_conf_NDSS2027.tex, NDSS IEEEtran.cls)",
@@ -75,7 +82,7 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}: Description",
-    "table_caption_style": "TABLE {n}: Description",
+    "table_caption_style": "TABLE {roman}: Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
     "caption_note": "IEEEtran with Roman table numbers ('TABLE I:'); 'Fig. N:' (44) and 'TABLE N:' (31) observed in the 7 sampled NDSS 2026 papers. Figures must render in black-and-white print.",

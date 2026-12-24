@@ -39,7 +39,12 @@
     "min_tables": 0,
     "min_references": 50,
     "minimums_note": "Sample of 4 ISMAR 2026 papers (arXiv 2607.28583, 2608.05570, 2610.16277, 2610.18183): figures 8-10 (median 9), tables 0-8 (median 2), references 56-74 (median 64.5).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain",
+      "level_1": "Capitals"
+    }
   },
   "formatting": {
     "template": "IEEE Computer Society VGTC conference style (vgtc_conference_latex or vgtc_conference_word .dotx)",

@@ -1830,6 +1830,8 @@ def _r_aci(ref: Reference, spec: StyleSpec, parenthetical: bool = False) -> list
             bits.append(ref.container)
         if ref.edition:
             bits.append(_edition(ref.edition, "aci"))
+        if ref.type == "thesis" and ref.note:
+            bits.append(ref.note)
         if _designation(ref):
             bits.append(ref.number)
         bits += [p for p in (ref.publisher, ref.place) if p]

@@ -40,7 +40,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample of 5 S&P 2026 papers: figures 5-18 (median 10), tables 1-6 (median 4), references 45-80 (median 67). Papers: arXiv 2605.27939 (EyeSpy), 2606.10148 (RadKey), 2607.09930 (Banshee), 2607.28884 (Hollow-LLM Attack), 2610.06258 (SatBleed).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1. Introduction, 2.1. Subsection",
+      "number_format": "arabic"
+    }
   },
   "formatting": {
     "template": "IEEE Computer Society conference template (IEEEtran.cls v1.8b, 'conference,compsoc'); no Word template",

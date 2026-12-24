@@ -35,7 +35,11 @@
     "min_tables": 0,
     "min_references": 15,
     "minimums_note": "FOCS 2025 sample (arXiv full versions; DOIs from Crossref): 2410.23225 Deterministic Counting from Coupling Independence (10.1109/focs63196.2025.00036) 11,926 words / 0 figures / 0 tables / 43 refs; 2504.06700 Handling LP-Rounding for Hierarchical Clustering (…00060) 14,368 / 9 / 0 / 34; 2504.08444 Collapsing Catalytic Classes (…00025) 6,863 / 0 / 0 / 28; 2510.17645 Near-Optimal Property Testers for Pattern Matching (…00086) 23,955 / 3 / 0 / about 19 (alphanumeric labels counted by hand). Figures 0-9 and tables 0 in every paper, so no figure or table minimum is imposed.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "No template prescribed (any LaTeX class meeting the typesetting rules)",

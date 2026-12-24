@@ -39,7 +39,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Figures 5-13 (median 11.5), tables 1-6 (median 4), references 48-99 (median 61.5). Per paper: arXiv 2412.15042 'Scylla: Translating an Applicative Subset of C to Safe Rust' (OOPSLA 2026 camera-ready): 13,556 words, 12 fig, 1 tab, 60 refs; arXiv 2510.10066 'OBsmith: LLM-Powered JavaScript Obfuscator Testing' (OOPSLA 2026, DOI 10.1145/3798204): 12,191 words, 5 fig, 6 tab, 99 refs; arXiv 2512.24594 'A Tale of 1001 LoC' (OOPSLA 2026, DOI 10.1145/3798268; author-year list, count approximate): 13,913 words, 11 fig, 2 tab, 63 refs; arXiv 2603.12485 'Hunting CUDA Bugs at Scale with cuFuzz' (OOPSLA 2026, DOI 10.1145/3798231): 12,484 words, 13 fig, 6 tab, 48 refs. URLs: https://arxiv.org/abs/2412.15042, https://arxiv.org/abs/2510.10066, https://arxiv.org/abs/2512.24594, https://arxiv.org/abs/2603.12485.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, acmsmall (PACMPL)",

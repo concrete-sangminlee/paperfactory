@@ -38,7 +38,11 @@
     "min_tables": 0,
     "min_references": 20,
     "minimums_note": "SoCG 2026 sample (LIPIcs vol. 367 PDFs from drops.dagstuhl.de): LIPIcs.SoCG.2026.10 Fast Free Resolutions of Bifiltered Chain Complexes 7,819 words / 15 figures / 2 tables / 26 refs; .25 The Typical Algebraic Shifting of Graphs and Surfaces 7,442 / 3 / 0 / 28; .40 Computing the Intrinsic Delaunay Triangulation of a Closed Polyhedral Surface 7,318 / 4 / 0 / 32; .60 Space-Efficient Approximate Spherical Range Counting in High Dimensions 7,440 / 0 / 1 / 39.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "socg-lipics-v2021.cls (V0.9, 2022-09-19; wrapper around the LIPIcs class) with option 'anonymous'",

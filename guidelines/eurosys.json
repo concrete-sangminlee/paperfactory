@@ -40,7 +40,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample of 4 EuroSys 2026 papers (arXiv copies in acmart sigplan format; comments state acceptance at EuroSys 2026, main track): figures 5-22 (median 9), tables 0-6 (median 2.5), references 60-113 (median 81). Per paper: CSnake: Detecting Self-Sustaining Cascading Failure via Causal Stitching of Fault Propagations (https://arxiv.org/abs/2509.26529): 10,937 words, 7 figures, 4 tables, 95 references; LoRAFusion: Efficient LoRA Fine-Tuning for LLMs (https://arxiv.org/abs/2510.00206): 10,472 words, 22 figures, 1 tables, 113 references; NecoFuzz: Effective Fuzzing of Nested Virtualization via Fuzz-Harness Virtual Machines (https://arxiv.org/abs/2512.08858): 10,339 words, 5 figures, 6 tables, 60 references; LCMP: Distributed Long-Haul Cost-Aware Multi-Path Routing for Inter-Datacenter RDMA Networks (https://arxiv.org/abs/2604.07836): 8,484 words, 11 figures, 0 tables, 67 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",

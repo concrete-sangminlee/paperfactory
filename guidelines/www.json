@@ -38,7 +38,11 @@
     "min_references": 40,
     "minimums_note": "Sample of 4 WWW 2026 papers: figures 3-9 (median 4.5), tables 3-6 (median 4.5), references 54-96 (median 67). arXiv 2603.02653 (https://arxiv.org/pdf/2603.02653v1), 2603.13799 (https://arxiv.org/pdf/2603.13799v1), 2603.16800 (https://arxiv.org/pdf/2603.16800v1), 2604.15699 (https://arxiv.org/pdf/2604.15699v2).",
     "anonymous_review": true,
-    "camera_ready_total_pages": 12
+    "camera_ready_total_pages": 12,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart (sigconf), Word Interim Template allowed",

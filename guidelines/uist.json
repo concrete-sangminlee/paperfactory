@@ -41,7 +41,11 @@
     "min_tables": 1,
     "min_references": 50,
     "minimums_note": "Sample of 4 UIST 2026 papers (arXiv 2608.26715, 2610.26338, 2610.40653, 2611.02599): figures 7-9 (median 8), tables 1-2 (median 1), references 56-92 (median 79.5).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart \\documentclass[sigconf,review,anonymous]{acmart}; ACM Word submission template (2-column)",

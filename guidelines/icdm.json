@@ -36,7 +36,14 @@
     "min_tables": 3,
     "min_references": 30,
     "minimums_note": "Sample of 4 ICDM 2026 papers: figures 5-6 (median 5.5), tables 4-7 (median 5.5; one paper's extraction found TABLE I-IV while its text cites Table VI), references 30-44 (median 41). arXiv 2611.07165 (https://arxiv.org/pdf/2611.07165v2), 2611.13820 (https://arxiv.org/pdf/2611.13820v1), 2612.13760 (https://arxiv.org/pdf/2612.13760v1), 2612.27149 (https://arxiv.org/pdf/2612.27149v1).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "IEEE conference template (2-column; LaTeX IEEEtran or Word)",
@@ -69,10 +76,10 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}. Description",
-    "table_caption_style": "TABLE {n} Description",
+    "table_caption_style": "TABLE {roman} Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
-    "caption_note": "IEEE conference template convention: 'Fig. N.' below figures; 'TABLE I' (Roman numeral) with the title in small capitals above tables. Observed in 3 of 4 sampled ICDM 2026 papers; one used 'Fig. N:' and 'TABLE I:'. PaperFactory numbers tables with Arabic numerals.",
+    "caption_note": "IEEE conference template convention: 'Fig. N.' below figures; 'TABLE I' (Roman numeral) with the title in small capitals above tables. Observed in 3 of 4 sampled ICDM 2026 papers; one used 'Fig. N:' and 'TABLE I:'.",
     "file_formats": [
       "PDF",
       "PNG",

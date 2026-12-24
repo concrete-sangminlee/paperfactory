@@ -39,7 +39,14 @@
     "min_tables": 1,
     "min_references": 35,
     "minimums_note": "Sample of 5 HPCA 2026 papers: figures 13-24 (median 17), tables 0-10 (median 5; one paper had none), references 36-83 (median 59). Papers: https://arxiv.org/abs/2511.15910, https://arxiv.org/abs/2512.01541, https://arxiv.org/abs/2512.18300, https://arxiv.org/abs/2601.20429, https://arxiv.org/abs/2512.14661.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "HPCA 2027 LaTeX template (IEEEtran conference, IEEEtranS.bst)",
@@ -74,7 +81,7 @@
   },
   "figures_tables": {
     "figure_caption_style": "Fig. {n}. Description",
-    "table_caption_style": "TABLE {n} Description (Roman numerals, caption above)",
+    "table_caption_style": "TABLE {roman} Description",
     "caption_position_figure": "below",
     "caption_position_table": "above",
     "caption_note": "IEEEtran convention: 'Fig. N.' (53 of 77 sampled captions; the rest 'Fig. N:') and 'TABLE I' with the title on the next line, above the table.",

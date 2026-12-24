@@ -36,7 +36,14 @@
     "min_tables": 2,
     "min_references": 30,
     "minimums_note": "Sample of 3 RTAS 2026 papers: figures 4-8 (median 5), tables 3-8 (median 6), references 34-66 (median 61). arXiv 2606.11886 (live music accompaniment), 2603.26054 (per-bank bandwidth regulation), 2603.20146 (weakly-hard controller synthesis). RTAS 2027 papers are not yet accepted (notification 2027-01-28).",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "IEEE: I. INTRODUCTION, A. Subsection, 1) Subsubsection",
+      "number_format": "ieee",
+      "level_1": "Capitals",
+      "level_2": "Italic",
+      "level_3": "Italic"
+    }
   },
   "formatting": {
     "template": "IEEE conference template, \\documentclass[10pt, conference]{IEEEtran}; default margins and line spacing",

@@ -41,7 +41,11 @@
     "min_tables": 1,
     "min_references": 40,
     "minimums_note": "Sample of 4 SOSP 2026 papers (arXiv copies in acmart sigplan format; titles on the SOSP 2026 accepted list): figures 7-17 (median 11.5), tables 0-6 (median 3), references 50-144 (median 80.5). Per paper: Cerium: A Multi-GPU Framework for Terabyte-Scale Encrypted Inference (https://arxiv.org/abs/2512.11269): 9,891 words, 13 figures, 2 tables, 50 references; M2K: Making the Model-Kernel Interface Explicit for Reliable CUDA Kernel Verification (https://arxiv.org/abs/2603.24595): 10,618 words, 7 figures, 6 tables, 87 references; AgileLog: A Forkable Shared Log for Agents on Data Streams (https://arxiv.org/abs/2604.14590): 12,488 words, 17 figures, 0 tables, 144 references; MeshRT: Compile-Time Governed Wafer-Scale Runtime for Low-Latency High-Throughput Inference (https://arxiv.org/abs/2611.08508): 9,638 words, 10 figures, 4 tables, 74 references.",
-    "anonymous_review": true
+    "anonymous_review": true,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "ACM acmart, sigplan format: \\documentclass[sigplan,10pt]{acmart} (or the ACM Word template)",

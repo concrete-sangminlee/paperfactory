@@ -39,7 +39,11 @@
     "min_references": 25,
     "minimums_note": "PODC 2026 sample (arXiv; proceedings DOIs 10.1145/3796701.*): 2505.19989 From Few to Many Faults: Optimal Adaptive Byzantine Agreement (.3815964) 12,436 words / 2 figures / 1 table / 38 refs; 2605.19157 Meta-Theorems for Cuttable Distributed Problems (.3815958) 5,492 / 1 / 0 / 33; 2502.05591 Round and Resilience-Optimal Approximate Agreement on Trees and Block Graphs (.3815967) 13,612 / 6 / 0 / 41; 2510.19972 New Hardness Results for the LOCAL Model via a Simple Self-Reduction (.3815938) 8,516 / 0 / 1 / 29.",
     "anonymous_review": false,
-    "brief_announcement_page_limit": 5
+    "brief_announcement_page_limit": 5,
+    "heading_format": {
+      "style": "1 Introduction, 2.1 Subsection",
+      "number_format": "plain"
+    }
   },
   "formatting": {
     "template": "11-pt single-column, or ACM acmart v1.80+ \\documentclass[acmsmall,nonacm]{acmart}; proceedings: two-column ACM format",

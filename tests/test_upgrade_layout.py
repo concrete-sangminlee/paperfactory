@@ -13,6 +13,7 @@ from docx.oxml.ns import qn
 
 from utils import pdf_generator
 from utils.body_text import EquationNumbers, parse_blocks, parse_inline
+from utils.citation_check import check_citations
 from utils.equation_utils import extract_equations, number_equations, render_equation_image
 from utils.latex_generator import generate_latex
 from utils.manuscript_model import float_rules
@@ -266,9 +267,56 @@ def test_in_the_text_journals_put_floats_after_their_citation(journal, tmp_path,
     assert texts[caption - 1] == "Shown in Fig. 1." and texts[caption + 1] == "Next paragraph."
 
 
-def test_venues_without_a_placement_rule_keep_floats_at_the_end():
-    rules = float_rules(load_guideline("cvpr"))
-    assert rules["at_end"] and not rules["near_citation"]
+def test_conferences_put_floats_in_the_body_unless_a_rule_says_otherwise():
+    assert float_rules(load_guideline("cvpr"))["near_citation"]
+    assert float_rules(load_guideline("iedm"))["at_end"]
+    assert float_rules({"figures_tables": {}})["at_end"]
+
+
+@pytest.mark.parametrize(
+    ("venue", "labels", "table"),
+    [
+        ("hpca", ["I. INTRO", "A. Data", "1) Deep", "II. NEXT"], "TABLE I Results"),
+        ("iedm", ["I. INTRO", "A. Data", "1) Deep", "II. NEXT"], "Table 1. Results"),
+        ("infocom", ["I. INTRO", "A. Data", "1) Deep", "II. NEXT"], "TABLE I. Results"),
+        ("kdd", ["1 Intro", "1.1 Data", "1.1.1 Deep", "2 Next"], "Table 1: Results"),
+        ("jweik", ["I. Intro", "1.1 Data", "(1) Deep", "II. Next"], "Table 1 Results"),
+    ],
+)
+def test_heading_and_table_numerals(venue, labels, table, tmp_path):
+    lowest = [{"heading": "Deep", "content": "c"}]
+    deep = [{"heading": "Data", "content": "b", "subsections": lowest}]
+    paper = _paper(
+        [
+            {"heading": "Intro", "content": "Shown in Table 1.", "subsections": deep},
+            {"heading": "Next", "content": "d"},
+        ],
+        tables=[{"caption": "TABLE I. Results", "headers": ["a"], "rows": [["1"]]}],
+    )
+    texts = [p.text for p in _word(paper, tmp_path, venue).paragraphs]
+    assert [t for t in texts if t in labels] == labels
+    assert any(t.rstrip(".") == table for t in texts)
+
+
+def test_ieee_latex_numbers_sections_and_tables_with_roman_numerals(tmp_path):
+    paper = _paper("Table I.", tables=[{"caption": "R", "headers": ["a"], "rows": [["1"]]}])
+    tex = _tex(paper, tmp_path, "hpca")
+    assert r"\renewcommand{\thesection}{\Roman{section}.}" in tex
+    assert r"\renewcommand{\thetable}{\Roman{table}}" in tex
+
+
+def test_roman_table_references_are_checked():
+    paper = _paper(
+        "See Table I and Tables II–III.",
+        tables=[{"caption": "R", "headers": ["a"], "rows": [["1"]]}] * 2,
+    )
+    report = check_citations(paper, "hpca")
+    assert report["tables"]["cited"] == [1, 2, 3] and report["tables"]["missing"] == [3]
+    codes = {i["code"] for i in report["issues"]}
+    assert "table_numerals" not in codes
+    assert "table_numerals" in {i["code"] for i in check_citations(paper, "kdd")["issues"]}
+    paper["sections"][0]["content"] = "See Table 1 and Table 2."
+    assert "table_numerals" in {i["code"] for i in check_citations(paper, "hpca")["issues"]}
 
 
 @pytest.mark.parametrize("venue", ["acl", "emnlp", "naacl", "cvpr", "ismb"])
