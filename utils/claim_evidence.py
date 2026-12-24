@@ -64,6 +64,12 @@ _OTHER_VALUE_RE = re.compile(
     r"of only|baseline|previous\w*)|기준|대비|기존|에서|및|과|와)[\s$~(]*$",
     re.IGNORECASE,
 )
+_BOUND_FOLLOWS_RE = re.compile(
+    r"[\s$),(]*(?:(?:which|and)\s+)?(?:(?:is|was|thus|so|well|far|still)\s+)*"
+    r"(?:below|less than|under|above|over|more than|greater than|higher than|exceed\w*"
+    r"|at (?:most|least)|<|>|≤|≥|\\[lg]eq?\b)|(?:로|으로|이며|,)[^.]*?(?:이하|미만|이상|초과)",
+    re.IGNORECASE,
+)
 _OTHER_USE_RE = re.compile(
     r"[\s$}]*\\?(?:%|percent)?\s*(?:confidence|CI\b|of\b|for\b|in the\b|less\b|more\b|lower\b|"
     r"higher\b|better\b|the baseline|신뢰|유의|에서|대비|보다|의\s)",
@@ -175,10 +181,12 @@ def _number_contradicts(value, text):
             below
             or above
             or _OTHER_VALUE_RE.search(
-                text[: match.start("digits") if match["digits"] else match.start()]
+                text[: match.start("digits") if match["digits"] else match.start()][-40:]
             )
         ):
-            if not _OTHER_USE_RE.match(text, match.end()):
+            if not _OTHER_USE_RE.match(text, match.end()) and _BOUND_FOLLOWS_RE.match(
+                text, _STATED_UNIT_RE.match(text, match.end()).end()
+            ):
                 stated.append((number, unit))
     if not bounds:
         return bool(printed)

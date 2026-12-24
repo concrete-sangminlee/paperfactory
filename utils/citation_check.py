@@ -47,7 +47,7 @@ from functools import lru_cache
 
 from utils.citation_converter import first_author_family
 from utils.guidelines import load_guideline
-from utils.manuscript_model import arabic_table_numbers
+from utils.manuscript_model import OTHER_PAPER_RE, arabic_table_numbers
 from utils.reference_model import parse_reference
 from utils.reference_styles import style_for_journal
 from utils.reference_utils import (
@@ -264,7 +264,7 @@ _SUBFIG = (
 )
 _FLOAT_NUM = rf"\d{{1,3}}(?!\d|\.\d){_SUBFIG}?"
 _FLOAT_SEP = (
-    rf"(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+to\s+|\s*[{_FLOAT_DASH}]\s*"
+    rf"(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+(?:to|through)\s+|\s*[{_FLOAT_DASH}]\s*"
     r"|\s*(?:\ubc0f|\uc640|\uacfc)\s*)"
 )
 _FLOAT_REF_RE = re.compile(
@@ -274,7 +274,7 @@ _FLOAT_REF_RE = re.compile(
     re.IGNORECASE,
 )
 _FLOAT_TOKEN_RE = re.compile(rf"(?P<num>\d{{1,3}}){_SUBFIG}?|(?P<sep>{_FLOAT_SEP})", re.IGNORECASE)
-_RANGE_SEP_RE = re.compile(rf"^\s*(?:to|[{_FLOAT_DASH}])\s*$", re.IGNORECASE)
+_RANGE_SEP_RE = re.compile(rf"^\s*(?:to|through|[{_FLOAT_DASH}])\s*$", re.IGNORECASE)
 _CAPTION_LABEL_RE = re.compile(
     rf"^\s*[<\[]?\s*(?:Figures?|Figs?\.?|Tables?|\uadf8\ub9bc|\ud45c)\s*\d{{1,3}}[a-z]?"
     rf"\s*[>\]]?\s*[.:|{_DASH}]?\s*",
@@ -911,6 +911,8 @@ def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
     """``(position, number)`` of every figure (``kind="fig"``) or table reference."""
     out: list[tuple[int, int]] = []
     for m in _FLOAT_REF_RE.finditer(arabic_table_numbers(text or "")):
+        if OTHER_PAPER_RE.match(m.string, m.end()):
+            continue
         if kind == "fig" and not (m.group("fig") or m.group("kfig")):
             continue
         if kind == "tab" and not (m.group("tab") or m.group("ktab")):

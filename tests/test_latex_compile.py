@@ -241,3 +241,29 @@ def test_korean_bilingual_paper_compiles(tmp_path, journal, figure_path):
     tex, _ = generate_latex(paper, journal, [figure_path], output_dir=str(tmp_path))
     log = _compile(tex)
     assert not _tex_errors(log), _tex_errors(log)
+
+
+@pytest.mark.parametrize("journal", ["cvpr", "scs"])
+def test_floats_cited_out_of_order_keep_their_numbers(journal, tmp_path):
+    long_rows = [[str(i), "x"] for i in range(40)]
+    paper = {
+        "title": "Order",
+        "authors": "A. Author",
+        "abstract": "See Fig. 3.",
+        "sections": [
+            {"heading": "Introduction", "content": "See Fig. 2 and Table 2 first."},
+            {"heading": "Method", "content": "See Fig. 1 and Table 1."},
+        ],
+        "tables": [
+            {"caption": "FirstTable", "headers": ["a", "b"], "rows": [["1", "2"]]},
+            {"caption": "SecondTable", "headers": ["a", "b"], "rows": long_rows},
+        ],
+        "figure_captions": ["FirstPlot", "SecondPlot", "ThirdPlot"],
+    }
+    tex, _bib = generate_latex(paper, journal, [], output_dir=str(tmp_path))
+    _compile(tex)
+    with open(tex.removesuffix(".tex") + ".aux", encoding="utf-8") as f:
+        aux = f.read()
+    for names in (("FirstPlot", "SecondPlot", "ThirdPlot"), ("FirstTable", "SecondTable")):
+        for number, name in enumerate(names, 1):
+            assert re.search(rf"\\numberline \{{{number}\}}[^\n]*{name}", aux), (number, name)

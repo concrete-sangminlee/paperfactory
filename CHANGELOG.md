@@ -62,7 +62,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 
 - check-evidence marks a claim as needs_attention when it prints numbers but none matches the linked numeric result at the printed rounding; set "derived": true on a link whose value the text does not print itself.
 - Bounds ("exceeds 90%", "5% 이하", "90%를 초과"), unit prefixes (45300 as 45.3 kN, 27e9 as 27 GPa), LaTeX thousands separators and powers of ten match the linked value.
-- A bound no longer hides another printed number of the same unit: "4.1%, below the 5% limit" contradicts a value of 3.2.
+- A bound no longer hides a number printed right before it: "4.1%, below the 5% limit" contradicts a value of 3.2.
 - Evidence ZIPs of earlier releases still verify: they are rechecked with their own rules, and the JSON result then has legacy_rules: true.
 - check-evidence names the new passage when a claim's text has moved, and accepts claims in Practical Applications, Research Significance and the novelty statement.
 - format_apa prints the difference with its CI and the effect size with its own CI; bootstrap results other than a mean are labelled 'estimate'.
@@ -92,6 +92,7 @@ An audit of the whole toolkit with reproduced, independently checked findings; e
 - Fixed: create_table_figure() renders math, scripts, italic and bold.
 - Changed: jaik, jkibc, ksce_kr and neurips tables have no vertical rules in Word; every conference except AAAI, ISSCC and the VLSI Symposium numbers its headings in its own form ("1 Introduction", "1. Introduction", or "I. / A. / 1)" at IEEE venues), and JWEIK has "I." chapters; the Techno-Press journals and jktua place figures and tables after the paragraph that cites them, and so do conferences without a placement rule (they were put after the references).
 - Fixed: IEEE venues number tables with Roman numerals (`TABLE I`); a caption typed "TABLE II" and references such as "Tables I and II" are understood.
+- Fixed: LaTeX floats placed near their first citation keep their numbers when they are cited out of order; "Table V in [1]" is not taken for a table of the paper.
 
 ### LaTeX
 

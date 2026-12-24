@@ -318,8 +318,14 @@ ROMAN_NUMERALS = (
     "XXI XXII XXIII XXIV XXV XXVI XXVII XXVIII XXIX XXX"
 ).split()
 _ROMAN = f"(?:{'|'.join(sorted(ROMAN_NUMERALS, key=len, reverse=True))})(?![\\w])"
+_ROMAN_LABEL_RE = re.compile(rf"(?:Table|TABLE)\.?[\s~]+{_ROMAN}")
 _ROMAN_TABLES_RE = re.compile(
-    rf"\b(?:Tables?|TABLES?)\.?[\s~]+{_ROMAN}(?:(?:,\s*(?:and\s+)?|\s+(?:and|to)\s+|\s*[-–—&]\s*){_ROMAN})*"
+    rf"\b(?:Tables?|TABLES?)\.?[\s~]+{_ROMAN}(?:(?:,\s*(?:and\s+)?|\s+(?:and|to|through)\s+|\s*[-–—&]\s*){_ROMAN})*"
+)
+
+
+OTHER_PAPER_RE = re.compile(
+    r"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|[^\W\d_][\w'’-]+(?:\s+et\s+al\b|(?:\s+and\s+[A-Z][\w'’-]+)?,?\s*[(\[]\d))"
 )
 
 
@@ -353,7 +359,7 @@ _CAPTION_PREFIX_RE = re.compile(r"^(.*?\{n\}[^\w\s{]*\s*)")
 
 def _arabic_label(caption: str | None, kind: str) -> str:
     caption = caption or ""
-    match = _ROMAN_TABLES_RE.match(caption.lstrip()) if kind == "table" else None
+    match = _ROMAN_LABEL_RE.match(caption.lstrip()) if kind == "table" else None
     if not match:
         return caption
     return arabic_table_numbers(match.group()) + caption.lstrip()[match.end() :]

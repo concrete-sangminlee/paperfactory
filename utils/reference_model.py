@@ -2210,7 +2210,10 @@ _ACI_BOOK_RE = re.compile(
     rf"(?P<names>{_ACI_NAME}(?:(?:[;,]\s(?:and\s)?|\sand\s){_ACI_NAME})*),\s"
     r"(?P<body>[^\"\u201c]+,\s(?:19|20)\d{2}(?:,\s\d+\spp)?)\.?"
 )
-_NOT_A_BOOK_RE = re.compile(r"\b(?:V|No|Vol)\.\s?\d|\bpp\.\s?\d|,\s[Ii]n:?\s")
+_NOT_A_BOOK_RE = re.compile(
+    r"\b(?:V|No|Vol)\.\s?\d|\bpp\.\s?\d|,\s[Ii]n:?\s|\b(?:J\.|Journal)\s"
+    r"|,\s(?!(?:19|20)\d{2},\s\d+\spp)\d+(?:\s?\(\d+\))?,\s"
+)
 _BOOK_PUBLISHER_RE = re.compile(
     rf"{_PUBLISHER_WORDS.pattern}|\b(?:Publications|Dover|Macmillan|Kluwer|Addison|Sohn)\b"
 )
@@ -2233,7 +2236,7 @@ def _parse_aci_book(work: str, year: str | None) -> dict | None:
     end = next(ends, None)
     names = parse_authors(m["names"]) or _inverted_names(m["names"])
     title = ", ".join(tokens[: end or 0])
-    if not title or not names or re.search(r"^(?:and|et al)\b|\.\s", title):
+    if not title or not names or re.search(r"^(?:and|et al)\b|\.\s|,\s\w\.", title):
         return None
     return {
         "authors": names[0],

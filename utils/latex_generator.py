@@ -1184,10 +1184,12 @@ def generate_latex(
     table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
 
     def float_lines(kind, n):
+        counter = [f"\\setcounter{{{kind}}}{{{n - 1}}}"] if placement["near_citation"] else []
         if kind == "table":
-            return _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
+            table = _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
+            return counter + table
         path, caption = fig_entries[n - 1]
-        return _latex_figure(path, caption, n, includes[n - 1])
+        return counter + _latex_figure(path, caption, n, includes[n - 1])
 
     author_numbered = _author_numbered(sections)
     outline = _HeadingNumberer(True)
