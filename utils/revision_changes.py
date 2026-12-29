@@ -65,8 +65,8 @@ _SECTION_RE = re.compile(
 )
 _NUMBER_RE = re.compile(_NUMBER)
 _OTHER_DOCUMENT_BEFORE_RE = re.compile(
-    r"(?:\b[A-Z]{2,}[\w./-]*(?:\s+\d[\w./:-]*)?|\bEurocode\s+\d|\bCode|(?<!\d)\d{4}[a-z]?\)?|\[\d+)"
-    r",?\s+$"
+    r"(?:\b(?:[A-Z]{2,}(?:[./-]\w+)*|Eurocode)\s+\d[\w/:-]*(?:\.\d+)*,?"
+    r"|\b(?:[A-Z]{2,}|Code)|(?<!\d)\d{4}[a-z]?\)?,?|\[\d+,)\s+$"
 )
 _OTHER_DOCUMENT_AFTER_RE = re.compile(r"\s+(?:of|in)\s+(?:the\s+)?(?:[A-Z]{2,}|Eurocode|EN\b)")
 _CHUNK_RE = re.compile(r"\S.*?(?=\s*\n[ \t]*\n|\s*\Z)", re.DOTALL)

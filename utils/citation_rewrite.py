@@ -567,7 +567,11 @@ def convert_manuscript(
 
 
 def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
-    """The numbers of a figure or table reference (``5-7``, ``3(a) and 4``) after *new*."""
+    """The numbers of a figure or table reference (``5-7``, ``3(a) and 4``) after *new*.
+
+    Their order stays, because the sentence may go on with "respectively"; a range that
+    is no longer one becomes a list.
+    """
     nums, tokens = match["nums"], cc.float_tokens(match)
     values: list[int] = []
     for token, ends_range in tokens:
@@ -579,14 +583,11 @@ def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
     moved = [new.get(n, n) for n in values]
     if moved == values:
         return nums
-    plain = all(token["num"] == token.group() for token, _ends in tokens)
-    if plain:
-        moved.sort()
-    if len(values) == len(tokens) or not plain:
+    if len(values) == len(tokens) or any(t["num"] != t.group() for t, _ends in tokens):
         out, last = "", 0
-        numbers = moved if plain else [new.get(int(t["num"]), int(t["num"])) for t, _ends in tokens]
-        for (token, _ends), number in zip(tokens, numbers, strict=True):
-            out += nums[last : token.start("num")] + str(number)
+        for token, _ends in tokens:
+            number = int(token["num"])
+            out += nums[last : token.start("num")] + str(new.get(number, number))
             last = token.end("num")
         return out + nums[last:]
     k = next(k for k, (_token, ends_range) in enumerate(tokens) if ends_range)

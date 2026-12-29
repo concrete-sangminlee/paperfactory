@@ -310,13 +310,14 @@ def test_marked_word_copy_names_the_author_and_is_well_formed(paper, tmp_path):
     assert marked_manuscript(paper, paper, "jweia", str(tmp_path), "X")["insertions"] == 0
 
 
-def test_latexdiff_output_is_repaired_for_endfloat(paper, tmp_path, monkeypatch):
-    done = subprocess.CompletedProcess([], 0, b"\\caption{x}\\DIFaddendFL \\end{figure}\n", b"Wide")
+def test_latexdiff_output_is_repaired(paper, tmp_path, monkeypatch):
+    output = b"\\DIFdelendFL \\bottomrule\n\\DIFaddendFL \\end{figure}\n"
+    done = subprocess.CompletedProcess([], 0, output, b"Wide character")
     monkeypatch.setattr("utils.tracked_docx.shutil.which", lambda name: name)
     monkeypatch.setattr("utils.tracked_docx.subprocess.run", lambda *a, **k: done)
     result = marked_manuscript(paper, paper, "asce_jse", str(tmp_path), formats=["latex"])
     with open(result["tex"], encoding="utf-8") as f:
-        assert f.read() == "\\caption{x}\\DIFaddendFL\n\\end{figure}\n"
+        assert f.read() == ("\\DIFdelendFL \\\\\n\\bottomrule\n\\DIFaddendFL\n\\end{figure}\n")
     stem = os.path.basename(result["tex"]).removesuffix("_marked.tex")
     assert (tmp_path / f"{stem}.bib").exists() and any((tmp_path / f"{stem}_figures").iterdir())
 
@@ -325,8 +326,10 @@ def test_latexdiff_output_is_repaired_for_endfloat(paper, tmp_path, monkeypatch)
     not (shutil.which("latexdiff") and shutil.which("pdflatex")), reason="needs latexdiff and TeX"
 )
 def test_marked_latex_of_an_asce_paper_compiles(paper, tmp_path):
-    new = _edited(paper, random.Random(3))
+    new = copy.deepcopy(paper)
     new["sections"][2]["content"] += " The new residuals are smaller."
+    new["tables"][0]["rows"].pop()
+    new["tables"][1]["rows"].append(["SVR", "0.30", "0.20"])
     new["figure_captions"][2] = "Fig. 3. Residuals of the forest."
     tex = marked_manuscript(paper, new, "asce_jse", str(tmp_path), formats=["latex"])["tex"]
     with open(tex, encoding="utf-8") as f:
@@ -596,7 +599,7 @@ def test_diff_pairs_tables_by_caption_and_cells(paper):
         ("Figs. 5-7 show", "Figs. 6-8 show"),
         ("Figs. 4–6 show", "Figs. 4, 6 and 7 show"),
         ("Fig. 4–6 shows", "Figs. 4, 6 and 7 shows"),
-        ("Figures 5 and 9", "Figures 5 and 6"),
+        ("Figures 5 and 9 show A and B", "Figures 6 and 5 show A and B"),
         ("Fig. 5(a)–(c) and Fig. 9b", "Fig. 6(a)–(c) and Fig. 5b"),
         ("Fig. 5, 6 specimens", "Fig. 6, 6 specimens"),
         ("Fig. 5 of Kim et al. (2020)", "Fig. 5 of Kim et al. (2020)"),
