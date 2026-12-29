@@ -2010,14 +2010,17 @@ _JAIK_DEGREE_RE = re.compile(
 
 
 def _ltwa_word(word: str) -> bool:
-    """An abbreviated journal word ("Eng", "Struct"; not "model", which ends titles too)."""
+    """An abbreviated journal word ("Eng", "Struct"), not one that ends titles ("arch", "Weld")."""
     from utils.journal_abbrev import LTWA
 
     global _LTWA_WORDS
     if _LTWA_WORDS is None:
         _LTWA_WORDS = {v.rstrip(".").lower() for v in LTWA.values() if v.endswith(".")}
-        _LTWA_WORDS -= set("clean front light model period plan press process test top".split())
-    return word.lower() in _LTWA_WORDS
+        _LTWA_WORDS -= set(
+            "arch clean coast coat front light model period plan press process stud test top "
+            "weld".split()
+        )
+    return word[0].isupper() and word.lower() in _LTWA_WORDS
 
 
 _LTWA_WORDS: set[str] | None = None

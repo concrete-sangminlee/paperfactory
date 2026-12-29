@@ -207,6 +207,9 @@ def test_abbreviation_that_is_a_word_does_not_hide_the_end_of_a_title():
         "Errors using the m-SHEL model",
         "Journal of Risk Research",
     )
+    for title in ("Collapse of a masonry arch", "Fatigue of a Repaired Weld", "Shear Stud"):
+        ref = parse_reference(f"Kim, S. (2022). {title}. Engineering Structures, 22(4), 415-423.")
+        assert (ref.title, ref.container) == (title, "Engineering Structures")
 
 
 @pytest.mark.parametrize(
