@@ -324,8 +324,12 @@ _ROMAN_TABLES_RE = re.compile(
 )
 
 
+STANDARDS_BODIES = (
+    "AASHTO|ACI|AISC|AISI|ASCE|ASTM|ATC|CSA|Eurocode|FEMA|IBC|ISO|JGJ|KBC|KDS|NEHRP|NIST"
+)
 STANDARD = (
-    r"(?:Eurocode\s*|[A-Z]{2,}(?:[/ ][A-Z]{2,})*[ -]?(?:[A-Z]{1,3}[ -]?)?)\d[\w.:/-]*(?:\s\d\d\b)*"
+    rf"\b(?:(?:{STANDARDS_BODIES})\b[A-Z/ ]*[ -]?(?:[A-Z]{{1,3}}[ -]?)?\d"
+    r"|[A-Z]{2,}(?:[/ ][A-Z]+)* \d{3})[\w.:/-]*(?:\s\d\d\b(?::\d+)?)*"
 )
 OTHER_PAPER_RE = re.compile(
     rf"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|(?:the\s+)?{STANDARD}|"

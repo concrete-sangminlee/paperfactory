@@ -52,6 +52,7 @@ from utils.manuscript_model import (
     ROMAN,
     ROMAN_NUMERALS,
     STANDARD,
+    STANDARDS_BODIES,
     arabic_table_numbers,
     roman,
 )
@@ -1008,12 +1009,13 @@ _OWN_LABEL_RE = re.compile(
     r"|(?P<section>Sections?\b|Secs?\.))\s*(?=[\dIVX])"
 )
 _OWN_SEP_RE = re.compile(_FLOAT_SEP)
-_BEFORE_OWN_RE = re.compile(rf"{STANDARD}(?<!\.)(?:\s*[(\[][^()\[\]]*[)\]])?[,;:]?\s+$")
+_BEFORE_OWN_RE = re.compile(rf"{STANDARD}(?<!\.)(?:\s*[(\[][^()\[\]]*[)\]])?[,;:]?\s+[(\[]?$")
 _OTHER_DOCUMENT_RE = re.compile(
-    r"\s+(?:of|in|from)\s+(?:(?:the\s+)?(?:AASHTO|ACI|AISC|ASCE|ASTM|CSA|FEMA|IBC|ISO|KBC|KDS|NEHRP)"
-    r"\b|(?:the|that|this|its|their)\s+(?:[\w-]+\s+){0,3}(?:codes?|standards?|specifications?|"
-    r"provisions|manual|guidelines?|supplement\w*|companion|thesis|dissertation)\b)"
+    rf"\s+(?:of|in|from)\s+(?:(?:the\s+)?(?:{STANDARDS_BODIES})\b|(?:the|that|this|its|their)\s+"
+    r"(?:[\w-]+\s+){0,3}(?i:codes?|standards?|specifications?|provisions|manual|guidelines?|"
+    r"supplement\w*|companion|thesis|dissertation)\b)"
 )
+_CUT_RE = re.compile(r"[-–](?:\d|[IVX])")
 
 
 def own_references(text: str, counts: dict, sections, refs=()) -> list[tuple]:
@@ -1022,7 +1024,8 @@ def own_references(text: str, counts: dict, sections, refs=()) -> list[tuple]:
 
     *counts* has the number of figures and tables, *sections* the section numbers as "3.3".
     References to other papers ("[5, Fig. 3]", with the list *refs*) and to standards
-    ("Section 5.2 of ACI 318") are left out, as are lists with a number this paper does not have.
+    ("Section 5.2 of ACI 318") are left out, as are lists with a number this paper does not have
+    and cuts through a member ("Section 1-1").
     """
     if not _OWN_LABEL_RE.search(text):
         return []
@@ -1049,6 +1052,8 @@ def _own_references(text: str, counts: dict, sections) -> list[tuple]:
         known = sections if kind == "section" else range(1, counts.get(kind, 0) + 1)
         if (
             not spans
+            or _CUT_RE.match(text, end)
+            or (kind == "section" and len({n for *_span, n in spans}) < len(spans))
             or any((n if kind == "section" else int(n)) not in known for _s, _e, n in spans)
             or OTHER_PAPER_RE.match(text, end)
             or _OTHER_DOCUMENT_RE.match(text, end)
@@ -1488,7 +1493,10 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         float_text, {"table": table_report["count"]}, section_numbers(pc.get("sections"))
     )
     for kind, is_roman in numeral_styles(guideline or {}).items():
-        wrong = [r for r in own if r[3] == kind and other_numeral(float_text, r[1], r[2], is_roman)]
+        same_kind = [r for r in own if r[3] == kind]
+        wrong = [r for r in same_kind if other_numeral(float_text, r[1], r[2], is_roman)]
+        if kind == "section" and not is_roman and len(wrong) < len(same_kind):
+            continue
         if wrong:
             _word_end, start, end, _kind, number = wrong[0]
             name = kind.capitalize()

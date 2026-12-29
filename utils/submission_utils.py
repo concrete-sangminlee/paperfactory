@@ -24,7 +24,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
-from utils.manuscript_model import author_block, front_matter
+from utils.manuscript_model import ROMAN_NUMERALS, author_block, front_matter
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -736,7 +736,7 @@ def reformat_paper(
                 "conversion was skipped."
             )
 
-    if numbers := _match_numerals(new_content, to_guideline):
+    if numbers := _match_numerals(new_content, from_guideline or {}, to_guideline):
         warnings.append(f"Numbers in the text now follow {to_name}: {', '.join(numbers)}.")
     if recased := _recase_headings(new_content, to_guideline):
         warnings.append(
@@ -759,10 +759,15 @@ def reformat_paper(
     return new_content
 
 
-def _match_numerals(paper_content: dict, guideline: dict) -> list[str]:
-    """Write "Table 3" and "Section 3.3" the way the venue prints them ("Table III",
-    "Section III-C") or back; return one example of each change."""
-    styles = numeral_styles(guideline)
+def _match_numerals(paper_content: dict, source: dict, target: dict) -> list[str]:
+    """Write "Table 3" and "Section 3.3" the way *target* prints them ("Table III",
+    "Section III-C") or back; return one example of each change.
+
+    "Section II" stays unless *source* numbers its sections so: it may be a place in a tunnel.
+    """
+    styles = numeral_styles(target)
+    if not styles.get("section") and not numeral_styles(source).get("section"):
+        styles.pop("section", None)
     refs = normalize_references(paper_content.get("references"))
     counts = {"table": len(list_of(paper_content.get("tables")))}
     sections = section_numbers(paper_content.get("sections"))
@@ -791,7 +796,7 @@ def _recase_headings(paper_content: dict, guideline: dict) -> int:
     """Change headings in capitals to title case for a venue that prints "Introduction".
 
     A word that the text writes in capitals only (RC, TPU) stays; one with inner capitals
-    (OpenSees) takes the form of the text.
+    (OpenSees) takes the form of the text.  A word that the text lacks is an ordinary word.
     """
     from utils.word_generator import _heading_rules
 
@@ -807,8 +812,10 @@ def _recase_headings(paper_content: dict, guideline: dict) -> int:
         word, low = match.group(), match.group().lower()
         written = sorted(form for form in forms.get(low, ()) if form != word)
         if low in _SMALL_WORDS:
-            return low if match.start() else low.capitalize()
-        if low in written or (not forms.get(low) and len(low) > 6):
+            inside = re.search(r"[^\W\d_][^:]*$", match.string[: match.start()])
+            return low if inside else low.capitalize()
+        unknown = low not in forms and word.removesuffix("S") not in text
+        if low in written or (unknown and word not in ROMAN_NUMERALS):
             return low.capitalize() if len(low) > 2 else word
         return written[0] if written else word
 
@@ -819,8 +826,8 @@ def _recase_headings(paper_content: dict, guideline: dict) -> int:
                 continue
             heading = text_of(section.get("heading"))
             if heading == heading.upper() and re.search("[A-Z]{4}", heading):
-                section["heading"] = re.sub(r"[A-Z][A-Z'’]*", title_case, heading)
-                changed += 1
+                section["heading"] = re.sub(r"[^\W\d_][^\W\d_'’]*", title_case, heading)
+                changed += section["heading"] != heading
             changed += visit(section.get("subsections"))
         return changed
 
