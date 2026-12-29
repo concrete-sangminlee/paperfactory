@@ -153,6 +153,7 @@ def _article(**fields) -> Reference:
         {"title": "SEISMIC RESILIENCE OF RC COLUMNS: ANALYSIS", "container": "PLANNING MALAYSIA"},
         {"pages": ""},
         {"pages": "", "issue": ""},
+        {"volume": "2018", "issue": "", "pages": "", "article_number": "8796384"},
     ],
 )
 def test_rendered_reference_reads_back_as_written(venue, fields):
@@ -167,6 +168,7 @@ def test_quotation_marks_around_the_title_are_still_delimiters():
     assert parse_reference(text).title == "Title of the paper"
     text = 'Kim, S. 2020. "The "weak beam" problem." J. Struct. Eng., 146 (3), 1-9.'
     assert parse_reference(text).title == 'The "weak beam" problem'
+    assert parse_reference("Roger Leinen “A study on slabs on piles”.").title.startswith("A study")
 
 
 @pytest.mark.parametrize(

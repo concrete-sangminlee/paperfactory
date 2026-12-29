@@ -2567,7 +2567,9 @@ def _quotations(text: str) -> list[tuple[int, int, int]]:
 
 def _marks_title(work: str, start: int, end: int) -> bool:
     """Do the quotation marks at *start* and *end* enclose the title (not words of it)?"""
-    if not re.search(r"(?:^|[.,;)\d])\s*$", work[:start]):
+    if start == 0 or not re.search(r"\w", work[end:]):
+        return True
+    if not re.search(r"[.,;)\d]\s*$", work[:start]):
         return False
     if re.search(r"[.,?!]\s*$", work[: end - 1]) or re.match(r"\s*(?:[.,;]|$)", work[end:]):
         return True

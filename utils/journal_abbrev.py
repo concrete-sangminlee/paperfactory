@@ -7,7 +7,7 @@ in full.  This module converts between the two forms without network access:
 * a curated table of common civil-engineering journals (full name <-> ISO 4
   abbreviation, as registered in the ISSN LTWA-based lists);
 * a rule-based fallback for other titles that abbreviates the most common
-  words with their LTWA (List of Title Word Abbreviations) forms and drops
+  words with their LTWA (List of Title Word Abbreviations, issn.org) forms and drops
   articles, conjunctions and prepositions.  Single-word titles ("Buildings",
   "Sensors") are never abbreviated (ISO 4 rule).
 

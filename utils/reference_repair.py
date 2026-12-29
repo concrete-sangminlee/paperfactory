@@ -11,6 +11,7 @@ from utils.reference_verifier import (
     _author_matches,
     _compare,
     _compare_title,
+    _has_hangul,
     _resolve,
     _retraction,
     _same_venue,
@@ -30,6 +31,7 @@ def _same_paper(fields: dict, record: dict) -> bool:
         and registered
         and _author_matches(authors[0], registered[0]) == "match"
         and _compare_title(fields, "", record)[1] == "match"
+        and _has_hangul(fields["title"]) == _has_hangul(record["title"])
         and not _retraction(record)
     )
 
