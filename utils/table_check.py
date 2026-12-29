@@ -303,26 +303,33 @@ def _metric_rows(table: Table, report: Report) -> None:
                 message = f"F1 {f1.raw} exceeds the mean of precision {p.raw} and recall {q.raw}"
                 report.expect(f1.low <= (p.high + q.high) / 2, "f1_bound", message, place)
             if rmse and r2 and r2.low < 1 and "±" not in row[columns["rmse"]]:
-                words = [c for c in row if not read_cell(c)]
-                split = SPLIT_RE.search(" ".join(words))
-                if not cites(" ".join(words)):
-                    key = (split and split[1].lower(), *words[1:])
-                    datasets.setdefault(key, []).append((r, rmse, r2))
+                words = " ".join(c for c in row if not read_cell(c))
+                split = SPLIT_RE.search(words)
+                if not cites(words):
+                    datasets.setdefault(split and split[1].lower(), []).append((r, rmse, r2))
         for members in datasets.values():
             _shared_variance(table, members, report)
 
 
 def _shared_variance(table: Table, members: list, report: Report) -> None:
-    """RMSE²/(1 - R²) is the variance of the target, so rows scored on one dataset share it."""
+    """RMSE²/(1 - R²) is the variance of the target, so rows scored on one dataset share it.
+
+    A row such as "Ridge | tensile strength" whose words are new beside the agreeing rows may
+    have a target of its own and is not reported.
+    """
     spans = [
         (max(e.low, 0) ** 2 / (1 - r2.low), e.high**2 / max(1 - r2.high, 1e-9))
         for _r, e, r2 in members
     ]
     best = max((s[0] for s in spans), key=lambda x: sum(low <= x <= high for low, high in spans))
     agreeing = [high for low, high in spans if low <= best <= high]
+    pairs = list(zip(spans, members, strict=True))
+    known = {cell for (low, high), m in pairs if low <= best <= high for cell in table.rows[m[0]]}
     if len(spans) >= 4 and len(agreeing) >= max(3, 0.75 * len(spans)):
-        for (low, high), (r, e, r2) in zip(spans, members, strict=True):
+        for (low, high), (r, e, r2) in pairs:
+            names = {cell for cell in table.rows[r] if cell[:1].isalpha()}
             holds = low <= 1.21 * min(agreeing) and high >= best / 1.21
+            holds = holds or len(names) > 1 and not names <= known
             message = f"RMSE {e.raw} with R² {r2.raw} does not fit the other rows, whose target "
             message += f"standard deviation is {math.sqrt(best):.3g}, or R² is defined differently"
             report.expect(holds, "rmse_r2", message, table.place(r))

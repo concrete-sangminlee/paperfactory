@@ -6,6 +6,7 @@ import itertools
 import math
 import re
 from collections import Counter
+from contextlib import suppress
 from datetime import date, datetime, timezone
 from functools import cache
 from io import StringIO
@@ -622,7 +623,8 @@ def suggest_claims(paper: dict, files: dict[str, bytes]) -> dict:
     Returns ``{"claims", "numbers", "traced", "ambiguous", "untraced", "total"}``.  A number is
     "traced" when one value has its digits and either shares a word with it or four significant
     figures, and "ambiguous" when several values fit equally well.  A claim is proposed for a
-    sentence whose result numbers are all traced; the author still has to read each one.
+    sentence whose result numbers are all traced, unless its passage is a field or a list that
+    claims cannot refer to; the author still has to read each one.
     """
     manuscript = Manuscript(paper)
     values = [value for name, data in files.items() for value in _result_values(name, data)]
@@ -646,7 +648,10 @@ def suggest_claims(paper: dict, files: dict[str, bytes]) -> dict:
                 {"artifact": name, "pointer": pointer, "value": value}
                 for name, pointer, value in dict.fromkeys(links)
             ]
-            claims.append({"passage": s.pointer, "text": s.raw.strip(), "evidence": evidence})
+            claim = {"passage": s.pointer, "text": s.raw.strip(), "evidence": evidence}
+            with suppress(KeyError, IndexError, ValueError):
+                claim_passage(paper, claim)
+                claims += [claim] if claim not in claims else []
     for table in manuscript.tables:
         for r, row in enumerate(table.rows):
             for c, header in enumerate(table.headers):

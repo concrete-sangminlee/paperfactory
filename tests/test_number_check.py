@@ -233,6 +233,7 @@ def test_results_text_against_the_named_row(text, severity):
     ("abstract", "severity"),
     [
         ("The RMSE was 1.95 MPa, i.e. 1,946 kPa, and the R² was 93.8%.", None),
+        ("The fibre ratio was 0.80%.", None),
         ("With 95% confidence, 12 models [101] were compared in 2024 using ISO 13822.", None),
         ("The error was 1.8 MPa for 520 specimens.", "warning"),
         ("The mean strength was 45.24 MPa.", "info"),
@@ -244,7 +245,8 @@ def test_results_text_against_the_named_row(text, severity):
     ],
 )
 def test_summary_numbers_are_traced_to_the_body(abstract, severity):
-    paper = _paper("The mean strength was 45.2 MPa.", METRICS, SCORES, abstract=abstract)
+    body = "The mean strength was 45.2 MPa at a fibre ratio (%) of 0.80."
+    paper = _paper(body, METRICS, SCORES, abstract=abstract)
     assert {i["severity"] for i in check_numbers(paper)["issues"]} == ({severity} - {None})
 
 
@@ -279,8 +281,8 @@ def _table(headers, *rows, caption="Table 1. Results."):
             "f1_bound",
         ),
         (
-            ["Model", "R²", "RMSE"],
-            [*(tuple(r[:3]) for r in SCORES), ("Lasso", "0.938", "3.304")],
+            ["Model", "R²", "RMSE", "Range"],
+            [*((*r[:3], f"0.1-{r[1]}") for r in SCORES), ("Lasso", "0.938", "3.304", "-")],
             "rmse_r2",
         ),
         (["Model", "RMSE", "95% CI"], [("A", "4.83", "5.39 to 6.31")], "interval"),
@@ -475,6 +477,17 @@ def test_suggestions_need_a_distinct_value_and_a_matching_word():
     assert table["traced"] == 1 and table["claims"] == []
     korean = suggest_claims(paper, {"t.csv": "모델,rmse\n숲,4.828\n".encode("cp949")})
     assert korean["traced"] == 1
+
+
+def test_suggestions_skip_passages_that_claims_cannot_refer_to():
+    text = "The RMSE was 4.83 MPa."
+    paper = _paper([text], english={"abstract": text}, highlights=[text, text], title="T")
+    paper["sections"].append({"heading": "Discussion", "content": f"{text} Yes. {text}"})
+    files = {"r.json": b'{"rmse": 4.828}'}
+    claims = suggest_claims(paper, files)["claims"]
+    passages = ["/highlights/0", "/highlights/1", "/sections/1/content"]
+    assert [c["passage"] for c in claims] == passages
+    assert review_uploaded_claims({**paper, "claims": claims}, files)["complete_links"]
 
 
 def _changed_claim(old, new):

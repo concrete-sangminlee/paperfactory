@@ -650,6 +650,7 @@ def _trace_summaries(manuscript: Manuscript, report: Report) -> None:
         metrics = {n: metric for metric, _at, n in sentence.metrics if n.figures >= 2}
         for n in result_numbers(sentence.text):
             place, printed = sentence.place(n), sentence.text[n.start : n.end].strip()
+            printed += "%" * (n.unit == "%" and printed[-1].isdigit())
             wanted = replace(n, tol=max(n.tol, 0.03 * abs(n.value))) if n.approximate else n
             agreeing = [b for b in body if _agree(wanted, b)]
             coarse = next((b.raw for b in agreeing if _supports(b, wanted, 10)), "")
@@ -671,7 +672,7 @@ def _trace_summaries(manuscript: Manuscript, report: Report) -> None:
 
 def _supports(source: Printed, number: Printed, slack: float = 1) -> bool:
     """Whether *source* is printed as precisely as *number*, or up to *slack* times coarser."""
-    percent = number.unit == "%" and source.unit != "%" and abs(source.value) <= 1
+    percent = number.unit == "%" and source.unit != "%" and not _equal(source, number)
     excess = source.tol * (100 if percent else 1) / number.tol
     return excess <= 1 + 1e-9 or source.figures >= 2 and excess <= slack * (1 + 1e-9)
 
