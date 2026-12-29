@@ -66,7 +66,7 @@ INJECTED = [
     ("seismic", "/abstract", "accuracy (83.6%", "accuracy (86.3%", {"untraced", "text_table"}),
     ("seismic", "t(4) = 0.23", "(p = 0.832)", "(p = 0.032)", {"p_value"}),
     ("seismic", "chi-squared = 24.8", "= 24.8, p", "= 2.48, p", {"p_value"}),
-    ("seismic", "/tables/2/rows/1/3", "29.4%", "24.9%", {"percent_sum", "count_share"}),
+    ("seismic", "/tables/2/rows/1/3", "29.4%", "24.9%", {"count_share"}),
     ("seismic", "/tables/2/rows/2/2", "940", "490", {"count_share"}),
     ("korean", "/abstract", "정확도 83.6%", "정확도 86.3%", {"untraced", "text_table"}),
     ("korean", "/abstract_en", "83.6%", "86.3%", {"untraced", "text_table"}),
@@ -131,6 +131,18 @@ At z = 2.0 m, p = 0.45 kPa was measured.
 The one-tailed test gave t(118) = 1.70, p = .046.
 The ratio was 1.08 (95% CI: 1.02, 1.15) and the bias -0.4 MPa (95% CI -1.1 to 0.3 MPa).
 The R² values were 0.956/0.972/0.970/0.969 for the four optimizers.
+The accuracy was 83.6% (95% CI 0.81 to 0.86), and the R² was 0.878 ± 0.024 (95% CI [0.834, 0.919]).
+The correlation was weak (r = 0.292, p = 0.012, n = 74, 95% CI [0.058, 0.494]).
+Rates rose (68.6%, 95% CI 63.1%-73.7%) compared with the control (43.5%, 95% CI 42.0%-44.9%).
+The load increased from 20 kN to 80 kN (80% of the capacity).
+The strength increased from 35.2 MPa to 43.3 MPa, about 12% higher than the prediction.
+S2 failed at 152 kN with a deflection 35% larger than that of S1 (139 kN).
+The strength increased by 35% from day 7 to 28, and the loss was 3% from epoch 60 to 2000.
+The high sulfate content of the 20% ash mortar (4.82%) compared to the control (3.14%) matters.
+Damage occurred in 19.8% of the beams, with higher rates in type S than in type T (26.2% vs 13.6%).
+Inconsistent data show that a 50% rise in humidity cuts the yield by 24% and the output by 36%.
+The span was 12.5 m and the bar diameter was 12.5 mm.
+The compressive strength was 30.5 MPa and the elastic modulus was 30.5 GPa.
 보강 후 최대 하중은 152 kN에서 171 kN으로 12.5% 증가하였다.
 수평 변위는 24.0 mm에서 18.0 mm로 25% 감소하였다."""
 
@@ -163,6 +175,8 @@ def test_correct_sentences_give_no_finding(sentence):
         ("The slope was small, r(48) = 0.17, p < 0.001.", "p_value", "warning"),
         ("The groups differed, t(44) = -2.49, p = .01.", "p_value", "info"),
         ("The bias was -0.4 MPa (95% CI 0.1 to 0.3 MPa).", "interval", "warning"),
+        ("The strength rose by 33% (43.3 MPa vs. 35.2 MPa).", "percent_change", "warning"),
+        ("The strength of 45.24 GPa exceeds the mean strength of 45.24 MPa.", "unit", "warning"),
     ],
 )
 def test_wrong_sentences_are_reported(sentence, code, severity):
@@ -192,6 +206,11 @@ SCORES = [
         ("RF reached an RMSE of 1.946 MPa and Ridge an RMSE of 2.49 MPa (Table 1).", None),
         ("The R² was 0.938 (RF), 0.932 (gradient boosting) and 0.90 (Ridge).", None),
         ("Kim et al. reported that RF reached an RMSE of 1.496 MPa.", None),
+        ("RF reached an RMSE of 1.496 MPa in earlier work (Kim and Lee, 2020; Park 2021a).", None),
+        ("RF의 RMSE는 1.496 MPa로 보고되었다(홍길동, 2020).", None),
+        ("Without pruning RF had an RMSE of 1.846 MPa, against 1.946 MPa in Table 1.", None),
+        ("Histogram Gradient Boosting had an RMSE of 2.488 MPa.", None),
+        ("RF outperformed rivals such as CatBoost (RMSE = 2.044 MPa).", None),
         ("RF is better than Ridge with an RMSE of 1.946 MPa.", None),
         ("RF reached an RMSE of 1.496 MPa.", "warning"),
         ("RF reached an RMSE of 2.044 MPa.", "warning"),
@@ -199,6 +218,7 @@ SCORES = [
         ("RF reached an RMSE of 1.94 MPa.", "info"),
         ("As Table 1 shows, RF reached an RMSE of 1.713 MPa.", "info"),
         ("RF lowers the RMSE by 41% relative to the naive estimate.", None),
+        ("RF lowers the RMSE and shortens training by 47% relative to the naive estimate.", None),
         ("RF lowers the RMSE by 47% relative to the naive estimate.", "warning"),
     ],
 )
@@ -217,6 +237,9 @@ def test_results_text_against_the_named_row(text, severity):
         ("The error was 1.8 MPa for 520 specimens.", "warning"),
         ("The mean strength was 45.24 MPa.", "info"),
         ("The RMSE was 41% lower than the naive one.", "info"),
+        ("The model explains over 75% of the variance, and the bias is below 0.05 MPa.", "info"),
+        ("분산의 75% 이상을 설명한다.", "info"),
+        (["The error was 1.8 MPa."], "warning"),
         ("The best RMSE was 0.938 MPa.", "warning"),
     ],
 )
@@ -267,7 +290,7 @@ def _table(headers, *rows, caption="Table 1. Results."):
             [("a", "10"), ("b", "20"), ("c", "30"), ("Total", "66")],
             "column_total",
         ),
-        (["Mode", "Share (%)"], [("a", "31.3"), ("b", "24.9"), ("c", "39.3")], "percent_sum"),
+        (["Mode", "Share (%)"], [("a", "31.3"), ("b", "34.9"), ("c", "39.3")], "percent_sum"),
         (
             ["Group", "Members n (%)"],
             [("a", "40 (32.5)"), ("b", "60 (48.8)"), ("c", "14 (11.4)"), ("d", "9 (47.7)")],
@@ -321,6 +344,20 @@ def test_table_relations(headers, rows, code):
             ],
         ),
         (["Group", "n", "%"], [("a", "10", "20"), ("b", "11", "31"), ("c", "9", "40")]),
+        (["Model", "RMSE (kN)", "MAE (%)"], [("A", "3.1", "5.2")]),
+        (["Sensor", "Accuracy (mm)", "Sensitivity (mV/g)"], [("LVDT", "1.2", "100.2")]),
+        (["Load cell", "Accuracy"], [("A", "1.2%")]),
+        (
+            ["Study", "R²", "RMSE"],
+            [*(tuple(r[:3]) for r in SCORES), ("Kim et al. (2020)", "0.920", "4.812")],
+        ),
+        (
+            ["Model", "Target", "R²", "RMSE"],
+            [*((r[0], "fc", *r[1:3]) for r in SCORES), ("Ridge", "ft", "0.920", "0.212")],
+        ),
+        (["Model", "Accuracy (%)", "95% CI"], [("A", "83.6", "0.812-0.858")]),
+        (["Model", "RMSE", "95% CI of difference"], [("A", "4.83", "0.12 to 0.62")]),
+        (["Model", "R²", "CV R²", "95% CI"], [("A", "0.042", "-0.017 ± 0.067", "0.019-0.085")]),
         (
             ["Source", "SS", "df", "MS", "F", "p"],
             [
@@ -336,6 +373,12 @@ def test_table_relations(headers, rows, code):
 )
 def test_tables_that_only_look_wrong(headers, rows):
     assert _table(headers, *rows) == []
+
+
+def test_shares_below_100_percent_may_leave_a_rest_out():
+    rows = [["1", "72.1"], ["2", "15.3"], ["3", "6.2"]]
+    paper = _paper("", ["Mode", "Mass participation percentage (%)"], rows)
+    assert _found(paper) == [] and _found(paper, "info") == ["percent_sum"]
 
 
 @pytest.mark.parametrize(
@@ -386,6 +429,18 @@ def test_the_gate_the_checklist_the_review_and_the_letter_report_wrong_numbers(t
     assert "4.38" not in letter and "61%" not in letter
 
 
+def test_a_doubtful_table_without_caption_leaves_the_letter_its_findings():
+    paper = passing_paper("eng_structures")
+    paper["abstract"] = "Beams were tested. The model achieved an RMSE of 4.83 MPa."
+    paper["sections"][2]["content"] += " The RMSE was 4.83 MPa."
+    paper["tables"].append({"headers": ["Model", "RMSE", "MAE"], "rows": [["A", "0.3", "0.4"]]})
+    paper["tables"].append(
+        {"headers": ["Mode", "Share (%)"], "rows": [["a", "40"], ["b", "40"], ["c", "25"]]}
+    )
+    assert set(_found(paper)) >= {"mae_rmse", "percent_sum"}
+    assert "4.83" in generate_cover_letter(paper, "eng_structures")
+
+
 def _gate(result):
     return next(c for c in result["checks"] if c["name"] == "number_consistency")
 
@@ -418,6 +473,8 @@ def test_suggestions_need_a_distinct_value_and_a_matching_word():
     assert [c["text"] for c in suggested["claims"]] == ["The RMSE was 4.83 MPa."]
     table = suggest_claims(paper, {"t.csv": b"model,rmse\nforest,4.828\n"})
     assert table["traced"] == 1 and table["claims"] == []
+    korean = suggest_claims(paper, {"t.csv": "모델,rmse\n숲,4.828\n".encode("cp949")})
+    assert korean["traced"] == 1
 
 
 def _changed_claim(old, new):
@@ -458,6 +515,31 @@ def test_every_number_of_a_claim_needs_its_evidence(old, new, issue):
     assert len(issues) == 1 and issue in issues[0]
 
 
+def _claim_issues(text, results, links):
+    evidence = [{"artifact": "r.json", "pointer": p, "value": v} for p, v in links]
+    claim = {"passage": "/sections/0/content", "text": text, "evidence": evidence}
+    artifacts = {"r.json": json.dumps(results).encode()}
+    report = review_uploaded_claims(_paper(text, claims=[claim]), artifacts)
+    return report["claims"][0]["issues"]
+
+
+@pytest.mark.parametrize(
+    ("text", "issue"),
+    [
+        ("The RMSE of RF and SVR was 1.95 and 2.80 MPa, respectively.", None),
+        ("RF and SVR reached an RMSE of 1.95 MPa and an RMSE of 2.80 MPa.", None),
+        ("Random Forest reached 2.80 MPa and SVR 1.95 MPa.", "swapped"),
+        ("RF reached 1.95 MPa and SVR 2.80 MPa [101, p. 145].", None),
+        ("RF (1.95 MPa) beat SVR (2.80 MPa) on a 300 mm by 300 mm slab.", "300 mm has no evidence"),
+    ],
+)
+def test_two_linked_values(text, issue):
+    results = {"random_forest": {"rmse": 1.946}, "svr": {"rmse": 2.801}}
+    links = [("/random_forest/rmse", 1.946), ("/svr/rmse", 2.801)]
+    issues = _claim_issues(text, results, links)
+    assert len(issues) == bool(issue) and (issue or "") in "".join(issues)
+
+
 def test_an_evidence_bundle_saved_under_the_earlier_rules_still_verifies():
     paper = _changed_claim("0.82 to 1.56 MPa)", "0.82 to 1.65 MPa)")
     artifacts = {"results.json": (MANUSCRIPTS["concrete"].parent / "results.json").read_bytes()}
@@ -477,7 +559,7 @@ def test_check_numbers_command(tmp_path, capsys):
     shutil.copytree(MANUSCRIPTS["concrete"].parent, folder)
     paper, claims = folder / "paper_content.json", tmp_path / "claims.json"
     code, out, _err = _run(
-        capsys, "check-numbers", "-p", paper, "--results", folder / "results.json", "-o", claims
+        capsys, "check-numbers", "-p", paper, "--results", "results.json", "-o", claims
     )
     assert code == 0 and "Numbers with a saved source: 27 of 27" in out
     assert "4 claims proposed" in out
@@ -499,12 +581,14 @@ def test_check_numbers_command(tmp_path, capsys):
         (["--results", "{outside}"], "expected a result file in the folder"),
         (["--results", "{folder}/missing.json"], "expected a result file in the folder"),
         (["--results", "{folder}/results.json", "-o", "{folder}/paper_content.json"], "separate"),
+        (["--results", "open_quote.csv"], "open_quote.csv: "),
     ],
 )
 def test_check_numbers_refuses_unsafe_files(tmp_path, capsys, options, message):
     folder, outside = tmp_path / "paper", tmp_path / "outside.json"
     shutil.copytree(MANUSCRIPTS["concrete"].parent, folder)
     outside.write_text("{}", encoding="utf-8")
+    (folder / "open_quote.csv").write_text('a,b\n1,"x\n', encoding="utf-8")
     paper = folder / "paper_content.json"
     before = paper.read_bytes()
     options = [o.format(folder=folder, outside=outside) for o in options]

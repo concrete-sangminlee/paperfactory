@@ -633,7 +633,10 @@ def cmd_check_numbers(args) -> int:
         from utils.claim_evidence import suggest_claims
 
         directory = _paper_directory(args, pipeline)
-        paths = [Path(name).resolve() for name in args.results]
+        paths = []
+        for name in args.results:
+            beside = (directory / name).resolve()
+            paths.append(beside if beside.is_file() else Path(name).resolve())
         for path in paths:
             if not path.is_file() or not path.is_relative_to(directory):
                 raise CLIError(f"{path}: expected a result file in the folder {directory}")

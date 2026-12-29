@@ -560,7 +560,9 @@ def generate_cover_letter(
         checklist = submission_checklist(paper_content, journal_key, figures=figures)
 
     warned = (i for i in check_numbers(paper_content)["issues"] if i["severity"] == "warning")
-    findings = key_findings(abstract, doubtful=[i["places"][0]["quote"] for i in warned])
+    passages = (issue["places"][0] for issue in warned)
+    doubtful = [place["quote"] for place in passages if "abstract" in place["pointer"]]
+    findings = key_findings(abstract, doubtful=doubtful)
     findings_paragraph = (
         "The main findings of the study are as follows. " + " ".join(findings) if findings else ""
     )

@@ -13,7 +13,12 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from functools import cached_property, lru_cache
 
-from utils.citation_check import place_in
+from utils.citation_check import (
+    _JWEIK_CITE_RE,
+    extract_author_date_citations,
+    numeric_matches,
+    place_in,
+)
 from utils.manuscript_model import caption_label_number
 
 DASH = r"\-‐-―−"
@@ -62,7 +67,7 @@ METRICS = {
     "mse": r"MSE|(?<!root[- ])mean[- ]squared?[- ]error",
     "accuracy": r"accuracy|정확도",
     "precision": r"precision|정밀도",
-    "recall": r"recall|sensitivity|재현율",
+    "recall": r"recall|재현율",
     "f1": r"F1(?:[- ]?scores?)?(?:\s*\((?:weighted|macro)\))?|F1 점수",
 }
 METRIC_RE = {
@@ -83,6 +88,7 @@ _SHARE_RE = re.compile(
 )
 _PERCENT_RE = re.compile(r"%|percent|share|proportion|비율", re.IGNORECASE)
 _TOTAL_RE = re.compile(r"\s*(?:Total|Sum|합계|계)\b", re.IGNORECASE)
+_HEADER_UNIT_RE = re.compile(r"[(\[,/]\s*([^()\[\]\d]{1,6})\s*[)\]]?\s*$")
 _COUNT_SHARE_RE = re.compile(r"\s*([\d,]+)\s*[(\[]\s*(\d+(?:\.\d+)?)\s*%?\s*[)\]]\s*")
 SPLIT_RE = re.compile(r"\b(train|test|valid|all data|overall|hold-?out|cv)\w*", re.IGNORECASE)
 _ANOVA_COLUMNS = {
@@ -131,6 +137,21 @@ class Report:
         issue = {"code": code, "severity": severity, "message": message, "places": list(places)}
         if not holds and issue not in self.issues:
             self.issues.append(issue)
+
+
+def cites(text: str) -> bool:
+    """Whether *text* cites a reference in one of the journals' forms."""
+    return (
+        "et al." in text
+        or bool(numeric_matches(text, own_form=_JWEIK_CITE_RE))
+        or bool(extract_author_date_citations(text))
+    )
+
+
+def encloses(low: Printed, high: Printed, estimate: Printed) -> bool:
+    """Whether the interval holds the estimate; one of them may be a percentage of the other."""
+    scales = (1, 100, 0.01)
+    return any(low.low * k <= estimate.high and estimate.low <= high.high * k for k in scales)
 
 
 def plain(text) -> str:
@@ -194,6 +215,11 @@ class Table:
         cells = ((r, read_cell(row[column])) for r, row in enumerate(self.rows))
         return [(r, x) for r, x in cells if x]
 
+    def unit(self, column: int) -> str:
+        """The unit that ends the header of *column*, or a word in its place such as "test"."""
+        stated = _HEADER_UNIT_RE.search(self.headers[column])
+        return stated[1].strip() if stated else ""
+
     def place(self, row: int | None = None) -> dict:
         """Where a finding is: the table, or one of its rows quoted cell by cell."""
         pointer, name = f"/tables/{self.index}", f"Table {self.number}"
@@ -211,6 +237,8 @@ class Table:
         for column, header in enumerate(self.headers):
             hits = [name for name, pattern in METRIC_RE.items() if pattern.search(header)]
             if len(hits) != 1 or _NOT_A_LEVEL_RE.search(header) or "R2" in header and specimens:
+                continue
+            if hits[0] in BOUNDED and _UNIT_RE.fullmatch(self.unit(column).replace("%", "")):
                 continue
             rest = METRIC_RE[hits[0]].sub("", header)
             rest = re.sub(r"\(([^()]*)\)", lambda m: "" if _UNIT_RE.fullmatch(m[1]) else m[1], rest)
@@ -248,7 +276,7 @@ def _metric_rows(table: Table, report: Report) -> None:
             place = table.place(r) if cells else {}
             for metric in sorted(BOUNDED & cells.keys()):
                 x, name = cells[metric], table.headers[columns[metric]]
-                top = 100 if x.value > 1.5 or "%" in name else 1
+                top = 100 if x.value > 1.5 or "%" in name + x.unit else 1
                 if x.value <= 110:
                     message = f"{name} {x.raw} exceeds {top}"
                     report.expect(x.low <= top, "metric_range", message, place)
@@ -260,7 +288,8 @@ def _metric_rows(table: Table, report: Report) -> None:
                     limit = math.sqrt(2 * max(x.value * (top - x.value), 0)) + 1e-9
                     report.expect(sd[0].low <= limit, "spread", message, place)
             rmse, mae, mse, r2 = map(cells.get, ("rmse", "mae", "mse", "r2"))
-            if rmse and mae and rmse.unit == mae.unit and rmse.value > 0:
+            units = {table.unit(columns[m]) for m in ("rmse", "mae") if m in columns} - {""}
+            if rmse and mae and rmse.unit == mae.unit and rmse.value > 0 and len(units) < 2:
                 message = f"MAE {mae.raw} cannot exceed RMSE {rmse.raw} for the same predictions"
                 report.expect(mae.low <= rmse.high, "mae_rmse", message, place)
             if rmse and mse and rmse.value > 0 and mse.value > 0:
@@ -274,8 +303,11 @@ def _metric_rows(table: Table, report: Report) -> None:
                 message = f"F1 {f1.raw} exceeds the mean of precision {p.raw} and recall {q.raw}"
                 report.expect(f1.low <= (p.high + q.high) / 2, "f1_bound", message, place)
             if rmse and r2 and r2.low < 1 and "±" not in row[columns["rmse"]]:
-                split = SPLIT_RE.search(" ".join(c for c in row if not read_cell(c)))
-                datasets.setdefault(split and split[1].lower(), []).append((r, rmse, r2))
+                words = [c for c in row if not read_cell(c)]
+                split = SPLIT_RE.search(" ".join(words))
+                if not cites(" ".join(words)):
+                    key = (split and split[1].lower(), *words[1:])
+                    datasets.setdefault(key, []).append((r, rmse, r2))
         for members in datasets.values():
             _shared_variance(table, members, report)
 
@@ -300,15 +332,18 @@ def _intervals(table: Table, report: Report) -> None:
     """An interval column contains the estimate printed beside it."""
     points = {c: m for columns in table.metrics.values() for m, c in columns.items()}
     for column, header in enumerate(table.headers):
-        if _INTERVAL_HEADER_RE.search(header):
-            same = (c for c, m in points.items() if METRIC_RE[m].search(header))
-            source = next(same, column - 1 if column - 1 in points else column)
-            for r, x in table.column(source) if source != column else ():
+        of_level = not _NOT_A_LEVEL_RE.search(_INTERVAL_HEADER_RE.sub("", header))
+        if _INTERVAL_HEADER_RE.search(header) and of_level:
+            sources = [c for c, m in points.items() if METRIC_RE[m].search(header)]
+            if not sources and column - 1 in points:
+                sources = sorted(c for c in points if c < column)
+            for r, _x in table.column(sources[-1]) if sources else ():
                 limits = printed_numbers(table.rows[r][column])
                 if len(limits) == 2:
-                    holds = limits[0].value <= x.high and x.low <= limits[1].high
+                    estimates = (read_cell(table.rows[r][c]) for c in sources)
+                    holds = any(e and encloses(*limits, e) for e in estimates)
                     message = f"{header} {table.rows[r][column]} does not contain "
-                    message += f"{table.headers[source]} {x.raw}"
+                    message += f"{table.headers[sources[-1]]} {table.rows[r][sources[-1]]}"
                     report.expect(holds, "interval", message, table.place(r))
 
 
@@ -328,8 +363,12 @@ def _sums(table: Table, report: Report) -> None:
             report.expect(holds, "column_total", message, table.place(totals[0]))
         elif 90 <= total <= 110 and _SHARE_RE.search(header):
             if _PERCENT_RE.search(header) or all(x.unit == "%" for x in cells):
-                message = f"{header}: the shares add to {total:.4g}%"
-                report.expect(abs(total - 100) <= slack, "percent_sum", message, table.place())
+                holds, message = (
+                    abs(total - 100) <= slack,
+                    f"{header}: the shares add to {total:.4g}%",
+                )
+                severity = "warning" if total > 100 else "info"
+                report.expect(holds, "percent_sum", message, table.place(), severity=severity)
 
 
 def _counts(table: Table, report: Report) -> None:

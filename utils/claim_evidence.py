@@ -8,13 +8,13 @@ import re
 from collections import Counter
 from datetime import date, datetime, timezone
 from functools import cache
-from io import BytesIO
+from io import StringIO
 from pathlib import Path
 from reprlib import repr as short_repr
 from urllib.parse import urlsplit
 
 from utils.number_check import Manuscript, check_units, result_numbers
-from utils.paper_io import parse_json_bytes, write_json_file
+from utils.paper_io import decode_json_bytes, parse_json_bytes, write_json_file
 from utils.table_check import Printed, Report, plain, printed_numbers
 
 SOURCE_DECISIONS = {"supports": "Supports the claim", "needs_revision": "Needs revision"}
@@ -254,7 +254,7 @@ def _shared_keys(pointer: str, context: str) -> int:
 
 
 def _swapped_values(text, observed):
-    """Two values whose neighbouring words fit each other's evidence link better."""
+    """Two values whose neighbouring words name what only the other's evidence link names."""
     numbers = printed_numbers(text)
     edges = [0, *(edge for n in numbers for edge in (n.start, n.end)), len(text)]
     around = {n: text[edges[2 * i] : edges[2 * i + 3]] for i, n in enumerate(numbers)}
@@ -263,8 +263,10 @@ def _swapped_values(text, observed):
         hits = [n for n in numbers if _is_number(value) and _matches(n, value)]
         printed += [(pointer, hits[0])] if len(hits) == 1 else []
     for (first, a), (second, b) in itertools.combinations(printed, 2):
-        stated = _shared_keys(first, around[a]) + _shared_keys(second, around[b])
-        if _shared_keys(first, around[b]) + _shared_keys(second, around[a]) > stated:
+        keys = set(first.split("/")), set(second.split("/"))
+        one, two = ("/".join(sorted(mine - its)) for mine, its in (keys, keys[::-1]))
+        fits = _shared_keys(one, around[a]) and _shared_keys(two, around[b])
+        if _shared_keys(one, around[b]) and _shared_keys(two, around[a]) and not fits:
             return f"{a.raw} and {b.raw} look swapped: the words beside each fit the other's link"
     return ""
 
@@ -275,7 +277,7 @@ def _number_issues(claim, text, observed, unit_issues):
     issues = [
         f'{number} has no evidence value; add a link to it, or set "derived": true on the link '
         "it is computed from"
-        for number in _without_evidence(text, [value for _pointer, value in observed])
+        for number in dict.fromkeys(_without_evidence(text, [value for _p, value in observed]))
     ]
     if swapped := _swapped_values(text, observed):
         issues.append(swapped)
@@ -603,7 +605,11 @@ def _result_values(name: str, data: bytes) -> list[tuple[str, str, float]]:
     if name.lower().endswith(".csv"):
         import pandas as pd
 
-        document = pd.read_csv(BytesIO(data)).to_dict("records")
+        text = decode_json_bytes(data, name)[0]
+        try:
+            document = pd.read_csv(StringIO(text)).to_dict("records")
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from None
     else:
         document = parse_json_bytes(data, name)[0]
     leaves = _leaves(document, longest=MAX_SOURCE_ROWS)

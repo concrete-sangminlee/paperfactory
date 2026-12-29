@@ -15,7 +15,15 @@ from collections import namedtuple
 from dataclasses import replace
 from functools import lru_cache, partial
 
-from utils.citation_check import _SENTENCE_END_RE, body_parts, extract_table_references, place_in
+from utils.citation_check import (
+    _FUNCTION_WORDS,
+    _SENTENCE_END_RE,
+    _text,
+    body_parts,
+    extract_table_references,
+    numeric_matches,
+    place_in,
+)
 from utils.quality_checker import classify_heading
 from utils.table_check import (
     DASH,
@@ -26,7 +34,9 @@ from utils.table_check import (
     Report,
     Table,
     check_tables,
+    cites,
     compare_p,
+    encloses,
     plain,
     printed_numbers,
     read_tables,
@@ -45,7 +55,12 @@ _LABEL_BEFORE_RE = re.compile(
 _LEVEL_BEFORE_RE = re.compile(
     r"(?:(?:confidence|significance)(?: levels?)?(?: of|:| =)?|(?:alpha|α)\s*=|[≥≤<>])\s*$", re.I
 )
-_CITED_RE = re.compile(r"\[\d{1,3}(?:\s*[,–\-]\s*\d{1,3})*\s*\]|et al\.|\(\s*(?:19|20)\d\d\)")
+_BOUND_BEFORE_RE = re.compile(
+    r"\b(?:over|(?:more|less|fewer|greater|higher|lower) than|below|above|under|exceed\w*|within)"
+    r"\s+(?:the\s+|[\w²]+\s*=\s*)?$",
+    re.I,
+)
+_BOUND_AFTER_RE = re.compile(r"\s*(?:[가-힣]{1,2}\s)?\s*(?:이상|이하|이내|미만|초과)")
 
 _P_RE = re.compile(
     r"(?<![A-Za-z])[pP](?:[- ]?values?)?\s*(?:adj|FDR)?\s*([<>=≤≥])\s*"
@@ -81,7 +96,8 @@ _THEN = (
 )
 _VERSUS = r"\b(?:vs\.?|versus|against|compared (?:to|with)|relative to)"
 _BY_THAN = (
-    rf"(?P<b>{_N})(?:(?!\bwhereas\b|\bwhile\b)[^{_T};]){{0,90}}(?P<x>{_N})\s*(?:{_CHANGE}\s+){{1,2}}"
+    rf"(?P<b>{_N})(?:(?!\b(?:whereas|while|and|with|at|but)\b)[^{_T};]){{0,90}}"
+    rf"(?P<x>{_N})\s*(?:{_CHANGE}\s+){{1,2}}"
     rf"(?:in\s+[\w ]{{1,30}}\s+)?(?:than|{_VERSUS})\b[^{_T};,)]{{0,60}}(?P<a>{_N})"
 )
 _KOREAN_CHANGE = (
@@ -89,6 +105,7 @@ _KOREAN_CHANGE = (
     rf"(?:으로|로)\s*(?:약\s*)?(?P<x>{_N})"
 )
 _TWO_VALUES = rf"(?P<b>{_N})[^{_T};.]{{0,12}}{_VERSUS}[^{_T};.]{{0,25}}(?P<a>{_N})"
+_IN_BRACKETS = _TWO_VALUES.replace(";.]", ";.()]")
 _CHANGES = [
     (kind, re.compile(pattern, re.I))
     for kind, pattern in (
@@ -96,7 +113,7 @@ _CHANGES = [
         ("from", rf"(?P<x>{_N})\s*[,(]?\s*{_FROM_TO}"),
         ("from", _KOREAN_CHANGE),
         ("versus", _TWO_VALUES + _THEN),
-        ("versus", rf"(?P<x>{_N})[^{_T};.()]{{0,60}}\([^{_T};.()]{{0,40}}{_TWO_VALUES}"),
+        ("versus", rf"(?P<x>{_N})[^{_T};.()]{{0,60}}\([^{_T};.()]{{0,40}}{_IN_BRACKETS}"),
         ("than", _BY_THAN),
     )
 ]
@@ -107,14 +124,16 @@ _RELATIVE_RE = re.compile(
     rf"\bby\s+(?:about |approximately |up to )?({_N})[^{_T}.;]{{0,20}}(?:{_VERSUS}|over|than)\s+"
 )
 _PARTITION_RE = re.compile(
-    r"distribut|compris|consist|account|shares?\b|proportion|divided|compos|breakdown|구성|비율|차지|분포|"
-    r"of (?:the )?(?:error|cases|samples|specimens|respondents|participants|data)",
+    r"\b(?:distribut|compris|consist|account|shares?\b|proportion|divided|compos|breakdown|"
+    r"of (?:the )?(?:error|cases|samples|specimens|respondents|participants|data))|"
+    r"구성|비율|차지|분포",
     re.I,
 )
 _INTERVAL_RE = re.compile(
     rf"({_N})[\s(\[;,]+{_N}\s*(?:CI|confidence interval)s?\s*[:=]?\s*[\[(]?\s*({_N})\s*"
     rf"(?:to|,|[{DASH}~])\s*({_N})"
 )
+_OTHER_BASE_RE = re.compile(r"\s*(?:of|(?:\w+\s+){1,3}than)\b")
 
 _METRIC_VALUE_RE = re.compile(
     rf"(?<![A-Za-z])(?:{'|'.join(f'(?P<{name}>{pattern})' for name, pattern in METRICS.items())})"
@@ -131,7 +150,9 @@ _HAS_VALUE_RE = re.compile(
     re.I,
 )
 _CLAUSE_RE = re.compile(
-    r";|\w.*:|,\s+with\b|,\s+and\s+(?!an?\b|the\b|its\b|R|M)|\b(?:whereas|while|but)\b", re.I
+    r";|\w.*:|,\s+with\b|,\s+and\s+(?!an?\b|the\b|its\b|R|M)|"
+    r"\b(?:whereas|while|but|than|outperform\w*|exceed\w*|such as)\b",
+    re.I,
 )
 _ACRONYM_RE = re.compile(r"((?:[A-Za-z]\w*[ \-]){1,6})\(([A-Z][A-Za-z0-9\-]{1,9})s?\)")
 
@@ -139,8 +160,10 @@ _UNIT_SCALES = (
     "Pa kPa MPa GPa|N kN MN|N·mm N·m kN·mm kN·m|mm cm m km|mm² m² km²|mm³ m³ km³|µs ms s|Hz kHz"
 )
 _FAMILY = {unit: scale for scale in _UNIT_SCALES.split("|") for unit in scale.split()}
-_HEADER_UNIT_RE = re.compile(r"[(\[,/]\s*([^()\[\]\d]{1,6})\s*[)\]]?\s*$")
 _CAPTION_UNIT_RE = re.compile(r"\(([^()\d]{1,6})\)")
+_CONTENT_WORD_RE = re.compile(
+    r"\b(?!(?:about|from|have|that|than|this|were|with)\b)(?:[a-z]{4,5}|mae|mse)|[가-힣]{2}"
+)
 _SLIPS = ("two digits are transposed", "one digit differs", "truncated, not rounded")
 
 
@@ -191,10 +214,10 @@ def _summary_parts(paper: dict) -> list[tuple[str, str, str]]:
     parts = [(f"/{key}", label, paper.get(key)) for key, label in labels.items()]
     if isinstance(paper.get("english"), dict):
         parts.append(("/english/abstract", "English abstract", paper["english"].get("abstract")))
-    if isinstance(paper.get("highlights"), list):
-        items = enumerate(paper["highlights"])
+    if isinstance(parts[3][2], list):
+        items = enumerate(parts.pop(3)[2])
         parts += [(f"/highlights/{i}", f"Highlight {i + 1}", text) for i, text in items]
-    return [part for part in parts if isinstance(part[2], str)]
+    return [(pointer, label, _text(text)) for pointer, label, text in parts]
 
 
 class Manuscript:
@@ -315,10 +338,16 @@ def _changes(sentence: Sentence, rows: _Rows, report: Report) -> None:
         for m in pattern.finditer(sentence.masked):
             a, b, x = (sentence.number(m[k]) for k in "abx")
             near = sentence.text[max(0, m.start() - 45) : m.end() + 25]
+            if kind == "versus" and x.start < b.start:
+                near = sentence.text[max(0, x.start - 22) : x.end + 8]
             if x.unit in ("%", "pp") and x not in done and _comparable(a, b, kind):
+                fits = _fits(a, b, x, kind == "versus")
+                other = not fits and kind != "than" and _OTHER_BASE_RE.match(sentence.text, x.end)
+                other = other or _NOT_A_RESULT_RE.match(sentence.text, x.end)
                 if _CHANGE_RE.search(near) and not _NOT_A_BASE_RE.match(sentence.text, b.end):
                     done.add(x)
-                    _expect_change(sentence, a, b, x, report, _fits(a, b, x, kind == "versus"))
+                    if not other:
+                        _expect_change(sentence, a, b, x, report, fits)
     for m in _RELATIVE_RE.finditer(sentence.masked):
         x, mentions = sentence.number(m[1]), rows.mentions(sentence.text)
         before = [meant for _s, end, meant in mentions if end <= m.start()]
@@ -327,6 +356,7 @@ def _changes(sentence: Sentence, rows: _Rows, report: Report) -> None:
             (hit.start(), metric)
             for metric, pattern in METRIC_RE.items()
             for hit in pattern.finditer(sentence.text, 0, m.start())
+            if re.fullmatch(r"\W*(?:by\b.*\band\s+)?", sentence.text[hit.end() : m.start()])
         ]
         if named and before and after and not before[0] & after[0] and x.unit == "%":
             pairs = [
@@ -348,7 +378,7 @@ def _comparable(a: Printed, b: Printed, kind: str) -> bool:
         return a.unit == b.unit and a.unit not in ("", "%", "pp")
     if a.unit and b.unit or kind == "versus":
         return a.unit == b.unit and (a.unit != "" or a.decimals == b.decimals > 0)
-    return not all(not n.decimals and 1800 <= n.value <= 2100 for n in (a, b))
+    return any(n.unit or n.decimals for n in (a, b))
 
 
 def _expect_change(sentence, a, b, x, report: Report, fits: bool, *places) -> None:
@@ -365,7 +395,10 @@ def _expect_change(sentence, a, b, x, report: Report, fits: bool, *places) -> No
 
 
 def _shares_and_intervals(sentence: Sentence, report: Report) -> None:
-    """Shares that nearly, but not exactly, add to 100%; an interval without its estimate."""
+    """Shares that nearly, but not exactly, add to 100%; an interval without its estimate.
+
+    Any earlier number of the sentence may be the estimate: "0.88 ± 0.02 (n = 74, 95% CI ...)".
+    """
     shares = [n for n in sentence.numbers if n.unit == "%"]
     total = sum(n.value for n in shares)
     if (
@@ -375,6 +408,7 @@ def _shares_and_intervals(sentence: Sentence, report: Report) -> None:
         and all(n.value > 0 and not n.approximate for n in shares)
         and len({n.decimals for n in shares}) == 1
         and not _CHANGE_RE.search(sentence.text[max(0, shares[0].start - 60) : shares[0].start])
+        and not any(sentence.text[: n.start].endswith("by ") for n in shares)
         and all(2 < b.start - a.end <= 60 for a, b in itertools.pairwise(shares))
     ):
         holds = abs(total - 100) <= sum(n.tol for n in shares) + 1e-9
@@ -383,9 +417,10 @@ def _shares_and_intervals(sentence: Sentence, report: Report) -> None:
         report.expect(holds, "percent_sum", message, sentence.place(shares[0]), severity=severity)
     for m in _INTERVAL_RE.finditer(sentence.masked):
         estimate, low, high = map(sentence.number, m.groups())
-        if not re.search(r"\b[pPtFzZ]\s*[<>=]\s*$", sentence.text[: m.start()]):
-            holds = low.low <= estimate.value <= high.high
-            message = f"{sentence.text[m.start() : m.end()]} does not contain its estimate"
+        if not re.search(r"\b[pPtFzZnN]\s*[<>=]\s*$", sentence.text[: m.start()]):
+            before = (n for n in sentence.numbers if n.start <= estimate.start)
+            holds = any(encloses(low, high, n) for n in before)
+            message = f'the interval in "{sentence.text[m.start() : high.end]}" misses its estimate'
             report.expect(holds, "interval", message, sentence.place(estimate))
 
 
@@ -427,9 +462,17 @@ class _Rows:
         self.pattern = re.compile(rf"(?<![\w\-])(?:{names})(?![A-Za-z0-9_]|-[A-Za-z0-9])")
 
     def mentions(self, text: str) -> list[tuple[int, int, set]]:
-        """``(start, end, {(table index, row)})`` of each row name in *text*."""
-        found = ((m.start(), m.end(), _key(m[0])) for m in self.pattern.finditer(text))
-        return [(start, end, self.named[key]) for start, end, key in found if key in self.named]
+        """``(start, end, {(table index, row)})`` of each row name in *text*.
+
+        "Histogram Gradient Boosting" names something else than the row "Gradient Boosting".
+        """
+        found = []
+        for m in self.pattern.finditer(text):
+            before = re.search(r"\b([A-Z][a-z]+) $", text[: m.start()])
+            other = before and before[1].lower() not in _FUNCTION_WORDS
+            if _key(m[0]) in self.named:
+                found.append((m.start(), m.end(), set() if other else self.named[_key(m[0])]))
+        return found
 
     def of(self, rows: set, metric: str | None) -> list[_Result]:
         wanted = (r for r in self.results if metric in (None, r.metric))
@@ -471,8 +514,6 @@ def _against_tables(sentence: Sentence, manuscript, rows: _Rows, report: Report)
     digit in a paragraph that cites the table.  A metric without a row name is compared with
     its whole column, for transposed digits and in short tables only.
     """
-    if _CITED_RE.search(sentence.text):
-        return
     mentions = rows.mentions(sentence.text)
     pairs = {n: (metric, _owner(sentence, mentions, at)) for metric, at, n in sentence.metrics}
     for start, end, meant in mentions:
@@ -481,6 +522,8 @@ def _against_tables(sentence: Sentence, manuscript, rows: _Rows, report: Report)
         beside = after or sentence.masked[end : end + 1] in (")", ",") and before
         if beside and sentence.number(beside[1]).figures >= 3:
             pairs.setdefault(sentence.number(beside[1]), (None, meant))
+    if not pairs or cites(sentence.raw):
+        return
     words, cited = sentence.text.lower(), sentence.cited
     for n, (metric, meant) in pairs.items():
         fitting = [r for r in rows.results if all(w in words for w in r.prefix)]
@@ -508,6 +551,7 @@ def _against_tables(sentence: Sentence, manuscript, rows: _Rows, report: Report)
         holds = (
             any(_agree(n, y) for o in own for y in o.values)
             or not (reason or near)
+            or any(_agree(m, y) for m in sentence.numbers if m != n for y in r.values)
             or not (others or named and metric and slips)
             and manuscript.count(n) > 1
         )
@@ -539,25 +583,35 @@ def _slip(a: Printed, b: Printed) -> int | None:
 
 
 def check_units(manuscript: Manuscript, report: Report) -> None:
-    """One value with two prefixes of its unit: "4.83 GPa" and 4.83 under "RMSE (MPa)"."""
+    """One value of the same thing with two prefixes: "RMSE 4.83 GPa", 4.83 under "RMSE (MPa)"."""
 
     def usable(item):
         return item[1] in _FAMILY and item[0].figures >= 3 and item[0].decimals
 
-    printed = [(n, n.unit, partial(s.place, n)) for s in manuscript.sentences for n in s.numbers]
+    def words(item):
+        return set(_CONTENT_WORD_RE.findall(item[2].lower()))
+
+    printed = []
+    for s in manuscript.sentences:
+        ends = [0, *(n.end for n in s.numbers)]
+        for end, n in zip(ends, s.numbers, strict=False):
+            printed.append((n, n.unit, s.text[end : n.start], partial(s.place, n)))
     texts = sum(map(bool, map(usable, printed)))
     for table in manuscript.tables:
         shared = _CAPTION_UNIT_RE.search(table.caption)
         for c, header in enumerate(table.headers):
-            stated = _HEADER_UNIT_RE.search(header) or shared
-            unit = stated[1].strip() if stated else ""
-            printed += [(n, n.unit or unit, partial(table.place, r)) for r, n in table.column(c)]
+            unit = table.unit(c) or shared and shared[1].strip()
+            for r, n in table.column(c):
+                about = f"{header} {table.rows[r][0]} {table.caption}"
+                printed.append((n, n.unit or unit, about, partial(table.place, r)))
     known, flagged = [*filter(usable, printed)], set()
-    for n, unit, place in known[:texts]:
+    for item in known[:texts]:
+        n, unit, _before, place = item
         same = [p for p in known if _FAMILY[p[1]] == _FAMILY[unit] and _equal(p[0], n)]
         others = [p for p in same if p[1] != unit]
         if len(same) - len(others) == 1:
-            m, other, there = (others or same)[0]
+            others = [p for p in others if words(p) & words(item)]
+            m, other, _before, there = (others or same)[0]
             holds = not others or m.raw in flagged
             flagged |= set() if holds else {n.raw, m.raw}
             message = f"{n.raw} {unit} here, {m.raw} {other} elsewhere"
@@ -566,7 +620,8 @@ def check_units(manuscript: Manuscript, report: Report) -> None:
 
 def result_numbers(text: str) -> list[Printed]:
     """Numbers that state a result or a count, not a label, year, citation or confidence level."""
-    text = _CITED_RE.sub(lambda m: " " * len(m[0]), text)
+    for start, end, *_rest in numeric_matches(text):
+        text = text[:start] + " " * (end - start) + text[end:]
     found = []
     for n in printed_numbers(text):
         before = text[max(0, n.start - 24) : n.start]
@@ -594,7 +649,7 @@ def _trace_summaries(manuscript: Manuscript, report: Report) -> None:
     for sentence in manuscript.summary:
         metrics = {n: metric for metric, _at, n in sentence.metrics if n.figures >= 2}
         for n in result_numbers(sentence.text):
-            place, printed = sentence.place(n), n.raw + "%" * (n.unit == "%")
+            place, printed = sentence.place(n), sentence.text[n.start : n.end].strip()
             wanted = replace(n, tol=max(n.tol, 0.03 * abs(n.value))) if n.approximate else n
             agreeing = [b for b in body if _agree(wanted, b)]
             coarse = next((b.raw for b in agreeing if _supports(b, wanted, 10)), "")
@@ -603,7 +658,9 @@ def _trace_summaries(manuscript: Manuscript, report: Report) -> None:
             source, places = ("", ()) if coarse or holds else _derivation(n, manuscript.tables)
             message = f"{printed} is not printed in the body or a table"
             message += f"; the closest value there is {coarse}" if coarse else source
-            severity = "info" if coarse or source else "warning"
+            bound = _BOUND_BEFORE_RE.search(sentence.text[max(0, n.start - 40) : n.start])
+            bound = bound or _BOUND_AFTER_RE.match(sentence.text, n.end)
+            severity = "info" if coarse or source or bound else "warning"
             report.expect(holds, "untraced", message, place, *places, severity=severity)
             named = _metric_numbers(manuscript, metrics.get(n)) if traced else []
             if len(named) >= 3:
