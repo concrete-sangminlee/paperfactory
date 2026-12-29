@@ -170,7 +170,9 @@ class TestCoverLetter:
             "Wind loads matter. We propose a hybrid model. The model achieved R2 = 0.95 on the "
             "test set. The RMSE was 0.12 kPa, i.e. 30% lower than the baseline (Fig. 3)."
         )
-        letter = generate_cover_letter(_paper(abstract=abstract), "jweia")
+        paper = _paper(abstract=abstract)
+        paper["sections"][2]["content"] += " R2 = 0.95 and RMSE = 0.12 kPa, 30% lower."
+        letter = generate_cover_letter(paper, "jweia")
         assert "R2 = 0.95 on the test set." in letter
         assert "i.e. 30% lower" in letter
         assert "0. 95" not in letter and "0. 12" not in letter

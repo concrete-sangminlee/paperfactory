@@ -16,6 +16,7 @@ from utils.guidelines import (  # noqa: F401  (re-exported)
 )
 from utils.guidelines import load_guideline as _load_guideline
 from utils.manuscript_model import author_block, front_matter
+from utils.number_check import check_numbers
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -391,6 +392,7 @@ def submission_checklist(
         if not qc.get("citations", {}).get("passed", True)
         else "",
     )
+    mirror("Numbers agree between abstract, text and tables", "number_consistency")
     mirror("References verified on Crossref", "references_verified")
 
     blocked = {i.get("check") for i in items if i.get("required") and not i["passed"]}
@@ -449,20 +451,23 @@ _CAVEAT_CUE_RE = re.compile(
 )
 
 
-def key_findings(abstract: str, limit: int = 3) -> list[str]:
+def key_findings(abstract: str, limit: int = 3, doubtful=()) -> list[str]:
     """Up to *limit* abstract sentences that report results or contributions.
 
     Sentences with a result verb ("achieved", "reduced", "outperformed",
     "identified", ...) are chosen, quantitative ones first, and returned in
     their original order; sentences that state limitations or caveats
-    ("however", "requires validation", "underestimated", ...) are never chosen.
+    ("however", "requires validation", "underestimated", ...) or that contain one of the
+    *doubtful* quotations are never chosen.
     """
     sentences = _sentences(abstract)
     ranked = sorted(
         (
             (0 if re.search(r"\d", s) else 1, i)
             for i, s in enumerate(sentences)
-            if _RESULT_CUE_RE.search(s) and not _CAVEAT_CUE_RE.search(s)
+            if _RESULT_CUE_RE.search(s)
+            and not _CAVEAT_CUE_RE.search(s)
+            and not any(quote in s or s in quote for quote in doubtful)
         )
     )
     chosen = sorted(i for _rank, i in ranked[:limit])
@@ -505,9 +510,10 @@ def generate_cover_letter(
     """Generate a cover letter for journal submission.
 
     The key-findings paragraph uses abstract sentences that report results
-    (never limitations).  Statements that the manuscript complies with the
-    journal's guidelines, that highlights or a graphical abstract are included,
-    and that generative-AI use is declared are made only when
+    (never limitations, nor numbers that :func:`check_numbers` warns about).
+    Statements that the manuscript complies with the journal's guidelines, that
+    highlights or a graphical abstract are included, and that generative-AI use
+    is declared are made only when
     :func:`submission_checklist` (pass *checklist* to reuse one) confirms them.
     Author declarations are included only when supplied as text in
     `paper_content["cover_letter_declaration"]`.
@@ -553,7 +559,8 @@ def generate_cover_letter(
     if checklist is None:
         checklist = submission_checklist(paper_content, journal_key, figures=figures)
 
-    findings = key_findings(abstract)
+    warned = (i for i in check_numbers(paper_content)["issues"] if i["severity"] == "warning")
+    findings = key_findings(abstract, doubtful=[i["places"][0]["quote"] for i in warned])
     findings_paragraph = (
         "The main findings of the study are as follows. " + " ".join(findings) if findings else ""
     )

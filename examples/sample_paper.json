@@ -24,7 +24,7 @@
         },
         {
           "heading": "Features and models",
-          "content": "Fourteen statistical, spectral and spatial-directional features (Table 2) are computed from the first 512 samples; the target is the minimum Cp over the remaining 3,584 samples, so no input contains target samples. Random Forest, Gradient Boosting and a DNN are evaluated with 10-fold cross-validation in which all taps of a wind direction are held out together."
+          "content": "Fourteen statistical, spectral and spatial-directional features (Table 2) are computed from the first 512 samples (12.5% of the record); the target is the minimum Cp over the remaining 3,584 samples (87.5%), so no input contains target samples. Random Forest, Gradient Boosting and a DNN are evaluated with 10-fold cross-validation in which all taps of a wind direction are held out together."
         }
       ]
     },
