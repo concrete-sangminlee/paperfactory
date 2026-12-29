@@ -1042,14 +1042,19 @@ def _citation_edits(references, bib, guideline: dict, doc_class: str):
     return alpha_edits if "{alpha}" in spec.label else number_edits
 
 
-def _link_edits(references, counts: dict, sections):
-    """``text -> (start, end, command)`` of the figures, tables and sections of this paper."""
+def _link_edits(references, counts: dict, sections, roman_sections: bool):
+    """``text -> (start, end, command)`` of the figures, tables and sections of this paper.
+
+    "Section II" may be a place in a tunnel where the venue numbers its sections 1, 2, 3.
+    """
     names = {"figure": "fig", "table": "tab", "section": "sec"}
 
     def edits(text):
         for word_end, start, end, kind, number in own_references(
             text, counts, sections, references
         ):
+            if kind == "section" and not (roman_sections or text[start].isdigit()):
+                continue
             if text[word_end:start].isspace():
                 yield word_end, end, f"~\\ref{{{names[kind]}:{number}}}"
             else:
@@ -1274,7 +1279,8 @@ def generate_latex(
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
     n_figures = len(_figure_entries(figures, paper_content.get("figure_captions")))
     counts = {"figure": n_figures, "table": len(tables)}
-    finders = [_link_edits(references, counts, set(section_ids) - {""})]
+    roman_sections = rules["numbering"] == "ieee"
+    finders = [_link_edits(references, counts, set(section_ids) - {""}, roman_sections)]
     if references:
         finders.append(_citation_edits(references, bib, guideline, doc_class))
     paper_content, commands = _mark_commands(paper_content, finders)
@@ -1306,7 +1312,9 @@ def generate_latex(
     two_column = bool(venue and venue.two_column)
     show_highlights = features["highlights"] and highlights
     english = front["english"]
-    if venue:
+    if venue and venue.package and not os.path.isfile(f"{output_dir}/{venue.package}.sty"):
+        warnings.warn(style_missing(venue), UserWarning, stacklevel=2)
+    if venue and venue.name != "article":
         name = re.sub(r"\s*\([^()]*\)$", "", _as_text(guideline.get("journal_name")))
         parts = {
             "title": _inline_line(title),
@@ -1326,8 +1334,6 @@ def generate_latex(
                 UserWarning,
                 stacklevel=2,
             )
-        if venue.package and not os.path.isfile(os.path.join(output_dir, f"{venue.package}.sty")):
-            warnings.warn(style_missing(venue), UserWarning, stacklevel=2)
     elif doc_class == "elsarticle":
         lines.append(r"\begin{frontmatter}")
         lines.append(f"\\title{{{_inline_line(title)}}}")
@@ -1351,7 +1357,7 @@ def generate_latex(
         lines.append(r"\maketitle")
         if abstract:
             lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]
-        if keywords:
+        if keywords and not venue:
             kw_text = "; ".join(_inline_line(kw) for kw in keywords)
             label = _escape_line(labels["keywords"])
             lines.append(f"\\noindent\\textbf{{{label}:}} {kw_text}")

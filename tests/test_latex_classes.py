@@ -14,6 +14,7 @@ import cli
 from utils import latex_build
 from utils.blind_copy import blind_copy
 from utils.citation_check import check_citations, ieee_number, own_references
+from utils.figure_utils import figure_inches
 from utils.guidelines import (
     available_journal_keys,
     default_format,
@@ -24,10 +25,11 @@ from utils.guidelines import (
 from utils.latex_build import compile_latex, measure_pages
 from utils.latex_classes import page_layout, venue_class
 from utils.latex_generator import generate_latex
-from utils.quality_checker import check_paper, estimate_venue_pages
+from utils.quality_checker import PAGE_ESTIMATE_MARGIN, check_paper, estimate_venue_pages
 from utils.submission_utils import reformat_paper, submission_checklist
 
 NEEDS_TEX = pytest.mark.skipif(not shutil.which("pdflatex"), reason="pdflatex not installed")
+DEMOS = os.path.join(os.path.dirname(__file__), "..", "examples")
 CLASS_VENUES = [k for k in available_journal_keys() if venue_class(load_guideline(k))]
 KIT_VENUES = [k for k in CLASS_VENUES if venue_class(load_guideline(k)).package]
 CCS = (
@@ -141,6 +143,18 @@ def test_ieee_and_lncs_front_matter(tmp_path):
     assert any("short_title" in t for t in told)
 
 
+def test_author_blocks_wrap_and_keep_the_affiliations_of_plain_names(tmp_path):
+    many = [{"name": f"Author {i}", "affiliations": ["SNU, Korea"]} for i in range(12)]
+    ieee = _tex(tmp_path, "ase", authors=many)
+    names = ", ".join(f"Author {i}" for i in range(12))
+    assert rf"\IEEEauthorblockN{{\parbox[t]{{\textwidth}}{{\centering {names}\strut}}}}" in ieee
+    assert rf"\parbox{{0.95\textwidth}}{{\centering {names}\\" in _tex(
+        tmp_path, "usenix_security", authors=many
+    )
+    plain = _tex(tmp_path, "acl", authors="J. Kim, L. Park", affiliations=["SNU, Seoul, Korea"])
+    assert "J. Kim, L. Park" in plain and "SNU, Seoul, Korea" in plain
+
+
 @pytest.mark.parametrize("journal", KIT_VENUES)
 def test_a_style_kit_is_loaded_when_it_lies_next_to_the_tex(tmp_path, journal):
     venue = venue_class(load_guideline(journal))
@@ -165,6 +179,19 @@ def test_floats_take_one_or_both_columns(tmp_path):
     assert re.findall(r"\\begin\{(table\*?)\}", tex) == ["table", "table*"]
     one_column = _tex(tmp_path, "popl", figures=figures, tables=tables)
     assert "figure*" not in one_column and "table*" not in one_column
+
+
+def test_the_size_of_an_eps_figure_is_read(tmp_path):
+    path = tmp_path / "wide.eps"
+    path.write_text("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 36 36 540 396\n%%EOF\n")
+    assert figure_inches(str(path)) == (7.0, 5.0)
+
+
+def test_a_table_column_holds_its_longest_word_in_llncs(tmp_path):
+    rows = [["Spatial/Directional", "tap and wind angle " * 6, "4", "layout and direction " * 3]]
+    tex = _tex(tmp_path, "cav", tables=[_table(rows, ["Category", "Features", "Count", "From"])])
+    first = float(re.search(r"p\{([\d.]+)\\linewidth", tex).group(1))
+    assert first * venue_class(load_guideline("cav")).column > 77.5
 
 
 def test_headings_deeper_than_the_class_has_stay_paragraphs(tmp_path):
@@ -237,6 +264,33 @@ def test_roman_references_are_read_and_linked(tmp_path):
     assert r"Tables~\ref{tab:1} and \ref{tab:2}; Section~\ref{sec:2.1.1}; Table II of" in tex
 
 
+@pytest.mark.parametrize(
+    "text, found",
+    [
+        ("Section 1-1, Section 2-2, Section II-II, Sections 1-1 and 2-2 and Table 1-2", []),
+        ("ACI 318-19 (Section 2.1), KS F 2405, Table 1, and KDS 41 17 00:2022, Table 1", []),
+        ("Section 2.1 of the Korean Building Code, Table 1 of FEMA P-695", []),
+        ("specimen SW2, Table 1", ["1"]),
+        ("RC1 (Table 1), DNN 3, Table 2", ["1", "2"]),
+        ("Sections 1-2", ["1", "2"]),
+    ],
+)
+def test_cuts_specimens_and_standards_next_to_a_number(text, found):
+    numbers = own_references(text, {"table": 2}, ["1", "2", "2.1"])
+    assert [number for *_pos, number in numbers] == found
+
+
+def test_a_roman_place_name_stays_where_sections_are_arabic(tmp_path):
+    content = "Convergence at Section II is large. Section 2.1 has the models, Table I the data."
+    paper = _paper(content, **FLOATS)
+    tex = _export(tmp_path, "eng_structures", paper)[1]
+    assert r"Section II is large. Section~\ref{sec:2.1}" in tex and r"Table~\ref{tab:1}" in tex
+    codes = {i["code"] for i in check_citations(paper, "eng_structures")["issues"]}
+    assert "table_numerals" in codes and "section_numerals" not in codes
+    moved = reformat_paper(paper, "eng_structures", "jweia")["sections"][0]["content"]
+    assert "Section II is" in moved and "Table 1 the data" in moved
+
+
 def test_reformat_follows_the_numerals_of_the_venue():
     paper = _paper(f"{OWN} {OTHERS}", **FLOATS)
     paper["claims"] = [{"text": "Table 1, 12 specimens", "passage": "/sections/0/content"}]
@@ -262,6 +316,14 @@ def test_reformat_recases_headings_in_capitals():
     assert [s["heading"] for s in moved[1]["subsections"]] == ["Data-Driven Models", "RC"]
     kept = reformat_paper(paper, "eng_structures", "ase")["sections"]
     assert kept[0]["heading"] == "INTRODUCTION"
+    for heading, expected in (
+        ("TEST SETUP OF PHASE III: A CASE", "Test Setup of Phase III: A Case"),
+        ("ÉTUDE OF RC", "Étude of RC"),
+        ("CO2 UPTAKE", "CO2 Uptake"),
+    ):
+        paper["sections"][0]["heading"] = heading
+        moved = reformat_paper(paper, "eng_structures", "kdd")["sections"]
+        assert moved[0]["heading"] == expected
 
 
 def test_numerals_that_differ_from_the_headings_are_reported_with_their_place():
@@ -319,7 +381,8 @@ def test_page_estimate_uses_the_printed_size_of_the_floats(tmp_path):
 def test_page_estimate_counts_references_only_where_the_limit_includes_them():
     paper = _paper("word " * 4000)
     cited = {**paper, "references": [f"[{i}] " + "reference " * 30 for i in range(1, 61)]}
-    for journal, grows in (("icdm", True), ("ismb", True), ("iedm", True), ("ase", False)):
+    includes = (("icdm", True), ("infocom", True), ("ismb", True), ("iedm", True), ("ase", False))
+    for journal, grows in includes:
         guideline = load_guideline(journal)
         more = estimate_venue_pages(cited, guideline, 0, 0) - estimate_venue_pages(
             paper, guideline, 0, 0
@@ -350,6 +413,17 @@ def test_the_classes_compile_and_count_the_body(tmp_path, journal):
     assert 3 < result["body_pages"] <= result["pages"]
     assert result["approximate"] == (journal == "acl")
     assert not [f for f in os.listdir(tmp_path) if f.endswith((".aux", ".log"))]
+
+
+@NEEDS_TEX
+def test_the_estimate_is_no_false_alarm_for_a_paper_of_text():
+    with open(os.path.join(DEMOS, "demo_tpu_ml", "paper", "paper_content.json")) as f:
+        paper = json.load(f)
+    paper |= {"tables": [], "figure_captions": [], "figures": []}
+    for journal in ("cav", "osdi"):
+        guideline = load_guideline(journal)
+        pages = measure_pages(paper, journal)["body_pages"]
+        assert estimate_venue_pages(paper, guideline, 0, 0) <= pages + PAGE_ESTIMATE_MARGIN
 
 
 @NEEDS_TEX

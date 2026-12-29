@@ -28,8 +28,8 @@ _LAYOUTS = {
     "IEEEtran": (10.0, 252.0, 516.0, 694.0),
     "llncs": (10.0, 347.1, 347.1, 549.0),
 }
-_WORD_DENSITY = {"acmart": 146, "IEEEtran": 137, "llncs": 119, "article": 128}
-_TABLE_SIZE = {"IEEEtran": 8.0, "llncs": 9.0}
+_WORD_DENSITY = {"acmart": 146, "IEEEtran": 137, "llncs": 133, "article": 132}
+_TABLE_SIZE = {"IEEEtran": 8.0, "llncs": 9.6}
 _WIDE_FIGURE = 1.35
 _RUNNING_TITLE = "a running title of at most 75 characters ('short_title')"
 
@@ -66,7 +66,7 @@ class VenueClass:
 
     @property
     def table_size(self) -> float:
-        """The font size the class sets in tables."""
+        """The size at which Times is as wide as the class's table text (llncs: 9-pt CM)."""
         return _TABLE_SIZE.get(self.name, self.size)
 
     @property
@@ -256,15 +256,18 @@ def _ieee_front(venue, front, esc) -> tuple[list[str], list[str]]:
         shown = numbers if len(block.affiliations) > 1 else ()
         return "".join(f"\\IEEEauthorrefmark{{{n}}}" for n in shown)
 
+    def wrapped(line):
+        return f"\\parbox[t]{{\\textwidth}}{{\\centering {line}\\strut}}"
+
     names = esc(block.plain)
     if block.structured:
         names = ", ".join(esc(a.name) + marks(a.affiliations) for a in block.authors)
     places = [marks([i]) + esc(a) for i, a in enumerate(block.affiliations, 1)]
     if emails := [esc(a.email) for a in block.authors if a.email]:
         places.append("Email: " + ", ".join(emails))
-    lines = [f"\\title{{{front['title']}}}", f"\\author{{\\IEEEauthorblockN{{{names}}}"]
+    lines = [f"\\title{{{front['title']}}}", f"\\author{{\\IEEEauthorblockN{{{wrapped(names)}}}"]
     if places:
-        lines.append("\\IEEEauthorblockA{" + "\\\\\n".join(places) + "}")
+        lines.append("\\IEEEauthorblockA{" + "\\\\\n".join(map(wrapped, places)) + "}")
     lines += ["}", r"\maketitle", *_environment("abstract", front["abstract"])]
     return lines + _environment("IEEEkeywords", ", ".join(front["keywords"])), []
 
@@ -299,21 +302,6 @@ def _lncs_front(venue, front, esc) -> tuple[list[str], list[str]]:
     return lines + _environment("abstract", abstract), facts
 
 
-def _article_front(venue, front, esc) -> tuple[list[str], list[str]]:
-    """One ``\\and``-separated column per author, as the style-file venues print them."""
-    block = front["authors"]
-    people = [] if block.structured else [esc(block.plain)]
-    for author in block.authors if block.structured else ():
-        rows = [esc(author.name)]
-        for i in author.affiliations:
-            rows += [esc(part.strip()) for part in block.affiliations[i - 1].split(",", 1)]
-        if author.email:
-            rows.append(f"\\texttt{{{esc(author.email)}}}")
-        people.append("\\\\\n".join(rows))
-    lines = [f"\\title{{{front['title']}}}", "\\author{" + "\n\\and\n".join(people) + "}"]
-    return [*lines, r"\maketitle", *_environment("abstract", front["abstract"])], []
-
-
 def _environment(name: str, body: str) -> list[str]:
     return [f"\\begin{{{name}}}", body, f"\\end{{{name}}}"] if body else []
 
@@ -322,12 +310,12 @@ _FRONTS = {
     "acmart": _acm_front,
     "IEEEtran": _ieee_front,
     "llncs": _lncs_front,
-    "article": _article_front,
 }
 
 
 def front_matter_lines(venue: VenueClass, front: dict, esc) -> tuple[list[str], list[str]]:
-    """``(lines, facts)``: title to abstract, and what only the authors can fill in.
+    """``(lines, facts)`` of a class with its own author commands: title to abstract, and
+    what only the authors can fill in.
 
     *front* holds LaTeX strings (``title``, ``short``, ``abstract``, ``keywords``, ``ccs``),
     the :class:`~utils.manuscript_model.AuthorBlock` and the venue's names; *esc* escapes

@@ -247,9 +247,11 @@ def figure_inches(path) -> tuple[float, float] | None:
     from PIL import Image
 
     try:
-        if str(path).lower().endswith(".pdf"):
+        if str(path).lower().endswith((".pdf", ".eps")):
             with open(path, "rb") as f:
-                box = re.search(rb"/MediaBox\s*\[\s*([-\d.]+(?:\s+[-\d.]+){3})", f.read())
+                box = re.search(
+                    rb"(?:/MediaBox\s*\[|%%BoundingBox:)\s*([-\d.]+(?:\s+[-\d.]+){3})", f.read()
+                )
             left, bottom, right, top = map(float, box.group(1).split())
             return (right - left) / 72, (top - bottom) / 72
         dpi = _image_info(path)[1]

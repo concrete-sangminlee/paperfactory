@@ -7651,13 +7651,15 @@ Added 2026-12-29. No new venue rule was researched: the values restate texts rec
   VLSI (no LaTeX template recorded). ISMB's `oup-authoring-template` is in TeX Live but needs
   `algorithm.sty` and `algpseudocode.sty` (texlive-science), so it did not compile with the
   packages of the PaperFactory CI and keeps the `article` export.
-- **`page_limit_includes_references`** (`icdm`, `ismb`, `iedm`, `vlsi_symp`) follows the
-  quoted `page_limit_note` of each.
+- **`page_limit_includes_references`** (`icdm`, `infocom`, `ismb`, `iedm`, `vlsi_symp`) follows the
+  quoted `page_limit_note` of each. INFOCOM's further rule (page 10 holds only references) is
+  not checked.
 - **Page estimate**, calibrated 2026-12-29 (PaperFactory, not a venue rule): words per page =
-  density x text area / font size, with 146 (acmart), 137 (IEEEtran), 119 (llncs) and 128
+  density x text area / font size, with 146 (acmart), 137 (IEEEtran), 133 (llncs) and 132
   (article) words·pt/in², plus the printed area of figures and tables. Against 122 compiled
   exports of the two bundled demos (page on which the text ends, less half a page) the mean
-  error is 0.35 and 0.53 page (before: 2.70 and 3.08), with no false alarm at a half-page margin; against 14 accepted papers (arXiv
+  error is 0.52 and 0.42 page (before: 2.70 and 3.08), and no estimate is more than half a page
+  above the compiled count; against 14 accepted papers (arXiv
   sources, FSE, ISSTA, SIGIR, ICSE, ISCA, INFOCOM, SIGCOMM) it is 1.2 pages.
 - **`submission_formats`** (27 venues) lists the file types in the order of the recorded
   text; `submission_formats_note` quotes it where it is not `file_format`. LaTeX only:

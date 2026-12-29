@@ -29,6 +29,7 @@
     "graphical_abstract_required": false,
     "credit_author_statement": false,
     "page_limit": 10,
+    "page_limit_includes_references": true,
     "page_limit_note": "Maximum 10 printed pages; the main text (figures, tables, appendices and anything other than references) must be no more than 9 pages, so page 10 holds only references. Non-compliant papers are not reviewed. Must print legibly in black and white; self-contained.",
     "camera_ready_page_limit": null,
     "min_body_words": 5500,
