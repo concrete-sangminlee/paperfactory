@@ -1227,6 +1227,8 @@ def cmd_venues(args) -> int:
         print(f"  {row['critical']:>2}  {row['key']:<20} {row['name']}{tag}")
         for item in row["items"]:
             print(f"        - {item['message']}")
+    if not rows:
+        print("  (no venue matches)")
     print(
         "\nThe number counts the critical checks that fail after 'reformat'. Whether the topic "
         "is in the scope of a venue is for the author to judge."
@@ -1239,12 +1241,11 @@ def cmd_renumber(args) -> int:
     from utils.citation_rewrite import renumber
 
     paper, journal, figures, pipeline = _paper_context(args)
+    stale = []
     if args.old:
         from utils.revision_changes import update_cross_references
 
         paper, stale = update_cross_references(_load_paper(args.old), paper)
-        for finding in stale:
-            print(f"  {finding['message']}" + ("; corrected" if finding["after"] else ""))
     output = Path(args.output)
     try:
         paper, moved = renumber(
@@ -1254,8 +1255,10 @@ def cmd_renumber(args) -> int:
         raise CLIError(str(e)) from None
     _write_json(args.output, paper)
     if args.json:
-        _print_json(moved)
+        _print_json(moved | ({"stale_references": stale} if args.old else {}))
         return EXIT_OK
+    for finding in stale:
+        print(f"  {finding['message']}" + ("; corrected" if finding["after"] else ""))
     for kind, numbers in moved.items():
         listed = ", ".join(f"{old} -> {new}" for old, new in numbers.items())
         print(f"{kind.capitalize():<11} {listed or 'already in order'}")

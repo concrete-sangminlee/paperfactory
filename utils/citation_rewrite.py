@@ -29,7 +29,6 @@ from __future__ import annotations
 import copy
 import os
 import re
-import shutil
 import warnings
 from collections import Counter
 from dataclasses import replace
@@ -40,6 +39,7 @@ from utils.guidelines import load_guideline
 from utils.manuscript_model import (
     _ROMAN_TABLES_RE,
     OTHER_PAPER_RE,
+    STANDARD,
     arabic_table_numbers,
     roman,
 )
@@ -566,6 +566,11 @@ def convert_manuscript(
     return content, stats
 
 
+_OTHER_FLOAT_BEFORE_RE = re.compile(rf"(?:{STANDARD}의?|\b[Ss]upplement\w*)\s+$")
+_PARTICLE_RE = re.compile(r"[은는이가을를과와](?![가-힣])")
+_PARTICLES = ("은는", "이가", "을를", "과와")
+
+
 def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
     """The numbers of a figure or table reference (``5-7``, ``3(a) and 4``) after *new*.
 
@@ -583,14 +588,21 @@ def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
     moved = [new.get(n, n) for n in values]
     if moved == values:
         return nums
-    if len(values) == len(tokens) or any(t["num"] != t.group() for t, _ends in tokens):
+    ranges = [k for k, (_token, ends_range) in enumerate(tokens) if ends_range]
+    if not ranges or any(t["num"] != t.group() for t, _ends in tokens):
         out, last = "", 0
-        for token, _ends in tokens:
+        for k, (token, _ends) in enumerate(tokens):
             number = int(token["num"])
-            out += nums[last : token.start("num")] + str(new.get(number, number))
+            before = nums[last : token.start("num")]
+            if k in ranges:
+                first = tokens[k - 1][0]
+                n = int(first["num"])
+                if new.get(number, number) - new.get(n, n) != number - n:
+                    before = nums[last : first.end()] + " and "
+            out += before + str(new.get(number, number))
             last = token.end("num")
         return out + nums[last:]
-    k = next(k for k, (_token, ends_range) in enumerate(tokens) if ends_range)
+    k = ranges[0]
     dash = nums[tokens[k - 1][0].end() : tokens[k][0].start()]
     runs: list[list[int]] = []
     for number in moved:
@@ -607,6 +619,12 @@ def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
     return listed + nums[tokens[-1][0].end() :]
 
 
+def _particle(particle: str, digit: str) -> str:
+    """The Korean *particle* in its form after a number that ends in *digit*: 3은, 4는."""
+    pair = next(p for p in _PARTICLES if particle in p)
+    return pair[digit in "2459"]
+
+
 def renumber_mentions(text: str, maps: dict, refs=()) -> str:
     """*text* with its "Fig. 3", "Tables 2-4", "Table II" and "그림 5" renumbered.
 
@@ -621,7 +639,9 @@ def renumber_mentions(text: str, maps: dict, refs=()) -> str:
     edits = []
     for pattern in (cc._FLOAT_REF_RE, _ROMAN_TABLES_RE):
         for found in pattern.finditer(masked):
-            if OTHER_PAPER_RE.match(masked, found.end()):
+            if OTHER_PAPER_RE.match(masked, found.end()) or _OTHER_FLOAT_BEFORE_RE.search(
+                masked[max(0, found.start() - 40) : found.start()]
+            ):
                 continue
             roman_numbers = pattern is _ROMAN_TABLES_RE
             m = found
@@ -632,11 +652,14 @@ def renumber_mentions(text: str, maps: dict, refs=()) -> str:
             if after == before:
                 continue
             label = m.string[m.start() : m.start("nums")]
-            if "," in after and "," not in before:
+            if re.search(",| and ", after) and not re.search(",| and ", before):
                 label = re.sub(r"(?i)^(fig(?:ure)?|table)(?![a-z])", r"\1s", label)
             if roman_numbers:
                 after = re.sub(r"\d+", lambda d: roman(int(d.group())), after)
-            edits.append((*found.span(), label + after))
+            particle = after[-1].isdigit() and _PARTICLE_RE.match(text, found.end())
+            if particle:
+                after += _particle(particle[0], after[-1])
+            edits.append((found.start(), found.end() + bool(particle), label + after))
     for start, end, body in sorted(edits, reverse=True):
         text = text[:start] + body + text[end:]
     return text
@@ -750,21 +773,29 @@ def _relabelled(ref: str, number: int) -> str:
 
 
 def _copy_renamed_figures(content: dict, files: list, moved: dict, folder: Path) -> None:
-    """Copy each moved figure whose file name holds its old number to *folder*, renamed."""
+    """Copy each moved figure whose file name holds its old number to *folder*, renamed.
+
+    All files are read before the first is written: after a second run into the same
+    *folder* the new name of one figure is the present name of another.
+    """
     from utils.figure_utils import raster_twin
 
+    copies, renamed = {}, {}
     for old, new in moved.items():
         source = str(files[old - 1])
         name = _FIGURE_FILE_RE.match(os.path.basename(source))
         if not name or int(name[2]) != old or not os.path.isfile(source):
             continue
-        folder.mkdir(parents=True, exist_ok=True)
-        stem = f"{name[1]}{str(new).zfill(len(name[2]))}{Path(name.string[name.end() :]).stem}"
+        rest, suffix = os.path.splitext(name.string)
+        stem = f"{name[1]}{str(new).zfill(len(name[2]))}{rest[name.end() :]}"
         for path in {source, raster_twin(source)}:
-            shutil.copy2(path, folder / f"{stem}{Path(path).suffix}")
-        copied = f"{folder.name}/{stem}{Path(source).suffix}"
-        listed = content["figures"][new - 1]
+            copies[f"{stem}{Path(path).suffix}"] = Path(path).read_bytes()
+        copied = f"{folder.name}/{stem}{suffix}"
+        renamed[str(content["figures"][new - 1])] = copied
         content["figures"][new - 1] = copied
-        generated = content.get("ai_generated_figures")
-        if isinstance(generated, list) and listed in generated:
-            generated[generated.index(listed)] = copied
+    if isinstance(generated := content.get("ai_generated_figures"), list):
+        content["ai_generated_figures"] = [renamed.get(str(path), path) for path in generated]
+    if copies:
+        folder.mkdir(parents=True, exist_ok=True)
+    for name, data in copies.items():
+        (folder / name).write_bytes(data)

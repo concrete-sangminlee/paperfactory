@@ -324,8 +324,14 @@ _ROMAN_TABLES_RE = re.compile(
 )
 
 
+STANDARD = (
+    r"(?<![A-Za-z])(?:(?:AASHTO|ACI|AIJ|AISC|AISI|API|ASCE|ASTM|AS|AWS|BS|CSA|DIN|EN|FEMA|GB|IBC"
+    r"|ISO|JGJ|JIS|KBC|KCS|KDS|KS|NIST|NZS|TMS|UBC)(?:/[A-Z]+)*[\s-]+(?:[A-Z]{1,3}[\s-]?)?"
+    r"\d(?:[\w./:-]*\w)?(?:\s+\d(?:[\w./:-]*\w)?)*|Eurocode(?:\s+\d)?)"
+)
 OTHER_PAPER_RE = re.compile(
-    r"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|[^\W\d_][\w'’-]+(?:\s+et\s+al\b|(?:\s+and\s+[A-Z][\w'’-]+)?,?\s*[(\[]\d))"
+    r"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|[^\W\d_][\w'’-]+(?:\s+et\s+al\b|(?:\s+and\s+[A-Z][\w'’-]+)?,?\s*[(\[]\d)"
+    rf"|(?:the\s+)?{STANDARD})"
 )
 
 

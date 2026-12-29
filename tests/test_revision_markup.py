@@ -325,13 +325,19 @@ def test_latexdiff_output_is_repaired(paper, tmp_path, monkeypatch):
 @pytest.mark.skipif(
     not (shutil.which("latexdiff") and shutil.which("pdflatex")), reason="needs latexdiff and TeX"
 )
-def test_marked_latex_of_an_asce_paper_compiles(paper, tmp_path):
+@pytest.mark.parametrize("journal", ["asce_jse", "aci_sj", "jweia"])
+def test_marked_latex_compiles(paper, tmp_path, journal):
     new = copy.deepcopy(paper)
+    paper["authors"] = "B. Lee"
+    new["references"] = [
+        *new["references"][1:],
+        *(f"New, A., {y}. T. J. X 1, 1." for y in (2023, 2024)),
+    ]
     new["sections"][2]["content"] += " The new residuals are smaller."
     new["tables"][0]["rows"].pop()
     new["tables"][1]["rows"].append(["SVR", "0.30", "0.20"])
     new["figure_captions"][2] = "Fig. 3. Residuals of the forest."
-    tex = marked_manuscript(paper, new, "asce_jse", str(tmp_path), formats=["latex"])["tex"]
+    tex = marked_manuscript(paper, new, journal, str(tmp_path), formats=["latex"])["tex"]
     with open(tex, encoding="utf-8") as f:
         assert "The new residuals are smaller." in f.read()
     done = subprocess.run(
@@ -416,6 +422,12 @@ def test_renumbered_citations_are_not_changes(paper):
         "The former Section 2.2 is now Section 2.3.",
         "The number of tables was changed from 2 to 3 tables.",
         "표 2의 GBR MAE를 0.14에서 0.15로 수정하고 2.2절을 추가하였다.",
+        'The terms "GBR" and "RF" are now used in Section 2.2, and "MLP" as well.',
+        'The 12" pipe was added in Section 2.2 to the 24" pipe.',
+        "We added the reference “Wind loading of structures, third ed.”.",
+        "The axis of Fig. 1 was changed from 10 to 20 m/s.",
+        "KDS 41 17 00 9.2절의 규정을 2.2절에 반영하였다.",
+        "The limits follow ACI 318-19 (Section 26.5) and Section 9.2 of the code; see Section 2.2.",
         "",
     ],
 )
@@ -441,6 +453,42 @@ def test_broken_promises_are_flagged(paper, revised, did, code):
     assert (issue["code"], issue["reviewer"], issue["number"]) == (code, "Reviewer 1", 1)
     if code in ("place_unchanged", "quote_unchanged"):
         assert issue["places"][0]["pointer"].startswith("/sections/")
+
+
+def test_an_edited_paragraph_answers_for_the_table_it_cites(paper):
+    new = copy.deepcopy(paper)
+    new["sections"][1]["content"] = _METHOD.replace("in Table 1.", "in Table 1 with their units.")
+    record = _record("The discussion of Table 1 was extended.")
+    assert check_promises(record, paper, new)["issues"] == []
+    assert [i["code"] for i in check_promises(record, paper, paper)["issues"]] == [
+        "place_unchanged"
+    ]
+
+
+def test_a_changed_table_note_is_a_change(paper):
+    new = copy.deepcopy(paper)
+    new["tables"][0]["notes"] = ["The peak factor is explained by Cook."]
+    did = "A note was added to Table 1: “The peak factor is explained by Cook.”"
+    assert check_promises(_record(did), paper, new)["issues"] == []
+    (change,) = list_changes(paper, new)
+    assert change["where"] == "Table 1, notes"
+    assert [t["table"] for t in track_changes(paper, new)["tables_changed"]] == [1]
+
+
+def test_clause_numbers_of_a_code_are_not_sections_of_the_paper(paper, revised):
+    clauses = (
+        "The load follows KDS 41 12 00의 2.3절 and 건축구조기준 2.3절. Section 2.3 of the code, "
+        "Section 2.3 (ASCE 7-22), ACI 318-19 [12], Section 2.3 and Section 2.3(b) of ACI 318 apply."
+    )
+    old, new = (
+        {**p, "sections": [*p["sections"], {"heading": "Codes", "content": clauses}]}
+        for p in (paper, revised)
+    )
+    assert stale_cross_references(old, new) == []
+    own = "The design follows ACI 318-19. Section 2.3 shows it."
+    for p in (old, new):
+        p["sections"] = [*p["sections"][:-1], {"heading": "Codes", "content": own}]
+    assert len(stale_cross_references(old, new)) == 1
 
 
 def test_redrawn_figure_is_a_change_only_when_the_files_can_be_compared(paper, tmp_path):
@@ -560,6 +608,12 @@ def test_letter_quotes_the_changes_with_the_page_and_line_of_the_pdf(paper, revi
     assert pages_only[3][0][0] == f"Section 3, paragraph 1 (page {page})"
 
 
+def test_word_letter_takes_comments_copied_from_a_pdf(tmp_path):
+    record = _record("Section 1", "See $x^2$.", "Explain the\x0c scatter\x02.\n\n- roofs")
+    path = write_response_letter(record, str(tmp_path / "l.docx"))
+    assert "Explain the  scatter." in [p.text for p in Document(path).paragraphs]
+
+
 def test_equations_in_a_word_letter_are_real(paper, revised, tmp_path):
     new = copy.deepcopy(revised)
     new["sections"][1]["content"] += "\n\nThe error follows from \\eqref{eq:e} as $e = y - x$.\n\n"
@@ -593,10 +647,25 @@ def test_diff_pairs_tables_by_caption_and_cells(paper):
     assert (entry["table"], entry["cells_changed"], entry["caption_changed"]) == (2, 3, False)
 
 
+def test_diff_reads_tables_without_headers_and_with_short_rows():
+    old = {"caption": "Table 1. A.", "rows": [["a", "1"], [], ["b", "2"]]}
+    new = {**old, "rows": [["a", "1"], [], ["b", "3"]]}
+    (entry,) = track_changes({"tables": [old]}, {"tables": [new]})["tables_changed"]
+    assert (entry["change"], entry["cells_changed"]) == ("modified", 1)
+    (change,) = list_changes({"tables": [old]}, {"tables": [new]})
+    assert (change["where"], change["after"]) == ("Table 1, row “b”, column 2", "3")
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
         ("Figs. 5-7 show", "Figs. 6-8 show"),
+        ("Figs. 8–9 show", "Figs. 9 and 5 show"),
+        ("Figs. 8(a)–9(b) show", "Figs. 9(a) and 5(b) show"),
+        ("그림 5는 표 2와 같고 그림 9(a)는 그림 7과", "그림 6은 표 3과 같고 그림 5(a)는 그림 8과"),
+        ("Table 2 of ASTM C39/C39M", "Table 2 of ASTM C39/C39M"),
+        ("KDS 41 12 00의 표 2, Supplementary Fig. 5", "KDS 41 12 00의 표 2, Supplementary Fig. 5"),
+        ("as in EN 12390. Figure 5 shows", "as in EN 12390. Figure 6 shows"),
         ("Figs. 4–6 show", "Figs. 4, 6 and 7 show"),
         ("Fig. 4–6 shows", "Figs. 4, 6 and 7 shows"),
         ("Figures 5 and 9 show A and B", "Figures 6 and 5 show A and B"),
@@ -648,6 +717,27 @@ def test_renumbered_figures_keep_files_captions_and_claims_together(paper, figs,
     assert "figure_order" not in {c["name"] for c in check_paper(result, "jweia", placed)["checks"]}
     with pytest.raises(ValueError, match="3 figure files but 4 captions"):
         renumber({**new, "figures": files[:3]}, "jweia")
+
+
+def test_a_second_run_into_the_same_folder_keeps_every_picture(paper, figs, tmp_path):
+    files = [shutil.copy(figs[k], tmp_path / f"fig_{k + 1}.png") for k in range(3)]
+    pictures = dict(
+        zip(paper["figure_captions"], (open(f, "rb").read() for f in files), strict=True)
+    )
+    new = {**paper, "figures": files, "tables": [], "ai_generated_figures": files[1:2]}
+    for text in ("Fig. 3, Fig. 1 and Fig. 2.", "Fig. 2, Fig. 3 and Fig. 1."):
+        new["sections"] = [{"heading": "Introduction", "content": text}]
+        new, _moved = renumber(new, "jweia", new["figures"], figure_dir=tmp_path / "new_figures")
+        new["figures"] = [str(tmp_path / f) for f in new["figures"]]
+        new["ai_generated_figures"] = [str(tmp_path / f) for f in new["ai_generated_figures"]]
+        assert [os.path.basename(f) for f in new["figures"]] == [f"fig_{n}.png" for n in (1, 2, 3)]
+        shown = {
+            caption[8:]: open(f, "rb").read()
+            for caption, f in zip(new["figure_captions"], new["figures"], strict=True)
+        }
+        assert shown == {caption[8:]: data for caption, data in pictures.items()}
+        marked = new["figures"].index(new["ai_generated_figures"][0])
+        assert "Model layout" in new["figure_captions"][marked]
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -793,6 +883,10 @@ def test_renumber_command(paper, figs, tmp_path, capsys):
     assert code == 0 and "Fig. 2 is now Fig. 3" in out and "already in order" in out
     with open(out_path, encoding="utf-8") as f:
         assert "Fig. 3 shows the model" in json.load(f)["sections"][1]["content"]
+    code, out, _err = _cli(
+        capsys, "renumber", "-p", path, "--old", old, "-j", "jweia", "-o", out_path, "--json"
+    )
+    assert code == 0 and len(json.loads(out)["stale_references"]) == 2
 
 
 def test_venues_command(paper, tmp_path, capsys, monkeypatch):
@@ -813,3 +907,4 @@ def test_venues_command(paper, tmp_path, capsys, monkeypatch):
         "cvpr"
     ]
     assert len(json.loads(_cli(capsys, *base, "-n", 1, "--json")[1])) == 1
+    assert "(no venue matches)" in _cli(capsys, *base, "--conferences", "--q1")[1]

@@ -27,7 +27,7 @@ from functools import lru_cache
 from utils import citation_check as cc
 from utils.body_text import EquationNumbers, plain_text
 from utils.citation_rewrite import renumber_mentions
-from utils.manuscript_model import OTHER_PAPER_RE, strip_caption_label
+from utils.manuscript_model import OTHER_PAPER_RE, STANDARD, strip_caption_label
 from utils.reference_utils import normalize_references, strip_numbering
 from utils.revision_tracker import (
     _TEXT_FIELDS,
@@ -64,11 +64,16 @@ _SECTION_RE = re.compile(
     rf"|(?<![\d.]){_NUMBER}\s*절"
 )
 _NUMBER_RE = re.compile(_NUMBER)
+_CODE_WORD = r"(?:[Cc]ode|[Ss]tandard|[Ss]pecification|[Pp]rovision|[Cc]ommentary)s?"
 _OTHER_DOCUMENT_BEFORE_RE = re.compile(
-    r"(?:\b(?:[A-Z]{2,}(?:[./-]\w+)*|Eurocode)\s+\d[\w/:-]*(?:\.\d+)*,?"
-    r"|\b(?:[A-Z]{2,}|Code)|(?<!\d)\d{4}[a-z]?\)?,?|\[\d+,)\s+$"
+    rf"(?:{STANDARD}(?:\s*\[[\d,\s–-]+\])?(?:의|,|\s*\()?\s*제?|(?:기준|시방서|지침)의?\s+제?"
+    r"|(?:\b(?:[A-Z]{2,}(?:[./-]\w+)*|Eurocode)\s+\d[\w/:-]*(?:\.\d+)*,?"
+    rf"|\b(?:[A-Z]{{2,}}|{_CODE_WORD})|(?<!\d)\d{{4}}[a-z]?\)?,?|\[\d+,)\s+)$"
 )
-_OTHER_DOCUMENT_AFTER_RE = re.compile(r"\s+(?:of|in)\s+(?:the\s+)?(?:[A-Z]{2,}|Eurocode|EN\b)")
+_OTHER_DOCUMENT_AFTER_RE = re.compile(
+    r"(?:\([a-z\d]{1,3}\))*(?:\s+(?:of|in)\s+(?:(?:the\s+)?(?:[A-Z]{2,}|Eurocode|EN\b)"
+    rf"|(?:the\s+)?(?:[A-Z][\w-]*\s+)+{_CODE_WORD}\b|the\s+{_CODE_WORD}\b)|\s*[,(]\s*{STANDARD})"
+)
 _CHUNK_RE = re.compile(r"\S.*?(?=\s*\n[ \t]*\n|\s*\Z)", re.DOTALL)
 _LIST_NUMBER_RE = re.compile(r"^\s*\d{1,3}[.)]\s+")
 _SKIPPED_FIELDS = {"figure_captions", "figures", "graphical_abstract"}
@@ -433,7 +438,8 @@ def update_cross_references(old: dict, new: dict) -> tuple[dict, list[dict]]:
     return paper, stale
 
 
-_QUOTE_RE = re.compile(r"[\"“]([^\"“”]{15,}?)[\"”]")
+_QUOTE_RE = re.compile(r"(?:(?<!\d)\"|“)([^\"“”]*)[\"”]")
+_MIN_QUOTE = 15
 _ELLIPSIS_RE = re.compile(r"\[?(?:\.\.\.|…)\]?")
 _ADDED_BEFORE_RE = re.compile(
     r"(?:\b(?:now\b|added|inserted|new (?:sentence|paragraph|text|passage)|rewritten"
@@ -472,6 +478,8 @@ _FROM_TO_RE = re.compile(
     re.IGNORECASE,
 )
 
+_IN_FIGURE_RE = re.compile(r"\bfig(?:ures?|s?\.)|\bdpi\b|그림", re.IGNORECASE)
+
 
 def _flat(text: str) -> str:
     """Words of *text* without markup, case and punctuation."""
@@ -483,29 +491,38 @@ def _has_value(value: str, text: str) -> bool:
     return bool(re.search(rf"(?<![\d.]){number}(?!\.?\d)", text.replace(",", "")))
 
 
+def _quotes(text: str) -> list[re.Match]:
+    """Quotations of *text* that are long enough to be looked up."""
+    return [m for m in _QUOTE_RE.finditer(text) if len(m[1]) >= _MIN_QUOTE]
+
+
 def _quoted_parts(quote: str) -> list[str]:
     return [part for piece in _ELLIPSIS_RE.split(quote) if (part := _flat(piece))]
+
+
+def _cited_floats(text: str) -> list[str]:
+    figures, tables = cc.extract_figure_references(text), cc.extract_table_references(text)
+    return [f"Fig. {n}" for n in figures] + [f"Table {n}" for n in tables]
 
 
 def _named_changes(text: str, versions: _Versions, changes: list[dict]) -> tuple[list, list]:
     """``(places named by number, changes the text names)`` of one description of changes.
 
     A change is named by its place, by words quoted from it or by the citation of an added
-    or removed reference.  A heading or field name counts only without a numbered place.
+    or removed reference; else by the figure or table that its text cites.  A heading or
+    field name counts only without a numbered place.
     """
     places = []
     for match in _section_mentions(text):
         detail = re.match(r",?\s*\(?paragraph\s+(\d+)", text[match.end() :], re.IGNORECASE)
         numbers = _NUMBER_RE.findall(match.group())
         places += [f"Section {n}" + (f", paragraph {detail[1]}" if detail else "") for n in numbers]
-    places += [f"Fig. {n}" for n in cc.extract_figure_references(text)]
-    places += [f"Table {n}" for n in cc.extract_table_references(text)]
-    places = list(dict.fromkeys(places))
+    places = list(dict.fromkeys(places + _cited_floats(text)))
 
     def at(place: str, change: dict) -> bool:
         return re.match(rf"{re.escape(place)}(?!\d)", change["where"]) is not None
 
-    quotes = [_quoted_parts(q) for q in _QUOTE_RE.findall(text)]
+    quotes = [_quoted_parts(q[1]) for q in _quotes(text)]
     refs = versions.refs[1] + versions.refs[0]
     cited = {
         _ref_key(refs[k - 1])
@@ -527,7 +544,12 @@ def _named_changes(text: str, versions: _Versions, changes: list[dict]) -> tuple
     if places and not named:
         sections = [place.split(",")[0] for place in places]
         present = [versions.updated(place) for place in places + sections]
-        named = [c for c in changes if any(at(place, c) for place in present)]
+        named = [
+            c
+            for c in changes
+            if any(at(place, c) for place in present)
+            or (c["type"] == "text" and set(_cited_floats(c["after"])) & set(places))
+        ]
     if places or named:
         return places, named
     headings = {_where(s): s.heading for o in versions.outlines for s in o}
@@ -555,7 +577,8 @@ def check_promises(record: dict, old: dict, new: dict) -> dict:
     texts = []
     for k, paper in enumerate((old, new)):
         passages = [pair[k].text for pair in versions.pairs if pair[k]]
-        texts.append(_flat("\n".join([*passages, cc.body_text(paper)])))
+        tables = _flatten(paper.get("tables"))
+        texts.append(_flat("\n".join([*passages, cc.body_text(paper), tables, *versions.refs[k]])))
     issues = []
     unnamed = {id(c) for c in changes}
     for reviewer, number, comment in by_reviewer(record):
@@ -581,7 +604,7 @@ def _broken_quotes(did: str, response: str, asked: str, versions: _Versions, tex
     """Quotations that are in neither version, or new ones that were there before."""
     old_text, new_text = texts
     for source in (did, response):
-        for match in _QUOTE_RE.finditer(source):
+        for match in _quotes(source):
             quote, before = match[1], source[: match.start()]
             claimed = _ADDED_BEFORE_RE.search(before) and not _BESIDE_RE.search(before)
             parts = _quoted_parts(quote)
@@ -638,8 +661,9 @@ def _missing_citations(did: str, response: str, versions: _Versions):
 
 
 def _missing_values(did: str, changes: list[dict]):
-    """Corrections "from X to Y" whose values are not among the changes."""
-    for match in _FROM_TO_RE.finditer(did):
+    """Corrections "from X to Y" outside the figures whose values are not among the changes."""
+    text = " ".join(s for _offset, s in _sentences(did) if not _IN_FIGURE_RE.search(s))
+    for match in _FROM_TO_RE.finditer(text):
         a, b = match["a"] or match["c"], match["b"] or match["d"]
         if not (
             any(_has_value(a, c["before"]) for c in changes)

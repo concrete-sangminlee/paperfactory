@@ -325,14 +325,15 @@ def write_response_letter(
     from docx.shared import Inches, RGBColor
 
     from utils.body_text import parse_inline
-    from utils.word_generator import _add_inlines, _heading_rules, _setup_styles
+    from utils.word_generator import _add_inlines, _clean_text, _heading_rules, _setup_styles
 
     formatting = {"font": "Times New Roman", "font_size": 11, "line_spacing": "single"}
     doc = Document()
     _setup_styles(doc, formatting, _heading_rules({}))
     styles = {"title": "Title", "reviewer": "Heading 1", "comment": "Heading 2"}
     label = ""
-    for kind, text in _letter(revision, quotes, pdf_name):
+    for kind, raw in _letter(revision, quotes, pdf_name):
+        text = _clean_text(raw)
         if kind == "label":
             label = f"{text}. "
             continue
@@ -548,10 +549,12 @@ def _list(value) -> list:
 
 
 def _table_cells(table) -> list:
+    """Header and rows as text, filled up to one width as the exporters print them."""
     if not isinstance(table, dict):
         return [[_flatten(table)]]
     rows = [list(table.get("headers") or [])] + [list(r or []) for r in table.get("rows") or []]
-    return [[_flatten(c) for c in row] for row in rows]
+    width = max(1, *map(len, rows))
+    return [[_flatten(c) for c in row] + [""] * (width - len(row)) for row in rows]
 
 
 def _caption(table) -> str:
@@ -564,7 +567,7 @@ def pair_tables(old: list, new: list) -> dict[int, int]:
     """:func:`pair_floats` for the table dicts of two versions."""
     return pair_floats(
         *(
-            [(_caption(t), Counter(c for row in _table_cells(t) for c in row)) for t in tables]
+            [(_caption(t), Counter(c for row in _table_cells(t) for c in row if c)) for t in tables]
             for tables in (old, new)
         )
     )
@@ -604,14 +607,14 @@ def table_changes(old, new) -> list[dict]:
         if i is None or j is None:
             row = rows[j] if i is None else old_rows[i]
             before, after = ("", " | ".join(row)) if i is None else (" | ".join(row), "")
-            add(f"row “{row[0] if row else ''}”", before, after, len(row))
+            add(f"row “{row[0]}”", before, after, len(row))
             continue
         for a, b in columns:
             if a is not None and b is not None:
-                cells = [
-                    row[c] if c < len(row) else "" for row, c in ((old_rows[i], a), (rows[j], b))
-                ]
-                add(f"row “{rows[j][0]}”, column “{head[b]}”", *cells)
+                name = f"“{head[b]}”" if head[b] else b + 1
+                add(f"row “{rows[j][0]}”, column {name}", old_rows[i][a], rows[j][b])
+    notes = (_flatten(t.get("notes") if isinstance(t, dict) else "") for t in (old, new))
+    add("notes", *notes, cells=0)
     return changes
 
 
@@ -627,10 +630,11 @@ def _tables_changed(old: list, new: list) -> list[dict]:
             changed.append({"table": j + 1, "change": "added"})
             continue
         i = pairs[j]
-        cells = sum(c["cells"] for c in table_changes(old[i], table))
+        differences = table_changes(old[i], table)
+        cells = sum(c["cells"] for c in differences)
         renamed = _caption(old[i]) != _caption(table)
         entry: dict = {"table": j + 1, "change": "moved"}
-        if cells or renamed:
+        if differences or renamed:
             entry |= {"change": "modified", "cells_changed": cells, "caption_changed": renamed}
         elif i in in_place:
             continue

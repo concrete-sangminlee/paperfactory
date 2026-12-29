@@ -435,6 +435,7 @@ def marked_manuscript(
 
 _DIFF_BEFORE_END_RE = re.compile(r"(\\DIF\w+FL)[ \t]*(?=\\end\{)")
 _DELETED_LAST_ROW_RE = re.compile(r"(\\DIFdelendFL)[ \t]*(?=\\bottomrule)")
+_BIBLIOGRAPHY_RE = re.compile(r"\\begin\{thebibliography\}\{\d+\}")
 
 
 def _latexdiff(before: str, after: str) -> str:
@@ -442,9 +443,14 @@ def _latexdiff(before: str, after: str) -> str:
 
     Its frames around new pictures break tables with a new last row, a deleted last row
     loses the ``\\\\`` before the rule, and endfloat (ASCE) needs ``\\end{figure}`` on a line
-    of its own.
+    of its own.  A reference list whose length changed would leave its deleted first entries
+    outside the list, so *before* gets the ``\\begin{thebibliography}`` of *after*.
     """
-    command = ["latexdiff", "--graphics-markup=none", before, after]
+    if begin := _BIBLIOGRAPHY_RE.search(Path(after).read_text(encoding="utf-8")):
+        text = Path(before).read_text(encoding="utf-8")
+        text = _BIBLIOGRAPHY_RE.sub(lambda _old: begin[0], text)
+        Path(before).write_text(text, encoding="utf-8")
+    command = ["latexdiff", "--graphics-markup=none", "--exclude-textcmd=author", before, after]
     done = subprocess.run(command, capture_output=True)
     if done.returncode:
         message = done.stderr.decode("utf-8", "replace").strip().splitlines()
