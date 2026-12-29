@@ -53,9 +53,13 @@ The 62 journal profiles (49 English-language journals, including eighteen SJR Q1
 | Research task | Where to start |
 | --- | --- |
 | Track a project from literature review through writing | [Pipeline commands](docs/guide.md#pipeline-orchestrator) · [Claude Code workflow](CLAUDE.md#pipeline-5-steps) |
+| Find papers on a topic and repair wrong reference entries | [Find and repair references](docs/guide.md#find-and-repair-references) |
 | Check journal requirements, in-text citations and DOI metadata | [CLI commands and strict checks](docs/guide.md#command-line-interface) |
+| Compare the numbers in the abstract, text, tables and statistical tests | [Check the numbers](docs/guide.md#check-the-numbers) |
 | Link a claim to data and record an assessment of an external source | [Worked evidence review](examples/measured_nile/README.md#trace-the-manuscript-claims) |
 | Generate Word, PDF or LaTeX and prepare submission files | [Export and finalization](docs/guide.md#command-line-interface) |
+| Export a conference paper in its LaTeX class and count the pages | [LaTeX classes and page limits](docs/guide.md#latex-classes-and-page-limits) |
+| Answer reviewers, mark the changes, or move to another venue | [Revise and resubmit](docs/guide.md#revise-and-resubmit) |
 | Add a journal or report a reproducible problem | [Contributor guide](CONTRIBUTING.md) · [Open an issue](https://github.com/concrete-sangminlee/paperfactory/issues/new/choose) |
 
 For changes between versions and software citation details, see the [changelog](CHANGELOG.md) and [citation record](CITATION.cff).

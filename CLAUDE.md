@@ -21,7 +21,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 - **한국어 본문 논문 — 한국건축시공학회지(`jkibc`, 별칭 `kibc`)·한국방재학회논문집(`jkosham`, 별칭 `kosham`)**: 같은 국·영문 이중 원고와 게이트(`abstract_language: "en"`, 2,500어절, `english_elements`)를 쓴다. JKIBC는 영문 초록 200단어(150–200), 핵심용어 3-5개, 번호식 `[1]`(인용 순), NLM 형식에 저널 전체 이름과 축약 쪽수 `3. Kim TH, An SJ. Title. Journal of the Korea Institute of Building Construction. 2018 Dec;18(6):577-84. https://doi.org/...`(렌더러 `jkibc`, 모든 저자, 한국어 문헌은 영문 번역 제목만 쓰고 `(in Korean)` 없음), 캡션 `Figure 1. Title`, References 앞에 생성형 AI 사용 공개(`Use of Generative AI`) 필수, Funding·ORCID 절 인쇄. KOSHAM은 영문 초록 300단어(국문 900자), 핵심용어 3-5개, 저자-연도 `(Atkinson and Boore, 2006)`, 알파벳순, `Atkinson, G.M., and Boore, D.M. (2006). Title. Journal, Vol. 96, No. 6, pp. 2181-2205.`(렌더러 `kosham`, 따옴표 없음, 논문 번호는 `Vol. 148, 106850.`), 캡션 `Fig. 1. Title`. JKIBC DOI(10.5345)는 KISTI 등록이라 `verify-refs`·`ref-from-doi`가 doi.org 메타데이터를 쓰고, KOSHAM DOI(10.9798)는 Crossref 등록이다. 공식 지침과 게재 관행 차이는 `guidelines/SOURCES.md`.
 - **한국어 본문 논문 — 한국건설관리학회 논문집(`kjcem`, 별칭 `kicem`)·한국풍공학회지(`jweik`, 별칭 `weik`)**: 같은 국·영문 이중 원고와 게이트(`abstract_language: "en"`, 2,500어절, `english_elements`)를 쓴다. KJCEM은 영문 초록 250단어, 핵심용어 3-5개, 논문 끝에 국문 요약·키워드, 저자-연도 `(Kim, 2005)`, 알파벳순, `Fischler, M.A., and Bolles, R.C. (1981). "Title." *Communications of the ACM*, 24(6), 381-395. https://dx.doi.org/...`(렌더러 `kjcem`, 학회지는 `Journal, KICEM, 14(3), 71-75.`, `(in Korean)` 없음), 캡션 `Fig. 1. Title`, ORCID 절, 단어 상한 10,000. JWEIK는 영문 초록 300단어(국문 600자), 핵심용어 10개 이하, 번호식 `(1,2)`(인용 순), `1. Lee, S. and Ham, H.J., “Title”, Journal of the Architectural Institute of Korea, Vol.27, No.1, pp.77-84, 2011.`(렌더러 `weik`, 저널 전체 이름, 연도는 끝, DOI는 마지막 마침표 뒤), 캡션 `Fig. 1 Title`(마침표 없음). KJCEM DOI(10.6106, 2018년 이후)는 KISTI 등록이라 `verify-refs`·`ref-from-doi`가 doi.org 메타데이터를 쓰고, JWEIK DOI(10.37109)는 Crossref 등록이지만 소속 기관이 첫 저자로 들어 있어 `verify-refs`가 걸러 낸다. 공식 지침과 게재 관행 차이는 `guidelines/SOURCES.md`.
 - **한국어 본문 논문 — 한국도로학회논문집(`ijhe`, 별칭 `ksre`)·한국터널지하공간학회 논문집(`jktua`, 별칭 `kta`)**: 같은 국·영문 이중 원고와 게이트(`abstract_language: "en"`, 2,500어절, `english_elements`)를 쓴다. IJHE는 영문 초록만 150–200단어(게이트 200단어), Keywords 4-6개, 영문 Conclusions, 저자-연도 `(Lee and Kim)`, 알파벳순, `Martilla, J. A. and James, J. C. (1977). "Title." Journal of Marketing, Vol. 41, No. 1, pp. 77-79.`(렌더러 `ijhe`, 띄어 쓴 이니셜, 두 저자는 `and`, 저서·학위논문은 따옴표 없이 쉼표, 논문 번호는 그대로), 한국어 문헌은 `(in Korean)`, 캡션 `Fig. 1. Title`. JKTA는 국·영문 초록 약 200단어(게이트 250단어), 주요어 5개 이하, 저자 기여도(국문, CRediT) 필수, 저자-연도 `(Hong, 2010)`, 알파벳순 목록에 일련번호 `1. Lee, Y.J., Bassett, R.H. (2007), “Title”, Tunnelling and Underground Space Technology, Vol. 22, No. 3, pp. 325-342.`(렌더러 `jkta`, 논문 번호는 `Art. 107077.`, DOI는 마지막 마침표 뒤), 캡션 `Fig. 1. Title`. IJHE DOI(10.7855)는 Crossref 등록이고, JKTA DOI(10.9711)는 KISTI 등록이라 `verify-refs`·`ref-from-doi`가 doi.org 메타데이터를 쓴다. 공식 지침과 게재 관행 차이는 `guidelines/SOURCES.md`.
-- **학술대회 (`venue_type: "conference"`, 76곳)**: ISSCC(`isscc`)·VLSI Symposium(`vlsi_symp`)·IEDM(`iedm`)과 한국정보과학회 우수학술대회 S등급(`indexing.kiise_grade`, 2024년 목록) 73곳 전체: CVPR(`cvpr`)·ICCV(`iccv`)·ECCV(`eccv`)·NeurIPS(`neurips`)·ICML(`icml`)·ICLR(`iclr`)·AAAI(`aaai`)·KDD(`kdd`)와 아래 표의 65곳(ACL·EMNLP·NAACL, ISMB, MICCAI, PL·이론·보안·SE·시스템·아키텍처·네트워크·DB·IR·HCI·그래픽스 학회). USENIX ATC는 2025년에 끝나 `usenix_atc`는 ACM SIGOPS ATC 2026 공고를 따르고 KIISE 등급의 불확실성은 `indexing.note`에 적었다. SODA는 siam.org를 읽지 못해 글꼴·여백·AI 정책이 비어 있다(추정하지 않는다). 저널은 `venue_type`이 없으면 `"journal"`이다. 학술대회 가이드라인은 최소 기준을 학회별로 정한다(`min_body_words`·`min_figures`·`min_tables`·`min_references`; 예: ISSCC 1,300단어·그림 7개·표 0개·참고문헌 8편, NeurIPS 3,500단어·3·2·30편 — ISSCC 그림 7개만 규정이고 나머지는 게재 논문 표본에서 정한 PaperFactory 하한). `page_limit`은 쪽수 추정 경고, `anonymous_review`는 심사용 사본에서 저자·소속·감사의 글·연구비를 지우라는 체크리스트 알림이고 `export --blind`/`finalize --blind`가 그 사본을 `review/` 폴더에 만든다 (본문에 남은 이름·자기 식별 표현은 경고만 하므로 직접 고친다; 그림은 `review/blinded_figures/`에 이름·메타데이터 없이 복사된다), `submission_notes.checklist`(NeurIPS Paper Checklist, AAAI Reproducibility Checklist)는 체크리스트 항목이다. CVPR LLM Usage Statement·ICLR AI use statement·ICML AI Disclosure Statement(2027년부터)·ACM(KDD)·IEEE 공개 정책 때문에 이 학회들에서는 생성형 AI 선언이 critical이다. 생성형 AI가 쓴 본문을 받지 않는 학회(ISMB·OSDI·NSDI·FAST·ATC, `submission_notes.ai_text_prohibited: true`와 `ai_text_rule`)에서는 `check_paper()`의 critical `ai_text_policy`가 실패한다 — 저자가 본문을 직접 쓰고 `paper_content["text_authorship"] = "human"`을 넣어야 통과한다 (UIST는 "avoid" 권고라 제외). 참고문헌 렌더러는 `ieee`(ISSCC·VLSI·IEDM, VLSI·IEDM은 제목 없는 형식 `[1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: ...`), `cvf`(CVPR·ICCV·NeurIPS `[18] Ondřej Chum and Jiří Matas. Title. Journal, 30(8):1472–1482, 2008.`), `iclr`, `icml`, `lncs`(ECCV `23. Geiger, A., Lenz, P.: Title. Journal **32**(11), 1231–1237 (2013)`), `aaai`, `acm`(KDD 등 ACM 학회; PACMPL의 POPL·PLDI·OOPSLA·ICFP는 `references.renderer_options` `{"doi_format": "doi:{doi}", "month": true}`로 `(Oct. 1979)`와 `doi:10...`을 출력), `ieeetran`(NDSS·S&P·ASE·ICSE·HPCA·MICRO·RTAS·RTSS·INFOCOM·ICDE·ICDM, 모든 저자와 `, and`), `acl`(ACL·EMNLP·NAACL `Jeff Johnson, Matthijs Douze, and Hervé Jégou. 2021. Title. Journal, 7(3):535–547.`), `lipics`(LICS·SoCG `16 David Kirkpatrick. Title. Journal, 12(1):28–35, 1983. doi:10.1137/0212002.`), `alpha`(FOCS·STOC `[BDS22] ...`), `acmtog`(SIGGRAPH·SIGGRAPH Asia, 번호 없는 ACM), `vgtc`(IEEE VR·ISMAR·IEEE VIS `[2] F. Amini, N. H. Riche, and P. Irani. Title. Journal, 23(1):501–510, 2017. doi: 10...`), `oup`(ISMB, Bioinformatics 저자-연도 `Li H. Title. Bioinformatics 2018;34:3094–100.`)이다. `lncs`는 DOI 앞에 마침표를 찍는다(`(2023). https://doi.org/...`). LaTeX는 일반 `article` 클래스로 출력하고 학회 템플릿은 `submission_notes.latex_template`에 적혀 있다. S등급 목록: `paperfactory journals --kiise S`.
+- **학술대회 (`venue_type: "conference"`, 76곳)**: ISSCC(`isscc`)·VLSI Symposium(`vlsi_symp`)·IEDM(`iedm`)과 한국정보과학회 우수학술대회 S등급(`indexing.kiise_grade`, 2024년 목록) 73곳 전체: CVPR(`cvpr`)·ICCV(`iccv`)·ECCV(`eccv`)·NeurIPS(`neurips`)·ICML(`icml`)·ICLR(`iclr`)·AAAI(`aaai`)·KDD(`kdd`)와 아래 표의 65곳(ACL·EMNLP·NAACL, ISMB, MICCAI, PL·이론·보안·SE·시스템·아키텍처·네트워크·DB·IR·HCI·그래픽스 학회). USENIX ATC는 2025년에 끝나 `usenix_atc`는 ACM SIGOPS ATC 2026 공고를 따르고 KIISE 등급의 불확실성은 `indexing.note`에 적었다. SODA는 siam.org를 읽지 못해 글꼴·여백·AI 정책이 비어 있다(추정하지 않는다). 저널은 `venue_type`이 없으면 `"journal"`이다. 학술대회 가이드라인은 최소 기준을 학회별로 정한다(`min_body_words`·`min_figures`·`min_tables`·`min_references`; 예: ISSCC 1,300단어·그림 7개·표 0개·참고문헌 8편, NeurIPS 3,500단어·3·2·30편 — ISSCC 그림 7개만 규정이고 나머지는 게재 논문 표본에서 정한 PaperFactory 하한). `page_limit`은 쪽수 경고(`check --compile`과 LaTeX를 포함한 `finalize`는 pdflatex로 조판한 쪽수, 그 밖에는 추정), `anonymous_review`는 심사용 사본에서 저자·소속·감사의 글·연구비를 지우라는 체크리스트 알림이고 `export --blind`/`finalize --blind`가 그 사본을 `review/` 폴더에 만든다 (본문에 남은 이름·자기 식별 표현은 경고만 하므로 직접 고친다; 그림은 `review/blinded_figures/`에 이름·메타데이터 없이 복사된다), `submission_notes.checklist`(NeurIPS Paper Checklist, AAAI Reproducibility Checklist)는 체크리스트 항목이다. CVPR LLM Usage Statement·ICLR AI use statement·ICML AI Disclosure Statement(2027년부터)·ACM(KDD)·IEEE 공개 정책 때문에 이 학회들에서는 생성형 AI 선언이 critical이다. 생성형 AI가 쓴 본문을 받지 않는 학회(ISMB·OSDI·NSDI·FAST·ATC, `submission_notes.ai_text_prohibited: true`와 `ai_text_rule`)에서는 `check_paper()`의 critical `ai_text_policy`가 실패한다 — 저자가 본문을 직접 쓰고 `paper_content["text_authorship"] = "human"`을 넣어야 통과한다 (UIST는 "avoid" 권고라 제외). 참고문헌 렌더러는 `ieee`(ISSCC·VLSI·IEDM, VLSI·IEDM은 제목 없는 형식 `[1] Z. Zhou et al., IEEE TED, vol. 71, no. 8, pp. 4445–4452, 2024, doi: ...`), `cvf`(CVPR·ICCV·NeurIPS `[18] Ondřej Chum and Jiří Matas. Title. Journal, 30(8):1472–1482, 2008.`), `iclr`, `icml`, `lncs`(ECCV `23. Geiger, A., Lenz, P.: Title. Journal **32**(11), 1231–1237 (2013)`), `aaai`, `acm`(KDD 등 ACM 학회; PACMPL의 POPL·PLDI·OOPSLA·ICFP는 `references.renderer_options` `{"doi_format": "doi:{doi}", "month": true}`로 `(Oct. 1979)`와 `doi:10...`을 출력), `ieeetran`(NDSS·S&P·ASE·ICSE·HPCA·MICRO·RTAS·RTSS·INFOCOM·ICDE·ICDM, 모든 저자와 `, and`), `acl`(ACL·EMNLP·NAACL `Jeff Johnson, Matthijs Douze, and Hervé Jégou. 2021. Title. Journal, 7(3):535–547.`), `lipics`(LICS·SoCG `16 David Kirkpatrick. Title. Journal, 12(1):28–35, 1983. doi:10.1137/0212002.`), `alpha`(FOCS·STOC `[BDS22] ...`), `acmtog`(SIGGRAPH·SIGGRAPH Asia, 번호 없는 ACM), `vgtc`(IEEE VR·ISMAR·IEEE VIS `[2] F. Amini, N. H. Riche, and P. Irani. Title. Journal, 23(1):501–510, 2017. doi: 10...`), `oup`(ISMB, Bioinformatics 저자-연도 `Li H. Title. Bioinformatics 2018;34:3094–100.`)이다. `lncs`는 DOI 앞에 마침표를 찍는다(`(2023). https://doi.org/...`). LaTeX는 61개 학회에서 가이드라인 `formatting.latex`의 클래스(`acmart` 35·`IEEEtran` 11·`llncs` 5·스타일 파일 10)로 출력한다. 스타일 파일은 `.tex` 옆에 두면 자동으로 쓰이고, 없으면 파일 이름과 주소를 한 줄로 알려 준다. `short_title`(머리글 제목)과 `ccs_concepts`(ACM CCS 블록)는 선택 필드다. S등급 목록: `paperfactory journals --kiise S`.
 - 사용자와의 대화는 항상 **한국어**, 논문 내용은 **영어**
 
 ## Usage
@@ -202,9 +202,9 @@ AI agent that automatically writes civil engineering research papers: user provi
 2. 주제 관련 검색 키워드를 여러 조합으로 도출한다.
 3. **WebSearch** 도구를 사용하여 실제 학술 논문을 검색한다 (Google Scholar, ScienceDirect, Scopus 등).
 4. 찾은 논문마다 **WebFetch**로 상세 정보를 확인한다 (제목, 저자, 연도, 저널, DOI).
-5. 참고문헌 문자열은 손으로 쓰지 않고 DOI로부터 생성한다: `paperfactory ref-from-doi <DOI ...> -j <journal>` (Crossref 메타데이터 사용).
+5. 참고문헌 문자열은 손으로 쓰지 않고 DOI로부터 생성한다: `paperfactory ref-from-doi <DOI ...> -j <journal>` (Crossref 메타데이터 사용). `paperfactory find-refs "<영어 주제>" -j <journal> -o refs.json`은 OpenAlex에서 찾은 논문을 Crossref로 확인해 저널 형식으로 쓰므로 2-5를 대신할 수 있다 (`-p`/`-r`/`--doi`는 목록이 빠뜨린 공통 인용 문헌). 나온 논문도 읽은 것만 인용한다.
 6. 최소 **15편** 이상의 실제 논문을 수집한다.
-7. 수집한 목록을 `paperfactory verify-refs -p paper.json --strict`로 검증한다. `MISM`(제목/저자 불일치), `404`(존재하지 않는 DOI), `NODOI` 항목은 고치거나 제외한다 — 검증을 통과하지 못한 논문은 쓰지 않는다. 철회된 논문은 `RETRACTED:`로 시작하는 `MISM`이며 반드시 뺀다. DOI가 없는 표준·단행본·보고서·학위논문·웹·학술대회 논문은 **사람이 원문을 직접 확인한 뒤에만** `paper_content["manually_verified_references"]`에 참고문헌 문자열(또는 고유한 일부)을 넣으면 `finalize --online`을 통과하고 보고서에 이름이 남는다. 학술지 논문에는 쓸 수 없다.
+7. 수집한 목록을 `paperfactory verify-refs -p refs.json --strict` (또는 `-r RUN_ID`)로 검증한다. 제목과 제1저자가 같은 항목의 틀린 서지는 `--fix -j <journal> -o FILE`이 등록된 기록으로 고친다. `MISM`(제목/저자 불일치), `404`(존재하지 않는 DOI), `NODOI` 항목은 고치거나 제외한다 — 검증을 통과하지 못한 논문은 쓰지 않는다. 철회된 논문은 `RETRACTED:`로 시작하는 `MISM`이며 반드시 뺀다. DOI가 없는 표준·단행본·보고서·학위논문·웹·학술대회 논문은 **사람이 원문을 직접 확인한 뒤에만** `paper_content["manually_verified_references"]`에 참고문헌 문자열(또는 고유한 일부)을 넣으면 `finalize --online`을 통과하고 보고서에 이름이 남는다. 학술지 논문에는 쓸 수 없다.
 8. 연구 gap 분석, state-of-the-art 정리, 사용 가능한 데이터셋을 파악한다.
 9. 결과를 사용자에게 보여주고 승인/수정을 받는다. 승인되면 `paperfactory step complete -r RUN_ID --references refs.json --note "<승인 내용>"` (수집 도중에는 `step save`로 중간 저장).
 
@@ -314,7 +314,7 @@ AI agent that automatically writes civil engineering research papers: user provi
    - **AI 생성 이미지**: PaperBanana 등으로 만든 그림/graphical abstract의 경로는 `paper_content["ai_generated_figures"]`에 기록한다. JBE처럼 AI artwork를 금지하는 저널(`figures_tables.ai_artwork_note`)에서는 critical 실패이므로 PaperBanana를 쓰지 말고 matplotlib/`figure_utils`로 직접 그린다.
    - **템플릿 placeholder**: `generate_skeleton()`의 `[FILL ...]`, `[PLAN] ...`, `[OUTLINE]`, 빈 표는 모두 실제 내용으로 바꾼다 (남아 있으면 critical `placeholders` 실패, `export --strict`/`finalize`가 출력을 거부).
 4. 참고문헌 형식은 `references.style`, `references.format`(본문 인용 방식), `references.list_format`(목록 정렬)과 `references.examples`를 따른다. 저널마다 방식이 다르다: JWEIA는 Elsevier Harvard(저자-연도, 알파벳순), KSCE는 APA(저자-연도, 알파벳순), Eng. Struct./Struct. Saf./Comput. Struct.는 Elsevier Vancouver(번호), ACI는 번호 또는 Harvard 중 선택. 저널에 `manuscript_structure.word_limit`이 있으면 (예: KSCE 약 8,000 단어) 그 분량을 넘지 않는다.
-5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식).
+5. `utils/reference_utils.py`로 참고문헌 형식을 검증하고, `paperfactory check-citations -p paper.json -j <journal> --strict`로 본문 인용 ↔ 참고문헌 목록, 그림/표 번호 참조를 대조한다 (인용됐지만 목록에 없는 문헌, 인용되지 않은 문헌, 번호 순서, 저널 인용 방식). `paperfactory check-numbers -p paper.json`으로 초록·결론의 숫자가 본문·표에 있는지, p값·증감률·표 계산이 맞는지 확인하고 경고를 고친다.
 6. 원고를 `paper.json`으로 저장하고 `paperfactory step save -r RUN_ID --paper paper.json`으로 run에 기록한다. 이후 검증·출력 명령은 `-p paper.json -j <journal>` 대신 `-r RUN_ID`를 써도 된다 (run의 원고·Figure·저널 사용).
 7. 초록은 `paperfactory abstract -p paper.json -j <journal>`로 저널 단어 수 제한 기준의 점수·제안을 확인한다 (`-g -o paper.json`으로 제한에 맞춘 초록 생성).
 8. `utils/word_generator.py`의 `generate_word()`로 Word 파일을 생성한다 (기본 출력; `paperfactory export -r RUN_ID`는 run 폴더에 저장). 본문의 수식은 LaTeX로 쓴다: `$$...$$`/`\[...\]` display 수식은 Word에서 편집 가능한 수식(OMML)으로 오른쪽에 (1), (2) 번호가 붙고, `\label{eq:x}` + `\eqref{eq:x}`로 번호를 참조한다. 목록·기울임·위첨자 등은 아래 *Body text markup*을 따른다 — 원문에 `$`나 `*`가 그대로 남지 않는다.
@@ -329,7 +329,7 @@ AI agent that automatically writes civil engineering research papers: user provi
 - 본문 최소 **6,000 단어** 이상
 
 **Output Format**
-- 기본: Word (.docx) -- `utils/word_generator.py`
+- 기본: 투고처가 받는 첫 형식 — 대부분 Word (.docx, `utils/word_generator.py`), NeurIPS·USENIX Security·POPL·CRYPTO·EUROCRYPT는 LaTeX
 - 선택: LaTeX (.tex + .bib) -- `utils/latex_generator.py`
 - 선택: PDF (.pdf) -- `utils/pdf_generator.py`
 
@@ -343,13 +343,13 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 `finalize`는 순서대로 ① `check_paper()` (+ `--online`이면 Crossref 검증), ② `check-citations`, ③ `submission_checklist()`, ④ `review_paper()`를 실행하고, **차단 항목이 하나도 없을 때만** ⑤ Word(기본)/PDF/LaTeX 출력과 ⑥ `cover_letter.txt`(저널만)를 만든다. `-r`/`-o`가 없으면 `outputs/papers/<제목>_<저널>/`에 쓴다. 항상 `submission_report.json`/`.md`(모든 검사 결과, 체크리스트, 리뷰, 파일 경로)를 쓰고, 차단 항목이 있으면 exit 1이다. 차단 항목: critical 검사 실패, 체크리스트 필수 항목 실패, Figure 파일 없음(캡션만 있음). `--strict-review`는 리뷰의 major 코멘트도 차단한다. 오프라인 실행은 통과 시 초안을 출력하고 exit 0을 반환한다. 투고 준비 완료 표시와 `finalize --complete-step`에는 `--online` 검증 통과가 필요하다.
 
 - 실패하면 보고서의 "Blocking issues"를 고치고 다시 실행한다. 개별 명령(`check`, `checklist`, `review`, `check-citations`, `verify-refs`, `cover-letter`, `export`)은 원인 조사용이다.
-- 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
+- 차단 항목의 `rule_source`에서 프로젝트 공통 기준, 출판사 정책, 저널 지침과 미확인 사항을 확인한다. 원고의 `claims`에 주요 결과나 인용 주장을 등록하면 `paperfactory check-evidence -r RUN_ID --strict`로 본문 위치와 근거 링크를 대조한다. 주장 문장의 모든 결과 숫자에 근거가 필요하다(단위 없는 100 미만 정수 제외; `"derived": true`나 원문 URL은 예외). `check-numbers --results <결과 파일> -o claims.json`이 주장 후보를 제안한다. `source_review`가 붙은 주장은 표시된 원문의 문단·표·페이지를 연구자가 읽는다. [실측 원고 예제](examples/measured_nile/README.md)
 - 저널이 graphical abstract를 요구하거나 권장하면 (`graphical_abstract_required` / `graphical_abstract_note`) 이미지 파일을 만들고 `paper_content["graphical_abstract"]`에 **경로**를 넣는다 (존재하는 이미지 파일만 인정; JBE는 최소 531 x 1328 px). PaperBanana `generate_diagram`이 연결되어 있고 저널이 AI artwork를 허용하면 그것을 쓰고 경로를 `ai_generated_figures`에도 기록한다. PaperBanana가 없거나 금지된 저널이면 `utils.graphical_abstract.make_graphical_abstract(figure_paths, text_lines, journal_key, out_path)`로 핵심 결과 Figure(최대 3개)와 짧은 텍스트 패널을 matplotlib로 조합한다 (가로형, 저널 최소 픽셀 크기를 맞추고 `check_paper`와 같은 규칙으로 검사한다; AI 생성 이미지가 아니므로 `ai_generated_figures`에 넣지 않는다). 현재 138개 저널·학술대회 중 Energy and Buildings만 필수다 (JWEIA·Thin-Walled Structures 등은 권장).
 - 커버레터(`generate_cover_letter()`)는 초록에서 결과 문장만 골라 쓰고(한계 문장 제외), 체크리스트가 확인한 경우에만 "가이드라인 준수", highlights, graphical abstract, AI 사용 선언을 언급한다. 교신저자 정보는 `corresponding: True` 저자에서, 기여 요약은 `paper_content["cover_letter_novelty"]`에서 채운다 (Python에서는 `corresponding_author=`, `novelty=`).
 
 **품질 게이트의 심각도 모델** (`check_paper`, `submission_checklist`, `review_paper` 공통)
 - `critical`: CLAUDE.md 최소 기준(본문 6,000 단어 — 가이드라인에 `min_body_words`가 있으면 그 값, 예: `ksce_kr`·`jkci`·`jkssc`·`jeesk`·`jaik`·`jksmi`·`jcoseik`·`jkibc`·`jkosham`·`kjcem`·`jweik`·`ijhe`·`jktua` 2,500어절 —, 존재하는 Figure 파일 6개, 표 3개, 중복 제외 참고문헌 15편 — 학술대회는 가이드라인의 `min_figures`·`min_tables`·`min_references` 값(`min_figures()`·`min_tables()`·`min_references()`, Step 1-3 게이트도 같다) —, Introduction/Conclusions(학술대회는 가이드라인 `sections`에 있을 때만), 제목·저자·초록, 본문 인용 일치, placeholder 없음, Figure 파일 순서·중복·손상)과 가이드라인 데이터가 필수로 정한 항목(초록·제목·키워드 한도, 필수 highlights 개수·글자 수, graphical abstract, data availability, competing interests·generative AI 선언, AI artwork 금지, EESD novelty statement, ACI Research Significance·word-equivalents, 학회 필수 절 `mandatory_sections`, ISSCC 글자 수, 영어 저널의 한국어 원고 `manuscript_language`, 한국어 저널의 영문 제목·영문 핵심용어·국문 초록 한도). 하나라도 실패하면 `passed=False`, 체크리스트 `ready=False`, 리뷰는 Accept/Minor가 될 수 없다.
-- `warning`: 최근 5년 참고문헌 50%, 기존 연구 비교 3건·한계 3개, 저널 구조 권장 섹션, 참고문헌 스타일·DOI, 길이 추정(EESD 쪽수, KSCE 단어 수), ASCE 제목 규칙 등. 점수를 깎고 체크리스트 권고 항목/리뷰 minor 코멘트가 된다 (비교·한계가 0개면 리뷰 major).
+- `warning`: 최근 5년 참고문헌 50%, 기존 연구 비교 3건·한계 3개, 숫자 일치(`number_consistency`), 저널 구조 권장 섹션, 참고문헌 스타일·DOI, 길이 추정(EESD 쪽수, KSCE 단어 수), ASCE 제목 규칙 등. 점수를 깎고 체크리스트 권고 항목/리뷰 minor 코멘트가 된다 (비교·한계가 0개면 리뷰 major).
 - 점수 = 100 − Σ(실패한 검사의 가중치 × (0.5 + 0.5 × 부족 비율)), 가중치 critical 20 / warning 5 / info 1 (저널과 무관하게 고정). critical 실패가 있으면 최대 59, 없으면 최소 60 — 점수가 PASS/FAIL과 모순되지 않는다. 각 검사의 `penalty`에 기여분이 나온다.
 
 **Failure Handling**
@@ -365,11 +365,13 @@ paperfactory finalize -p paper.json -j jweia -f outputs/figures/fig_*.png --onli
 1. 리뷰어 코멘트를 `comments.json`으로 정리한다: `[{"reviewer": "Reviewer 1", "comment": "...", "section": "Methods", "type": "major"}, ...]`.
 2. `paperfactory revision init -p paper.json -c comments.json --record revision_record.json`으로 추적 기록을 만든다.
 3. 코멘트마다 원고를 수정하고 `paperfactory revision address --record revision_record.json --id N --response "<답변>" --changes "<수정 내용과 위치>"`로 기록한다 (긴 글은 `--response-file`, `--changes-file`). 남은 코멘트는 `paperfactory revision status --record revision_record.json`.
-4. `paperfactory revision diff --old paper_v1.json --new paper_v2.json`으로 수정 범위(추가/삭제 단어, 변경 섹션)를 요약한다.
+   그림·표·번호식 참고문헌을 끼워 넣었으면 `paperfactory renumber -p paper_v2.json -j <journal> --old paper_v1.json -o paper_v3.json`으로 번호를 다시 매긴다.
+4. `paperfactory revision check --record revision_record.json --new paper_v2.json --strict`로 답변에 적은 인용문·위치·수치가 수정 원고에 실제로 있는지 확인하고, `paperfactory revision diff --old paper_v1.json --new paper_v2.json`으로 수정 범위(추가/삭제 단어, 변경 섹션)를 요약한다.
 5. 수정 원고는 Step 5 검증(`check --strict`, `check-citations --strict`, `verify-refs --strict`)을 다시 통과해야 한다.
-6. `paperfactory revision letter --record revision_record.json -o response_to_reviewers.txt --strict`로 point-by-point 답변서를 만든다 (미응답 코멘트가 있으면 exit 1). 답변서와 수정 원고를 사용자에게 보여주고 승인을 받는다.
+6. `paperfactory revision letter --record revision_record.json -o response_to_reviewers.docx --new paper_v2.json -j <journal> --strict`로 point-by-point 답변서를 만든다 (미응답 코멘트가 있으면 exit 1; 함께 쓰는 PDF의 쪽·줄 번호를 인용한다). 변경 표시본은 `paperfactory revision markup --new paper_v2.json -j <journal> -o marked/`(Word 변경 내용 추적; `--format latex`는 latexdiff), 커버레터는 `cover-letter --record revision_record.json`. 답변서와 수정 원고를 사용자에게 보여주고 승인을 받는다.
 
 **Reject**
+- `paperfactory venues -p paper.json --from <old> [--q1]`로 저널별로 남는 작업을 비교한다 (주제 적합성은 저자가 판단).
 - 다른 저널로 재투고할 때는 `paperfactory reformat -p paper.json --from <old> --to <new> -o new.json` (`reformat_paper()`)으로 변환한 뒤 Step 5 검증을 다시 실행한다.
 
 ---
@@ -518,7 +520,7 @@ from utils.latex_generator import generate_latex
 tex_path, bib_path = generate_latex(paper_content, "journal_key", figures)
 ```
 
-LaTeX 출력은 독립적으로 컴파일된다: 그림을 `<stem>_figures/`에 복사하고(TIFF/BMP/GIF는 PNG로 변환), 없는 그림은 상자 placeholder, 넓은 표는 줄바꿈 `p{}` 열, display 수식은 `equation` 환경 + `\label`이 된다. `.bib`은 구조화된 참고문헌 모델에서 만든다 (`@article`/`@book`/`@incollection`/`@inproceedings`/`@techreport`/`@phdthesis`, cite key는 `firstauthorYEARword`). `paper_content["reference_records"]` (`import_bib_records()`/`paperfactory import-bib` 결과)가 있으면 원래 cite key와 항목 종류를 그대로 쓴다. article 클래스는 참고문헌을 `paper_content["references"]`에 쓴 그대로 `thebibliography`로 출력하고, elsarticle·ascelike는 .bib을 쓴다. 목록과 일치하는 본문 인용은 출력 글자가 같을 때만 `\cite`/`\citep`가 된다. 25줄이 넘는 표는 `longtable`(머리글 반복), 줄바꿈으로도 넘치는 표는 축소한다. pdfLaTeX가 조판하지 못하는 문자는 경고로 알려 준다.
+LaTeX 출력은 독립적으로 컴파일된다 (`utils/latex_classes.py`가 학회 클래스의 앞부분을, `utils/latex_build.py`가 조판과 쪽수 계산을 맡는다). 본문의 "Fig. 3", "Section 3.2"는 `\ref`가 되고 다른 논문·기준("Section 5.2 of ACI 318")은 글자로 남는다: 그림을 `<stem>_figures/`에 복사하고(TIFF/BMP/GIF는 PNG로 변환), 없는 그림은 상자 placeholder, 넓은 표는 줄바꿈 `p{}` 열, display 수식은 `equation` 환경 + `\label`이 된다. `.bib`은 구조화된 참고문헌 모델에서 만든다 (`@article`/`@book`/`@incollection`/`@inproceedings`/`@techreport`/`@phdthesis`, cite key는 `firstauthorYEARword`). `paper_content["reference_records"]` (`import_bib_records()`/`paperfactory import-bib` 결과)가 있으면 원래 cite key와 항목 종류를 그대로 쓴다. article 클래스는 참고문헌을 `paper_content["references"]`에 쓴 그대로 `thebibliography`로 출력하고, elsarticle·ascelike는 .bib을 쓴다. 목록과 일치하는 본문 인용은 출력 글자가 같을 때만 `\cite`/`\citep`가 된다. 25줄이 넘는 표는 `longtable`(머리글 반복), 줄바꿈으로도 넘치는 표는 축소한다. pdfLaTeX가 조판하지 못하는 문자는 경고로 알려 준다.
 
 ### Figure Utils (`utils/figure_utils.py`)
 
@@ -569,7 +571,7 @@ print(result["checks"])     # list of individual check results (name, severity, 
 print(result["critical_failures"])  # names of the failed critical checks
 ```
 
-Validates (severity in brackets; see "품질 게이트의 심각도 모델" in Step 5): template placeholders / empty tables [critical], abstract word count (journal limit) [critical], body word count (min 6,000) [critical], required sections [critical], unique reference count (min 15) and duplicates [critical], figure count from **existing files** (min 6) and missing files [critical], captions per figure file [critical], filled tables (min 3) [critical], title / authors [critical], journal-mandatory items from the guideline (keywords range, title length, required highlights, graphical abstract file, data availability, competing-interest and generative-AI declarations, AI artwork ban, EESD novelty statement, ACI Research Significance and word-equivalents) [critical], citations vs reference list [critical], AI-written text at venues that ban it (`ai_text_policy`, passes only with `text_authorship: "human"`) [critical], Crossref verification with `verify_references=True` [critical]; recent references, reference style/DOIs, journal structure, prior-study comparisons (≥ 3), limitations (≥ 3), ASCE title rule, KSCE word limit, EESD page estimate, ACI AI-language-only policy [warning].
+Validates (severity in brackets; see "품질 게이트의 심각도 모델" in Step 5): template placeholders / empty tables [critical], abstract word count (journal limit) [critical], body word count (min 6,000) [critical], required sections [critical], unique reference count (min 15) and duplicates [critical], figure count from **existing files** (min 6) and missing files [critical], captions per figure file [critical], filled tables (min 3) [critical], title / authors [critical], journal-mandatory items from the guideline (keywords range, title length, required highlights, graphical abstract file, data availability, competing-interest and generative-AI declarations, AI artwork ban, EESD novelty statement, ACI Research Significance and word-equivalents) [critical], citations vs reference list [critical], AI-written text at venues that ban it (`ai_text_policy`, passes only with `text_authorship: "human"`) [critical], Crossref verification with `verify_references=True` [critical]; recent references, reference style/DOIs, journal structure, prior-study comparisons (≥ 3), limitations (≥ 3), ASCE title rule, number consistency of abstract, text, tables and tests (`number_consistency`), KSCE word limit, EESD page estimate, ACI AI-language-only policy [warning].
 
 `figures=`가 없으면 `paper_content["figures"]`를 쓰고, 둘 다 없으면 캡션 수로 세면서 `figure_files` 경고를 낸다 (export에 이미지가 없다는 뜻). Shared helpers: `journal_requirements(guideline)`, `resolve_figures()`, `find_placeholders()`, `count_prior_comparisons()`, `count_limitations()`, `critical_failures()`.
 
@@ -717,7 +719,7 @@ letter = generate_cover_letter(paper_content, "jweia", editor_name="Prof. Smith"
 new_content = reformat_paper(paper_content, "jweia", "eng_structures")
 ```
 
-`reformat_paper()`는 모든 참고문헌을 대상 저널 렌더러로 다시 쓰고 (원본은 `_original_references`), author-date 저널은 알파벳순 + `2020a/2020b`, 번호 저널은 본문 첫 인용 순으로 정렬하며, 본문 인용도 함께 고친다 (`[3]` ↔ `(Kim et al., 2020)`, 번호 재배열). 대응하지 못한 인용 수는 `_warnings`에 나온다. 쪽·그림 표시(`[1, p. 45]`)는 유지하고, CVPR·KDD처럼 알파벳순 번호 학회는 `[n]`, FOCS·STOC은 `[KL20]`, SIGGRAPH는 `[Kim 2020]`으로 쓰며, 등록된 `claims`의 문장도 함께 고친다. `reference_records`도 같은 순서로 재배열된다.
+`reformat_paper()`는 모든 참고문헌을 대상 저널 렌더러로 다시 쓰고 (원본은 `_original_references`), author-date 저널은 알파벳순 + `2020a/2020b`, 번호 저널은 본문 첫 인용 순으로 정렬하며, 본문 인용과 표·절 번호("Table III", "Section III-C"), 대문자 제목도 함께 고친다 (`[3]` ↔ `(Kim et al., 2020)`, 번호 재배열). 대응하지 못한 인용 수는 `_warnings`에 나온다. 쪽·그림 표시(`[1, p. 45]`)는 유지하고, CVPR·KDD처럼 알파벳순 번호 학회는 `[n]`, FOCS·STOC은 `[KL20]`, SIGGRAPH는 `[Kim 2020]`으로 쓰며, 등록된 `claims`의 문장도 함께 고친다. `reference_records`도 같은 순서로 재배열된다.
 
 ### Citation Converter (`utils/citation_converter.py`)
 
@@ -824,7 +826,7 @@ Google Scholar 이니셜(`Tse, KT`), Scopus/WoS 논문 번호(`art_number`, `Art
 
 ### Reference Verifier (`utils/reference_verifier.py`)
 
-Crossref로 참고문헌이 실제로 존재하는지, 제목·제1저자·연도가 맞는지 확인한다 (Step 1, Step 5 필수). 결과는 `~/.cache/paperfactory`에 캐시된다 (`PAPERFACTORY_CACHE_DIR`로 변경).
+Crossref로 참고문헌이 실제로 존재하는지, 제목·제1저자·연도가 맞는지 확인한다 (Step 1, Step 5 필수). DOI 50개씩 한 번에 조회한다. ACI처럼 Crossref에 저자가 없는 논문은 OpenAlex 저자와 대조하고(일치 없음은 `MISM`, 일부만 다르면 경고), 프리프린트에는 출판본을 알려 준다. 결과는 `~/.cache/paperfactory`에 30일 동안 캐시된다 (`PAPERFACTORY_CACHE_DIR`로 변경; 오래된 기록은 `--offline`에서만 쓴다).
 
 ```python
 from utils.reference_verifier import verify_references, reference_from_doi
@@ -856,7 +858,7 @@ result["issues"]        # [{"severity": "critical"|"warning", "code": ..., "mess
 result["cited_missing"], result["uncited"], result["out_of_order"], result["figures"], result["tables"]
 ```
 
-`check_paper()`에는 `citations`(critical)와 `citation_format`(warning) 항목으로 포함되어 있다.
+`check_paper()`에는 `citations`(critical)와 `citation_format`(warning) 항목으로 포함되어 있다. 위치가 있는 문제에는 `places`(JSON pointer, 절과 문단, 문장)가 붙고, 순서가 어긋난 번호는 `paperfactory renumber`가 고친다.
 
 ### Guideline Registry (`utils/guidelines.py`)
 
@@ -926,6 +928,9 @@ paperfactory validate-refs -p paper.json -j jweia       # 저널 스타일·DOI�
 paperfactory convert-refs -p paper.json -s asce_jse -o new.json   # 저널 스타일로 참고문헌 변환 (저널 키와 -o면 본문 인용도 변환; -j는 원고의 현재 저널)
 paperfactory verify-refs -p paper.json --strict         # Crossref로 실존·서지 정보 검증
 paperfactory check-citations -p paper.json -j jweia     # 본문 인용 ↔ 참고문헌, 그림/표 번호
+paperfactory check-numbers -p paper.json --strict       # 초록·본문·표·통계 숫자 대조 (--results results.json -o claims.json: 주장 제안)
+paperfactory find-refs "<topic>" -j jweia -o refs.json   # OpenAlex 검색 + Crossref 확인 (-p/-r/--doi: 빠진 공통 문헌)
+paperfactory check -p paper.json -j ase --compile       # 조판한 쪽수로 page_limit 확인
 paperfactory export -p paper.json -j jweia --format docx latex pdf -o outputs/papers [--strict] [--blind]
 paperfactory finalize -r RUN_ID --online [--blind]      # Step 5 게이트 + 출력 + submission_report (실패 시 exit 1)
 paperfactory reformat -p paper.json --from jweia --to eng_structures -o new.json
@@ -937,7 +942,7 @@ paperfactory journals --q1 [--index SCI+SCIE|ESCI|KCI]  # SJR Q1 저널 (가이�
 paperfactory journals --kiise S                         # 한국정보과학회 우수학술대회 S등급 학술대회 (indexing.kiise_grade)
 ```
 
-전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `validate-refs`, `verify-refs`, `check-citations`, `check-evidence`, `assign-claim-ids`, `record-source-review`, `verify-bundle`, `compare-bundles`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `letter`, `diff`), `sources`, `journals`.
+전체 명령: `new`, `status`, `resume`, `runs`, `step` (`complete`, `save`, `revert`, `note`), `check`, `review`, `checklist`, `cover-letter`, `export`, `finalize`, `reformat`, `venues`, `renumber`, `validate-refs`, `verify-refs`, `find-refs`, `check-citations`, `check-numbers`, `check-evidence`, `assign-claim-ids`, `record-source-review`, `verify-bundle`, `compare-bundles`, `ref-from-doi`, `analytics`, `abstract`, `import-bib`, `convert-refs`, `templates`, `revision` (`init`, `status`, `address`, `check`, `letter`, `markup`, `diff`), `sources`, `journals`.
 
 ### Revision Tracker (`utils/revision_tracker.py`)
 
@@ -960,6 +965,8 @@ diff = track_changes(original_paper, revised_paper)       # added_words, removed
 paperfactory revision init -p paper.json -c comments.json --record revision_record.json
 paperfactory revision address --record revision_record.json --id 1 --response "..." --changes "..."
 paperfactory revision status --record revision_record.json
-paperfactory revision letter --record revision_record.json -o response_to_reviewers.txt --strict
+paperfactory revision check --record revision_record.json --new paper_v2.json --strict
+paperfactory revision letter --record revision_record.json --new paper_v2.json -j jweia -o response_to_reviewers.docx --strict
+paperfactory revision markup --new paper_v2.json -j jweia -o marked/
 paperfactory revision diff --old paper_v1.json --new paper_v2.json
 ```

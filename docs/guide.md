@@ -194,8 +194,9 @@ POPL, PLDI, OOPSLA and ICFP add `references.renderer_options`
 the authors), `lipics` (LICS, SoCG: bare number label, `doi:X.`), `alpha` (FOCS, STOC:
 `[BDS22]` labels), `vgtc` (IEEE VR, ISMAR, IEEE VIS: `doi: 10...`) and `oup` (ISMB,
 Bioinformatics author-year).
-The LaTeX export keeps the generic `article` class; `submission_notes.latex_template` names
-the venue's own template. `paperfactory journals --kiise S` lists the KIISE S-grade venues
+The LaTeX export uses the class of the venue; see
+[LaTeX classes and page limits](#latex-classes-and-page-limits).
+`paperfactory journals --kiise S` lists the KIISE S-grade venues
 (`indexing.kiise_grade`; source in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md)).
 
 Each journal has a detailed JSON guideline file in `guidelines/` covering: manuscript structure (including the required declarations), formatting (font, spacing, margins), citation style, figure/table rules, and submission requirements. Where each value comes from (official guide for authors, date checked, open questions) is recorded in [`guidelines/SOURCES.md`](../guidelines/SOURCES.md). Forty-nine journals publish in English. Eighteen SJR Q1 SCIE journals reuse an existing house style: the ASCE journals `asce_jbe`, `asce_jmce`, `asce_jcem` and `asce_jcce` follow `asce_jse` (ASCE author-date, AI use disclosed), and the Elsevier journals `cem_con_res`, `energy_build` and `build_environ` (numbered with titles) `mech_syst_signal_pr`, `adv_eng_inform` and `probab_eng_mech` (numbered with titles), `compos_struct`, `structures`, `soil_dyn_earthq`, `compos_part_b` and `reliab_eng_syst_saf` (Vancouver), `tunn_undergr_space` and `j_fluids_struct` (Elsevier Harvard) and `sustain_cities_soc` (APA 7) follow the shared Elsevier policies; `reliab_eng_syst_saf` limits the abstract to 200 words; `energy_build` requires a graphical abstract, `compos_struct` bans AI artwork and `soil_dyn_earthq`, `energy_build` and `build_environ` require highlights. `scs` and `sem` (Techno-Press, SCIE) follow the 2026 Techno-Press guide: 100-250-word abstract, 5-10 keywords and references numbered in order of appearance without quotation marks or italics (`[1] Mojtabaei, S.M., Becque, J., Hajirasouliha, I. (2021). Title. Journal of Structural Engineering, 147(4), 04021013. https://doi.org/....`); Crossref holds no metadata for their DOIs after 2017, so `verify-refs` asks for a manual check. Four more Techno-Press SCIE journals use the same guide and renderer: `was` (Wind and Structures, published with the Wind Engineering Institute of Korea), `cac` (Computers and Concrete), `eas` (Earthquakes and Structures) and `sss` (Smart Structures and Systems). Eight more SJR Q1 SCIE journals have their own reference renderers (title capitalisation is kept as given, not converted): `cacaie` (Elsevier from 2026, APA 7 with bare article numbers), `bull_earthq_eng` and `mater_struct` (Springer Basic, author-date and numbered: `Kim S, Lee J-H (2022) Title. Eng Struct 258(4):1291–1318. https://doi.org/...`), `build_simul` (`Kim S, Lee J-H, Park C, et al. (2022). Title. Engineering Structures, 258: 1291–1318.`), `ecam` (Emerald Harvard: `Kim, S. and Lee, J.-H. (2022), “Title”, Journal, Vol. 258 No. 4, pp. 1-10, doi: ...`), `struct_control_hm` (Chicago numbered: `[1] S. Kim and J.-H. Lee, “Title,” Journal 258, no. 4 (2022): 1291–1318.`), `struct_health_monit` (SAGE Vancouver: `1. Kim S, Lee J-H. Title. Eng Struct 2022; 258(4): 1291–1318.`) and `earthq_spectra` (Chicago author-date: `Kim, S., and J.-H. Lee. 2022. “Title.” Journal 258, no. 4: 1291–1318.`). Also in English are two SCIE journals of Korean societies published by Springer Nature in APA 7 author-date style: `ijcsm` (250-word abstract, up to 9 keywords, mandatory Declarations with data availability and competing interests) and `ijss` (150-250-word abstract, 4-6 keywords, 10,000 word-equivalents). `ksce_kr` (대한토목학회논문집) takes a Korean body with an English title, abstract and keywords, English references and captions: its abstract limit applies to `abstract_en`, its body minimum is 2,500 eojeol (`min_body_words`) instead of 6,000 words, and Hangul in the references or captions is a warning (`english_elements`). `jkci` (한국콘크리트학회 논문집) and `jkssc` (한국강구조학회 논문집) use the same bilingual front matter and gates with their own limits: JKCI keeps up to 5 keywords, author-date references without a comma before the year (`(Wang and Roush 2000)`) and a conflict-of-interest statement in the acknowledgements; JKSSC limits the English abstract to less than 100 words, asks for 5-10 keywords and numbers its references `[1]` in order of citation. `jeesk` (한국지진공학회 논문집) limits the English abstract to 200 words with 3-6 keywords and lists its numbered references in NLM (Vancouver) form (`1. Kim HH, Park JH. Title. J Earthq Eng Soc Korea. 2026 Nov;30(6):241-252.`); `jaik` (대한건축학회논문집) allows a 300-word English abstract and 3-8 keywords, cites author-date (`Kim(2013)`) with an alphabetical list (`Kim, H. G., & Kim, J. P. (2024). Title, *Journal*, 36(6), 553-560.`), captions figures `Figure 1.` and uses 150% line spacing. `jksmi` (한국구조물진단유지관리공학회 논문집) allows a 300-word English abstract and 3-10 keywords and lists author-date references alphabetically in a comma form (`Barone, G., and Frangopol, D. M. (2014), Title, *Structural Safety*, Elsevier, 48, 40–50.`, `(in Korean)` after Korean works); its DOIs are registered with KISTI, so `verify-refs` and `ref-from-doi` read them from doi.org. `jcoseik` (한국전산구조공학회 논문집) limits the English abstract to 200 words with 3-7 keywords and writes `Elkady, A., Lignos, D.G. (2015) Title, *Earthq. Eng. Struct. Dyn.*, 44(8), pp.1289~1307.` (tilde page ranges, `p.N` for an article number or page count). Both print a Korean abstract (요지) after the references and caption figures `Fig. 1 Title`. `jkibc` (한국건축시공학회지) limits the English abstract to 200 words with 3-5 keywords, numbers NLM references in citation order with full journal names and abbreviated page ranges (`3. Kim TH, An SJ, Lee YD, Nam KY. Title. Journal of the Korea Institute of Building Construction. 2018 Dec;18(6):577-84. https://doi.org/...`, Korean works with translated titles and no language tag), captions `Figure 1. Title` and requires a generative-AI disclosure before the references; its DOIs are registered with KISTI. `jkosham` (한국방재학회논문집) allows a 300-word English abstract and 3-5 keywords and lists author-date references alphabetically without quotation marks (`Atkinson, G.M., and Boore, D.M. (2006). Title. Bulletin of the Seismological Society of America, Vol. 96, No. 6, pp. 2181-2205.`, bare article numbers), with captions `Fig. 1. Title`. `kjcem` (한국건설관리학회 논문집) allows a 250-word English abstract and 3-5 keywords, prints a Korean abstract at the end and lists author-date references alphabetically (`Fischler, M.A., and Bolles, R.C. (1981). "Title." *Communications of the ACM*, 24(6), 381-395. https://dx.doi.org/...`); its DOIs are registered with KISTI. `jweik` (한국풍공학회지) allows a 300-word English abstract and up to ten keywords, numbers references in citation order (`1. Lee, S. and Ham, H.J., “Title”, Journal of the Architectural Institute of Korea, Vol.27, No.1, pp.77-84, 2011.`) and captions figures `Fig. 1 Title`; its Crossref records list an affiliation as the first author, which `verify-refs` drops. `ijhe` (한국도로학회논문집) limits the English abstract to 200 words with 4-6 keywords, captions `Fig. 1. Title` and lists author-date references alphabetically (`Martilla, J. A. and James, J. C. (1977). "Importance-performance analysis." *Journal of Marketing*, Vol. 41, No. 1, pp. 77-79.`, `(in Korean)` after Korean works); its DOIs (10.7855) are registered with Crossref. `jktua` (한국터널지하공간학회 논문집) asks for an English abstract of about 200 words (gated at 250) and up to 5 keywords, cites author-date (`(Hong, 2010)`) and numbers an alphabetical list (`5. Lee, Y.J., Bassett, R.H. (2007), “Title”, Tunnelling and Underground Space Technology, Vol. 22, No. 3, pp. 325-342.`); its DOIs (10.9711) are registered with KISTI.
@@ -499,7 +500,7 @@ tex_path, bib_path = generate_latex(paper_content, "eng_structures", figures=["f
 # → outputs/papers/Paper_Title_eng_structures.bib   (one .bib per journal export)
 ```
 
-Automatically selects document class: `elsarticle` (Elsevier), `ascelike` (ASCE), `article` (others).
+Selects the document class: the venue's class for 61 conferences, `elsarticle` (Elsevier), `ascelike` (ASCE), `article` (others).
 
 </details>
 
@@ -781,10 +782,15 @@ paperfactory step note     -r RUN_ID "searching Scopus"
 paperfactory check      -r RUN_ID --strict              # check the run's manuscript
 paperfactory export     -r RUN_ID --format docx         # writes into the run folder
 paperfactory check      -p paper.json -j jweia --strict # quality gate (exit 1 on FAIL)
+paperfactory check      -p paper.json -j ase --compile  # page limit on compiled pages
+paperfactory check-numbers -p paper.json --strict       # abstract, text, tables and tests agree
 paperfactory review     -p paper.json -j jweia          # simulated peer review
 paperfactory checklist  -r RUN_ID --online --strict      # verify readiness for submission
 paperfactory validate-refs -p paper.json -j jweia       # format / DOI presence / duplicates (offline)
+paperfactory find-refs "seismic retrofit of RC columns with FRP" -j aci_sj -o refs.json   # confirmed papers on a topic
+paperfactory find-refs  -p paper.json -j jweia          # papers your references share but your list leaves out
 paperfactory verify-refs -p paper.json --strict         # every reference exists on Crossref, matches and is not retracted
+paperfactory verify-refs -p paper.json -j jweia --fix -o fixed.json   # rewrite failing entries from the registered record
 paperfactory check-citations -p paper.json -j jweia     # in-text citations vs list, Fig./Table refs
 paperfactory check-evidence -p paper.json --strict       # trace registered manuscript claims
 paperfactory ref-from-doi 10.1016/j.enbuild.2017.11.045 -j jweia   # format a reference from its DOI
@@ -793,12 +799,13 @@ paperfactory export     -p paper.json -j cvpr --blind -o out/   # also out/revie
 paperfactory reformat   -p paper.json --from jweia --to eng_structures -o new.json
 paperfactory cover-letter -p paper.json -j jweia -e "Prof. Kim" -o letter.txt
 
-paperfactory analytics  -p paper.json -v                # readability & balance
+paperfactory analytics  -p paper.json -j jweia          # readability, balance, reference profile
 paperfactory abstract   -p paper.json -j aci_sj [-g -o paper.json]  # journal word limit (-m overrides)
 paperfactory import-bib -b refs.bib -o refs.json [--into paper.json]
 paperfactory convert-refs -p paper.json -s apa [-o converted.json]
 paperfactory convert-refs -p paper.json -s cvpr -o new.json   # journal key: in-text citations follow
 paperfactory convert-refs -p paper.json -j jweik -s asce_jse -o new.json   # -j: journal the paper is written for
+paperfactory convert-refs -p paper.json -s jweia --sentence-case -o new.json
 paperfactory templates [-g ml_comparison -t "topic" -j jweia -o skeleton.json]
 paperfactory sources    -t "seismic damage of RC frames"   # English topic; or --field building_materials, --all, --list-fields
 
@@ -806,8 +813,14 @@ paperfactory sources    -t "seismic damage of RC frames"   # English topic; or -
 paperfactory revision init    -p paper.json -c comments.json      # → revision_record.json
 paperfactory revision status                                      # pending comments
 paperfactory revision address --id 1 --response "..." --changes "..."   (or --response-file)
-paperfactory revision letter  -o response.txt --strict            # exit 1 while comments are pending
+paperfactory renumber         -p paper_v2.json -j jweia --old paper_v1.json -o paper_v3.json   # order of first citation
+paperfactory revision check   --new paper_v2.json --strict        # do the responses match the revised paper?
+paperfactory revision letter  -o response.docx --new paper_v2.json -j jweia --strict   # exit 1 while comments are pending
+paperfactory revision markup  --new paper_v2.json -j jweia -o marked/    # Word file with tracked changes
 paperfactory revision diff    --old paper_v1.json --new paper_v2.json   # body + title, abstract, tables, references, declarations
+
+# After a rejection: remaining work per venue, least first
+paperfactory venues -p paper.json --from jweia --q1 -n 10
 ```
 
 Journal keys are case-insensitive and accept aliases (`jcsr`, `cbm`, `ccc`, `aic`, …);
@@ -832,6 +845,83 @@ section is named in a warning. The text is not rewritten: author names, institut
 links and phrases such as "our previous work" that remain in it are printed as warnings. Check
 self-citations, figures and anything the warnings do not cover by hand.
 
+### LaTeX classes and page limits
+
+The LaTeX export uses the venue's class where the guideline names one in `formatting.latex`:
+`acmart`, `IEEEtran`, `llncs`, or a style file such as `neurips_2026.sty`. TeX distributions do not
+ship the style files and PaperFactory does not download them. The export prints the file name and
+address; put the file next to the `.tex` and compile again. Until then the page count is marked
+approximate. The NeurIPS and ICLR styles hide the author names until their final-copy option is set.
+ICML, AAAI, ICCV, LICS, SoCG, SODA, IEEE VR, ISMAR, IEEE VIS, ISMB, FOCS, STOC, ISSCC, IEDM and VLSI
+still export the `article` class.
+
+`paperfactory check --compile` compiles the paper in that class and compares the pages before the
+reference list (or all pages where the limit includes the references) with the venue's limit; venues
+with anonymous review are measured on the blinded copy. Statements printed before the references are
+counted, although some calls exclude them. EPS figures appear as empty frames in the compiled PDF,
+because pdflatex runs without shell escape; their size and the page count are right. Without
+pdflatex the length is estimated from the words, figure sizes and table rows.
+
+### Find and repair references
+
+`find-refs` starts a literature review. Give the topic in English. It returns up to 50 papers (25 by
+default), about half from the last five years. OpenAlex proposes them, Crossref confirms every one,
+and the reference text is written from the registered record. The ranking is by relevance, not by
+quality, and abstracts and free copies are missing for many papers, so read each paper before you
+cite it. The output file goes straight into `step save --references` and `verify-refs -p`.
+
+With `-p`, `-r` or `--doi` the command lists papers that at least three of your references cite (two
+in lists under ten) but your list leaves out; this favours older, well-known work. The topic text, or
+only the DOIs of your list, is sent to OpenAlex; Crossref gets only DOIs. OpenAlex gives each network
+a small free daily budget; a free key from openalex.org/settings/api-key in `OPENALEX_API_KEY` raises
+it. `verify-refs` sends the DOIs of articles without registered authors and of preprints to OpenAlex
+too.
+
+`verify-refs --fix` changes an entry only when title and first author name the registered paper, and
+prints both versions. `convert-refs --sentence-case` cannot know every place, bridge or product
+name: about one title in ten needs a look.
+
+### Check the numbers
+
+`paperfactory check-numbers -p paper.json` compares the printed numbers with each other; no claims
+need to be registered. A warning is either a contradiction (the text states 0.159, Table 3 has
+0.1946) or a number in the abstract, highlights or conclusions that is printed nowhere in the body.
+The second kind is often an omission rather than a wrong value: add the number to the results section
+or correct it. Notes are differences that may have an innocent explanation, such as a coarser
+rounding in the body, shares that add to less than 100% or a bound such as "over 90%". The same
+warnings appear in `check`, `checklist`, `review` and `finalize` as `number_consistency`; they never
+block a submission.
+
+With `--results FILE...` the command also reports how many numbers have a saved source and, with
+`-o claims.json`, proposes claims for sentences whose numbers all match a JSON value. For `-p` the
+result files must be in the folder of the manuscript, for `-r` in the run folder. A saved source does
+not prove that a number is right: read each proposal before you add it to `paper_content["claims"]`.
+
+### Revise and resubmit
+
+After the decision, run `revision init` with the submitted paper: it stores the paper and the figure
+files named in `paper_content["figures"]` (with `-r`, the run's figures) next to the record. Revise
+the paper as a new file. If a figure, table or numbered reference was inserted, run `renumber` with
+`--old` pointing to the submitted paper, and write its output next to the paper, because relative
+figure paths are read from the folder of the JSON file.
+
+Answer the comments with `revision address`, naming places as "Section 3.3", "Table 5" or "Fig. 9"
+and quoting new text in quotation marks. `revision check` then says which of these statements the
+revised paper does not support. It does not read words inside a picture or section numbers such as
+"Section III-B". `revision letter -o response.docx --new paper_v2.json -j KEY` writes the letter,
+quotes the changes and writes the PDF whose pages and lines it cites: submit that PDF, because a Word
+file breaks lines differently.
+
+`revision markup` writes the marked copy. A moved section appears as deleted and inserted. For LaTeX,
+changes in the author list and in a .bib reference list (`elsarticle`, `ascelike`) are not marked,
+because latexdiff compares only the .tex file. The tracked-changes file was tested against the file
+format and LibreOffice, not in Microsoft Word; open it once in Word before submitting.
+
+After a rejection, `venues` shows the critical items each venue would still need after a reformat.
+Whether the topic fits a venue is for the author to judge.
+
+### Rule sources and claim evidence
+
 Quality checks, checklist items and final-report blockers for the bundled journals
 carry a `rule_source`. Open the linked source to see whether a threshold comes from
 PaperFactory, a journal guide or a publisher policy. Journal records include the
@@ -855,7 +945,8 @@ reviewer. [Worked example](../examples/measured_nile/README.md#trace-the-manuscr
 
 If the claim text prints numbers, a linked numeric value must appear among them at the printed
 rounding (the sign is ignored; a fraction may be printed as a percentage). Set `"derived": true`
-on a link whose value only supports a computed or unit-converted number. Claims may also point to
+on a link whose value only supports a computed or unit-converted number. Every result number of the
+sentence needs evidence; a whole number under 100 without a unit is not checked. Claims may also point to
 `practical_applications`, `research_significance` and `novelty_statement`.
 
 To share the checked passages and their evidence as a single file, run
@@ -1115,7 +1206,7 @@ paperfactory/
 ├── LICENSE                 # MIT License
 ├── CHANGELOG.md, CONTRIBUTING.md, CITATION.cff
 ├── app.py                  # Streamlit web UI (streamlit run app.py)
-├── cli.py                  # `paperfactory` command-line interface (29 commands; `paperfactory -h`)
+├── cli.py                  # `paperfactory` command-line interface (33 commands; `paperfactory -h`)
 ├── pyproject.toml          # Packaging, ruff, pytest, coverage config
 ├── requirements.txt        # Runtime dependencies
 ├── requirements-dev.txt    # Test and lint tools
@@ -1140,6 +1231,8 @@ paperfactory/
 │   ├── word_generator.py   # Word (.docx) builder
 │   ├── pdf_generator.py    # Direct PDF output (no LaTeX needed)
 │   ├── latex_generator.py  # LaTeX + BibTeX builder (self-contained bundle)
+│   ├── latex_classes.py    # Front matter and options of acmart, IEEEtran, llncs, style files
+│   ├── latex_build.py      # Compile with pdflatex and count the pages of the main text
 │   ├── manuscript_model.py # Document-level helpers shared by the three generators
 │   ├── body_text.py        # Body-text markup (lists, emphasis, sub/superscripts)
 │   ├── math_render.py      # LaTeX math -> Word OMML, PDF markup, mathtext
@@ -1156,6 +1249,8 @@ paperfactory/
 │   ├── reference_styles.py # Journal reference renderers
 │   ├── reference_utils.py  # Reference style / DOI / numbering / duplicate validation
 │   ├── reference_verifier.py # Crossref verification of references
+│   ├── literature_search.py # find-refs: OpenAlex proposals confirmed at Crossref
+│   ├── reference_repair.py # verify-refs --fix
 │   ├── citation_converter.py # Journal and generic style conversion
 │   ├── citation_rewrite.py # Rewrite in-text citations after a style or order change
 │   ├── citation_check.py   # In-text citations vs reference list, Fig./Table numbering
@@ -1163,9 +1258,13 @@ paperfactory/
 │   ├── bibtex_import.py    # Import .bib files into paper_content
 │   │   # Quality gates and submission
 │   ├── quality_checker.py  # check_paper(): critical / warning checks and score
+│   ├── number_check.py     # Abstract, text, tables and tests state the same numbers
+│   ├── table_check.py      # Recompute metrics, intervals, totals and ANOVA in tables
 │   ├── submission_utils.py # Submission checklist, cover letter, journal reformatting
 │   ├── ai_reviewer.py      # Pre-submission peer review simulation
 │   ├── revision_tracker.py # Reviewer comment tracking + response letter
+│   ├── revision_changes.py # Changes between versions, responses checked against them
+│   ├── tracked_docx.py     # Word file with tracked changes
 │   │   # Claim-evidence review
 │   ├── claim_evidence.py   # Check registered claims against cited passages and result files
 │   ├── claim_ids.py        # Persistent claim IDs for revision matching

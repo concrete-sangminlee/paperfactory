@@ -1,6 +1,6 @@
 # PaperFactory Roadmap
 
-Status as of 2026-12-22. The goal is a tool a civil or structural engineering
+Status as of 2026-12-29. The goal is a tool a civil or structural engineering
 researcher can rely on for a real submission: every reference real and checked,
 every number traceable to code that ran or to a cited source, every rule that a
 journal's official Guide for Authors makes mandatory enforced before export, and
@@ -43,6 +43,7 @@ files the editorial office accepts without reformatting.
 | #49 | Release 1.10.0: measured concrete-strength example, template-based page estimates for conferences |
 | #51 | Whole-toolkit audit: reproduced findings fixed in references, citations, quality gates, evidence, exporters, LaTeX, CLI and web UI; blinded review copies; reviewed twice by independent checkers |
 | #52 | Open items of the audit: each venue's own heading and table numbering (I. / A. / 1), TABLE I), conference figures in the body, ACI books without quotation marks, stricter bounds in claims |
+| #53 | New capabilities, first part: venue LaTeX classes with compiled page counts, number checks across abstract, text, tables and tests, literature search and reference repair, tracked changes and checked responses for revisions, venue comparison after a rejection |
 
 ## Next
 

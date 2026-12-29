@@ -2,7 +2,57 @@
 
 ## [Unreleased]
 
-An audit of the whole toolkit with reproduced, independently checked findings; each group has regression tests in `tests/test_upgrade_*.py`.
+New: official LaTeX classes with compiled page counts, number checks, literature search and reference repair, and tools for revised versions. Also an audit of the whole toolkit with reproduced, independently checked findings; each group has regression tests in `tests/test_upgrade_*.py`.
+
+### Venue LaTeX classes and page limits
+
+- Added: LaTeX is written in the venue's own class for 61 conferences: `acmart` (35), `IEEEtran` (11), `llncs` (5) and ten venues with a style file. Front matter, starred floats and split long tables follow the class; `--blind` switches on the class's review options.
+- Added: optional paper fields `short_title` (running title) and `ccs_concepts` (the block copied from https://dl.acm.org/ccs, kept verbatim). One warning lists what only the authors know, such as the conference date and place, the volume and article number, or a missing country.
+- Added: ACL, EMNLP, NAACL, CVPR, NeurIPS, ICLR, FAST, NSDI, OSDI, USENIX Security and ECCV load the official style file when it lies next to the `.tex`; otherwise the export prints its name and address and uses an approximate layout.
+- Added: "Fig. 3", "Tables 1 and 2" and "Section 3.2" in the text are live `\ref`s in LaTeX. References to other papers, to standards ("Section 5.2 of ACI 318") and to cuts through a member ("Section 1-1") stay text.
+- Added: `check --compile` and `export --format latex --compile` count the pages pdflatex sets; `finalize` does so when LaTeX is among the formats. pdflatex runs without shell escape, in a temporary folder and with a time limit.
+- Fixed: the page estimate uses the class and the printed size of figures and tables. It passed papers that were 2 to 4 pages too long. Limits that include the references (ICDM, INFOCOM, ISMB, IEDM, VLSI) now count them.
+- Fixed: conferences with 9-pt text are no longer exported at 12 pt.
+- Changed: `export` and `finalize` without `--format` use the first format the venue accepts (LaTeX for NeurIPS, USENIX Security, POPL, CRYPTO and EUROCRYPT; Word elsewhere). A format the venue does not take prints one line with its rule.
+- Fixed: `reformat` writes "Table III" and "Section III-C" for venues with Roman numerals, and back; "Section II" becomes "Section 2" only when the paper comes from a venue that numbers its sections that way. `check-citations` reports numbers in the other form and names the passage.
+- Fixed: `reformat` turns headings in capitals into title case for venues that print "Introduction".
+
+### Numbers
+
+- Added: `paperfactory check-numbers` and the quality check `number_consistency` (warning), for English and Korean text. Numbers of the abstract, highlights and conclusions are traced to the body and tables; results text is compared with the table row it names; p-values, percentage changes, share sums, intervals, MAE/RMSE/MSE/R², F1, standard deviations, totals and ANOVA tables are recomputed; a value printed with two unit prefixes is reported. Every finding names its passage.
+- Added: `check-numbers --results FILE... -o claims.json` counts the numbers with a saved source and proposes claims for `paper_content["claims"]`.
+- Changed: `check-evidence` requires evidence for every result number in a claim sentence (whole numbers under 100 without a unit are not checked), also when the evidence value is an object or a list, and reports swapped values and a changed unit. Links with `"derived": true` and source URLs are exempt. Evidence ZIPs from releases up to 1.10.0 still verify under their own rules.
+- Changed: the cover letter does not quote abstract sentences that carry a number warning.
+- Fixed: `examples/sample_paper.json` states 12.5% and 87.5% in the text as well as in the abstract.
+
+### Finding and repairing references
+
+- Added: `find-refs "<topic>" -j <journal>` finds papers through OpenAlex, confirms each DOI at Crossref, leaves out retracted, unregistered and duplicate works and writes them in the journal's format. With `-p`, `-r` or `--doi` it names papers that several entries of a reference list cite but the list leaves out.
+- Added: `verify-refs --fix -j <journal> -o FILE` rewrites a failing reference from the registered record when title and first author name the same paper, prints before and after and names in-text citations that must change. Only the file named with `-o` is written.
+- Added: `convert-refs --sentence-case` puts titles in Title Case or ALL CAPS into sentence case and lists every change.
+- Added: `analytics` shows the reference profile: recent papers, share of the most cited and of the target journal (`-j`), and the authors' own papers, next to values measured on 96 published papers. They are no journal rules.
+- Added: `verify-refs` names the published version of a cited preprint and suggests the right DOI when a title carries the DOI of another paper.
+- Fixed: a reference with invented authors to an ACI paper no longer passes. Crossref lists no authors for most ACI papers, so their author lists are read from OpenAlex. `ref-from-doi` prints them and says which authors and pages need a check. Committee papers keep the committee as author.
+- Fixed: `verify-refs` asks Crossref for up to 50 DOIs at once, so long lists no longer fail on rate limits.
+- Fixed: a paper retracted after its first check is found: stored records are renewed after 30 days, and older ones are used only with `--offline`.
+- Fixed: arXiv, Zenodo and other DataCite DOIs are read from DataCite when doi.org serves no metadata.
+- Fixed: `verify-refs`, `validate-refs` and `convert-refs` accept a text, .bib or JSON list and the references of a run without a manuscript.
+- Fixed: titles that contain quotation marks, also with the corrected paper in brackets (`Erratum to “...” [Eng. Struct. 95 (2007) 9-27]`), articles without page numbers and volumes equal to the year are read and converted correctly.
+- Fixed: about 200 more words are abbreviated as in the ISSN word list (Eng. Fail. Anal., Struct. Multidiscip. Optim., Comput. Geotech.), and lower-case journal names are capitalised.
+- Fixed: old BibTeX font switches (`{\em Bulletin}`) no longer leave letters behind.
+- Fixed: citations of committees and standards (ACI Committee 522, BS EN 1008, KS F 2405, ASCE 7) find their entry in the reference list, and a product name with a year (MacBook Air (2022)) is prose in a paper that cites by number.
+
+### Revision and resubmission
+
+- Added: `paperfactory revision markup` writes the revised paper as a Word file with real tracked changes against the submitted one (words, equations, pictures, tables, paragraph format), or with `--format latex` through latexdiff when it is installed.
+- Added: `paperfactory revision check` compares the responses with both versions and names quotations, sections, figures, tables, citations and corrected values that the revised paper does not have, plus unchanged sentences whose section, figure or table number has moved. It also lists changes no response mentions.
+- Added: `paperfactory renumber` numbers figures, tables and references in the order of first citation, together with files, captions, claims and every mention, and adapts the Korean particle after a number.
+- Added: `paperfactory venues` lists, after a rejection, what each journal or conference would still need, least work first.
+- Added: `revision letter` writes Word when `-o` ends in .docx, quotes the changed text under each response (`--new`) and cites page and line of the PDF it writes beside the letter (`-j`).
+- Added: `revision init` keeps the submitted paper and its figure files next to the record, and `cover-letter --record` writes the letter of a revised version.
+- Changed: the response letter numbers comments within each reviewer and no longer prints [MAJOR]/[MINOR] or the status line.
+- Fixed: `revision diff` pairs tables by caption and cells, so one inserted table no longer marks every later table as modified, and reports changed table notes.
+- Fixed: citation renumbering and conversion also update table notes.
 
 ### References
 
