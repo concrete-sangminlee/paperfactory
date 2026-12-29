@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import warnings
 
 import pytest
@@ -413,6 +414,19 @@ def test_the_classes_compile_and_count_the_body(tmp_path, journal):
     assert 3 < result["body_pages"] <= result["pages"]
     assert result["approximate"] == (journal == "acl")
     assert not [f for f in os.listdir(tmp_path) if f.endswith((".aux", ".log"))]
+
+
+@NEEDS_TEX
+@pytest.mark.skipif(not shutil.which("pdftotext"), reason="pdftotext not installed")
+def test_floats_waiting_on_the_last_acmart_page_are_printed(tmp_path):
+    figures = [_picture(tmp_path, f"f{i}.png", (3.3, 2.7)) for i in range(10)]
+    captions = [f"Fig. {i}. Load case {i}." for i in range(1, 11)]
+    content = "Words of text here. " * 300 + "See Figs. 1, 2, 3, 4, 5, 6, 7, 8, 9 and 10."
+    paper = _paper(content, figure_captions=captions, references=REFERENCES * 30)
+    path, _tex_source, _told = _export(tmp_path, "kdd", paper, figures)
+    pdf = compile_latex(path, str(tmp_path / "out.pdf"))["pdf"]
+    text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
+    assert "??" not in text and all(f"Load case {i}." in text for i in range(1, 11))
 
 
 @NEEDS_TEX

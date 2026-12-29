@@ -129,8 +129,14 @@ def _command(name: str, options, argument: str) -> str:
 
 
 def preamble(venue: VenueClass, author_year: bool, kotex: bool) -> list[str]:
-    """``\\documentclass`` and the packages the class does not load itself."""
+    """``\\documentclass`` and the packages the class does not load itself.
+
+    acmart balances the columns of the last page, which drops the floats still waiting there;
+    ``\\nobalance`` keeps them.
+    """
     lines = [_command("documentclass", venue.options, venue.name)]
+    if venue.name == "acmart" and venue.two_column:
+        lines.append(r"\AtEndDocument{\ifdefined\nobalance\nobalance\fi}")
     if venue.name != "acmart":
         lines += [r"\usepackage[T1]{fontenc}", r"\usepackage[utf8]{inputenc}"]
         lines += [r"\usepackage{amsmath}", r"\usepackage{graphicx}", r"\usepackage{booktabs}"]
