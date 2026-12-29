@@ -22,6 +22,8 @@ well-formed input.
 
 from __future__ import annotations
 
+import re
+
 from utils.guidelines import UnknownJournalError
 from utils.reference_model import Reference, parse_reference, reference_from_fields
 from utils.reference_styles import (
@@ -33,7 +35,13 @@ from utils.reference_styles import (
 )
 from utils.reference_utils import normalize_references
 
-__all__ = ["convert_style", "first_author_family", "format_references"]
+__all__ = [
+    "convert_style",
+    "first_author_family",
+    "format_references",
+    "sentence_case",
+    "sentence_case_titles",
+]
 
 _STYLE_ALIASES = {
     "numbered": "numbered",
@@ -117,6 +125,88 @@ def first_author_family(reference: str) -> str:
     if ref.parsed and ref.number:
         return ref.number
     return ref.text
+
+
+_PROPER_NAMES = frozenset(
+    """
+    Arnold Bayes Bayesian Bernoulli Bouc Carlo Coulomb Drucker Euler Eurocode Fourier Galerkin
+    Gaussian Hankel Hermite Hilbert Hopkinson Huang Kalman Kolmogorov Kriging Lagrange Lamb
+    Laplace Lyapunov Markov Mohr Monte Newton Pareto Poisson Portland Prager Python Raman
+    Rayleigh Reynolds Shapley Taguchi Timoshenko Vierendeel Voronoi Weibull Wen Winkler Young
+    Africa African America American Arabia Arctic Asia Asian Atlantic Australia Australian
+    Beijing California Canada Canadian Chile China Chinese Christchurch Egypt Europe European
+    France French German Germany Greece Greek Hong India Indian Indonesia Iran Iranian Istanbul
+    Italian Italy Japan Japanese Kahramanmaraş Kobe Kong Korea Korean Maule Mediterranean
+    Mexico Nepal Northridge Pacific Portugal Saudi Shanghai Spain Spanish Taiwan Tohoku Tokyo
+    Turkey Türkiye Wenchuan Zealand
+    """.split()
+)
+_ACRONYMS_WITH_VOWELS = frozenset(
+    "ACI AI AISC ANN ASCE BIM ECC FEA FEM ISO UAV UHPC UK USA".split()
+)
+_HEADLINE_LOWER = frozenset("based between during from into over through under using with".split())
+_WORD_RE = re.compile(r"[^\W\d_][\w'\u2019]*")
+
+
+def sentence_case(title: str) -> str:
+    """*title* in sentence case when it is in Title Case or ALL CAPS, else unchanged.
+
+    Words with an inner capital or a digit (RC, LC3), the word after a colon, common proper
+    names and the authors of a discussed paper ('... “Title” by A. Kim') keep their capitals;
+    other names lose them, so the result needs a look.
+    """
+    words = [m.group() for m in _WORD_RE.finditer(title)]
+    capitals = title.isupper() and len(words) > 2
+    long_words = [w for w in words[1:] if len(w) > 3 and w.lower() not in _HEADLINE_LOWER]
+    headline = len(long_words) > 2 and (
+        sum(w[0].isupper() for w in long_words) > 0.8 * len(long_words)
+    )
+    if not (capitals or headline):
+        return title
+
+    discussed = re.search(r"[\"\u201d] by ", title, re.IGNORECASE)
+    people = discussed.end() if discussed and not capitals else len(title)
+
+    def lowered(match: re.Match) -> str:
+        word, before = match.group(), title[: match.start()]
+        first = re.search(r"(?:^|[:?.!\u2014\u201c]\s*|\u2013\s+)$", before)
+        if match.start() >= people:
+            return word
+        if capitals:
+            if not re.search(r"[AEIOUY]", word) or word in _ACRONYMS_WITH_VOWELS:
+                return word
+            if re.fullmatch(r"[IVX]+", word):
+                return word
+            word = word.capitalize()
+        elif len(word) == 1 and word != "A" or not word[1:].islower() and len(word) > 1:
+            return word
+        name = re.split(r"['\u2019]", word)[0]
+        return word if first or name in _PROPER_NAMES else word.lower()
+
+    return _WORD_RE.sub(lowered, title)
+
+
+def sentence_case_titles(paper_content: dict) -> tuple[dict, list[tuple[str, str]]]:
+    """A paper whose references have :func:`sentence_case` titles, and the ``(old, new)`` titles."""
+    references, changes = [], []
+    for text in normalize_references(paper_content.get("references")):
+        title = parse_reference(text).title
+        new = sentence_case(title)
+        if new != title and title in text:
+            text = text.replace(title, new, 1)
+            changes.append((title, new))
+        references.append(text)
+    paper = {**paper_content, "references": references}
+    renamed = dict(changes)
+    records = paper.get("reference_records")
+    if isinstance(records, list):
+        paper["reference_records"] = [
+            {**r, "title": renamed[r["title"]]}
+            if isinstance(r, dict) and r.get("title") in renamed
+            else r
+            for r in records
+        ]
+    return paper, changes
 
 
 def _parse_ref(ref: str) -> dict:

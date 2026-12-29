@@ -411,6 +411,29 @@ def _load_references_file(path: str) -> list:
     return [line.strip() for line in _read_text(path).splitlines() if line.strip()]
 
 
+def _references_context(args) -> tuple[dict, str | None]:
+    """``(paper, journal)`` where a bare reference list also counts as a paper.
+
+    That is a text, ``.bib`` or JSON list with ``-p``, or with ``-r`` the Step 1 references
+    of a run whose manuscript has none yet.
+    """
+    journal = _journal(args.journal) if args.journal else None
+    if args.run_id:
+        state = _resume(args.run_id).state
+        if not (state.paper_content or state.references):
+            raise CLIError(f"Run {state.run_id} has no paper_content and no references yet")
+        paper = {"references": state.references, **(state.paper_content or {})}
+        return paper, journal or state.journal_key
+    if args.paper.lower().endswith((".txt", ".bib")):
+        return {"references": _load_references_file(args.paper)}, journal
+    paper = _read_json(args.paper)
+    if isinstance(paper, list):
+        paper = {"references": paper}
+    if not isinstance(paper, dict):
+        raise CLIError(f"{args.paper} must contain a JSON object (paper_content) or a list")
+    return paper, journal
+
+
 def _json_object(path: str, what: str) -> dict:
     value = _read_json(path)
     if not isinstance(value, dict):
@@ -1273,7 +1296,9 @@ def cmd_validate_refs(args) -> int:
     """Validate references against a journal's reference rules."""
     from utils.reference_utils import check_duplicates, validate_references
 
-    paper, journal, _, _ = _paper_context(args)
+    paper, journal = _references_context(args)
+    if not journal:
+        raise CLIError("--journal/-j is required (or use --run-id to take the run's journal)")
     refs = _references(paper)
     issues = validate_references(refs, load_guideline(journal), check_style=not args.no_style)
     duplicates = check_duplicates(refs)
@@ -1321,18 +1346,25 @@ _STATUS_MARK = {
 def cmd_verify_refs(args) -> int:
     """Check every reference against Crossref (DOI exists, title/author/year match)."""
     from utils.quality_checker import manually_verified
-    from utils.reference_verifier import verify_references
+    from utils.reference_verifier import CrossrefCache, verify_references
 
-    paper, _, _, _ = _paper_context(args, journal_required=False)
+    paper, journal = _references_context(args)
+    if args.fix and not (args.output and journal and not args.offline):
+        raise CLIError("--fix needs --output/-o, --journal/-j (or -r) and a connection")
+    if args.output and not args.fix:
+        raise CLIError("--output/-o saves the paper that --fix corrects; add --fix")
     refs = _references(paper)
     if not refs:
         raise CLIError("The paper has no references to verify.")
+    cache = CrossrefCache(args.cache_dir)
     report = verify_references(
         refs,
         online=not args.offline,
-        cache_dir=args.cache_dir,
+        cache_dir=cache,
         search_missing=not args.no_search,
     )
+    if args.fix:
+        report["repairs"] = _write_repairs(args.output, paper, refs, report, journal, cache)
     unverified = [r for r in report["results"] if r["status"] != "verified"]
     confirmed = manually_verified(paper, refs, unverified)
     if args.json:
@@ -1351,9 +1383,108 @@ def cmd_verify_refs(args) -> int:
         if confirmed:
             listed = ", ".join(f"[{r['index']}]" for r in confirmed)
             print(f"Confirmed by hand (manually_verified_references): {listed}")
+        openalex = [r for r in report["results"] if (r.get("record") or {}).get("authors_from")]
+        if openalex:
+            listed = ", ".join(f"[{r['index']}]" for r in openalex)
+            print(f"Authors compared with OpenAlex, because Crossref lists none: {listed}")
+        if args.fix:
+            _print_repairs(report, args.output)
         if not report["online"]:
             print("Offline mode: only cached Crossref records were used.")
     return EXIT_ERROR if args.strict and len(confirmed) < len(unverified) else EXIT_OK
+
+
+def _write_repairs(output, paper, refs, report, journal, cache) -> list[dict]:
+    """Save *paper* with the references that one registered paper explains; return them."""
+    from utils.reference_repair import repair_references
+
+    repairs = repair_references(report["results"], journal, cache=cache)
+    fixed = {**paper, "references": list(refs)}
+    records = paper.get("reference_records")
+    if isinstance(records, list) and len(records) == len(refs):
+        fixed["reference_records"] = list(records)
+    for repair in repairs:
+        fixed["references"][repair["index"] - 1] = repair["after"]
+        if "reference_records" in fixed:
+            fixed["reference_records"][repair["index"] - 1] = repair["record"]
+    _write_json(output, fixed)
+    return repairs
+
+
+def _print_repairs(report: dict, output: str) -> None:
+    repairs = report["repairs"]
+    print(f"\nRewritten from the registered record of the same paper: {len(repairs)}")
+    for repair in repairs:
+        print(f"  [{repair['index']}] - {repair['before']}\n      + {repair['after']}")
+        if repair["cited_as"]:
+            old, new = repair["cited_as"]
+            print(f"      in the text: change ({old}) to ({new}), and re-sort the list")
+    done = {repair["index"] for repair in repairs}
+    left = [r["index"] for r in report["results"] if r["issues"] and r["index"] not in done]
+    if left:
+        print(f"Left for you to settle: {', '.join(f'[{index}]' for index in left)}")
+    print(f"Saved to: {output}. Compare each change with the paper, then verify it again.")
+
+
+def cmd_find_refs(args) -> int:
+    """Find papers on a topic, or papers that a reference list leaves out."""
+    from utils.literature_search import MAX_RESULTS, find_references, missing_references
+    from utils.reference_verifier import CrossrefUnavailable, InvalidDOI, normalize_doi
+
+    if not 1 <= args.limit <= MAX_RESULTS:
+        raise CLIError(f"--limit/-n must be from 1 to {MAX_RESULTS}")
+    journal = _journal(args.journal) if args.journal else None
+    listed = args.doi
+    try:
+        if args.doi:
+            listed = [f"https://doi.org/{normalize_doi(doi)}" for doi in args.doi]
+        elif args.paper or args.run_id:
+            paper, journal = _references_context(args)
+            listed = _references(paper)
+            if not listed:
+                raise CLIError("The paper has no references to start from")
+        if not journal:
+            raise CLIError("--journal/-j is required (or use --run-id to take the run's journal)")
+        if (args.topic is None) == (listed is None):
+            raise CLIError(
+                "Give a topic or a list to extend (--paper, --run-id or --doi), not both"
+            )
+        if args.topic is None:
+            search, source = missing_references, listed
+        elif not args.topic.strip():
+            raise CLIError("The topic is empty")
+        else:
+            search, source = find_references, args.topic
+            if re.search(r"[\uac00-\ud7a3]", args.topic):
+                _warn("most papers are indexed in English; an English topic finds far more")
+        result = search(source, journal, limit=args.limit)
+    except (CrossrefUnavailable, InvalidDOI) as e:
+        raise CLIError(str(e)) from None
+    if not result["found"]:
+        raise CLIError("No confirmed paper found. Reword the topic, or give a longer list of DOIs.")
+    if args.output:
+        saved = {key: result[key] for key in ("references", "reference_records", "found")}
+        _write_json(args.output, saved)
+    if args.json:
+        _print_json(result)
+        return EXIT_OK
+    for row in result["found"]:
+        facts = [f"cited {row['cited_by']} times"]
+        if listed:
+            facts.append(f"by {row['links']} of the listed papers")
+        if row["authors_from"] != "Crossref":
+            facts.append(f"authors from {row['authors_from']}")
+        if row["open_access"]:
+            facts.append(f"open access: {row['open_access']}")
+        print(f"  {row['reference']}\n      {', '.join(facts)}")
+    left_out = "; ".join(f"{n} {reason}" for reason, n in result["left_out"].items())
+    print(f"\n{len(result['found'])} papers, each confirmed on Crossref.")
+    if left_out:
+        print(f"Left out: {left_out}")
+    print("Read each paper before you cite it: this is a ranking by relevance, not by quality.")
+    if args.output:
+        print(f"Saved to: {args.output}")
+    return EXIT_OK
 
 
 def cmd_check_citations(args) -> int:
@@ -1399,8 +1530,8 @@ def cmd_analytics(args) -> int:
     """Analyze paper readability and statistics."""
     from utils.paper_analytics import analyze_paper
 
-    paper, _, _, _ = _paper_context(args, journal_required=False)
-    result = analyze_paper(paper)
+    paper, journal, _, _ = _paper_context(args, journal_required=False)
+    result = analyze_paper(paper, journal)
     if args.json:
         _print_json(result)
         return EXIT_OK
@@ -1534,10 +1665,16 @@ def _superscripts_left(paper: dict) -> bool:
 
 def cmd_convert_refs(args) -> int:
     """Convert reference citation style."""
-    from utils.citation_converter import convert_style, journal_spec
+    from utils.citation_converter import convert_style, journal_spec, sentence_case_titles
     from utils.citation_rewrite import citation_update_note, convert_manuscript
 
-    paper, journal, _, _ = _paper_context(args, journal_required=False)
+    paper, journal = _references_context(args)
+    if args.sentence_case:
+        paper, changes = sentence_case_titles(paper)
+        for old, new in changes:
+            print(f"  - {old}\n  + {new}", file=sys.stderr)
+        note = "names of places and people may need their capitals back"
+        print(f"{len(changes)} title(s) put in sentence case; {note}.", file=sys.stderr)
     try:
         converted = convert_style(_references(paper), args.style, markup=args.markup or None)
         spec = journal_spec(args.style)
@@ -2165,9 +2302,17 @@ def build_parser() -> argparse.ArgumentParser:
         cmd_verify_refs,
         "Verify references exist on Crossref (DOI, title, author, year)",
         paper=True,
+        journal=True,
         json_flag=True,
     )
     p.add_argument("--strict", action="store_true", help="Exit 1 unless every ref is verified")
+    p.add_argument(
+        "--fix",
+        action="store_true",
+        help="Rewrite failing references whose title and first author name one registered paper, "
+        "in the format of --journal, and save the paper to --output",
+    )
+    p.add_argument("--output", "-o", help="With --fix: write the corrected paper JSON here")
     p.add_argument("--offline", action="store_true", help="Use cached Crossref records only")
     p.add_argument("--no-search", action="store_true", help="Don't search DOIs for refs without")
     p.add_argument("--cache-dir", help="Crossref cache directory (default ~/.cache/paperfactory)")
@@ -2183,6 +2328,24 @@ def build_parser() -> argparse.ArgumentParser:
     _add_figures_option(p)
     p.add_argument("--strict", action="store_true", help="Exit 1 on any critical issue")
 
+    p = add(
+        "find-refs",
+        cmd_find_refs,
+        "Find papers on a topic, or papers a reference list leaves out (OpenAlex + Crossref). "
+        "Sends the topic, or the DOIs of the list, to OpenAlex and Crossref",
+        json_flag=True,
+    )
+    p.add_argument("topic", nargs="?", help="Research topic in English")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--paper", "-p", help="Paper JSON, .bib or text list to extend")
+    source.add_argument("--run-id", "-r", help="Extend the references of this run")
+    source.add_argument("--doi", nargs="+", help="DOIs of known papers to start from")
+    p.add_argument("--journal", "-j", help="Reference format (default with -r: the run's)")
+    p.add_argument("--limit", "-n", type=int, default=25, help="Papers, 1-50 (default 25)")
+    p.add_argument(
+        "--output", "-o", help="JSON for 'step save --references', 'verify-refs -p' and the like"
+    )
+
     p = add("ref-from-doi", cmd_ref_from_doi, "Format reference(s) from DOI(s) via Crossref")
     p.add_argument("doi", nargs="+", help="One or more DOIs")
     p.add_argument("--journal", "-j", help="Use the journal's reference system")
@@ -2190,7 +2353,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--index", "-n", type=int, default=1, help="Number of the first reference")
 
     p = add(
-        "analytics", cmd_analytics, "Paper readability & statistics", paper=True, json_flag=True
+        "analytics",
+        cmd_analytics,
+        "Paper readability, statistics and reference profile",
+        paper=True,
+        journal=True,
+        json_flag=True,
     )
     p.add_argument("--verbose", "-v", action="store_true", help="Show detailed breakdown")
 
@@ -2240,6 +2408,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--markup", action="store_true", help="Mark italic/bold parts with *...*/**...**"
+    )
+    p.add_argument(
+        "--sentence-case",
+        action="store_true",
+        help="Put titles in Title Case or ALL CAPS into sentence case (changes are listed)",
     )
     p.add_argument("--output", "-o", help="Write the paper JSON with converted references here")
 

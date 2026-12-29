@@ -343,11 +343,17 @@ def _math_to_text(m: re.Match) -> str:
     return _SCRIPT_RE.sub(script, body)
 
 
+_FONT_SWITCH_RE = re.compile(
+    r"\\(?:em|it|sl|sc|bf|rm|sf|tt|cal|normalfont|boldmath"
+    r"|(?:it|sl|sc|up|em)shape|(?:bf|md)series|(?:rm|sf|tt)family)(?![A-Za-z])\s*"
+)
+
+
 def _latex_to_text(value: str) -> str:
     """Convert LaTeX markup in a BibTeX value to plain Unicode text."""
     if not value:
         return ""
-    text = value
+    text = _FONT_SWITCH_RE.sub("", value)
     fmt = re.compile(
         r"\\(?:textit|textbf|textrm|textsf|textsc|texttt|textup|emph|mathrm|mathit|"
         r"mbox|text|url|href\{[^{}]*\})\s*\{([^{}]*)\}"
