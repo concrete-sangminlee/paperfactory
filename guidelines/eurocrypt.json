@@ -49,7 +49,17 @@
     "file_format": "PDF",
     "margins": null,
     "line_spacing": "single",
-    "formatting_note": "Submission page: default margins, line spacing and font; \\pagestyle{plain}; 'References should include DOIs where possible.' font/font_size: llncs default (10 pt Computer Modern), not restated. Page size and margins set by llncs (null)."
+    "formatting_note": "Submission page: default margins, line spacing and font; \\pagestyle{plain}; 'References should include DOIs where possible.' font/font_size: llncs default (10 pt Computer Modern), not restated. Page size and margins set by llncs (null).",
+    "submission_formats": [
+      "latex"
+    ],
+    "submission_formats_note": "LaTeX2e mandatory",
+    "latex": {
+      "class": "llncs",
+      "preamble": [
+        "\\pagestyle{plain}"
+      ]
+    }
   },
   "references": {
     "style": "Springer LNCS (splncs04): numbered; DOIs where possible",
@@ -84,7 +94,7 @@
     "checklist": null,
     "ai_policy": "Eurocrypt 2027 'AI tool policy' (generally following the ACM policy): generative-AI use to create text, images, tables, code etc. must be disclosed in the acknowledgements or elsewhere prominently, commensurate with the amount generated; grammar/spelling/basic editing stated in the acknowledgements; more extensive editing described (tool version, prompts) in the text, an appendix or supplementary material. Authors remain responsible for all content.",
     "ai_declaration_section": "Acknowledgements (or prominently elsewhere in the paper)",
-    "latex_template": "Springer LNCS (\\documentclass{llncs}, unmodified), \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "latex_template": "Springer LNCS (\\documentclass{llncs}, unmodified), \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses this class.",
     "supplementary": "Any amount of clearly marked supplementary material after the main body (code as a separate file); reviewers not required to read it; responses to prior IACR reviews encouraged there.",
     "dual_submission": "No substantial duplication of published or parallel-submitted work (journal or conference/workshop with proceedings); no submission elsewhere before notification; IACR irregular-submission policy enforced.",
     "submission_system": "HotCRP (closed)",

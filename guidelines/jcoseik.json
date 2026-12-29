@@ -56,7 +56,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "Word or HWP on one side of A4, double spaced, submitted through submission.jcoseik.or.kr; the review file must not identify the authors",
-    "page_size_note": "'One side of A4-size pages … double spaced'; no font or size is stated (PaperFactory exports 10 pt)."
+    "page_size_note": "'One side of A4-size pages … double spaced'; no font or size is stated (PaperFactory exports 10 pt).",
+    "submission_formats": [
+      "docx",
+      "hwp"
+    ]
   },
   "references": {
     "style": "COSEIK author-date (comma-separated, alphabetical)",

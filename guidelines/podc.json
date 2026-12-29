@@ -55,7 +55,17 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Call: '11-point or larger fonts, in a single-column, single-spaced format with ample spacing throughout and 1-inch margins all around' or acmart acmsmall,nonacm. Page size not stated (null). Font face not prescribed."
+    "formatting_note": "Call: '11-point or larger fonts, in a single-column, single-spaced format with ample spacing throughout and 1-inch margins all around' or acmart acmsmall,nonacm. Page size not stated (null). Font face not prescribed.",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall",
+        "nonacm"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -90,7 +100,7 @@
     "checklist": null,
     "ai_policy": "PODC 2027: only humans may be authors and they are responsible for accuracy, correctness, originality and references. Substantive AI use must be disclosed at submission and in a section at the end of the paper (tools, affected parts, how used; AI in the research itself described as methodology), e.g. 'AI methodology: We used [Tool Name] to assist with ...'. Minor copy-editing needs no disclosure. Prompt injection is grounds for rejection.",
     "ai_declaration_section": "Section at the end of the paper ('AI methodology')",
-    "latex_template": "11-pt single-column or ACM acmart (\\documentclass[acmsmall,nonacm]{acmart}); proceedings in two-column ACM format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "latex_template": "11-pt single-column or ACM acmart (\\documentclass[acmsmall,nonacm]{acmart}); proceedings in two-column ACM format. PaperFactory's LaTeX export uses this class.",
     "supplementary": "Appendix (may contain the full version) read at the committee's discretion.",
     "dual_submission": "No concurrent submission of the same material to journals or conferences with proceedings.",
     "submission_system": "To be announced (as of 2026-12-18)",

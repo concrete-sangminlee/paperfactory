@@ -1,7 +1,9 @@
 """Generate journal-formatted LaTeX documents for PaperFactory.
 
 The ``.tex`` file follows the journal guideline (document class, paper size,
-spacing, line numbers, heading numbering, back-matter order).  elsarticle and
+spacing, line numbers, heading numbering, back-matter order).  A conference whose guideline
+names its class (``formatting.latex``, see :mod:`utils.latex_classes`) is typeset in that
+class.  "Fig. 3", "Table 3" and "Section 3.2" in the text become ``\\ref``s.  elsarticle and
 ascelike documents take their list from the companion ``.bib`` file
 (``\\nocite{*}``); the ``article`` class has no journal ``.bst``, so there the
 references are typeset as written, in a ``thebibliography`` environment.  Body
@@ -28,7 +30,7 @@ from math import ceil
 
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from utils.blind_copy import review_figures
+from utils.blind_copy import ANONYMOUS_AUTHORS, review_figures
 from utils.body_text import (
     EquationNumbers,
     Inline,
@@ -37,21 +39,24 @@ from utils.body_text import (
     parse_inline,
     plain_text,
 )
-from utils.citation_check import author_date_matches, numeric_matches
+from utils.citation_check import author_date_matches, numeric_matches, own_references
 from utils.citation_rewrite import _resolve, in_text_citation
 from utils.equation_utils import DISPLAY_EQ_PATTERN, INLINE_EQ_PATTERN
+from utils.figure_utils import figure_inches
 from utils.guidelines import (
     UnknownJournalError,
     load_guideline,
     reference_style_family,
     resolve_journal_key,
 )
+from utils.latex_classes import front_matter_lines, preamble, style_missing, venue_class
 from utils.manuscript_model import (
     author_block,
     caption_parts,
     corresponding_note,
     float_rules,
     front_matter,
+    is_korean_paper,
     orcid_note,
     strip_caption_label,
 )
@@ -90,6 +95,7 @@ from utils.word_generator import (
     _table_notes,
     _table_parts,
     _walk_sections,
+    outline_numbers,
 )
 
 
@@ -578,6 +584,9 @@ _SECTION_NUMBER_FORMATS = {
 _COLUMN_PADDING = 12.0
 _CM_TO_TIMES_WIDTH = 1.08
 _MAX_FLOAT_LINES = 25
+_MAX_PART_LINES = 40
+_MAX_FIGURE = 0.8
+_CAPTION_POINTS = 56.0
 
 
 def _text_width(text: str, size: float) -> float:
@@ -617,14 +626,51 @@ def _table_layout(headers, rows, size: float, available: float) -> tuple[str, fl
     return spec, min(1.0, available / sum(widths)), lines
 
 
+def _placed_layout(headers, rows, size: float, column: float, text_width: float | None):
+    """``(spans both columns, column spec, scale, printed lines)`` of a table.
+
+    A table spans both columns of a two-column page (*text_width* given) when it does not
+    fit one column as it is.
+    """
+    if not headers and not rows:
+        return False, "", 1.0, 0
+    layout = _table_layout(headers, rows, size, column)
+    if text_width and (layout[1] < 1 or "p{" in layout[0]):
+        return True, *_table_layout(headers, rows, size, text_width)
+    return False, *layout
+
+
+def float_pages(venue, figures, tables) -> float:
+    """Pages that the figure files and tables take in a *venue* class, captions included."""
+    page = venue.text if venue.two_column else None
+    total = 0.0
+    for path in figures:
+        size = figure_inches(path) or (None, None)
+        wide, width = venue.figure_width(size[0])
+        height = min(width * size[1] / size[0], _MAX_FIGURE * venue.height) if size[0] else 180
+        total += (height + _CAPTION_POINTS) / venue.height / (2 if page and not wide else 1)
+    for table in tables:
+        _caption, headers, rows = _table_parts(table)
+        size = venue.table_size
+        wide, _spec, scale, lines = _placed_layout(headers, rows, size, venue.column, page)
+        height = lines * 1.2 * size * scale + _CAPTION_POINTS
+        total += height / venue.height / (2 if page and not wide else 1)
+    return total
+
+
 def _latex_table(
     tbl_info: dict,
     number: int,
     caption_below: bool = False,
     size: float = 10.0,
     available: float = 430.0,
+    text_width: float | None = None,
 ) -> list[str]:
-    """Table float; a table too long for one page becomes a ``longtable``."""
+    """Table float; a table too long for one page becomes a ``longtable``.
+
+    On a two-column page (*text_width* given) a table that does not fit one column spans
+    both, and a long one is split, because ``longtable`` works in one column only.
+    """
     caption, headers, rows = _table_parts(tbl_info)
     caption_tex = f"\\caption{{{_inline_line(_strip_caption_label(caption, 'table'))}}}"
     label = f"\\label{{tab:{number}}}"
@@ -634,12 +680,19 @@ def _latex_table(
     head = [r"\toprule"]
     if headers:
         head += [" & ".join(_inline_line(h) for h in headers) + r" \\", r"\midrule"]
-    spec, scale, n_lines = (
-        _table_layout(headers, rows, size, available) if headers or rows else ("", 1.0, 0)
-    )
-    if n_lines > _MAX_FLOAT_LINES:
+    wide, spec, scale, n_lines = _placed_layout(headers, rows, size, available, text_width)
+    env = "table*" if wide else "table"
+    if text_width and n_lines > _MAX_PART_LINES and len(rows) > 1:
+        return _table_parts_over_pages(
+            tbl_info,
+            number,
+            len(rows) * _MAX_PART_LINES // n_lines or 1,
+            (caption_below, size, available, text_width),
+        )
+    if n_lines > _MAX_FLOAT_LINES and not text_width:
         return _latex_longtable(caption_tex + label, spec, scale, size, head, body, notes)
-    lines = [r"\begin{table}[htbp]", r"\centering"]
+    where = "tp" if wide or n_lines > _MAX_FLOAT_LINES else "htbp"
+    lines = [f"\\begin{{{env}}}[{where}]", r"\centering"]
     if not caption_below:
         lines += [caption_tex, label]
     if spec:
@@ -652,7 +705,24 @@ def _latex_table(
         lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {notes}}}")
     if caption_below:
         lines += [caption_tex, label]
-    lines += [r"\end{table}", ""]
+    lines += [f"\\end{{{env}}}", ""]
+    return lines
+
+
+def _table_parts_over_pages(tbl_info: dict, number: int, size: int, layout: tuple) -> list[str]:
+    """Floats of *size* rows each, with one number and "(continued)" captions."""
+    caption, headers, rows = _table_parts(tbl_info)
+    lines = []
+    for start in range(0, len(rows), size):
+        part = {"caption": caption, "headers": headers, "rows": rows[start : start + size]}
+        if start:
+            bare = strip_caption_label(caption, "table").rstrip(". ")
+            part["caption"] = f"{bare.removesuffix(' (continued)')} (continued)."
+            lines.append(r"\addtocounter{table}{-1}")
+        if start + size >= len(rows):
+            part["notes"] = tbl_info.get("notes")
+        block = _latex_table(part, number, *layout)
+        lines += [line for line in block if not start or line != f"\\label{{tab:{number}}}"]
     return lines
 
 
@@ -696,31 +766,45 @@ def _latex_longtable(caption, spec, scale, size, head, body, notes="") -> list[s
     ]
 
 
-def _latex_figure(path, custom_caption: str, number: int, include: str | None = "") -> list[str]:
+def _latex_figure(
+    path, custom_caption: str, number: int, include: str | None = "", venue=None
+) -> list[str]:
     """Figure float.  *include* is the bundled file path ("" = the file name of
-    *path*, None = missing file: a framed placeholder keeps the document compilable)."""
+    *path*, None = missing file: a framed placeholder keeps the document compilable).
+    In a *venue* class the figure keeps its own width up to the column or page width."""
     caption = (
         _strip_caption_label(custom_caption, "figure") if custom_caption else _describe_figure(path)
     )
-    lines = [r"\begin{figure}[htbp]", r"\centering"]
+    env, where, width = "figure", "htbp", "0.9\\textwidth"
+    if venue:
+        size = figure_inches(path)
+        wide, points = venue.figure_width(size and size[0])
+        env, where = ("figure*", "tp") if wide else ("figure", "htbp")
+        full = points == (venue.text if wide else venue.column)
+        width = r"\linewidth" if full else f"{points:.0f}pt"
+    lines = [f"\\begin{{{env}}}[{where}]", r"\centering"]
     if path:
         if include is None:
             name = _escape_line(os.path.basename(path))
             lines.append(
-                f"\\fbox{{\\parbox{{0.6\\textwidth}}{{\\centering\\vspace{{2em}}"
+                f"\\fbox{{\\parbox{{0.6\\linewidth}}{{\\centering\\vspace{{2em}}"
                 f"[Figure {number}: {name} not found]\\vspace{{2em}}}}}}"
             )
         else:
             lines.append(
-                "\\includegraphics[width=0.9\\textwidth,height=0.8\\textheight,keepaspectratio]"
+                f"\\includegraphics[width={width},height={_MAX_FIGURE}\\textheight,keepaspectratio]"
                 f"{{{include or os.path.basename(path)}}}"
             )
     lines += [f"\\caption{{{_inline_line(caption)}}}", f"\\label{{fig:{number}}}"]
-    lines += [r"\end{figure}", ""]
+    lines += [f"\\end{{{env}}}", ""]
     return lines
 
 
-def _latex_notation(label: str, entries) -> list[str]:
+def _latex_notation(label: str, entries, two_column: bool = False) -> list[str]:
+    if two_column:
+        items = [f"\\item[{{{_inline_line(s)}}}] {_inline_line(d)}" for s, d in entries]
+        head = f"\\section*{{{_escape_line(label)}}}"
+        return [head, r"\begin{description}", *items, r"\end{description}", ""]
     lines = [
         f"\\section*{{{_escape_line(label)}}}",
         r"\begin{longtable}[l]{@{}lp{0.75\linewidth}@{}}",
@@ -848,6 +932,19 @@ def _author_year_text(ref: Reference, spec, doc_class: str) -> tuple[str, str]:
     return (who.replace(" & ", " and ") if doc_class == "elsarticle" else who), year
 
 
+def _short_title(paper_content: dict, title: str) -> str:
+    """Running title: ``short_title``, or a title (up to its colon) short enough for one."""
+    short = _as_text(paper_content.get("short_title")).strip()
+    return short or next((t for t in (title, title.split(":")[0]) if len(t) <= 75), "")
+
+
+def _ccs_lines(value) -> list[str]:
+    """The block copied from the ACM CCS tool (dl.acm.org/ccs), kept verbatim."""
+    text = _as_text(value, "\n")
+    xml = re.findall(r"\\begin\{CCSXML\}.*?\\end\{CCSXML\}", text, re.DOTALL)
+    return xml + re.findall(r"\\ccsdesc(?:\[\d+\])?\{[^{}]+\}", text)
+
+
 def _thebibliography(references, bib, journal_key: str, guideline: dict) -> list[str]:
     """The reference list as written in the paper, i.e. in the journal's own format."""
     spec = style_for_journal(guideline)
@@ -878,21 +975,19 @@ def _thebibliography(references, bib, journal_key: str, guideline: dict) -> list
     ]
 
 
-_CITE_MARK_RE = re.compile("\ue000(\\d+)\ue001")
+_MARK_RE = re.compile("\ue000(\\d+)\ue001")
 
 
-def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_class: str):
-    """Replace the citations that match the list by marks; return ``(content, commands)``.
+def _citation_edits(references, bib, guideline: dict, doc_class: str):
+    """``text -> (start, end, command)`` of the citations that match the list.
 
-    ``commands[i]`` is the ``\\cite`` command of mark *i* (put in place by the
-    caller once the text is escaped).  Only citations the command prints as
+    Only citations the ``\\cite`` command prints as
     written are replaced: ascending number groups inside the list, alpha labels, and
     parenthetical author-year groups in the exact form of the citation style.
     """
     spec = style_for_journal(guideline)
     keys = [key for _ref, key in bib]
     labels = [_reference_label(r)[0] for r in references]
-    commands: list[str] = []
 
     def alpha_edits(text):
         by_label = {label.strip("[]"): key for label, key in zip(labels, keys, strict=True)}
@@ -943,15 +1038,43 @@ def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_c
                 yield start, end, f"\\cite{{{group}}}"
 
     if _author_year(guideline):
-        edits = author_year_edits
-    else:
-        edits = alpha_edits if "{alpha}" in spec.label else number_edits
+        return author_year_edits
+    return alpha_edits if "{alpha}" in spec.label else number_edits
 
-    def mark(value):
+
+def _link_edits(references, counts: dict, sections, roman_sections: bool):
+    """``text -> (start, end, command)`` of the figures, tables and sections of this paper.
+
+    "Section II" may be a place in a tunnel where the venue numbers its sections 1, 2, 3.
+    """
+    names = {"figure": "fig", "table": "tab", "section": "sec"}
+
+    def edits(text):
+        for word_end, start, end, kind, number in own_references(
+            text, counts, sections, references
+        ):
+            if kind == "section" and not (roman_sections or text[start].isdigit()):
+                continue
+            if text[word_end:start].isspace():
+                yield word_end, end, f"~\\ref{{{names[kind]}:{number}}}"
+            else:
+                yield start, end, f"\\ref{{{names[kind]}:{number}}}"
+
+    return edits
+
+
+def _mark_commands(paper_content: dict, finders):
+    """Replace what the *finders* find by marks; return ``(content, commands)``.
+
+    ``commands[i]`` takes the place of mark *i* once the caller has escaped the text.
+    """
+    commands: list[str] = []
+
+    def mark(value, label_end=0):
         if isinstance(value, str):
             out, pos = [], 0
-            for start, end, command in edits(value):
-                if start >= pos:
+            for start, end, command in sorted(e for find in finders for e in find(value)):
+                if start >= max(pos, label_end):
                     out += [value[pos:start], f"\ue000{len(commands)}\ue001"]
                     commands.append(command)
                     pos = end
@@ -959,12 +1082,117 @@ def _mark_citations(paper_content: dict, references, bib, guideline: dict, doc_c
         if isinstance(value, (list, tuple)):
             return [mark(v) for v in value]
         if isinstance(value, dict):
-            return {k: v if k == "heading" else mark(v) for k, v in value.items()}
+            return {
+                k: v if k == "heading" else caption(v) if k == "caption" else mark(v)
+                for k, v in value.items()
+            }
         return value
 
-    fields = ("sections", "tables", "figure_captions", "data_availability")
+    def caption(value):
+        kinds = ("figure", "table")
+        text = _as_text(value).strip()
+        return mark(text, max(len(text) - len(strip_caption_label(text, k)) for k in kinds))
+
+    fields = ("sections", "tables", "data_availability")
     marked = {k: mark(paper_content[k]) for k in fields if k in paper_content}
+    if "figure_captions" in paper_content:
+        marked["figure_captions"] = [caption(c) for c in _as_list(paper_content["figure_captions"])]
     return {**paper_content, **marked}, commands
+
+
+def _article_size(guideline: dict) -> float:
+    """The size of the article class nearest to the guideline's: 10, 11 or 12 pt."""
+    size = (guideline.get("formatting") or {}).get("font_size")
+    if not isinstance(size, (int, float)):
+        size = 10 if guideline.get("venue_type") == "conference" else 12
+    return float(min(max(int(size), 10), 12))
+
+
+def _manuscript_preamble(
+    guideline: dict,
+    doc_class: str,
+    references: bool,
+    kotex: bool,
+    depth: int,
+    korean_labels: dict | None,
+) -> tuple[list[str], float, float]:
+    """``(lines, text size, text width)`` of an elsarticle, ascelike or article manuscript."""
+    formatting = guideline.get("formatting") or {}
+    rules = _heading_rules(guideline)
+    lines = []
+    text_size, text_width = 10.0, 468.0
+
+    if doc_class == "elsarticle":
+        options = "review,3p,authoryear" if _author_year(guideline) else "review,3p"
+        lines.append(f"\\documentclass[{options}]{{elsarticle}}")
+    elif doc_class == "ascelike":
+        lines.append(r"\documentclass[Journal]{ascelike}")
+        text_size = 12.0
+    else:
+        text_size = _article_size(guideline)
+        letter = "letter" in _as_text(formatting.get("page_size")).lower()
+        paper = "letterpaper" if letter else "a4paper"
+        lines.append(f"\\documentclass[{text_size:.0f}pt,{paper}]{{article}}")
+
+    lines.append(r"\usepackage[T1]{fontenc}")
+    lines.append(r"\usepackage[utf8]{inputenc}")
+    if kotex:
+        lines.append(r"\usepackage{kotex}")
+    lines.append(r"\usepackage{amsmath}")
+    lines.append(r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi")
+    lines.append(r"\usepackage{graphicx}")
+    lines.append(r"\usepackage{booktabs}")
+    lines.append(r"\usepackage{array}")
+    lines.append(r"\usepackage{longtable}")
+    if doc_class == "ascelike":
+        lines.append(_ASCELIKE_LONGTABLE_CAPTION)
+    if doc_class == "article":
+        margins = _as_text(formatting.get("margins", "1 inch"))
+        margin = 1.0 if margins.lower() in ("standard", "") else _parse_margin(margins)
+        lines.append(f"\\usepackage[margin={margin:.2f}in]{{geometry}}")
+        text_width = ((8.5 if letter else 8.27) - 2 * margin) * 72.27
+        spacing = _line_spacing_value(formatting.get("line_spacing", "double"))
+        if spacing >= 2:
+            lines += [r"\usepackage{setspace}", r"\doublespacing"]
+        elif spacing > 1:
+            lines += [r"\usepackage{setspace}", r"\onehalfspacing"]
+    if doc_class != "ascelike":
+        lines += _caption_setup(guideline.get("figures_tables") or {})
+    if formatting.get("line_numbers"):
+        lines.append(r"\usepackage{lineno}")
+        lines.append(r"\linenumbers")
+    lines.append(r"\usepackage{xurl}")
+    lines.append(r"\usepackage{hyperref}")
+    lines.append(r"\urlstyle{same}")
+
+    lines += _SECTION_NUMBER_FORMATS.get(rules["numbering"], [])
+    if not rules["numbered"]:
+        lines.append(r"\setcounter{secnumdepth}{0}")
+    elif depth > 3:
+        lines.append(f"\\setcounter{{secnumdepth}}{{{min(depth, 5)}}}")
+    if korean_labels:
+        labels = korean_labels
+        names = (
+            f"\\def\\abstractname{{{labels['abstract']}}}\\def\\refname{{{labels['references']}}}"
+        )
+        lines.append(f"\\AtBeginDocument{{{names}}}")
+        if doc_class == "elsarticle":
+            lines.append(f"\\abstracttitle{{{labels['abstract']}}}")
+            lines.append(f"\\keywordtitle{{{labels['keywords']}}}")
+    label_format = style_for_journal(guideline).label
+    if references and doc_class == "elsarticle":
+        if _author_year(guideline):
+            lines.append(r"\bibliographystyle{elsarticle-harv}")
+        else:
+            lines += [r"\biboptions{sort&compress}", r"\bibliographystyle{elsarticle-num}"]
+    elif references and doc_class == "article" and "{alpha}" not in label_format:
+        if _author_year(guideline):
+            lines.append(r"\usepackage[round]{natbib}")
+        else:
+            lines.append(r"\usepackage[numbers,sort&compress]{natbib}")
+            number = label_format.format(n="#1").strip().replace("[#1]", "[{#1}]")
+            lines.append(f"\\renewcommand{{\\bibnumfmt}}[1]{{{number}}}")
+    return lines, text_size, text_width
 
 
 def generate_latex(
@@ -1019,14 +1247,10 @@ def generate_latex(
     stem = _latex_stem(paper_content, key)
 
     doc_class = _get_document_class(key)
+    blind = paper_content.get("authors") == ANONYMOUS_AUTHORS
+    venue = None if is_korean_paper(paper_content) else venue_class(guideline, blind)
     references = _as_items(paper_content.get("references"))
     bib = _bib_items(references, paper_content.get("reference_records"))
-    citations: list[str] = []
-    if references:
-        paper_content, citations = _mark_citations(
-            paper_content, references, bib, guideline, doc_class
-        )
-    formatting = guideline.get("formatting") or {}
     fig_config = guideline.get("figures_tables") or {}
     features = _journal_features(guideline, key)
     rules = _heading_rules(guideline)
@@ -1043,100 +1267,74 @@ def generate_latex(
     highlights = _highlight_items(paper_content.get("highlights"))
     practical = _as_text(paper_content.get("practical_applications"), "\n\n").strip()
     sections = _as_sections(paper_content.get("sections"))
+    deepest = venue.heading_levels if venue else len(_SECTION_COMMANDS)
+    linked_levels = venue.numbered_levels if venue else deepest
+    if not venue and (not rules["numbered"] or rules["numbering"] in _SECTION_NUMBER_FORMATS):
+        linked_levels = 0
+    section_ids = [
+        number if number.count(".") < linked_levels else "" for number in outline_numbers(sections)
+    ]
+    cited = [cited_floats(plain_text(content)) for _level, _h, content in _walk_sections(sections)]
+    figures = review_figures(paper_content, figures, output_dir)
+    tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
+    n_figures = len(_figure_entries(figures, paper_content.get("figure_captions")))
+    counts = {"figure": n_figures, "table": len(tables)}
+    roman_sections = rules["numbering"] == "ieee"
+    finders = [_link_edits(references, counts, set(section_ids) - {""}, roman_sections)]
+    if references:
+        finders.append(_citation_edits(references, bib, guideline, doc_class))
+    paper_content, commands = _mark_commands(paper_content, finders)
+    sections = _as_sections(paper_content.get("sections"))
     notation = _notation_entries(paper_content.get("notation"))
     tables = [t for t in _as_list(paper_content.get("tables")) if isinstance(t, dict)]
-    figures = review_figures(paper_content, figures, output_dir)
     fig_entries = _figure_entries(figures, paper_content.get("figure_captions"))
     _check_figure_files(fig_entries, key)
     includes = _bundle_figures(fig_entries, output_dir, stem)
     statements = _statements(paper_content)
     depth = max((level for level, _h, _c in _walk_sections(sections)), default=1)
 
-    lines = []
-    text_size, text_width = 10.0, 468.0
-
-    if doc_class == "elsarticle":
-        options = "review,3p,authoryear" if _author_year(guideline) else "review,3p"
-        lines.append(f"\\documentclass[{options}]{{elsarticle}}")
-    elif doc_class == "ascelike":
-        lines.append(r"\documentclass[Journal]{ascelike}")
-        text_size = 12.0
-    else:
-        size = _as_text(formatting.get("font_size", 12)).strip()
-        size = size if size in ("10", "11", "12") else "12"
-        letter = "letter" in _as_text(formatting.get("page_size")).lower()
-        paper = "letterpaper" if letter else "a4paper"
-        lines.append(f"\\documentclass[{size}pt,{paper}]{{article}}")
-        text_size = float(size)
-
-    lines.append(r"\usepackage[T1]{fontenc}")
-    lines.append(r"\usepackage[utf8]{inputenc}")
     kotex = _contains_hangul(_all_text(paper_content))
-    if kotex:
-        lines.append(r"\usepackage{kotex}")
-    lines.append(r"\usepackage{amsmath}")
-    lines.append(r"\ifdefined\Bbbk\else\usepackage{amssymb}\fi")
-    lines.append(r"\usepackage{graphicx}")
-    lines.append(r"\usepackage{booktabs}")
-    lines.append(r"\usepackage{array}")
-    lines.append(r"\usepackage{longtable}")
-    if doc_class == "ascelike":
-        lines.append(_ASCELIKE_LONGTABLE_CAPTION)
-    if doc_class == "article":
-        margins = _as_text(formatting.get("margins", "1 inch"))
-        margin = 1.0 if margins.lower() in ("standard", "") else _parse_margin(margins)
-        lines.append(f"\\usepackage[margin={margin:.2f}in]{{geometry}}")
-        text_width = ((8.5 if letter else 8.27) - 2 * margin) * 72.27
-        spacing = _line_spacing_value(formatting.get("line_spacing", "double"))
-        if spacing >= 2:
-            lines += [r"\usepackage{setspace}", r"\doublespacing"]
-        elif spacing > 1:
-            lines += [r"\usepackage{setspace}", r"\onehalfspacing"]
-    if doc_class != "ascelike":
-        lines += _caption_setup(fig_config)
-    if formatting.get("line_numbers"):
-        lines.append(r"\usepackage{lineno}")
-        lines.append(r"\linenumbers")
-    lines.append(r"\usepackage{xurl}")
-    lines.append(r"\usepackage{hyperref}")
-    lines.append(r"\urlstyle{same}")
-
-    lines += _SECTION_NUMBER_FORMATS.get(rules["numbering"], [])
-    if not rules["numbered"]:
-        lines.append(r"\setcounter{secnumdepth}{0}")
-    elif depth > 3:
-        lines.append(f"\\setcounter{{secnumdepth}}{{{min(depth, 5)}}}")
-    if korean:
-        names = (
-            f"\\def\\abstractname{{{labels['abstract']}}}\\def\\refname{{{labels['references']}}}"
+    if venue:
+        lines = preamble(venue, _author_year(guideline), kotex)
+        text_size, text_width = venue.table_size, venue.column
+    else:
+        lines, text_size, text_width = _manuscript_preamble(
+            guideline, doc_class, bool(references), kotex, depth, labels if korean else None
         )
-        lines.append(f"\\AtBeginDocument{{{names}}}")
-        if doc_class == "elsarticle":
-            lines.append(f"\\abstracttitle{{{labels['abstract']}}}")
-            lines.append(f"\\keywordtitle{{{labels['keywords']}}}")
-    label_format = style_for_journal(guideline).label
-    if references and doc_class == "elsarticle":
-        if _author_year(guideline):
-            lines.append(r"\bibliographystyle{elsarticle-harv}")
-        else:
-            lines += [r"\biboptions{sort&compress}", r"\bibliographystyle{elsarticle-num}"]
-    elif references and doc_class == "article" and "{alpha}" not in label_format:
-        if _author_year(guideline):
-            lines.append(r"\usepackage[round]{natbib}")
-        else:
-            lines.append(r"\usepackage[numbers,sort&compress]{natbib}")
-            number = label_format.format(n="#1").strip().replace("[#1]", "[{#1}]")
-            lines.append(f"\\renewcommand{{\\bibnumfmt}}[1]{{{number}}}")
     lines.append("")
     lines.append(r"\begin{document}")
     lines.append("")
-    if citations and doc_class == "elsarticle" and not _author_year(guideline):
+    cites = any(command.startswith(r"\cite{") for command in commands)
+    if cites and doc_class == "elsarticle" and not _author_year(guideline):
         lines.append("% Keeps the numbers of the list; delete to number by first citation.")
         lines += [f"\\nocite{{{','.join(key for _ref, key in bib)}}}", ""]
 
+    two_column = bool(venue and venue.two_column)
     show_highlights = features["highlights"] and highlights
     english = front["english"]
-    if doc_class == "elsarticle":
+    if venue and venue.package and not os.path.isfile(f"{output_dir}/{venue.package}.sty"):
+        warnings.warn(style_missing(venue), UserWarning, stacklevel=2)
+    if venue and venue.name != "article":
+        name = re.sub(r"\s*\([^()]*\)$", "", _as_text(guideline.get("journal_name")))
+        parts = {
+            "title": _inline_line(title),
+            "short": _inline_line(_short_title(paper_content, title)),
+            "authors": authors,
+            "abstract": _latex_blocks(abstract),
+            "keywords": [_inline_line(keyword) for keyword in keywords],
+            "ccs": _ccs_lines(paper_content.get("ccs_concepts")),
+            "venue": name,
+            "venue_short": _as_text(guideline.get("abbreviation")),
+        }
+        front_lines, facts = front_matter_lines(venue, parts, _escape_line)
+        lines += front_lines
+        if facts:
+            warnings.warn(
+                f"fill in what only the authors know in {stem}.tex: {'; '.join(facts)}",
+                UserWarning,
+                stacklevel=2,
+            )
+    elif doc_class == "elsarticle":
         lines.append(r"\begin{frontmatter}")
         lines.append(f"\\title{{{_inline_line(title)}}}")
         lines += _elsarticle_authors(authors, korean)
@@ -1159,7 +1357,7 @@ def generate_latex(
         lines.append(r"\maketitle")
         if abstract:
             lines += [r"\begin{abstract}", _latex_blocks(abstract), r"\end{abstract}"]
-        if keywords:
+        if keywords and not venue:
             kw_text = "; ".join(_inline_line(kw) for kw in keywords)
             label = _escape_line(labels["keywords"])
             lines.append(f"\\noindent\\textbf{{{label}:}} {kw_text}")
@@ -1178,7 +1376,7 @@ def generate_latex(
             "",
         ]
     if layout["front_notation"] and notation:
-        lines += _latex_notation(labels["notation"], notation)
+        lines += _latex_notation(labels["notation"], notation, two_column)
 
     placed: set = set()
     table_caption_below = _as_text(fig_config.get("caption_position_table")).lower() == "below"
@@ -1186,28 +1384,30 @@ def generate_latex(
     def float_lines(kind, n):
         counter = [f"\\setcounter{{{kind}}}{{{n - 1}}}"] if placement["near_citation"] else []
         if kind == "table":
-            table = _latex_table(tables[n - 1], n, table_caption_below, text_size, text_width)
-            return counter + table
+            page = venue.text if two_column else None
+            layout = (table_caption_below, text_size, text_width, page)
+            return counter + _latex_table(tables[n - 1], n, *layout)
         path, caption = fig_entries[n - 1]
-        return counter + _latex_figure(path, caption, n, includes[n - 1])
+        return counter + _latex_figure(path, caption, n, includes[n - 1], venue)
 
     author_numbered = _author_numbered(sections)
     outline = _HeadingNumberer(True)
     numbers = EquationNumbers()
     for _level, _heading, content in _walk_sections(sections):
         numbers.scan(content)
-    for level, heading, content in _walk_sections(sections):
+    for i, (level, heading, content) in enumerate(_walk_sections(sections)):
         if heading:
-            command = _SECTION_COMMANDS[min(level, len(_SECTION_COMMANDS)) - 1]
+            command = _SECTION_COMMANDS[min(level, deepest) - 1]
             outline.label(level, heading)
             position = outline.position(level) if author_numbered else ()
             lines.append(_latex_heading(command, heading, position))
+            if section_ids[i]:
+                lines[-1] += f"\\label{{sec:{section_ids[i]}}}"
         if content.strip():
             lines.append(_latex_blocks(content, numbers))
             if placement["near_citation"]:
-                for kind, n in cited_floats(plain_text(content)):
-                    count = len(tables) if kind == "table" else len(fig_entries)
-                    if (kind, n) not in placed and 1 <= n <= count:
+                for kind, n in cited[i]:
+                    if (kind, n) not in placed and 1 <= n <= counts[kind]:
                         placed.add((kind, n))
                         lines += [""] + float_lines(kind, n)
         lines.append("")
@@ -1224,24 +1424,27 @@ def generate_latex(
                 if separate:
                     lines += [r"\clearpage", ""]
         elif block == "notation" and notation and not layout["front_notation"]:
-            lines += _latex_notation(labels["notation"], notation)
+            lines += _latex_notation(labels["notation"], notation, two_column)
         elif statements.get(block):
-            lines += [
-                f"\\section*{{{_escape_line(labels[block])}}}",
-                _latex_blocks(statements[block]),
-                "",
-            ]
-        elif block == "references" and references and doc_class == "article":
-            lines += _thebibliography(references, bib, key, guideline)
-        elif block == "references" and references:
-            lines += [r"\nocite{*}", f"\\bibliography{{{stem}}}", ""]
+            text = _latex_blocks(statements[block])
+            if venue and venue.name == "acmart" and block == "acknowledgments":
+                lines += [r"\begin{acks}", text, r"\end{acks}", ""]
+                continue
+            command = "subsubsection" if venue and venue.name == "llncs" else "section"
+            lines += [f"\\{command}*{{{_escape_line(labels[block])}}}", text, ""]
+        elif block == "references":
+            lines.append(r"\label{pf:body-end}")
+            if references and doc_class == "article":
+                lines += _thebibliography(references, bib, key, guideline)
+            elif references:
+                lines += [r"\nocite{*}", f"\\bibliography{{{stem}}}", ""]
 
     lines.append(r"\end{document}")
 
     if doc_class == "ascelike" and r"\endhead" in lines:
         lines[0] = _ASCELIKE_KEEP_FLOAT_ORDER
 
-    source = _CITE_MARK_RE.sub(lambda m: citations[int(m.group(1))], "\n".join(lines) + "\n")
+    source = _MARK_RE.sub(lambda m: commands[int(m.group(1))], "\n".join(lines) + "\n")
     entries = [to_bibtex(ref, bib_key, escape=_bib_escape) for ref, bib_key in bib]
     printed = source if doc_class == "article" else source + "".join(entries)
     _warn_unsupported_characters(printed, kotex)

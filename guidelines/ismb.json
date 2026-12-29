@@ -43,6 +43,7 @@
     "credit_author_statement": true,
     "credit_note": "Proceedings page: authorship uses CRediT; published papers carry an 'Author contributions' section.",
     "page_limit": 9,
+    "page_limit_includes_references": true,
     "page_limit_note": "'Using the OUP template, the paper length must not exceed nine (9) pages' including author information, abstract, figures, tables and bibliography; EasyChair rejects longer uploads. This supersedes the journal's seven-page limit. Font size or spacing changes are grounds for rejection.",
     "camera_ready_page_limit": null,
     "min_body_words": 4500,

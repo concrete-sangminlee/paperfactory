@@ -55,7 +55,17 @@
     "margins": "1 inch",
     "line_spacing": "single",
     "text_block": "columns 9.25 x 3.33 in with 0.33 in gap, at most 55 lines per column",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: not stated (acmart default Linux Libertine)"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: not stated (acmart default Linux Libertine)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "10pt"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -100,7 +110,7 @@
       "camera_ready": "2027-04-14"
     },
     "ai_policy": "'Any text in submissions that is generated using large-scale language models (LLMs), such as ChatGPT, Claude, or Google Gemini, must be clearly identified by the authors in the submitted paper. This policy does not apply to using LLMs for editing or proofreading the author's own text.' Hidden text that encourages LLMs to review favourably is forbidden; see the ACM Policy on Authorship.",
-    "latex_template": "ACM acmart sigconf ('\\documentclass[sigconf,10pt]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart sigconf ('\\documentclass[sigconf,10pt]{acmart}'). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.sigmobile.org/mobisys/2027/call_for_papers/",

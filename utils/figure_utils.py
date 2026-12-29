@@ -242,6 +242,25 @@ def _image_info(path: str) -> tuple[str, float | None]:
         return ext, None
 
 
+def figure_inches(path) -> tuple[float, float] | None:
+    """Width and height of an image at its own resolution; None when the file states none."""
+    from PIL import Image
+
+    try:
+        if str(path).lower().endswith((".pdf", ".eps")):
+            with open(path, "rb") as f:
+                box = re.search(
+                    rb"(?:/MediaBox\s*\[|%%BoundingBox:)\s*([-\d.]+(?:\s+[-\d.]+){3})", f.read()
+                )
+            left, bottom, right, top = map(float, box.group(1).split())
+            return (right - left) / 72, (top - bottom) / 72
+        dpi = _image_info(path)[1]
+        with Image.open(path) as img:
+            return (img.width / dpi, img.height / dpi) if dpi else None
+    except (AttributeError, OSError, TypeError, ValueError, Image.DecompressionBombError):
+        return None
+
+
 def check_figure_file(path: str, journal_key: str, kind: str = "line") -> list[str]:
     """Problems of one figure file against the journal artwork rules.
 

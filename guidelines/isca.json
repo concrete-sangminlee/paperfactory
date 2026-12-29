@@ -57,7 +57,22 @@
     "margins": "acmart sigconf defaults (do not modify)",
     "line_spacing": "single",
     "file_format": "PDF",
-    "formatting_note": "Guidelines: use the ACM Primary Article Template in sigconf style matching the camera-ready format; do not modify margins, fonts or line spacing; include page numbers. font_size 9 is the sigconf class default, not stated by ISCA. Figures must be legible and distinguishable in grayscale. As researched: font: Linux Libertine (acmart)."
+    "formatting_note": "Guidelines: use the ACM Primary Article Template in sigconf style matching the camera-ready format; do not modify margins, fonts or line spacing; include page numbers. font_size 9 is the sigconf class default, not stated by ISCA. Figures must be legible and distinguishable in grayscale. As researched: font: Linux Libertine (acmart).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "preamble": [
+        "\\setcopyright{none}",
+        "\\settopmatter{printfolios=true,printacmref=false}"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered, alphabetical, all authors",
@@ -106,7 +121,7 @@
       "notification": "2027-03-26"
     },
     "artifact_evaluation": "Conducted for accepted papers (encouraged).",
-    "latex_template": "ISCA 2027 ACM LaTeX template (acmart sigconf, screen, review; ACM-Reference-Format). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ISCA 2027 ACM LaTeX template (acmart sigconf, screen, review; ACM-Reference-Format). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://iscaconf.org/isca2027/submit/guidelines.php",

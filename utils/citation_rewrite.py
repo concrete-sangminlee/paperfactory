@@ -386,13 +386,34 @@ def rewrite_citations(
     family = _body_family(cc.body_text(content), old_refs, source_family, source_guideline)
     own_form = cc.own_form_regex(source_guideline)
 
-    def fix(value, counts=stats):
+    def fix(text, counts=stats):
+        return _rewrite_text(text, old_refs, family, new_pos, new_refs, spec, counts, own_form)
+
+    uncounted: Counter = Counter()
+    map_text(content, fix, lambda text: fix(text, uncounted))
+    if isinstance(content.get("claims"), list):
+        for old, new in zip(paper_content["claims"], content["claims"], strict=True):
+            if isinstance(new, dict) and isinstance(new.get("text"), str):
+                matched = _claim_in_passage(paper_content, old)
+                stats["claims"] += matched and not _claim_in_passage(content, new)
+    return content, dict(stats)
+
+
+def map_text(content: dict, change, change_lists=None) -> None:
+    """Replace every exported text of *content* by ``change(text)``, in place.
+
+    Headings and references stay.  Registered claims and the comparisons/limitations lists,
+    which repeat the text, go through *change_lists* when it is given.
+    """
+    change_lists = change_lists or change
+
+    def fix(value, change=change):
         if isinstance(value, str):
-            return _rewrite_text(value, old_refs, family, new_pos, new_refs, spec, counts, own_form)
+            return change(value)
         if isinstance(value, list):
-            return [fix(v, counts) for v in value]
+            return [fix(v, change) for v in value]
         if isinstance(value, dict):
-            return {k: fix(v, counts) for k, v in value.items()}
+            return {k: fix(v, change) for k, v in value.items()}
         return value
 
     def walk(section):
@@ -416,17 +437,13 @@ def rewrite_citations(
             for key in ("caption", "rows", "headers"):
                 if key in table:
                     table[key] = fix(table[key])
-    uncounted: Counter = Counter()
     for key in ("comparisons", "limitations"):
         if key in content:
-            content[key] = fix(content[key], uncounted)
+            content[key] = fix(content[key], change_lists)
     claims = content.get("claims")
     for claim in claims if isinstance(claims, list) else ():
         if isinstance(claim, dict) and isinstance(claim.get("text"), str):
-            matched = _claim_in_passage(paper_content, claim)
-            claim["text"] = fix(claim["text"], uncounted)
-            stats["claims"] += matched and not _claim_in_passage(content, claim)
-    return content, dict(stats)
+            claim["text"] = change_lists(claim["text"])
 
 
 def _claim_in_passage(paper: dict, claim: dict) -> bool:

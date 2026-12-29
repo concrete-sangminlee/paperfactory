@@ -55,7 +55,10 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "The journal's full-paper template (HWP sample) on A4",
-    "page_size_note": "No font, spacing or margins are written in the rules (they are set in the HWP sample, not read). PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing."
+    "page_size_note": "No font, spacing or margins are written in the rules (they are set in the HWP sample, not read). PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing.",
+    "submission_formats": [
+      "hwp"
+    ]
   },
   "references": {
     "style": "KOSHAM author-date (alphabetical)",

@@ -46,9 +46,12 @@ from pipeline.orchestrator import (  # noqa: E402
     list_runs,
 )
 from utils.guidelines import (  # noqa: E402
+    EXPORT_FORMATS,
     PROJECT_ROOT,
     GuidelineError,
     UnknownJournalError,
+    default_format,
+    format_warning,
     list_journals,
     load_guideline,
     resolve_journal_key,
@@ -560,12 +563,41 @@ def cmd_step_note(args) -> int:
     return EXIT_OK
 
 
+def _measure_pages(paper: dict, journal: str, figures, style_dir) -> dict | None:
+    """Page counts in the venue's class; None without a page limit, a class or pdflatex."""
+    from utils.latex_build import have_pdflatex, measure_pages
+    from utils.latex_classes import venue_class
+
+    guideline = load_guideline(journal)
+    limit = (guideline.get("manuscript_structure") or {}).get("page_limit")
+    if not limit or not venue_class(guideline) or not have_pdflatex():
+        return None
+    compiled = measure_pages(paper, journal, figures, style_dir=str(style_dir))
+    _warn_tex_errors(compiled)
+    return compiled
+
+
+def _warn_tex_errors(compiled: dict) -> None:
+    if compiled["errors"]:
+        _warn("pdflatex reported: " + "; ".join(compiled["errors"][:3]))
+
+
 def cmd_check(args) -> int:
     """Run quality check on a paper."""
     from utils.quality_checker import check_paper
 
-    paper, journal, figures, _ = _paper_context(args)
-    result = check_paper(paper, journal, figures=figures, verify_references=args.verify_refs)
+    paper, journal, figures, pipeline = _paper_context(args)
+    compiled = None
+    if args.compile:
+        compiled = _measure_pages(paper, journal, figures, _paper_directory(args, pipeline))
+        if compiled is None:
+            _warn(
+                f"nothing was compiled: this needs pdflatex, and a page limit and a LaTeX class "
+                f"in the guideline of {journal}"
+            )
+    result = check_paper(
+        paper, journal, figures=figures, verify_references=args.verify_refs, compiled=compiled
+    )
     if args.json:
         _print_json(result)
     else:
@@ -881,6 +913,32 @@ def _export_blind(paper: dict, journal: str, figures, formats, output_dir) -> tu
     ]
 
 
+def _formats(args, journal: str) -> list[str]:
+    """The formats asked for, with a warning for one the venue does not take, or its first."""
+    guideline = load_guideline(journal)
+    if warning := format_warning(guideline, args.format or ()):
+        _warn(warning)
+    return args.format or [default_format(guideline)]
+
+
+def _compile_exports(outputs: dict) -> dict:
+    """Compile each exported .tex, add its PDF to *outputs* and return the page counts."""
+    from utils.latex_build import compile_latex, have_pdflatex
+
+    if not have_pdflatex():
+        _warn("pdflatex is not installed; nothing was compiled")
+        return {}
+    counts = {}
+    for kind in [k for k in outputs if k.endswith("tex")]:
+        tex = outputs[kind]
+        compiled = compile_latex(tex, pdf_path=os.path.splitext(tex)[0] + "_compiled.pdf")
+        _warn_tex_errors(compiled)
+        if compiled["pdf"]:
+            outputs[f"{kind}_pdf"] = compiled["pdf"]
+        counts[kind] = {k: compiled[k] for k in ("pages", "body_pages", "errors", "approximate")}
+    return counts
+
+
 def _warn_blind(journal: str, blind: bool, leaks: list) -> None:
     for leak in leaks:
         _warn(f"review copy: {leak}")
@@ -899,17 +957,26 @@ def cmd_export(args) -> int:
         raise CLIError(f"Export refused (--strict):\n{lines}")
     for problem in problems:
         _warn(problem)
-    outputs = _export(paper, journal, figures, args.format, output_dir)
+    formats = _formats(args, journal)
+    if args.compile and "latex" not in formats:
+        raise CLIError("--compile needs --format latex")
+    outputs = _export(paper, journal, figures, formats, output_dir)
     leaks = []
     if args.blind:
-        review, leaks = _export_blind(paper, journal, figures, args.format, output_dir)
+        review, leaks = _export_blind(paper, journal, figures, formats, output_dir)
         outputs |= review
     _warn_blind(journal, args.blind, leaks)
+    counts = _compile_exports(outputs) if args.compile else {}
     if args.json:
-        _print_json(outputs)
+        _print_json(outputs | ({"compiled": counts} if counts else {}))
     else:
         for kind, path in outputs.items():
             print(f"  {kind:<5} {path}")
+        for kind, count in counts.items():
+            print(
+                f"  {kind}: {count['pages']} pages, {count['body_pages']} before the references"
+                + (" (approximate layout)" if count["approximate"] else "")
+            )
     return EXIT_OK
 
 
@@ -935,7 +1002,11 @@ def cmd_finalize(args) -> int:
         output_dir = os.path.join(DEFAULT_PAPERS_DIR, _output_stem(paper, journal))
     output_dir = os.path.abspath(output_dir)
 
-    quality = check_paper(paper, journal, figures=figures, verify_references=args.online)
+    formats = _formats(args, journal)
+    compiled = _measure_pages(paper, journal, figures, output_dir) if "latex" in formats else None
+    quality = check_paper(
+        paper, journal, figures=figures, verify_references=args.online, compiled=compiled
+    )
     citations = check_citations(paper, journal, figures=figures)
     checklist = submission_checklist(paper, journal, figures=figures, quality=quality)
     review = review_paper(paper, journal, figures=figures, quality=quality)
@@ -993,9 +1064,9 @@ def cmd_finalize(args) -> int:
     outputs, leaks = {}, []
     if not blocking and not args.no_export:
         warnings.simplefilter("ignore", FigureSpecWarning)
-        outputs = _export(paper, journal, figures, args.format, output_dir)
+        outputs = _export(paper, journal, figures, formats, output_dir)
         if args.blind:
-            review_files, leaks = _export_blind(paper, journal, figures, args.format, output_dir)
+            review_files, leaks = _export_blind(paper, journal, figures, formats, output_dir)
             outputs |= review_files
         _warn_blind(journal, args.blind, leaks)
         if load_guideline(journal).get("venue_type") != "conference":
@@ -1952,6 +2023,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--verify-refs", action="store_true", help="Also verify every reference on Crossref"
     )
+    p.add_argument(
+        "--compile",
+        action="store_true",
+        help="Check the page limit on the pages pdflatex sets in the venue's class",
+    )
 
     p = add(
         "review", cmd_review, "AI reviewer simulation", paper=True, journal=True, json_flag=True
@@ -1997,9 +2073,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--format",
         nargs="+",
-        choices=["docx", "latex", "pdf"],
-        default=["docx"],
-        help="Output format(s) (default: docx)",
+        choices=EXPORT_FORMATS,
+        help="Output format(s) (default: the first one the venue accepts, else docx)",
+    )
+    p.add_argument(
+        "--compile",
+        action="store_true",
+        help="With --format latex: also compile the .tex with pdflatex and count its pages",
     )
     _add_figures_option(p)
     p.add_argument(
@@ -2027,9 +2107,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--format",
         nargs="+",
-        choices=["docx", "latex", "pdf"],
-        default=["docx"],
-        help="Export format(s) when every gate passes (default: docx)",
+        choices=EXPORT_FORMATS,
+        help="Export format(s) when every gate passes (default: the first one the venue accepts, "
+        "else docx)",
     )
     p.add_argument(
         "--output-dir",

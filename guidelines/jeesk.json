@@ -54,7 +54,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP on the EESK template (or MS Word), submitted through submission.eesk-j.or.kr",
-    "page_size_note": "The rules state no page size, margins or font size; PaperFactory exports A4 at 10 pt."
+    "page_size_note": "The rules state no page size, margins or font size; PaperFactory exports A4 at 10 pt.",
+    "submission_formats": [
+      "hwp",
+      "docx"
+    ]
   },
   "references": {
     "style": "NLM (Citing Medicine), numbered",

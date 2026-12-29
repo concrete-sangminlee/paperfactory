@@ -57,7 +57,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP for Korean manuscripts, MS Word for English manuscripts (KIBC templates)",
-    "page_size_note": "No font or spacing is written in the Guide; the English Word template uses 1.5-line body spacing. PaperFactory exports A4 with Times New Roman 10 pt."
+    "page_size_note": "No font or spacing is written in the Guide; the English Word template uses 1.5-line body spacing. PaperFactory exports A4 with Times New Roman 10 pt.",
+    "submission_formats": [
+      "hwp",
+      "docx"
+    ]
   },
   "references": {
     "style": "NLM (Citing Medicine), numbered, full journal names",

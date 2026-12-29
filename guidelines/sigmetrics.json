@@ -56,7 +56,19 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "acmsmall prints on a 6.75 x 10 in page (486 x 720 pt in the sampled PDFs); page_size and margins are PaperFactory defaults because the export offers only A4/US Letter (SOURCES.md, unprescribed formatting). font_size: acmart default; not restated in the call."
+    "formatting_note": "acmsmall prints on a 6.75 x 10 in page (486 x 720 pt in the sampled PDFs); page_size and margins are PaperFactory defaults because the export offers only A4/US Letter (SOURCES.md, unprescribed formatting). font_size: acmart default; not restated in the call.",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "journal": "POMACS"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -105,7 +117,7 @@
       "winter_notification": "2027-03-10"
     },
     "ai_policy": "SIGMETRICS 2027: generative AI may be used to create content if the submission has no plagiarized, misrepresented or falsified content, the work as a whole represents the authors' own work and contributions rather than primarily the tool's output, and the authors take responsibility for all material; hallucinated content leads to summary rejection. The extent of AI and LLM use must be disclosed in the Methods section (ACM Policy on Authorship).",
-    "latex_template": "ACM acmart acmsmall: \\documentclass[acmsmall, screen, review]{acmart}. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart acmsmall: \\documentclass[acmsmall, screen, review]{acmart}. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.sigmetrics.org/sigmetrics2027/pages/cfp.html",

@@ -59,7 +59,25 @@
     "margins": "2.5 cm",
     "line_spacing": "single",
     "line_numbers": "ruler in the review version; none in the final version",
-    "formatting_note": "From the ACLPUB formatting guidelines: A4 (21 x 29.7 cm), margins 2.5 cm each side, column width 7.7 cm, gap 0.6 cm; Times Roman (Times New Roman or Computer Modern Roman if unavailable); title 15 pt bold, section titles 12 pt bold, text 11 pt single-spaced, captions/abstract/bibliography 10 pt, footnotes 9 pt."
+    "formatting_note": "From the ACLPUB formatting guidelines: A4 (21 x 29.7 cm), margins 2.5 cm each side, column width 7.7 cm, gap 0.6 cm; Times Roman (Times New Roman or Computer Modern Roman if unavailable); title 15 pt bold, section titles 12 pt bold, text 11 pt single-spaced, captions/abstract/bibliography 10 pt, footnotes 9 pt.",
+    "latex": {
+      "class": "article",
+      "options": [
+        "11pt",
+        "a4paper",
+        "twocolumn"
+      ],
+      "package": "acl",
+      "package_review": [
+        "review"
+      ],
+      "download": "https://github.com/acl-org/acl-style-files",
+      "text_block_in": [
+        6.3,
+        9.72,
+        0.24
+      ]
+    }
   },
   "references": {
     "style": "ACL Anthology natbib (acl_natbib.bst): author-year, alphabetical",
@@ -104,7 +122,7 @@
     "dual_submission": "ARR precludes papers under review at a journal or another conference/workshop and anything submitted elsewhere during the ARR review period; commitment counts as being under review; concurrent related submissions by overlapping authors must cite each other and be uploaded anonymized as supplementary material; non-anonymous preprints allowed (no anonymity period since 2024-02-15).",
     "submission_system": "OpenReview (ARR)",
     "sustainable_reviewing": "From the October 2026 ARR cycle, submissions are guaranteed review only with a qualified service contributor (max 2 submissions each); caps of 20 submissions per author and 5 as first author; all authors need OpenReview profiles with ORCID.",
-    "latex_template": "*ACL style files (acl-style-files, LaTeX or Word). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "latex_template": "*ACL style files (acl-style-files, LaTeX or Word). PaperFactory's LaTeX export loads the style file when it lies next to the .tex.",
     "deadlines": {
       "arr_submission": "2027-01-04",
       "reviewer_registration_all_authors": "2027-01-06",

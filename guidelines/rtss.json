@@ -56,7 +56,13 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; font, font_size: IEEEtran conference default (Times 10 pt, NimbusRomNo9L in the sampled PDFs), not stated by RTSS; page_size: US Letter observed in the sampled RTSS 2026 PDFs, not stated"
+    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; font, font_size: IEEEtran conference default (Times 10 pt, NimbusRomNo9L in the sampled PDFs), not stated by RTSS; page_size: US Letter observed in the sampled RTSS 2026 PDFs, not stated",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "conference"
+      ]
+    }
   },
   "references": {
     "style": "IEEE (IEEEtran): numbered in order of citation",
@@ -105,7 +111,7 @@
       "notification": "2027-07-30",
       "conference": "2027-11-30 to 2027-12-03, Naples"
     },
-    "latex_template": "IEEE conference template (IEEEtran, conference mode). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "IEEE conference template (IEEEtran, conference mode). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://2026.rtss.org/submissions/cfp/",

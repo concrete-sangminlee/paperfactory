@@ -56,7 +56,17 @@
     "margins": "1 inch",
     "line_spacing": "single",
     "text_block": "columns 9.25 x 3.33 in with 0.33 in gap, at most 55 lines per column",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: standard embedded fonts required, typeface not stated"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: standard embedded fonts required, typeface not stated",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigplan"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -101,7 +111,7 @@
       "minor_revision_publication": "2027-07-18"
     },
     "ai_policy": "'Authors should consult the ACM Policy on Authorship when it comes to the use of generative AI. Authors will be required to state their compliance with this policy on the submission form.'",
-    "latex_template": "ACM acmart with the SIGCOMM 2027 template ('\\documentclass[sigplan,review]'); Banal script for format checks. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart with the SIGCOMM 2027 template ('\\documentclass[sigplan,review]'); Banal script for format checks. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conferences.sigcomm.org/sigcomm/2027/cfp/",

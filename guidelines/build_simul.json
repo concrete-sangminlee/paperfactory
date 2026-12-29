@@ -47,7 +47,10 @@
     "page_size": "A4",
     "page_numbers": true,
     "line_numbers": false,
-    "file_format": "Word preferred (journal template: Blinded Manuscript and Title Page files); MathType for equations; no line numbers (added by the system)"
+    "file_format": "Word preferred (journal template: Blinded Manuscript and Title Page files); MathType for equations; no line numbers (added by the system)",
+    "submission_formats": [
+      "docx"
+    ]
   },
   "references": {
     "style": "Building Simulation author-date (Tsinghua University Press)",

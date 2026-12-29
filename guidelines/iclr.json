@@ -55,7 +55,17 @@
     "file_format": "PDF (LaTeX)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by the ICLR style file, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+    "formatting_note": "margins: margins set by the ICLR style file, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule",
+    "latex": {
+      "class": "article",
+      "package": "iclr2027_conference",
+      "download": "https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip",
+      "text_block_in": [
+        5.5,
+        9,
+        0
+      ]
+    }
   },
   "references": {
     "style": "ICLR natbib author-date (author-year, iclr2027_conference.bst)",
@@ -104,7 +114,7 @@
       "paper": "2026-09-25"
     },
     "ai_policy": "ICLR 2027 AI Policy for Authors: mandatory in-paper disclosure section (template boilerplate) plus disclosure in the submission form; required disclosure covers synthetic data generation, mathematical claims, method implementation and result interpretation; LLM-produced falsehoods/plagiarism may lead to desk rejection.",
-    "latex_template": "iclr2027_conference.sty / iclr2027_conference.bst. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "iclr2027_conference.sty / iclr2027_conference.bst. PaperFactory's LaTeX export loads the style file when it lies next to the .tex."
   },
   "rule_sources": {
     "guide_url": "https://iclr.cc/Conferences/2027/AuthorGuidelines",

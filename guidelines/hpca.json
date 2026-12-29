@@ -59,7 +59,16 @@
     "margins": "top 0.7 in; bottom 1 in; left/right 0.7 in; column gap 0.1 in",
     "line_spacing": "single",
     "file_format": "PDF",
-    "formatting_note": "Call table: body 10 pt Times (minimum), abstract 9 pt Times bold, section headings 12 pt small caps, subsection headings 10 pt italic, captions 9 pt minimum, references 8 pt with all authors' names. Colors must stay distinguishable in grayscale. As researched: line_spacing: single (12 pt leading)."
+    "formatting_note": "Call table: body 10 pt Times (minimum), abstract 9 pt Times bold, section headings 12 pt small caps, subsection headings 10 pt italic, captions 9 pt minimum, references 8 pt with all authors' names. Colors must stay distinguishable in grayscale. As researched: line_spacing: single (12 pt leading).",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "conference"
+      ],
+      "preamble": [
+        "\\pagestyle{plain}"
+      ]
+    }
   },
   "references": {
     "style": "IEEEtranS (IEEE numbered, sorted alphabetically): all authors listed",
@@ -107,7 +116,7 @@
       "rebuttal": "2026-09-28 to 2026-10-11",
       "notification": "2026-11-06"
     },
-    "latex_template": "HPCA 2027 LaTeX template (IEEEtran conference, IEEEtranS.bst). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "HPCA 2027 LaTeX template (IEEEtran conference, IEEEtranS.bst). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conf.researchr.org/track/hpca-2027/hpca-2027-main-conference",

@@ -56,7 +56,19 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class."
+    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class.",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "journal": "PACMPL"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart, PACMPL): numeric or author-year",
@@ -111,7 +123,7 @@
     },
     "ai_policy": "ACM Policy on Authorship (as quoted in the 2027 call): when AI is used to conduct the research (design, data, coding, experiments, analysis, artifacts, figures), the specific use must be described in detail in the methods section; ACM no longer requires disclosure of AI used to assist with writing; all named authors are accountable, and AI-caused integrity problems can lead to rejection or retraction. PLDI 2027: 'If AI tools were used in the process of creating code, proofs, data, tests, or other research artifacts, the paper should include a clearly identifiable \"AI Use\" section/paragraph in the main text of the paper that describes which AI tools were used and how they were employed.' Citations to non-existent work are grounds for desk rejection.",
     "data_availability": "Required: a 'Data-Availability Statement' section right before the references in the initial submission (not counted toward the page limit).",
-    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://pldi27.sigplan.org/track/pldi-2027-papers",

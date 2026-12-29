@@ -54,7 +54,16 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -103,7 +112,7 @@
       "camera_ready": "2027-01-31"
     },
     "ai_policy": "ACM Policy on Authorship applies: LLMs (e.g., ChatGPT) cannot be authors; 'You can use LLMs to rephrase your text, but you are solely responsible for the text in the paper.' ACM policy: generative-AI-created content must be fully disclosed in the work (e.g., Acknowledgments); basic spelling/grammar tools need no disclosure.",
-    "latex_template": "ACM acmart (sigconf), Word Interim Template allowed. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (sigconf), Word Interim Template allowed. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www2027.thewebconf.org/research-track-papers/",

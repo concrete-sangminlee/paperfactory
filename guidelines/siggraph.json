@@ -56,7 +56,18 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); page_size: US Letter in the sampled TOG and Conference Papers PDFs; font_size: not stated"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); page_size: US Letter in the sampled TOG and Conference Papers PDFs; font_size: not stated",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmtog"
+      ],
+      "review": [
+        "anonymous",
+        "review"
+      ],
+      "journal": "TOG"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmtog): author-year, unnumbered",
@@ -102,7 +113,7 @@
       "rebuttal": "2027-03-15"
     },
     "ai_policy": "SIGGRAPH 2027: 'the policy requires authors to disclose any use of Generative AI tools in the submission if they are used to generate new content (i.e., beyond the use of grammar corrections). Furthermore, authors are responsible for any misrepresentation, factual inaccuracy, or plagiarism in their submission. Papers containing citations of non-existent material or obvious factual inaccuracies will be immediately rejected when found.' Hidden prompts for reviewers or tools lead to rejection without review.",
-    "latex_template": "ACM acmart acmtog, \\documentclass[acmtog,anonymous,review]{acmart}. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart acmtog, \\documentclass[acmtog,anonymous,review]{acmart}. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://s2027.siggraph.org/program/technical-papers/",

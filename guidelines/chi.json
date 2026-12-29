@@ -58,7 +58,17 @@
     "file_format": "PDF (review); LaTeX or Word source to TAPS (publication)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: not stated on the CHI pages"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: not stated on the CHI pages",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "manuscript"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -103,7 +113,7 @@
       "publication_ready": "2027-02-18"
     },
     "ai_policy": "CHI 2027: 'Authors must follow the ACM policy on the use of artificial intelligence, such as large language models, in the creation of academic work.' Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).",
-    "latex_template": "ACM acmart, \\documentclass[manuscript,review,anonymous]{acmart} (1-column) for review. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart, \\documentclass[manuscript,review,anonymous]{acmart} (1-column) for review. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://chi2027.acm.org/authors/papers/",

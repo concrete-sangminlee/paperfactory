@@ -58,7 +58,22 @@
     "margins": "top/bottom 1 in; left/right 0.75 in; column gap 0.25 in",
     "line_spacing": "single",
     "file_format": "PDF",
-    "formatting_note": "Guidelines table (for non-template users): body 9 pt Times minimum, abstract 9 pt Times, section headings 12 pt, subsection headings 10 pt, captions 9 pt minimum, references 8 pt listing all authors. The template is strongly encouraged and must not be adjusted. Figures distinguishable in grayscale. As researched: font: Times (call table); the template typesets Linux Libertine; line_spacing: single (11 pt leading)."
+    "formatting_note": "Guidelines table (for non-template users): body 9 pt Times minimum, abstract 9 pt Times, section headings 12 pt, subsection headings 10 pt, captions 9 pt minimum, references 8 pt listing all authors. The template is strongly encouraged and must not be adjusted. Figures distinguishable in grayscale. As researched: font: Times (call table); the template typesets Linux Libertine; line_spacing: single (11 pt leading).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "preamble": [
+        "\\setcopyright{none}",
+        "\\settopmatter{printfolios=true,printacmref=false}"
+      ]
+    }
   },
   "references": {
     "style": "Submission: ACM-Reference-Format (template); published MICRO 2026 papers: IEEEtran numbered in citation order; all authors listed",
@@ -110,7 +125,7 @@
       "camera_ready": "2026-09-11"
     },
     "artifact_evaluation": "https://www.microarch.org/micro59/submit/artifacts.php (voluntary, after acceptance)",
-    "latex_template": "MICRO 2026 LaTeX template (acmart sigconf, screen, review); accepted papers are published in IEEE format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "MICRO 2026 LaTeX template (acmart sigconf, screen, review); accepted papers are published in IEEE format. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.microarch.org/micro59/submit/guidelines.php",

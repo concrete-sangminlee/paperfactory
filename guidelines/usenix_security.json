@@ -61,7 +61,26 @@
     "file_format": "PDF (LaTeX)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Call: US Letter, two columns, 10-point Times Roman on 12-point leading (single-spaced), text block 7 in. x 9 in.; only the LaTeX template is allowed. margins: implied by the 7 x 9 in. text block on US Letter (about 0.75 in. sides, 1 in. top/bottom); PaperFactory default recorded."
+    "formatting_note": "Call: US Letter, two columns, 10-point Times Roman on 12-point leading (single-spaced), text block 7 in. x 9 in.; only the LaTeX template is allowed. margins: implied by the 7 x 9 in. text block on US Letter (about 0.75 in. sides, 1 in. top/bottom); PaperFactory default recorded.",
+    "submission_formats": [
+      "latex"
+    ],
+    "submission_formats_note": "LaTeX only",
+    "latex": {
+      "class": "article",
+      "options": [
+        "10pt",
+        "twocolumn",
+        "letterpaper"
+      ],
+      "package": "usenix",
+      "download": "https://www.usenix.org/sites/default/files/usenixsecurity2027_latex_templates.zip",
+      "text_block_in": [
+        7,
+        9,
+        0.33
+      ]
+    }
   },
   "references": {
     "style": "USENIX template bibliography (plain-style natbib numbered, full given names, alphabetical)",
@@ -108,7 +127,7 @@
       "cycle2_paper": "2027-01-26",
       "cycle2_artifacts": "2027-01-29"
     },
-    "latex_template": "USENIX Security 2027 LaTeX template (LaTeX only). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "USENIX Security 2027 LaTeX template (LaTeX only). PaperFactory's LaTeX export loads the style file when it lies next to the .tex."
   },
   "rule_sources": {
     "guide_url": "https://www.usenix.org/conference/usenixsecurity27/call-for-papers",

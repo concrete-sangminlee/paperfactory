@@ -489,6 +489,22 @@ def _author_numbered(sections: list[dict]) -> bool:
     return False
 
 
+def outline_numbers(sections: list[dict]) -> list[str]:
+    """Number ("2", "2.1") of each :func:`_walk_sections` heading; "" for one without.
+
+    Also "" where the author typed another number than its place in the outline has.
+    """
+    outline, numbers = _HeadingNumberer(True), []
+    author_numbered = _author_numbered(sections)
+    for level, heading, _content in _walk_sections(sections):
+        outline.label(level, heading)
+        numbered = heading and outline._active[min(level, outline.DEPTH) - 1]
+        number = ".".join(map(str, outline.position(level))) if numbered else ""
+        typed = _HEADING_NUMBER_RE.match(heading) if author_numbered else None
+        numbers.append("" if typed and typed.group().strip().rstrip(".") != number else number)
+    return numbers
+
+
 def _fits_outline(text: str, position: tuple) -> bool:
     """True when *text* starts with the number of its place in the outline.
 

@@ -57,7 +57,17 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); layout and page size from the sampled IMWUT PDFs (612 x 792 pt, single column); acmsmall not confirmed from an IMWUT page; font_size: not stated"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); layout and page size from the sampled IMWUT PDFs (612 x 792 pt, single column); acmsmall not confirmed from an IMWUT page; font_size: not stated",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall"
+      ],
+      "review": [
+        "anonymous"
+      ],
+      "journal": "IMWUT"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -97,7 +107,7 @@
       "imwut_quarterly": "February 1, May 1, November 1 (as stated in the UbiComp/ISWC 2025 ISWC Author's Guide; not confirmed on an IMWUT page)"
     },
     "ai_policy": "Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors). (ACM-wide policy; no IMWUT-specific text was readable.)",
-    "latex_template": "ACM acmart journal format (acmsmall) as in published IMWUT papers. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart journal format (acmsmall) as in published IMWUT papers. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.ubicomp.org/ubicomp-iswc-2026/imwut-papers/",

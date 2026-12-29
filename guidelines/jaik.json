@@ -52,7 +52,12 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP template (MS Word for foreign authors); submitted as PDF with names and affiliations removed",
-    "page_size_note": "Template: 휴먼명조 / Times New Roman 9 pt body, 150% line spacing, title 16 pt, references 9 pt, captions 8 pt; one column through the keywords, two columns for the body."
+    "page_size_note": "Template: 휴먼명조 / Times New Roman 9 pt body, 150% line spacing, title 16 pt, references 9 pt, captions 8 pt; one column through the keywords, two columns for the body.",
+    "submission_formats": [
+      "hwp",
+      "docx",
+      "pdf"
+    ]
   },
   "references": {
     "style": "AIK author-date (APA-based, comma-separated)",

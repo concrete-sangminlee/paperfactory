@@ -58,7 +58,11 @@
     "page_number_position": "centered at bottom",
     "text_alignment": "justified",
     "footnotes": "Place at end of document, reference with asterisk (*). Do NOT use Word's automatic footnote.",
-    "language_note": "No first-person language (I, we, our). Use author, engineer, researcher."
+    "language_note": "No first-person language (I, we, our). Use author, engineer, researcher.",
+    "submission_formats": [
+      "docx",
+      "pdf"
+    ]
   },
   "references": {
     "style": "ACI (numerical Vancouver style or parenthetical Harvard style)",
@@ -70,7 +74,9 @@
       "2. Vecchio, F. J., and Collins, M. P., “The Modified Compression-Field Theory for Reinforced Concrete Elements Subjected to Shear,” ACI Journal Proceedings, V. 83, No. 2, Mar.-Apr. 1986, pp. 219-231. doi: 10.14359/10416",
       "3. Mangalathu, S., and Jeon, J.-S., “Classification of Failure Mode and Prediction of Shear Strength for Reinforced Concrete Beam-Column Joints Using Machine Learning Techniques,” Engineering Structures, V. 160, Apr. 2018, pp. 85-94. doi: 10.1016/j.engstruct.2018.01.008"
     ],
-    "parenthetical_examples": ["Bentz, E. C.; Vecchio, F. J.; and Collins, M. P., 2006, “Simplified Modified Compression Field Theory for Calculating Shear Strength of Reinforced Concrete Elements,” ACI Structural Journal, V. 103, No. 4, July-Aug., pp. 614-624. doi: 10.14359/16438"],
+    "parenthetical_examples": [
+      "Bentz, E. C.; Vecchio, F. J.; and Collins, M. P., 2006, “Simplified Modified Compression Field Theory for Calculating Shear Strength of Reinforced Concrete Elements,” ACI Structural Journal, V. 103, No. 4, July-Aug., pp. 614-624. doi: 10.14359/16438"
+    ],
     "formatting_rules": "Author surname, first and middle initials (all authors); title in quotation marks; publication name; publisher, city and country (if not the United States); volume (V.), issue (No.), month and year, inclusive pages; DOI where available. Items separated by commas; each reference ends with a period. Do not reference work that is only accepted for publication.",
     "doi_required": true
   },
@@ -87,7 +93,10 @@
     "figure_width_note": "Figures are reduced to about 85 mm (3.3 in.) wide for printing; large figures no wider than 150 mm (6 in.). Print is black and white, so do not rely on color; online editions are in color.",
     "table_format": "Portrait, black and white, created in Microsoft Word (not Excel, not images, no text boxes); text no smaller than 8 pt",
     "color_note": "Color figures are published online; the print journal is black and white.",
-    "file_formats": ["TIFF", "EPS"]
+    "file_formats": [
+      "TIFF",
+      "EPS"
+    ]
   },
   "submission_notes": {
     "units": "SI units are mandatory; dual units are optional. With dual units either inch-pound or SI may be primary, the secondary in parentheses.",
@@ -95,7 +104,11 @@
     "math_notation": "Italic for variables. Every symbol defined in Notation list.",
     "ethical_requirements": "Original work. Copyright Transfer Agreement required from ALL authors before review.",
     "file_format": "Microsoft Word for submission; final submission as Word and PDF (LaTeX files cannot be opened or edited).",
-    "manuscript_types": ["Full Paper", "Technical Note", "Discussion"],
+    "manuscript_types": [
+      "Full Paper",
+      "Technical Note",
+      "Discussion"
+    ],
     "discussion_deadline": "Within 4 months after publication, max 1800 word-equivalents (illustrations and tables count as 300 words each)",
     "ai_disclosure": "AI tools for language improvement only. Required acknowledgment text.",
     "submission_system": "ScholarOne Manuscripts (https://mc.manuscriptcentral.com/aci)"

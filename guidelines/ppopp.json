@@ -54,7 +54,18 @@
     "file_format": "PDF (printable on A4 and US Letter)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum in the sampled PDFs); page_size: acmart US Letter observed (612 x 792 pt); the PDF must print on A4 and US Letter"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum in the sampled PDFs); page_size: acmart US Letter observed (612 x 792 pt); the PDF must print on A4 and US Letter",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigplan",
+        "10pt"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -106,7 +117,7 @@
       "final_paper": "TBA on the call page",
       "conference": "2027-03-20 to 2027-03-24, Salt Lake City"
     },
-    "latex_template": "ACM acmart (\\documentclass[sigplan,10pt]{acmart}; anonymous review mode). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (\\documentclass[sigplan,10pt]{acmart}; anonymous review mode). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://ppopp27.sigplan.org/track/PPoPP-2027-papers",

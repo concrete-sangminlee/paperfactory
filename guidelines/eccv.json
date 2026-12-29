@@ -52,7 +52,20 @@
     "file_format": "PDF (LaTeX or Springer LNCS Word template)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "page_size: LNCS page, printable on A4; font: Computer Modern / LNCS default; margins: LNCS text block set by llncs; margins not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+    "formatting_note": "page_size: LNCS page, printable on A4; font: Computer Modern / LNCS default; margins: LNCS text block set by llncs; margins not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule",
+    "latex": {
+      "class": "llncs",
+      "options": [
+        "runningheads"
+      ],
+      "package": "eccv",
+      "package_review": [
+        "review",
+        "year=2026",
+        "ID=*****"
+      ],
+      "download": "https://github.com/paolo-favaro/paper-template"
+    }
   },
   "references": {
     "style": "Springer LNCS (splncs04): numbered, alphabetical",
@@ -95,7 +108,7 @@
       "paper": "2026-03-05",
       "supplementary": "2026-03-12"
     },
-    "latex_template": "ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ECCV 2026 Author Kit (LNCS-based, llncs class, splncs04 bibliography). PaperFactory's LaTeX export loads the style file when it lies next to the .tex."
   },
   "rule_sources": {
     "guide_url": "https://eccv.ecva.net/Conferences/2026/SubmissionPolicies",

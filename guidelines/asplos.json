@@ -58,7 +58,18 @@
     "margins": "top 1 in; bottom 1 in; left 0.75 in; right 0.75 in; column separation 0.333 in",
     "line_spacing": "single",
     "file_format": "PDF with numbered pages",
-    "formatting_note": "CFP table: body 10 pt (not 9 pt), abstract 10 pt, section headings 12 pt bold, subsections 10 pt bold, captions 9 pt, text in figures/tables >= 8 pt (preferably >= 9 pt), reference entries 8 pt. Figures should be color-blind friendly. The review option adds line numbers. Font family is the acmart default, not stated by the CFP. As researched: font: Linux Libertine (acmart)."
+    "formatting_note": "CFP table: body 10 pt (not 9 pt), abstract 10 pt, section headings 12 pt bold, subsections 10 pt bold, captions 9 pt, text in figures/tables >= 8 pt (preferably >= 9 pt), reference entries 8 pt. Figures should be color-blind friendly. The review option adds line numbers. Font family is the acmart default, not stated by the CFP. As researched: font: Linux Libertine (acmart).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigplan"
+      ],
+      "review": [
+        "anonymous",
+        "review",
+        "nonacm"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered, alphabetical, full names of all authors",
@@ -109,7 +120,7 @@
       "september_notification": "2026-12-21"
     },
     "artifact_evaluation": "https://www.asplos-conference.org/asplos2027/artifact-evaluation/",
-    "latex_template": "ACM acmart (sigplan, anonymous, review, nonacm) with ACM-Reference-Format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (sigplan, anonymous, review, nonacm) with ACM-Reference-Format. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.asplos-conference.org/asplos2027/cfp/",

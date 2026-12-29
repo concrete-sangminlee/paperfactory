@@ -55,7 +55,14 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: template defaults, not stated on the formatting page; any deviation from the template (incl. missing mandatory blocks) risks desk rejection"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: template defaults, not stated on the formatting page; any deviation from the template (incl. missing mandatory blocks) risks desk rejection",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "nonacm"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -101,7 +108,7 @@
       "last_revision_for_vldb2027": "2027-06-01"
     },
     "ai_policy": "PVLDB Code of Ethics 3.2.3: 'The use of these tools [automated systems that generate sections or complete scholarly Works] to produce any Work must be documented as described in this PVLDB Code of Ethics. Using these tools without disclosure is a form of content falsification.' Automated tools cannot be listed as authors.",
-    "latex_template": "PVLDB LaTeX template (GitHub vldbproceedings/VLDB-Template or Overleaf 'Official VLDB template'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "PVLDB LaTeX template (GitHub vldbproceedings/VLDB-Template or Overleaf 'Official VLDB template'). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.vldb.org/pvldb/volumes/20/submission",

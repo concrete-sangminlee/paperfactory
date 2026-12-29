@@ -56,7 +56,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP on the KSMI sample; the review file is a PDF with author information and acknowledgements removed",
-    "page_size_note": "HWP sample: 휴먼명조 / Times New Roman 10 pt body at 150% line spacing, references 9 pt at 130%; no page size is stated (PaperFactory exports A4)."
+    "page_size_note": "HWP sample: 휴먼명조 / Times New Roman 10 pt body at 150% line spacing, references 9 pt at 130%; no page size is stated (PaperFactory exports A4).",
+    "submission_formats": [
+      "hwp",
+      "pdf"
+    ]
   },
   "references": {
     "style": "KSMI author-date (comma-separated, alphabetical)",

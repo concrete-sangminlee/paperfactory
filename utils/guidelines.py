@@ -331,6 +331,7 @@ def validate_guideline(guideline: dict) -> list[str]:
             "graphical_abstract_required",
             "practical_applications_required",
             "anonymous_review",
+            "page_limit_includes_references",
         ):
             if key in ms and not isinstance(ms[key], bool):
                 issues.append(f"manuscript_structure.{key} must be true or false")
@@ -351,6 +352,8 @@ def validate_guideline(guideline: dict) -> list[str]:
     for key in ("formatting", "figures_tables", "submission_notes"):
         if key in guideline and not isinstance(guideline[key], dict):
             issues.append(f"{key} must be an object")
+    if isinstance(guideline.get("formatting"), dict):
+        issues.extend(_formatting_issues(guideline["formatting"]))
     if guideline.get("venue_type", "journal") not in VENUE_TYPES:
         issues.append(f"venue_type must be one of {', '.join(VENUE_TYPES)}")
     notes = guideline.get("submission_notes")
@@ -384,6 +387,81 @@ SJR_QUARTILES = ("Q1", "Q2", "Q3", "Q4")
 KCI_LEVELS = ("우수등재", "등재", "등재후보")
 KIISE_GRADES = ("S", "A")
 VENUE_TYPES = ("journal", "conference")
+
+
+EXPORT_FORMATS = ("docx", "latex", "pdf")
+SUBMISSION_FORMATS = (*EXPORT_FORMATS, "hwp")
+ACM_FORMATS = ("sigconf", "sigplan", "acmtog", "acmsmall", "manuscript")
+LATEX_CLASSES = ("acmart", "IEEEtran", "llncs", "article")
+
+
+def _formatting_issues(formatting: dict) -> list[str]:
+    """Schema problems of ``formatting.submission_formats`` and ``formatting.latex``."""
+    issues = []
+    formats = formatting.get("submission_formats")
+    if formats is not None:
+        if not isinstance(formats, list) or not formats or set(formats) - set(SUBMISSION_FORMATS):
+            issues.append(
+                f"formatting.submission_formats must list {', '.join(SUBMISSION_FORMATS)}"
+            )
+    if "latex" not in formatting:
+        return issues
+    latex = formatting["latex"]
+    if not isinstance(latex, dict) or latex.get("class") not in LATEX_CLASSES:
+        return [*issues, f"formatting.latex.class must be one of {', '.join(LATEX_CLASSES)}"]
+    for key, value in latex.items():
+        if key in ("options", "review", "preamble", "package_review"):
+            valid = isinstance(value, list) and all(isinstance(v, str) and v for v in value)
+        elif key == "text_block_in":
+            valid = (
+                isinstance(value, list)
+                and len(value) == 3
+                and all(isinstance(v, (int, float)) and v >= 0 for v in value)
+            )
+        else:
+            valid = key in ("class", "journal", "package", "download") and isinstance(value, str)
+        if not valid:
+            issues.append(f"formatting.latex.{key} is not valid")
+    if latex["class"] == "acmart" and not set(ACM_FORMATS) & set(latex.get("options") or ()):
+        issues.append(f"formatting.latex.options needs one of {', '.join(ACM_FORMATS)}")
+    if latex["class"] == "article" and not {"package", "text_block_in"} <= latex.keys():
+        issues.append("formatting.latex for article needs package and text_block_in")
+    if "package" in latex and "download" not in latex:
+        issues.append("formatting.latex.package needs formatting.latex.download")
+    return issues
+
+
+def default_format(guideline: dict) -> str:
+    """The venue's first accepted format; Word where none is recorded, or for HWP."""
+    accepted = (guideline.get("formatting") or {}).get("submission_formats") or ("docx",)
+    return accepted[0] if accepted[0] in EXPORT_FORMATS else "docx"
+
+
+_FORMAT_NAMES = {"docx": "Word", "latex": "LaTeX", "pdf": "PDF", "hwp": "HWP"}
+
+
+def format_rule(guideline: dict) -> tuple[str, str]:
+    """``("Word or PDF", wording)`` of the file types the venue accepts; empty if unrecorded."""
+    formatting = guideline.get("formatting") or {}
+    accepted = " or ".join(_FORMAT_NAMES[f] for f in formatting.get("submission_formats") or ())
+    wording = (
+        formatting.get("submission_formats_note")
+        or formatting.get("file_format")
+        or (guideline.get("submission_notes") or {}).get("file_format")
+    )
+    return accepted, str(wording or "") if accepted else ""
+
+
+def format_warning(guideline: dict, formats) -> str:
+    """One line, with the venue's wording, when it does not take one of *formats*; else ""."""
+    accepted = (guideline.get("formatting") or {}).get("submission_formats") or formats
+    refused = [_FORMAT_NAMES[f] for f in dict.fromkeys(formats) if f not in accepted]
+    if not refused:
+        return ""
+    asked, wording = format_rule(guideline)
+    return (
+        f"{guideline.get('journal_name')} asks for {asked}, not {' or '.join(refused)}: '{wording}'"
+    )
 
 
 def _indexing_issues(ix) -> list[str]:

@@ -54,7 +54,17 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous",
+        "review"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -101,7 +111,7 @@
       "camera_ready": null
     },
     "ai_policy": "Submissions must adhere to the ACM authorship policy, 'recently updated to govern the use of generative AI tools in authoring papers'; the call points to the ACM guide on the use of Generative AI (generative-AI-created content must be fully disclosed in the work, e.g., Acknowledgments; basic spelling/grammar tools need no disclosure; AI cannot be an author).",
-    "latex_template": "ACM acmart ('\\documentclass[sigconf,anonymous,review]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart ('\\documentclass[sigconf,anonymous,review]{acmart}'). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://wsdm-conference.org/2027/cffp.html",

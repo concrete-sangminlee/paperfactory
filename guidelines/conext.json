@@ -60,7 +60,18 @@
     "file_format": "PDF; .bbl bibliography source also required (new in 2027)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; page_size: acmsmall prints on a 6.75 x 10 in trim (486 x 720 pt observed in the sampled PACMNET PDFs); PaperFactory's Word/PDF export supports only A4 and US Letter, so US Letter is stored; camera-ready preparation is handled by Sheridan"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; page_size: acmsmall prints on a 6.75 x 10 in trim (486 x 720 pt observed in the sampled PACMNET PDFs); PaperFactory's Word/PDF export supports only A4 and US Letter, so US Letter is stored; camera-ready preparation is handled by Sheridan",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall"
+      ],
+      "review": [
+        "anonymous",
+        "review"
+      ],
+      "journal": "PACMNET"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -112,7 +123,7 @@
       "june_notification": "2027-09-10",
       "june_camera_ready": "2027-10-11"
     },
-    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,anonymous,review]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,anonymous,review]{acmart}). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conferences.sigcomm.org/co-next/2027/#!/cfp",

@@ -53,7 +53,21 @@
     "file_format": "PDF (LaTeX)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by neurips_2026.sty, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule"
+    "formatting_note": "margins: margins set by neurips_2026.sty, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule",
+    "submission_formats": [
+      "latex"
+    ],
+    "submission_formats_note": "LaTeX only; Word template discontinued",
+    "latex": {
+      "class": "article",
+      "package": "neurips_2026",
+      "download": "https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip",
+      "text_block_in": [
+        5.5,
+        9,
+        0
+      ]
+    }
   },
   "references": {
     "style": "Free choice, consistent (natbib loaded by default); PaperFactory uses the numbered natbib form with full given names seen in NeurIPS 2025 papers",
@@ -99,7 +113,7 @@
       "abstract": "2026-05-04",
       "paper": "2026-05-06"
     },
-    "latex_template": "neurips_2026.sty (LaTeX only; Word template discontinued). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "neurips_2026.sty (LaTeX only; Word template discontinued). PaperFactory's LaTeX export loads the style file when it lies next to the .tex."
   },
   "rule_sources": {
     "guide_url": "https://neurips.cc/Conferences/2026/CallForPapers",

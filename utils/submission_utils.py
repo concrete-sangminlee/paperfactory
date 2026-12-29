@@ -7,15 +7,24 @@ import re
 import warnings
 from datetime import datetime
 
-from utils.citation_rewrite import citation_update_note, convert_manuscript
+from utils.citation_check import (
+    body_text,
+    ieee_number,
+    numeral_styles,
+    other_numeral,
+    own_references,
+    section_numbers,
+)
+from utils.citation_rewrite import citation_update_note, convert_manuscript, map_text
 from utils.guidelines import (  # noqa: F401  (re-exported)
     GUIDELINES_DIR,
     UnknownJournalError,
+    format_rule,
     reference_style_family,
     resolve_journal_key,
 )
 from utils.guidelines import load_guideline as _load_guideline
-from utils.manuscript_model import author_block, front_matter
+from utils.manuscript_model import ROMAN_NUMERALS, author_block, front_matter
 from utils.quality_checker import (
     abstract_for_limit,
     analyze_sections,
@@ -240,6 +249,10 @@ def submission_checklist(
     mirror("Word-equivalents within the cap with large figures/tables", "word_equivalents_upper")
     mirror("Length within the journal's page guidance", "page_estimate")
     mirror("Length within the venue's page limit", "page_limit")
+    asked, wording = format_rule(guideline)
+    if asked:
+        items.append(_check(f"Submit as {asked}", True, note=wording, required=False))
+        items[-1]["check"] = "submission_formats"
     mirror("No template placeholders or empty tables", "placeholders")
 
     refs = normalize_references(paper_content.get("references"))
@@ -723,6 +736,14 @@ def reformat_paper(
                 "conversion was skipped."
             )
 
+    if numbers := _match_numerals(new_content, from_guideline or {}, to_guideline):
+        warnings.append(f"Numbers in the text now follow {to_name}: {', '.join(numbers)}.")
+    if recased := _recase_headings(new_content, to_guideline):
+        warnings.append(
+            f"{recased} heading(s) in capitals changed to title case for {to_name}; "
+            "check names and acronyms."
+        )
+
     new_content["_ref_style"] = to_ref_style
     new_content["_reformatted"] = {
         "from": from_key,
@@ -736,6 +757,81 @@ def reformat_paper(
         new_content["_warnings"] = warnings
 
     return new_content
+
+
+def _match_numerals(paper_content: dict, source: dict, target: dict) -> list[str]:
+    """Write "Table 3" and "Section 3.3" the way *target* prints them ("Table III",
+    "Section III-C") or back; return one example of each change.
+
+    "Section II" stays unless *source* numbers its sections so: it may be a place in a tunnel.
+    """
+    styles = numeral_styles(target)
+    if not styles.get("section") and not numeral_styles(source).get("section"):
+        styles.pop("section", None)
+    refs = normalize_references(paper_content.get("references"))
+    counts = {"table": len(list_of(paper_content.get("tables")))}
+    sections = section_numbers(paper_content.get("sections"))
+    examples: dict[str, str] = {}
+
+    def change(text: str) -> str:
+        out, position = [], 0
+        for _word_end, start, end, kind, number in own_references(text, counts, sections, refs):
+            if kind in styles and other_numeral(text, start, end, styles[kind]):
+                printed = ieee_number(number) if styles[kind] else number
+                examples.setdefault(kind, f"{kind.capitalize()} {printed}")
+                out += [text[position:start], printed]
+                position = end
+        return "".join([*out, text[position:]])
+
+    map_text(paper_content, change)
+    return list(examples.values())
+
+
+_SMALL_WORDS = frozenset(
+    "a an and as at by for from in into of on or the to under using via vs with".split()
+)
+
+
+def _recase_headings(paper_content: dict, guideline: dict) -> int:
+    """Change headings in capitals to title case for a venue that prints "Introduction".
+
+    A word that the text writes in capitals only (RC, TPU) stays; one with inner capitals
+    (OpenSees) takes the form of the text.  A word that the text lacks is an ordinary word.
+    """
+    from utils.word_generator import _heading_rules
+
+    if _heading_rules(guideline)["upper"]:
+        return 0
+    forms: dict[str, set] = {}
+    usual = (guideline.get("manuscript_structure") or {}).get("sections")
+    text = " ".join(map(text_of, (body_text(paper_content), paper_content.get("abstract"), usual)))
+    for word in re.findall(r"[^\W\d_][\w'’]+", text):
+        forms.setdefault(word.lower(), set()).add(word)
+
+    def title_case(match: re.Match) -> str:
+        word, low = match.group(), match.group().lower()
+        written = sorted(form for form in forms.get(low, ()) if form != word)
+        if low in _SMALL_WORDS:
+            inside = re.search(r"[^\W\d_][^:]*$", match.string[: match.start()])
+            return low if inside else low.capitalize()
+        unknown = low not in forms and word.removesuffix("S") not in text
+        if low in written or (unknown and word not in ROMAN_NUMERALS):
+            return low.capitalize() if len(low) > 2 else word
+        return written[0] if written else word
+
+    def visit(sections) -> int:
+        changed = 0
+        for section in sections if isinstance(sections, list) else ():
+            if not isinstance(section, dict):
+                continue
+            heading = text_of(section.get("heading"))
+            if heading == heading.upper() and re.search("[A-Z]{4}", heading):
+                section["heading"] = re.sub(r"[^\W\d_][^\W\d_'’]*", title_case, heading)
+                changed += section["heading"] != heading
+            changed += visit(section.get("subsections"))
+        return changed
+
+    return visit(paper_content.get("sections"))
 
 
 def _front_matter_for(paper_content: dict, guideline: dict) -> dict:

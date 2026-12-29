@@ -54,7 +54,28 @@
     "line_numbers": "review version (ruler)",
     "file_format": "PDF (LaTeX)",
     "line_spacing": "single",
-    "formatting_note": "page_size: US Letter (8.5 x 11 in); line_spacing: single-spaced template class; not stated as a rule"
+    "formatting_note": "page_size: US Letter (8.5 x 11 in); line_spacing: single-spaced template class; not stated as a rule",
+    "latex": {
+      "class": "article",
+      "options": [
+        "10pt",
+        "twocolumn",
+        "letterpaper"
+      ],
+      "package": "cvpr",
+      "package_review": [
+        "review"
+      ],
+      "download": "https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip",
+      "text_block_in": [
+        6.875,
+        8.875,
+        0.3125
+      ],
+      "preamble": [
+        "\\def\\confName{CVPR}\\def\\confYear{2027}"
+      ]
+    }
   },
   "references": {
     "style": "ieeenat_fullname (CVPR kit): numbered, full given names",
@@ -100,7 +121,7 @@
       "paper": "2026-11-16"
     },
     "ai_policy": "CVPR 2027: mandatory 'LLM Usage Statement' (after main text, before references; not counted in the page limit); papers without it may be desk-rejected. CVPR 2026 text: authors are responsible for errors; citations of non-existent material lead to rejection; prompt injection may lead to desk rejection.",
-    "latex_template": "CVPR 2027 LaTeX author kit (cvpr.sty, ieeenat_fullname.bst). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "CVPR 2027 LaTeX author kit (cvpr.sty, ieeenat_fullname.bst). PaperFactory's LaTeX export loads the style file when it lies next to the .tex."
   },
   "rule_sources": {
     "guide_url": "https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines",

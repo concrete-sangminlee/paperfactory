@@ -57,7 +57,21 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting)."
+    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigplan",
+        "10pt"
+      ],
+      "review": [
+        "anonymous"
+      ],
+      "preamble": [
+        "\\renewcommand\\footnotetextcopyrightpermission[1]{}",
+        "\\settopmatter{printfolios=true}"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -102,7 +116,7 @@
       "camera_ready": "2026-08-28"
     },
     "ai_policy": "Generative AI use must follow the ACM Policy on Authorship (use of generative AI tools must be disclosed in the work, e.g. in the acknowledgments; AI tools cannot be authors). The SOSP 2026 call states no venue-specific generative-AI rule.",
-    "latex_template": "ACM acmart sigplan: \\documentclass[sigplan,10pt]{acmart} with \\renewcommand\\footnotetextcopyrightpermission[1]{} and \\settopmatter{printfolios=true} for submission. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart sigplan: \\documentclass[sigplan,10pt]{acmart} with \\renewcommand\\footnotetextcopyrightpermission[1]{} and \\settopmatter{printfolios=true} for submission. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://sigops.org/s/conferences/sosp/2026/cfp.html",

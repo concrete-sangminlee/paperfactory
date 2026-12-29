@@ -53,7 +53,18 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: acmsmall defaults, not stated in the CFP"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font, font_size and page_size: acmsmall defaults, not stated in the CFP",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "journal": "PACMMOD"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -99,7 +110,7 @@
       "cycle2_final_notification": "2027-03-01"
     },
     "ai_policy": null,
-    "latex_template": "ACM acmart acmsmall ('\\documentclass[acmsmall,review,anonymous]{acmart}'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "latex_template": "ACM acmart acmsmall ('\\documentclass[acmsmall,review,anonymous]{acmart}'). PaperFactory's LaTeX export uses this class.",
     "ai_policy_note": "No generative-AI statement on the PODS 2027 call; as an ACM PACMMOD publication the ACM Policy on Authorship presumably applies (not stated on the call)."
   },
   "rule_sources": {

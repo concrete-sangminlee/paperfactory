@@ -63,7 +63,16 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default; line_spacing: single-spaced template class, not stated as a rule; font and font_size: acmart sigconf defaults (Linux Libertine 9 pt), CCS forbids changing them. CCS sample: https://members.loria.fr/VCortier/files/CCS2026/sample-ccs2026.tex"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default; line_spacing: single-spaced template class, not stated as a rule; font and font_size: acmart sigconf defaults (Linux Libertine 9 pt), CCS forbids changing them. CCS sample: https://members.loria.fr/VCortier/files/CCS2026/sample-ccs2026.tex",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -111,7 +120,7 @@
       "cycle_b_paper": "2026-04-29",
       "cycle_b_artifacts": "2026-05-02"
     },
-    "latex_template": "ACM acmart (sigconf), unaltered; CCS 2026 minimal sample-ccs2026.tex. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (sigconf), unaltered; CCS 2026 minimal sample-ccs2026.tex. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.sigsac.org/ccs/CCS2026/call-for/call-for-papers.html",

@@ -57,7 +57,13 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "font: CAV 2027 submission instructions say the LNCS instructions 'require your paper to be in Times Roman font' (the sampled CAV 2026 PDFs embed Computer Modern). page_size: LNCS page (439 x 666 pt in the published PDFs), printable on A4; margins set by llncs, not read; PaperFactory default. line_spacing: single-spaced class."
+    "formatting_note": "font: CAV 2027 submission instructions say the LNCS instructions 'require your paper to be in Times Roman font' (the sampled CAV 2026 PDFs embed Computer Modern). page_size: LNCS page (439 x 666 pt in the published PDFs), printable on A4; margins set by llncs, not read; PaperFactory default. line_spacing: single-spaced class.",
+    "latex": {
+      "class": "llncs",
+      "options": [
+        "runningheads"
+      ]
+    }
   },
   "references": {
     "style": "Springer LNCS (splncs04): numbered, alphabetical, DOI required when available",
@@ -108,7 +114,7 @@
       "notification": "2027-04-23",
       "camera_ready": "2027-05-18"
     },
-    "latex_template": "Springer LNCS (llncs class, splncs04 bibliography). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "Springer LNCS (llncs class, splncs04 bibliography). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conferences.i-cav.org/2027/cfp/",

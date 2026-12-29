@@ -300,9 +300,9 @@ def test_heading_and_table_numerals(venue, labels, table, tmp_path):
 
 def test_ieee_latex_numbers_sections_and_tables_with_roman_numerals(tmp_path):
     paper = _paper("Table I.", tables=[{"caption": "R", "headers": ["a"], "rows": [["1"]]}])
-    tex = _tex(paper, tmp_path, "hpca")
-    assert r"\renewcommand{\thesection}{\Roman{section}.}" in tex
-    assert r"\renewcommand{\thetable}{\Roman{table}}" in tex
+    assert r"\documentclass[conference]{IEEEtran}" in _tex(paper, tmp_path, "hpca")
+    assert r"\renewcommand{\thesection}{\Roman{section}.}" in _tex(paper, tmp_path, "iedm")
+    assert r"\renewcommand{\thetable}{\Roman{table}}" in _tex(paper, tmp_path, "vlsi_symp")
 
 
 def test_roman_table_references_are_checked():
@@ -394,7 +394,7 @@ def test_latex_strips_only_numbers_that_fit_the_outline(tops, subs, expected, tm
     sections = [{"heading": h, "content": "x"} for h in tops]
     sections[1]["subsections"] = [{"heading": h, "content": "x"} for h in subs]
     tex = _tex(_paper([*sections, {"heading": "9.1 Funding", "content": "x"}]), tmp_path)
-    assert re.findall(r"\\subsection\{(.*)\}", tex) == expected
+    assert re.findall(r"\\subsection\{(.*?)\}", tex) == expected
     bare = [re.sub(r"^\S+[. ]\s*", "", h) if h[0] in "123IⅠⅡ" and " " in h else h for h in tops]
-    assert re.findall(r"\\section\{(.*)\}", tex) == bare
+    assert re.findall(r"\\section\{(.*?)\}", tex) == bare
     assert (r"\section*{Funding}" in tex) == (tops[0] != "Introduction")

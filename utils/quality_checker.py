@@ -88,6 +88,7 @@ MIN_RECENT_RATIO = 0.5
 MIN_COMPARISONS = 3
 MIN_LIMITATIONS = 3
 RECENT_YEARS = 5
+PAGE_ESTIMATE_MARGIN = 0.5
 
 DEFAULT_HIGHLIGHT_RULES = {"min": 3, "max": 5, "max_chars": 85}
 
@@ -210,6 +211,7 @@ def check_paper(
     journal_key: str,
     figures: list = None,
     verify_references: bool = False,
+    compiled: dict | None = None,
 ) -> dict:
     """Run all quality checks on a paper_content dict.
 
@@ -238,6 +240,9 @@ def check_paper(
         When True, also look every reference up on Crossref (network access;
         see :mod:`utils.reference_verifier`) and add a critical
         ``references_verified`` check.
+    compiled:
+        Page counts of :func:`utils.latex_build.measure_pages`; the ``page_limit``
+        warning then uses them instead of an estimate.
 
     Returns
     -------
@@ -889,13 +894,29 @@ def check_paper(
 
     page_limit = ms.get("page_limit")
     if isinstance(page_limit, int) and page_limit > 0:
-        pages = estimate_venue_pages(paper_content, guideline, n_figures, n_tables)
+        with_references = bool(ms.get("page_limit_includes_references"))
+        pages = (compiled or {}).get("pages" if with_references else "body_pages")
+        margin = 0.0
+        if pages:
+            measured = (
+                f"{pages} pages {'with' if with_references else 'before'} the references, "
+                "statements included, counted in the compiled "
+                + ("approximate layout" if compiled["approximate"] else "LaTeX")
+            )
+        else:
+            margin = PAGE_ESTIMATE_MARGIN
+            pages = estimate_venue_pages(
+                paper_content, guideline, n_figures, n_tables, fig["existing"]
+            )
+            measured = (
+                f"about {pages:.0f} pages {'incl.' if with_references else 'excl.'} references, "
+                "estimated from the words, figure sizes and table rows"
+            )
         add(
             "page_limit",
-            pages <= page_limit,
+            pages <= page_limit + margin,
             SEVERITY_WARNING,
-            f"Length: about {pages:.0f} pages incl. figures/tables, excl. references "
-            f"(venue limit: {page_limit} pages; rough estimate, check the template)",
+            f"Length: {measured} (venue limit: {page_limit} pages)",
             value=round(pages, 1),
             limit=page_limit,
             shortfall=_over(pages, page_limit),
@@ -1911,21 +1932,43 @@ def estimate_single_spaced_pages(paper_content: dict, n_figures: int, n_tables: 
 
 
 def estimate_venue_pages(
-    paper_content: dict, guideline: dict, n_figures: int, n_tables: int
+    paper_content: dict, guideline: dict, n_figures: int, n_tables: int, figures=()
 ) -> float:
-    """Rough template page count of a conference paper, without references.
+    """Page count of a conference paper in its template, without compiling it.
 
-    1,000 words per two-column page or 500 per single-column page, and 0.15 page
-    per figure or table, fitted to the accepted papers sampled in
-    ``guidelines/SOURCES.md``.
+    Words per page of the venue's class plus the printed area of the figure files and the
+    tables (calibration in ``guidelines/SOURCES.md``).  A float of unknown size counts 0.15
+    page.  Where neither the class nor a common two-column page is known, or the figures
+    have pages of their own, a page holds 1,000 words in two columns or 500 in one.
     """
+    from utils.latex_classes import page_layout
+
     paper_content = paper_content or {}
+    ms = guideline.get("manuscript_structure") or {}
     words = _count_body_words(paper_content) + len(
         _flatten_text(paper_content.get("abstract")).split()
     )
-    layout = str((guideline.get("formatting") or {}).get("layout") or "")
-    per_page = 1000.0 if layout.startswith("two-column") else 500.0
-    return words / per_page + 0.15 * (n_figures + n_tables)
+    if ms.get("page_limit_includes_references"):
+        words += len(_flatten_text(paper_content.get("references")).split())
+    page = page_layout(guideline)
+    if page is None:
+        layout = str((guideline.get("formatting") or {}).get("layout") or "")
+        per_page = 1000.0 if layout.startswith("two-column") else 500.0
+        return words / per_page + 0.15 * (n_figures + n_tables)
+
+    from utils.latex_generator import float_pages
+    from utils.word_generator import _statements
+
+    words += len(_flatten_text(_statements(paper_content)).split())
+    tables = [t for t in list_of(paper_content.get("tables")) if table_is_filled(t)]
+    unknown = max(n_figures - len(figures), 0) + max(n_tables - len(tables), 0)
+    title_block = 0.25
+    return (
+        title_block
+        + words / page.words_per_page
+        + float_pages(page, figures, tables)
+        + 0.15 * unknown
+    )
 
 
 def _flatten_text(value) -> str:
