@@ -210,6 +210,12 @@ _INITIALS_RE = re.compile(
     rf"(?<![\w.])(?:[{_UPPER}]\.[ \-]{{0,2}}){{1,4}}(?=(?:{_PARTICLE} )?[{_UPPER}][^\W\d_])"
 )
 _NAME_SUFFIX_RE = re.compile(r"(?<=[^\W\d_]),? (?:Jr|Sr)\b\.?(?=\s*[,&(\[]| and | et )")
+_GROUP_ABBREVIATION_RE = re.compile(r"\s*\(([A-Z][A-Za-z&/\-]{1,9})\)")
+_DESIGNATION_RE = re.compile(
+    r"\b(?P<body>BS EN ISO|BS EN|EN ISO|DIN EN|KS [A-Z]|JIS [A-Z]|ASCE|ASTM|AASHTO|ACI|AISC|CSA|ISO"
+    r"|EN|BS|DIN|GB|NZS|KDS|KCS|Eurocode)(?:/[A-Z]+)? "
+    r"(?P<number>[A-Z]{0,2} ?\d+(?:\.\d+)?)[\w/.:-]*"
+)
 _LITERAL_TOKEN_RE = re.compile(r"Q([\u4e00-\u9fff])\1+")
 _ETAL_TAIL_RE = re.compile(rf"(?P<core>.*?)(?P<etal>{_ETAL})?\s*$", re.DOTALL)
 _SPLIT_AUTHORS_RE = re.compile(rf"{_AND}|{_COMMA}")
@@ -685,7 +691,8 @@ def _mask_names(text: str, literals: tuple[str, ...]) -> str:
     for i, literal in enumerate(literals):
         if literal in text:
             token = "Q" + chr(0x4E00 + i) * (len(literal) - 1)
-            text = re.sub(rf"(?<!\w){re.escape(literal)}(?!\w)", token, text)
+            after = rf"(?=,?\s*[(\[]?\s*{_YEAR})" if literal[-1].isdigit() else r"(?!\w)"
+            text = re.sub(rf"(?<!\w){re.escape(literal)}{after}", token, text)
     return _NAME_SUFFIX_RE.sub(_blank, _INITIALS_RE.sub(_blank, text))
 
 
@@ -855,6 +862,26 @@ def extract_author_date_citations(text: str) -> list[dict]:
     ]
 
 
+def _group_aliases(author: str, title: str) -> set[str]:
+    """Other names of a group author: "ACI", "ACI Committee 522", "BS EN 1008", "ASCE 7".
+
+    They come from an abbreviation in brackets, the capitals of the name, and the standard
+    designations in the author or *title* of the entry, with and without their year.
+    """
+    bracket = _GROUP_ABBREVIATION_RE.search(author)
+    if bracket:
+        rest = author[bracket.end() :]
+        aliases = {bracket[1], f"{bracket[1]}{rest}", author[: bracket.start()] + rest}
+    else:
+        aliases = {"".join(w[0] for w in author.split() if w[0].isupper())}
+    for m in _DESIGNATION_RE.finditer(f"{author} | {title}"):
+        short = f"{m['body']} {m['number']}"
+        aliases |= {m[0].rstrip(".:"), short, re.sub(r"^(?:BS|DIN) (?=EN)", "", short)}
+        if m["body"] == "ACI":
+            aliases.add(f"ACI Committee {m['number']}")
+    return {alias.strip() for alias in aliases if len(alias.strip()) > 2}
+
+
 class _RefEntry:
     __slots__ = ("keys", "year", "suffix", "lead", "folded", "names")
 
@@ -867,7 +894,9 @@ class _RefEntry:
         if parsed.parsed and parsed.authors:
             family = parsed.authors[0].literal or family
         self.names = {family} - {""}
-        self.keys = {_name_key(family), _name_key(_strip_particles(family))} - {""}
+        if parsed.parsed and parsed.authors and parsed.authors[0].literal:
+            self.names |= _group_aliases(family, f"{parsed.number} | {parsed.title}")
+        self.keys = {_name_key(n) for n in (*self.names, _strip_particles(family))} - {""}
         self.year = extract_year(ref)
         self.suffix = None
         if self.year:
@@ -1119,6 +1148,11 @@ def _float_report(spans: list[tuple[int, int]], count: int) -> dict:
     }
 
 
+def _is_product(citation: dict) -> bool:
+    """Is it one word before a year, "MacBook Air (2022)", which is prose between ``[n]``?"""
+    return re.fullmatch(r"\S+\s*[(\[].*", citation["raw"]) is not None
+
+
 def _display(citation: dict) -> str:
     return f"{citation['names']} ({citation['year']})"
 
@@ -1193,6 +1227,12 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         for cit in item["citations"]
         if not item["prose"] or _match_entries(cit, entries)
     ]
+    if len(numeric) > sum(bool(_match_entries(cit, entries)) for _pos, cit in author_date):
+        author_date = [
+            (position, cit)
+            for position, cit in author_date
+            if not _is_product(cit) or _match_entries(cit, entries)
+        ]
 
     if numeric and author_date:
         system = "mixed"
