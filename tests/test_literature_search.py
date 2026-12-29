@@ -171,6 +171,12 @@ def test_quotation_marks_around_the_title_are_still_delimiters():
     assert parse_reference("Roger Leinen “A study on slabs on piles”.").title.startswith("A study")
 
 
+def test_quotation_in_an_author_name_is_put_back():
+    ref = parse_reference('National "R&D" Agency. 2020. Report on "smart" things. Seoul: NRDA.')
+    assert ref.authors[0].literal == 'National "R&D" Agency'
+    assert ref.title == 'Report on "smart" things'
+
+
 @pytest.mark.parametrize(
     "name, abbreviation",
     [
@@ -269,6 +275,8 @@ def test_product_with_a_year_is_prose_in_a_numbered_paper():
 def test_dangling_citations_are_still_reported():
     issues = _citation_issues("Park et al. (2020) and [1,2].", NUMBERED, "eng_structures")
     assert "Park et al. (2020)" in issues[0]
+    issues = _citation_issues("Kim (2019) tested it [1,2].", NUMBERED, "eng_structures")
+    assert "Kim (2019)" in issues[0]
     author_date = [
         "Kim, S., 2020. Title one. Eng. Struct. 1, 1-2.",
         "Lee, J., 2021. Title two. Eng. Struct. 1, 3-4.",
@@ -391,10 +399,23 @@ def test_reference_from_doi_names_what_the_record_lacks():
         ("Jan van der Berg", "van der Berg", "Jan"),
         ("H.-S. Moon", "Moon", "H.-S."),
         ("RICLES", "RICLES", ""),
+        ("John B. Smith, Jr.", "Smith", "John B."),
+        ("Moon, Hyun-Soo", "Moon", "Hyun-Soo"),
     ],
 )
 def test_openalex_names_are_split(name, family, given):
     assert rv._spelled_names(name) == [{"family": family, "given": given}]
+
+
+def test_openalex_committees_suffixes_and_joined_names():
+    assert rv._spelled_names("Jr.") == []
+    assert [n["family"] for n in rv._spelled_names("A. Kim, and B. Lee")] == ["Kim", "Lee"]
+    fake = FakeServices()
+    fake.openalex[ACI]["authorships"] = [{"raw_author_name": "ACI Committee 544"}]
+    with pytest.warns(ReferenceWarning):
+        text = reference_from_doi(ACI, style="jweia", fetch=fake)
+    assert text.startswith("ACI Committee 544, 2004. ")
+    assert verify_reference(text, fetch=fake)["status"] == "verified"
 
 
 def test_paper_retracted_after_it_was_cached_is_found(tmp_path, monkeypatch):
@@ -409,6 +430,9 @@ def test_paper_retracted_after_it_was_cached_is_found(tmp_path, monkeypatch):
     monkeypatch.setattr(rv.time, "time", lambda: later)
     offline = verify_references([ref], online=False, cache_dir=cache)
     assert offline["results"][0]["status"] == "verified"
+    down = FakeServices(down={"": 503})
+    results = verify_references([ref] * 4, fetch=down, cache_dir=cache)["results"]
+    assert {result["status"] for result in results} == {"error"}
     online = verify_references([ref], fetch=fake, cache_dir=cache)
     assert online["results"][0]["issues"][0].startswith("RETRACTED")
 
@@ -504,6 +528,14 @@ def test_repair_names_the_changed_in_text_citation():
     assert repair["cited_as"] == ("Mander et al., 1980", "Mander et al., 1988")
 
 
+def test_repair_drops_the_year_letter_with_the_year():
+    good = _reference(MANDER, "jweia")
+    [repair] = _repaired([good.replace("1988", "1980a", 1)], "jweia")
+    assert repair["after"] == good
+    [repair] = _repaired([good.replace("1988", "1988a", 1).replace("114", "115", 1)], "jweia")
+    assert repair["after"] == good.replace("1988", "1988a", 1)
+
+
 def test_topic_search_returns_confirmed_references_in_the_journal_format():
     fake = FakeServices(hits=RETROFIT)
     result = find_references("seismic retrofit of RC columns", "aci_sj", limit=5, fetch=fake)
@@ -547,6 +579,20 @@ def test_missing_references_are_what_the_list_cites_together():
     assert missing_references([MANDER], "jweia", fetch=fake)["found"] == []
 
 
+def test_search_stops_when_crossref_is_down():
+    """It neither tries every candidate nor blames the topic."""
+    fake = FakeServices(hits=RETROFIT, down={"api.crossref.org": 503})
+    with pytest.raises(CrossrefUnavailable, match="Crossref returned HTTP 503"):
+        find_references("retrofit", "jweia", fetch=fake)
+    assert fake.count("api.crossref.org") == rv.MAX_CONSECUTIVE_FAILURES
+
+
+def test_doi_that_openalex_cannot_filter_is_not_sent():
+    fake = FakeServices()
+    assert missing_references(["https://doi.org/10.1016/a,b"], "jweia", fetch=fake)["found"] == []
+    assert fake.calls == []
+
+
 def test_used_up_openalex_budget_gets_a_clear_message():
     with pytest.raises(CrossrefUnavailable, match="free daily budget.*OPENALEX_API_KEY"):
         find_references("wind", "jweia", fetch=FakeServices(down={"api.openalex.org": 429}))
@@ -575,6 +621,15 @@ def test_openalex_key_is_sent_only_when_set(monkeypatch):
         (
             "Low-Rise Buildings under Non-Gaussian Loads",
             "Low-rise buildings under non-Gaussian loads",
+        ),
+        (
+            "Effect of Poisson’s Ratio on Steel–Concrete Composite Beams",
+            "Effect of Poisson’s ratio on steel–concrete composite beams",
+        ),
+        ("PART II: MODE I FRACTURE BY IMPACT", "Part II: Mode I fracture by impact"),
+        (
+            "Closure to “Shear Strength of Deep Beams” by A. Park and Mina Lee",
+            "Closure to “Shear strength of deep beams” by A. Park and Mina Lee",
         ),
         ("Wind loads on the Forth Road Bridge", "Wind loads on the Forth Road Bridge"),
         ("Random Forests", "Random Forests"),
@@ -669,7 +724,10 @@ def test_reference_commands_read_bare_lists(services, tmp_path, name):
 def test_find_refs_reports_wrong_input(services, tmp_path, capsys):
     listed = tmp_path / "refs.txt"
     listed.write_text(_reference(SEIBLE), encoding="utf-8")
+    empty = tmp_path / "empty.json"
+    empty.write_text("{}", encoding="utf-8")
     for arguments, message in (
+        (["-p", str(empty), "-j", "jweia"], "no references to start from"),
         (["-j", "jweia"], "Give a topic or a list"),
         (["wind", "-p", str(listed), "-j", "jweia"], "Give a topic or a list"),
         (["wind"], "--journal/-j is required"),
@@ -698,6 +756,8 @@ def test_verify_refs_fix_writes_only_the_named_file(services, tmp_path, capsys):
     assert main(["verify-refs", "-p", str(paper), "-j", "jweia", "--fix"]) == 1
     assert "--fix needs --output/-o" in capsys.readouterr().err
     out = tmp_path / "fixed.json"
+    assert main(["verify-refs", "-p", str(paper), "-o", str(out)]) == 1
+    assert "add --fix" in capsys.readouterr().err
     assert main(["verify-refs", "-p", str(paper), "-j", "jweia", "--fix", "-o", str(out)]) == 0
     printed = capsys.readouterr().out
     assert f"- {wrong}" in printed

@@ -1280,6 +1280,8 @@ def cmd_verify_refs(args) -> int:
     paper, journal = _references_context(args)
     if args.fix and not (args.output and journal and not args.offline):
         raise CLIError("--fix needs --output/-o, --journal/-j (or -r) and a connection")
+    if args.output and not args.fix:
+        raise CLIError("--output/-o saves the paper that --fix corrects; add --fix")
     refs = _references(paper)
     if not refs:
         raise CLIError("The paper has no references to verify.")
@@ -1368,6 +1370,8 @@ def cmd_find_refs(args) -> int:
         elif args.paper or args.run_id:
             paper, journal = _references_context(args)
             listed = _references(paper)
+            if not listed:
+                raise CLIError("The paper has no references to start from")
         if not journal:
             raise CLIError("--journal/-j is required (or use --run-id to take the run's journal)")
         if (args.topic is None) == (listed is None):

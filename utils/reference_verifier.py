@@ -69,6 +69,7 @@ from utils.journal_abbrev import _OMIT, same_journal
 from utils.journal_abbrev import expand as _expand_journal
 from utils.reference_model import (
     _ORGANISATION_RE,
+    _SUFFIX,
     Author,
     Reference,
     _full_name,
@@ -968,12 +969,20 @@ def _openalex_work(doi: str, fields: str, fetch) -> dict:
 
 
 def _spelled_names(name: str) -> list[dict]:
-    """'James M. Ricles' (or 'A. Kim, and B. Lee') as ``{"family", "given"}`` dicts."""
-    name = " ".join(_clean_text(name).split())
+    """'James M. Ricles' (or 'A. Kim, and B. Lee') as ``{"family", "given"}`` dicts.
+
+    'ACI Committee 318' is a ``{"literal"}``.  A suffix is dropped: OpenAlex lists the "Jr."
+    of 'J. Smith, Jr.' as one more author.
+    """
+    if _ORGANISATION_RE.search(name):
+        return [{"literal": name}]
+    name = re.sub(rf"(?:^|,?\s){_SUFFIX}$", "", _clean_text(name))
     listed = full_name_authors(name)
-    people = listed[0] if listed else [_full_name(name)]
+    people = listed[0] if listed else [_full_name(p) for p in re.split(r",?\sand\s", name)]
     if None in people:
-        given, _space, family = name.rpartition(" ")
+        family, comma, given = name.partition(", ")
+        if not comma:
+            given, _space, family = name.rpartition(" ")
         people = [Author(family=family, given=given)]
     return [{"family": a.family, "given": a.given} for a in people if a.family]
 
@@ -990,7 +999,7 @@ def _with_openalex_authors(doi: str, record: dict, fetch) -> dict:
         **record,
         "author_details": names,
         "authors": [_author_label(a) for a in names],
-        "first_author_family": names[0]["family"],
+        "first_author_family": names[0].get("family") or names[0]["literal"],
         "authors_from": "OpenAlex",
     }
 
@@ -1486,7 +1495,7 @@ def verify_references(
     injected *fetch* an in-memory cache is used).  *delay* adds a pause
     between network requests.  After :data:`MAX_CONSECUTIVE_FAILURES`
     consecutive failed requests the remaining references are checked from
-    the cache only and otherwise reported as ``error``.
+    unexpired cache entries only and otherwise reported as ``error``.
 
     Returns ``{"results": [...], "counts": {status: n}, "ok": bool,
     "online": bool, "summary": str}``; ``ok`` is True only when every result
@@ -1502,7 +1511,8 @@ def verify_references(
         index = position + 1
         if online and fetcher.failures >= MAX_CONSECUTIVE_FAILURES:
             res = verify_reference(ref, index, online=False, cache=cache, search_missing=False)
-            if res["status"] == "skipped":
+            expired = res["doi"] and _cache_get(cache, CrossrefCache.doi_key(res["doi"])) is None
+            if res["status"] == "skipped" or expired:
                 res["status"] = "error"
                 res["issues"] = [
                     "not checked: Crossref unavailable "

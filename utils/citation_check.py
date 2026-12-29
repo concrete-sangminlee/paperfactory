@@ -1148,9 +1148,14 @@ def _float_report(spans: list[tuple[int, int]], count: int) -> dict:
     }
 
 
-def _is_product(citation: dict) -> bool:
-    """Is it one word before a year, "MacBook Air (2022)", which is prose between ``[n]``?"""
-    return re.fullmatch(r"\S+\s*[(\[].*", citation["raw"]) is not None
+def _is_product(citation: dict, entries) -> bool:
+    """Is it one word before a year, "MacBook Air (2022)", which is prose between ``[n]``?
+
+    The name of a listed author is not: "Kim (2019)" lacks its entry when Kim's is of 2020.
+    """
+    return re.fullmatch(r"\S+\s*[(\[].*", citation["raw"]) is not None and not any(
+        _name_key(citation["surname"]) in entry.keys for entry in entries
+    )
 
 
 def _display(citation: dict) -> str:
@@ -1231,7 +1236,7 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         author_date = [
             (position, cit)
             for position, cit in author_date
-            if not _is_product(cit) or _match_entries(cit, entries)
+            if _match_entries(cit, entries) or not _is_product(cit, entries)
         ]
 
     if numeric and author_date:

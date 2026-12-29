@@ -151,8 +151,9 @@ _WORD_RE = re.compile(r"[^\W\d_][\w'\u2019]*")
 def sentence_case(title: str) -> str:
     """*title* in sentence case when it is in Title Case or ALL CAPS, else unchanged.
 
-    Words with an inner capital or a digit (RC, LC3), the word after a colon and common
-    proper names keep their capitals; other names lose them, so the result needs a look.
+    Words with an inner capital or a digit (RC, LC3), the word after a colon, common proper
+    names and the authors of a discussed paper ('... “Title” by A. Kim') keep their capitals;
+    other names lose them, so the result needs a look.
     """
     words = [m.group() for m in _WORD_RE.finditer(title)]
     capitals = title.isupper() and len(words) > 2
@@ -163,16 +164,24 @@ def sentence_case(title: str) -> str:
     if not (capitals or headline):
         return title
 
+    discussed = re.search(r"[\"\u201d] by ", title, re.IGNORECASE)
+    people = discussed.end() if discussed and not capitals else len(title)
+
     def lowered(match: re.Match) -> str:
-        word, before = match.group(), title[: match.start()].rstrip()
-        first = not before or before[-1] in ":?.!\u2013\u2014"
+        word, before = match.group(), title[: match.start()]
+        first = re.search(r"(?:^|[:?.!\u2014\u201c]\s*|\u2013\s+)$", before)
+        if match.start() >= people:
+            return word
         if capitals:
             if not re.search(r"[AEIOUY]", word) or word in _ACRONYMS_WITH_VOWELS:
+                return word
+            if re.fullmatch(r"[IVX]+", word):
                 return word
             word = word.capitalize()
         elif len(word) == 1 and word != "A" or not word[1:].islower() and len(word) > 1:
             return word
-        return word if first or word in _PROPER_NAMES else word.lower()
+        name = re.split(r"['\u2019]", word)[0]
+        return word if first or name in _PROPER_NAMES else word.lower()
 
     return _WORD_RE.sub(lowered, title)
 

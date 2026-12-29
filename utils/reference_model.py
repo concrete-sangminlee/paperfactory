@@ -2606,8 +2606,14 @@ def _mask_quotations(work: str) -> tuple[str, list[str]]:
 _MASK = 0xE000
 
 
-def _unmask(value: str, texts: list[str]) -> str:
-    return re.sub(r"Q([\ue000-\uf8ff])\1", lambda m: texts[ord(m.group(1)) - _MASK], value)
+def _unmask(item, texts: list[str]) -> None:
+    """Put the masked quotations back into the fields of a reference and of its people."""
+    for name, value in vars(item).items():
+        if isinstance(value, str) and name != "raw":
+            restored = re.sub(
+                r"Q([\ue000-\uf8ff])\1", lambda m: texts[ord(m.group(1)) - _MASK], value
+            )
+            setattr(item, name, restored)
 
 
 _LANGUAGE_RE = re.compile(
@@ -2730,9 +2736,8 @@ def parse_reference(text) -> Reference:
             ref.number = m.group("num")
             ref.type = "standard"
     ref.parsed = True
-    for name, value in vars(ref).items() if quotations else ():
-        if isinstance(value, str) and name != "raw":
-            setattr(ref, name, _unmask(value, quotations))
+    for item in (ref, *ref.authors, *ref.editors) if quotations else ():
+        _unmask(item, quotations)
     return ref
 
 

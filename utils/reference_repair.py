@@ -20,7 +20,7 @@ from utils.reference_verifier import (
 
 __all__ = ["repair_references"]
 
-_KEPT_FIELDS = ("volume", "issue", "year_suffix", "language")
+_KEPT_FIELDS = ("volume", "issue", "language")
 
 
 def _same_paper(fields: dict, record: dict) -> bool:
@@ -73,6 +73,8 @@ def repair_references(results: list[dict], journal: str, *, fetch=None, cache=No
         new = record_reference(record, spec)
         for name in _KEPT_FIELDS:
             setattr(new, name, getattr(new, name) or getattr(old, name))
+        if new.year == old.year:
+            new.year_suffix = old.year_suffix
         if not (new.pages or new.article_number):
             new.pages, new.article_number = old.pages, old.article_number
         if record.get("authors_from"):

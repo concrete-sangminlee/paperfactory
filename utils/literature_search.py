@@ -22,9 +22,11 @@ from utils.reference_model import parse_reference
 from utils.reference_styles import style_for_journal
 from utils.reference_utils import extract_doi, normalize_references
 from utils.reference_verifier import (
+    MAX_CONSECUTIVE_FAILURES,
     OPENALEX_API,
     TITLE_VERIFIED,
     CrossrefUnavailable,
+    _Fetcher,
     _get,
     _make_cache,
     _prefetch,
@@ -109,7 +111,7 @@ class _Confirmed:
     def __init__(self, listed, fetch, cache):
         self.rows: list[tuple[dict, dict]] = []
         self.left_out: collections.Counter = collections.Counter()
-        self.fetch, self.cache = fetch, cache
+        self.fetch, self.cache = _Fetcher(fetch), cache
         self.seen = {ref.doi.lower() for ref in listed if ref.doi}
         self.titles = [ref.title for ref in listed if ref.title]
 
@@ -130,6 +132,8 @@ class _Confirmed:
         try:
             record = _resolve(_doi(work), online=True, fetch=self.fetch, cache=self.cache)[0] or {}
         except CrossrefUnavailable:
+            if self.fetch.failures >= MAX_CONSECUTIVE_FAILURES:
+                raise
             record = {}
         title = record.get("title") or ""
         if not title or not record.get("author_details"):
@@ -188,7 +192,8 @@ def find_references(topic: str, journal: str, *, limit: int = 25, fetch=None, ca
     ``doi``, ``title``, ``year``, ``journal``, ``authors_from``, ``cited_by``, ``links`` --
     how many of the hits cite it --, ``open_access`` link and ``abstract``, both often
     missing) and ``left_out`` (reason -> number of candidates).  Raises
-    :class:`~utils.reference_verifier.CrossrefUnavailable` when OpenAlex cannot be used.
+    :class:`~utils.reference_verifier.CrossrefUnavailable` when OpenAlex or Crossref cannot be
+    used.
     """
     recent = _search(topic, datetime.date.today().year - RECENT_YEARS, fetch)
     every = _search(topic, None, fetch)
@@ -211,11 +216,10 @@ def missing_references(
     literature review, which old and very general works lead by construction.
     """
     listed = [parse_reference(ref) for ref in normalize_references(references)]
-    dois = [ref.doi for ref in listed if ref.doi]
+    dois = [ref.doi for ref in listed if ref.doi and not set(ref.doi) & {",", "|"}]
     seeds = []
     for start in range(0, len(dois), _PAGE):
-        part = "|".join(doi for doi in dois[start : start + _PAGE] if not set(doi) & {",", "|"})
-        seeds += _openalex({"filter": f"doi:{part}"}, fetch)
+        seeds += _openalex({"filter": f"doi:{'|'.join(dois[start : start + _PAGE])}"}, fetch)
     own = {work["id"] for work in seeds}
     core = _co_cited(seeds, 3 if len(seeds) >= 10 else min(len(seeds), 2), fetch)
     confirmed = _Confirmed(listed, fetch, _make_cache(cache, fetch))
