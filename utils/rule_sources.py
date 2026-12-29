@@ -20,6 +20,7 @@ PROJECT_RULES = {
     "prior_comparisons",
     "limitations",
     "citations",
+    "number_consistency",
     "references_verified",
     "strict_review",
     "complete_step",

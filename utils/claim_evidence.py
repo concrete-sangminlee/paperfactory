@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
+from collections import Counter
+from contextlib import suppress
 from datetime import date, datetime, timezone
 from functools import cache
+from io import StringIO
 from pathlib import Path
 from reprlib import repr as short_repr
 from urllib.parse import urlsplit
 
-from utils.paper_io import parse_json_bytes, write_json_file
+from utils.number_check import Manuscript, check_units, result_numbers
+from utils.paper_io import decode_json_bytes, parse_json_bytes, write_json_file
+from utils.table_check import Printed, Report, plain, printed_numbers
 
 SOURCE_DECISIONS = {"supports": "Supports the claim", "needs_revision": "Needs revision"}
 SOURCE_STATUSES = {"source_review", "source_supported", "source_disputed"}
@@ -95,22 +101,22 @@ def _pointer(document, pointer):
     return document
 
 
-def _text_locations(value, text, pointer=""):
-    """Yield the JSON Pointer of each string below ``value`` that contains ``text``."""
-    if isinstance(value, str):
-        if text in value:
-            yield pointer
-    elif isinstance(value, (dict, list)):
+def _leaves(value, pointer="", longest=math.inf):
+    """Yield ``(JSON Pointer, scalar)`` below ``value``, without the lists over ``longest``."""
+    if isinstance(value, dict) or isinstance(value, list) and len(value) <= longest:
         for key, item in value.items() if isinstance(value, dict) else enumerate(value):
             token = str(key).replace("~", "~0").replace("/", "~1")
-            yield from _text_locations(item, text, f"{pointer}/{token}")
+            yield from _leaves(item, f"{pointer}/{token}", longest)
+    elif not isinstance(value, list):
+        yield pointer, value
 
 
 def _require_unmoved(paper, text):
     """Name the new passage when the claim text now occurs in exactly one other place."""
     if isinstance(text, str) and text.strip():
         content = {key: paper[key] for key in paper if key in _MANUSCRIPT_FIELDS}
-        locations = list(_text_locations(content, text))
+        leaves = _leaves(content)
+        locations = [p for p, leaf in leaves if isinstance(leaf, str) and text in leaf]
         if len(locations) == 1:
             raise ValueError(f"claim text moved to {locations[0]}; update passage")
 
@@ -136,6 +142,10 @@ def claim_passage(paper, claim, *, legacy_rules=False):
     return passage
 
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
 def _number_contradicts(value, text):
     """Whether ``text`` prints numbers but none agrees with ``value`` at its printed rounding.
 
@@ -144,12 +154,7 @@ def _number_contradicts(value, text):
     ("p < .001", "exceeds 90%", "5% 이하") agrees with every value that satisfies it,
     unless the text also states another number for it ("4.1%, below the 5% limit").
     """
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
-        or not isinstance(text, str)
-    ):
+    if not _is_number(value) or not isinstance(text, str):
         return False
     value = abs(value)
     text = _THOUSANDS_RE.sub(",", re.sub(r"\s+", " ", text))
@@ -198,6 +203,90 @@ def _number_contradicts(value, text):
         )
         for limit, bound_unit, below in bounds
     )
+
+
+def _missing_from_text(value, text):
+    """Whether ``text`` prints numbers but none of those below ``value``."""
+    numbers = [leaf for _pointer, leaf in _leaves(value) if _is_number(leaf)]
+    return bool(numbers) and all(_number_contradicts(number, text) for number in numbers)
+
+
+def _without_evidence(text, values):
+    """Result numbers of ``text`` that agree with no number below the evidence ``values``."""
+    leaves = [leaf for value in values for _pointer, leaf in _leaves(value)]
+    strings = (plain(leaf) for leaf in leaves if isinstance(leaf, str))
+    numbers = [leaf for leaf in leaves if _is_number(leaf)]
+    numbers += [n.value for string in strings for n in printed_numbers(string)]
+    missing = []
+    for n in result_numbers(text):
+        others = (re.sub(r"\d", " ", part) for part in (text[: n.start], text[n.end :]))
+        alone = text[n.start : n.end].join(others)
+        if all(_number_contradicts(number, alone) for number in numbers):
+            missing.append(text[n.start : n.end].strip())
+    return missing
+
+
+def _matches(n: Printed, value) -> bool:
+    """Whether ``value`` rounds to ``n``, ignoring its sign, as a fraction or a percentage."""
+    scales = (1, 100) if n.unit in ("%", "pp") and abs(value) <= 1.5 else (1,)
+    slack = n.tol * (1 + 1e-9) + 1e-12
+    return any(abs(abs(value) * scale - abs(n.value)) <= slack for scale in scales)
+
+
+_KEY_WORDS = {
+    "r2": ["r²", "r2", "r squared", "determination"],
+    "rf": ["rf", "random forest"],
+    "gb": ["gb", "gradient boosting"],
+    "std": ["sd", "std", "±"],
+    "percent": ["%", "percent"],
+}
+
+
+def _shared_keys(pointer: str, context: str) -> int:
+    """How many keys of ``pointer`` have a word that occurs in ``context``."""
+    context = " ".join(["", *re.findall(r"[^\W_]+|[±%]", context.lower()), ""])
+
+    def occurs(part):
+        words = _KEY_WORDS.get(part, [part.rstrip("0123456789")])
+        return any(w in context if len(w) > 2 else f" {w} " in context for w in words if w)
+
+    parts = (re.findall(r"[a-z0-9가-힣]{2,}", key) for key in pointer.lower().split("/"))
+    return sum(any(map(occurs, words)) for words in parts)
+
+
+def _swapped_values(text, observed):
+    """Two values whose neighbouring words name what only the other's evidence link names."""
+    numbers = printed_numbers(text)
+    edges = [0, *(edge for n in numbers for edge in (n.start, n.end)), len(text)]
+    around = {n: text[edges[2 * i] : edges[2 * i + 3]] for i, n in enumerate(numbers)}
+    printed = []
+    for pointer, value in observed:
+        hits = [n for n in numbers if _is_number(value) and _matches(n, value)]
+        printed += [(pointer, hits[0])] if len(hits) == 1 else []
+    for (first, a), (second, b) in itertools.combinations(printed, 2):
+        keys = set(first.split("/")), set(second.split("/"))
+        one, two = ("/".join(sorted(mine - its)) for mine, its in (keys, keys[::-1]))
+        fits = _shared_keys(one, around[a]) and _shared_keys(two, around[b])
+        if _shared_keys(one, around[b]) and _shared_keys(two, around[a]) and not fits:
+            return f"{a.raw} and {b.raw} look swapped: the words beside each fit the other's link"
+    return ""
+
+
+def _number_issues(claim, text, observed, unit_issues):
+    """What the numbers of a claim leave open once each link matches its artifact."""
+    text = plain(text)
+    issues = [
+        f'{number} has no evidence value; add a link to it, or set "derived": true on the link '
+        "it is computed from"
+        for number in dict.fromkeys(_without_evidence(text, [value for _p, value in observed]))
+    ]
+    if swapped := _swapped_values(text, observed):
+        issues.append(swapped)
+    for issue in unit_issues:
+        place, quote = issue["places"][0], plain(issue["places"][0]["quote"])
+        if place["pointer"] == claim["passage"] and (quote in text or text in quote):
+            issues.append(f"Unit: {issue['message']} ({issue['places'][1]['where']})")
+    return issues
 
 
 def _review_basis(paper, claim, link, passage):
@@ -416,6 +505,9 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
             "complete_links": False,
         }
     load_artifact = cache(load_artifact)
+    units = Report()
+    if claims and not legacy_rules:
+        check_units(Manuscript(paper), units)
     results = []
     for index, claim in enumerate(claims, 1):
         claim = claim if isinstance(claim, dict) else {}
@@ -428,6 +520,7 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
             issues.append(f"Passage: {error}")
         evidence = claim.get("evidence")
         links = []
+        observed_values = []
         if not isinstance(evidence, list) or not evidence:
             issues.append("Missing supporting evidence")
         else:
@@ -454,7 +547,7 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
                         status == "matched"
                         and not legacy_rules
                         and link.get("derived") is not True
-                        and _number_contradicts(observed, text)
+                        and _missing_from_text(observed, text)
                     ):
                         status = "needs_attention"
                         issues.append(
@@ -462,6 +555,8 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
                             'claim text; correct the text, or set "derived": true if the text '
                             "states a number computed from it"
                         )
+                    elif status == "matched" and link.get("derived") is not True:
+                        observed_values.append((link["pointer"], observed))
                 except (
                     KeyError,
                     IndexError,
@@ -475,6 +570,8 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
                     if status == "source_review":
                         checked["review_state"] = "invalid"
                 links.append({**checked, "status": status})
+        if links and len(observed_values) == len(links) and not issues and not legacy_rules:
+            issues = _number_issues(claim, text, observed_values, units.issues)
         status = "matched"
         if issues:
             status = "needs_attention"
@@ -499,3 +596,69 @@ def _review_claims(paper, load_artifact, legacy_rules=False):
         ],
         "complete_links": bool(results) and all(not r["issues"] for r in results),
     }
+
+
+MAX_SOURCE_ROWS = 200
+
+
+def _result_values(name: str, data: bytes) -> list[tuple[str, str, float]]:
+    """``(file, JSON Pointer, value)`` of the numbers in a JSON or CSV file, but not raw data."""
+    if name.lower().endswith(".csv"):
+        import pandas as pd
+
+        text = decode_json_bytes(data, name)[0]
+        try:
+            document = pd.read_csv(StringIO(text)).to_dict("records")
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from None
+    else:
+        document = parse_json_bytes(data, name)[0]
+    leaves = _leaves(document, longest=MAX_SOURCE_ROWS)
+    return [(name, pointer, value) for pointer, value in leaves if _is_number(value)]
+
+
+def suggest_claims(paper: dict, files: dict[str, bytes]) -> dict:
+    """Trace printed results to JSON or CSV files, and propose claims for the JSON values.
+
+    Returns ``{"claims", "numbers", "traced", "ambiguous", "untraced", "total"}``.  A number is
+    "traced" when one value has its digits and either shares a word with it or four significant
+    figures, and "ambiguous" when several values fit equally well.  A claim is proposed for a
+    sentence whose result numbers are all traced, unless its passage is a field or a list that
+    claims cannot refer to; the author still has to read each one.
+    """
+    manuscript = Manuscript(paper)
+    values = [value for name, data in files.items() for value in _result_values(name, data)]
+    claims, numbers = [], []
+
+    def trace(n: Printed, context: str, place: dict) -> tuple | None:
+        hits = [(_shared_keys(v[1], context), v) for v in values if _matches(n, v[2])]
+        shared = max((score for score, _value in hits), default=0)
+        best = [v for score, v in hits if score == shared and (shared or n.figures >= 4)]
+        status = ("ambiguous", "traced")[len({v[2] for v in best}) == 1] if best else "untraced"
+        numbers.append({"number": n.raw + "%" * (n.unit == "%"), "status": status, "place": place})
+        return best[0] if status == "traced" else None
+
+    for s in manuscript.sentences:
+        links = [
+            trace(n, s.text[max(0, n.start - 90) : n.end + 60], s.place(n))
+            for n in result_numbers(s.text)
+        ]
+        if links and all(link and link[0].lower().endswith(".json") for link in links):
+            evidence = [
+                {"artifact": name, "pointer": pointer, "value": value}
+                for name, pointer, value in dict.fromkeys(links)
+            ]
+            claim = {"passage": s.pointer, "text": s.raw.strip(), "evidence": evidence}
+            with suppress(KeyError, IndexError, ValueError):
+                claim_passage(paper, claim)
+                claims += [claim] if claim not in claims else []
+    for table in manuscript.tables:
+        for r, row in enumerate(table.rows):
+            for c, header in enumerate(table.headers):
+                context = " ".join([table.caption, *row[: max(1, c)], header])
+                for n in printed_numbers(row[c]):
+                    if n.decimals or n.figures >= 3:
+                        trace(n, context, table.place(r))
+    counts = Counter(n["status"] for n in numbers)
+    totals = {status: counts[status] for status in ("traced", "ambiguous", "untraced")}
+    return {"claims": claims, "numbers": numbers, **totals, "total": len(numbers)}

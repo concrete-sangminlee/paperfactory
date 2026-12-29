@@ -677,6 +677,64 @@ def cmd_check_evidence(args) -> int:
     return EXIT_ERROR if args.strict and not report["complete_links"] else EXIT_OK
 
 
+def cmd_check_numbers(args) -> int:
+    """Check the printed numbers against each other and, optionally, against result files."""
+    from utils.number_check import check_numbers
+
+    if args.output and not args.results:
+        raise CLIError("-o writes the claims proposed from result files; add --results FILE")
+    paper, pipeline = _paper_and_pipeline(args)
+    report = check_numbers(paper)
+    if args.results:
+        from utils.claim_evidence import suggest_claims
+
+        directory = _paper_directory(args, pipeline)
+        paths = []
+        for name in args.results:
+            beside = (directory / name).resolve()
+            paths.append(beside if beside.is_file() else Path(name).resolve())
+        for path in paths:
+            if not path.is_file() or not path.is_relative_to(directory):
+                raise CLIError(f"{path}: expected a result file in the folder {directory}")
+        if args.output and Path(args.output).resolve() in [
+            *paths,
+            Path(args.paper or "").resolve(),
+        ]:
+            raise CLIError("Choose an output file separate from the manuscript and the results.")
+        files = {path.relative_to(directory).as_posix(): path.read_bytes() for path in paths}
+        try:
+            report["sources"] = suggest_claims(paper, files)
+        except ValueError as error:
+            raise CLIError(str(error)) from None
+        if args.output:
+            write_json_file(args.output, report["sources"]["claims"])
+    warned = [i for i in report["issues"] if i["severity"] == "warning"]
+    if args.json:
+        _print_json(report)
+    else:
+        for issue in report["issues"]:
+            first, *others = issue["places"]
+            print(f"  [{issue['severity'].upper()}] {first['where']}: {issue['message']}")
+            print(f'    "{first["quote"]}"')
+            for place in others:
+                print(f"    {place['where']}: {place['quote']}")
+        print(
+            f"{sum(report['checked'].values())} checks: {len(warned)} warning(s), "
+            f"{len(report['issues']) - len(warned)} note(s)"
+        )
+        if sources := report.get("sources"):
+            print(
+                f"Numbers with a saved source: {sources['traced']} of {sources['total']} "
+                f"({sources['ambiguous']} match several values, {sources['untraced']} match none)"
+            )
+            print(
+                f"{len(sources['claims'])} claims proposed"
+                + (f" in {args.output}" if args.output else "")
+                + "; read each one before adding it to paper_content['claims']"
+            )
+    return EXIT_ERROR if args.strict and warned else EXIT_OK
+
+
 def cmd_verify_bundle(args) -> int:
     """Recompute archived claims and compare the saved JSON and HTML reports."""
     from utils.evidence_bundle import verify_evidence_zip
@@ -2258,6 +2316,22 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Exit 1 for missing claims, broken evidence or a reviewer-requested revision",
     )
+    p = add(
+        "check-numbers",
+        cmd_check_numbers,
+        "Check that abstract, text, table and test numbers agree",
+        paper=True,
+        json_flag=True,
+    )
+    p.add_argument(
+        "--results",
+        nargs="+",
+        metavar="FILE",
+        help="JSON or CSV result files in the manuscript folder: count the numbers with a saved "
+        "source and propose claims for them",
+    )
+    p.add_argument("--output", "-o", metavar="claims.json", help="Write the proposed claims")
+    p.add_argument("--strict", action="store_true", help="Exit 1 if there are warnings")
     add(
         "assign-claim-ids",
         cmd_assign_claim_ids,

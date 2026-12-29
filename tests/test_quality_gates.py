@@ -109,6 +109,7 @@ FIXED_SEVERITY = {
     "prior_comparisons": "warning",
     "limitations": "warning",
     "citation_format": "warning",
+    "number_consistency": "warning",
 }
 
 JOURNAL_SEVERITY = {

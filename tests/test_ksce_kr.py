@@ -207,6 +207,7 @@ def test_cover_letter_uses_the_english_front_matter():
         "Wind pressures on low-rise roofs were predicted with gradient boosting. "
         "The model achieved R2 = 0.95 on the test set, 12% better than the baseline."
     )
+    paper["sections"][2]["content"] += " R2 = 0.95, 기준 모델보다 12% 높다."
     letter = generate_cover_letter(paper, "ksce_kr", figures=FIGS)
     assert '"Wind pressure prediction on low-rise roofs"' in letter
     assert "R2 = 0.95" in letter

@@ -91,7 +91,7 @@ def test_number_that_contradicts_its_result_needs_attention(text, value):
         ("오차는 5% 이하이다.", 3.2),
         ("반복은 10회 이상이다.", 12),
         ("The peak load was 45.3 kN.", 45300),
-        ("The peak loads were 45.3 and 47.1 kN.", 45300),
+        ("The peak loads were 45.3 and 47.1 kN.", [45300, 47100]),
         ("The peak load stayed below 50 kN.", 45300),
         ("We used 12{,}000 samples.", 12000),
         ("The slab carried 2 × 10⁶ cycles.", 2e6),

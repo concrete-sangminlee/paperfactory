@@ -968,6 +968,20 @@ def check_paper(
         value=[i["code"] for i in cite_warnings],
     )
 
+    from utils.number_check import check_numbers
+
+    numbers = [i for i in check_numbers(paper_content)["issues"] if i["severity"] == "warning"]
+    found = [f"{i['places'][0]['where']}: {i['message']}" for i in numbers[:3]]
+    found += [f"{len(numbers) - 3} more (paperfactory check-numbers)"] if len(numbers) > 3 else []
+    add(
+        "number_consistency",
+        not numbers,
+        SEVERITY_WARNING,
+        "Number consistency: " + ("; ".join(found) or "OK"),
+        value=[i["code"] for i in numbers],
+        issues=numbers,
+    )
+
     if verify_references:
         from utils.reference_verifier import verify_references as _verify_online
 
