@@ -620,7 +620,7 @@ def _parse_tail(tail: str, year: str | None, quoted: bool = False) -> dict | Non
 
     if year:
         m = re.match(
-            rf"^(?P<journal>.+?)\s+{year[:4]}[a-z]?\s*,\s*(?P<vol>\d+[A-Za-z]?)"
+            rf"^(?P<journal>.+?)\s+{year[:4]}[a-z]?\s*,\s*(?P<vol>\d{{1,4}}[A-Za-z]?)"
             rf"(?:\s*\((?P<issue>[^)]+)\))?(?:\s*,\s*(?P<pages>{_PAGES}))?$",
             body,
         )
@@ -820,6 +820,8 @@ def _parse_tail(tail: str, year: str | None, quoted: bool = False) -> dict | Non
         return None
     if found_year:
         out["_year"] = found_year
+        if re.fullmatch(r"\d{5,}", out.get("volume", "")) and "pages" not in out:
+            out.update(volume=found_year, pages=out["volume"])
     return out
 
 
