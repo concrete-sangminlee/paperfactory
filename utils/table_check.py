@@ -44,7 +44,8 @@ _MARKUP = [
     )
 ]
 _UNIT_RE = re.compile(
-    r"\s*(?:(?P<points>%p|percentage points?|pp\b)|(?P<percent>%|percent(?:age)?\b)|"
+    r"(?!(?<=\b(?:19|20)\d0)s\b)\s*"
+    r"(?:(?P<points>%p|percentage points?|pp\b)|(?P<percent>%|percent(?:age)?\b)|"
     r"(?:[GMk]?Pa|[kM]?N(?:[·.\-/]?m{1,2}[²2]?)?|[mck]?m[²³]?|kg/m[³3]|[mµμ]?s|k?Hz|°C|kg|MJ|kJ|"
     r"kWh?|psi|ksi|kips?|in\.|ft)(?![A-Za-z가]))"
 )

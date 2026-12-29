@@ -235,6 +235,7 @@ def test_results_text_against_the_named_row(text, severity):
         ("The RMSE was 1.95 MPa, i.e. 1,946 kPa, and the R² was 93.8%.", None),
         ("The fibre ratio was 0.80%.", None),
         ("With 95% confidence, 12 models [101] were compared in 2024 using ISO 13822.", None),
+        ("The method dates from the 1990s.", None),
         ("The error was 1.8 MPa for 520 specimens.", "warning"),
         ("The mean strength was 45.24 MPa.", "info"),
         ("The RMSE was 41% lower than the naive one.", "info"),
