@@ -954,6 +954,39 @@ def match_author_date(citation, references) -> list[int]:
     return _match_entries(citation, entries)
 
 
+def float_tokens(match: re.Match) -> list[tuple[re.Match, bool]]:
+    """``(number, does it end a range)`` tokens of a figure or table reference.
+
+    *match* comes from ``_FLOAT_REF_RE``.  A singular label takes "and" and dash
+    ranges but no comma list ("Fig. 3, 12 specimens" is only 3).
+    """
+    label = (match.group("fig") or match.group("tab") or "").lower()
+    singular = bool(label) and not label.rstrip(".").endswith("s")
+    tokens, ends_range = [], False
+    for token in _FLOAT_TOKEN_RE.finditer(match.group("nums")):
+        sep = token.group("sep")
+        if sep is None:
+            tokens.append((token, ends_range))
+            ends_range = False
+            continue
+        bare = sep.strip().lower()
+        if singular and (bare.startswith(",") or bare == "to"):
+            break
+        ends_range = bool(_RANGE_SEP_RE.match(sep))
+    return tokens
+
+
+def mask_locators(text: str, numeric_groups: list[tuple], author_date_groups: list[dict]) -> str:
+    """*text* (same length) without the citations that hold a locator: "[3, Fig. 2]"."""
+    for start, end in [m[:2] for m in numeric_groups if any(tail for _ns, tail in m[2])] + [
+        (g["start"], g["end"])
+        for g in author_date_groups
+        if any(i["tail"] and not i["prose"] for i in g["items"])
+    ]:
+        text = text[:start] + " " * (end - start) + text[end:]
+    return text
+
+
 def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
     """``(position, number)`` of every figure (``kind="fig"``) or table reference."""
     out: list[tuple[int, int]] = []
@@ -964,24 +997,13 @@ def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
             continue
         if kind == "tab" and not (m.group("tab") or m.group("ktab")):
             continue
-        label = (m.group("fig") or m.group("tab") or "").lower()
-        singular = bool(label) and not label.rstrip(".").endswith("s")
         numbers: list[int] = []
-        pending_range = False
-        for token in _FLOAT_TOKEN_RE.finditer(m.group("nums")):
-            sep = token.group("sep")
-            if sep is not None:
-                bare = sep.strip().lower()
-                if singular and (bare.startswith(",") or bare == "to"):
-                    break
-                pending_range = bool(_RANGE_SEP_RE.match(sep))
-                continue
+        for token, ends_range in float_tokens(m):
             number = int(token.group("num"))
-            if pending_range and numbers and numbers[-1] < number <= numbers[-1] + MAX_RANGE:
+            if ends_range and numbers and numbers[-1] < number <= numbers[-1] + MAX_RANGE:
                 numbers.extend(range(numbers[-1] + 1, number + 1))
             else:
                 numbers.append(number)
-            pending_range = False
         out.extend((m.start(), n) for n in numbers)
     return out
 
@@ -1236,13 +1258,7 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
 
     figure_list = _items(figures)
     figure_count = len(figure_list) if figure_list else len(_items(pc.get("figure_captions")))
-    float_text = text
-    for start, end in [m[:2] for m in numeric_groups if any(tail for _ns, tail in m[2])] + [
-        (g["start"], g["end"])
-        for g in author_date_groups
-        if any(i["tail"] and not i["prose"] for i in g["items"])
-    ]:
-        float_text = float_text[:start] + " " * (end - start) + float_text[end:]
+    float_text = mask_locators(text, numeric_groups, author_date_groups)
     figure_report = _float_report(_float_spans(float_text, "fig"), figure_count)
     table_report = _float_report(_float_spans(float_text, "tab"), len(_items(pc.get("tables"))))
 
@@ -1297,7 +1313,8 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         add(
             "reference_out_of_order",
             "Numbered references are not cited in order of first appearance "
-            f"(first citations: {_listing(first_appearance)}); renumber the list.",
+            f"(first citations: {_listing(first_appearance)}); 'paperfactory renumber' orders "
+            "the list.",
             _first_out_of_order([(p, n) for p, n, _own in numeric], first_appearance),
         )
     if misnumbered:
@@ -1353,7 +1370,8 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
             add(
                 f"{kind}_out_of_order",
                 f"{name}s are not first cited in numerical order "
-                f"(first citations: {_listing(report['first_appearance'])}).",
+                f"(first citations: {_listing(report['first_appearance'])}); "
+                "'paperfactory renumber' orders them.",
                 _first_out_of_order(spans, report["first_appearance"]),
             )
 
