@@ -273,6 +273,7 @@ def _table(headers, *rows, caption="Table 1. Results."):
     ("headers", "rows", "code"),
     [
         (["Model", "RMSE", "MAE"], [("A", "0.34", "0.40")], "mae_rmse"),
+        (["모델", "평균제곱근오차", "평균절대오차 (MAE)"], [("가", "0.34", "0.40")], "mae_rmse"),
         (["Model", "RMSE", "MSE"], [("A", "0.30", "0.19")], "mse_rmse"),
         (["Model", "R²"], [("A", "1.02")], "metric_range"),
         (

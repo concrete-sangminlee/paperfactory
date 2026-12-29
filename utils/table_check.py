@@ -61,10 +61,10 @@ _APPROXIMATE_RE = re.compile(
 )
 
 METRICS = {
-    "r2": r"R\s?²|R-?squared|R2|coefficient of determination",
-    "rmse": r"RMSE|root[- ]mean[- ]squared?[- ]error",
-    "mae": r"MAE|mean[- ]absolute[- ]error",
-    "mse": r"MSE|(?<!root[- ])mean[- ]squared?[- ]error",
+    "r2": r"R\s?²|R-?squared|R2|coefficient of determination|결정\s?계수",
+    "rmse": r"RMSE|root[- ]mean[- ]squared?[- ]error|평균\s?제곱근\s?오차",
+    "mae": r"MAE|mean[- ]absolute[- ]error|평균\s?절대\s?오차",
+    "mse": r"MSE|(?<!root[- ])mean[- ]squared?[- ]error|평균\s?제곱\s?오차",
     "accuracy": r"accuracy|정확도",
     "precision": r"precision|정밀도",
     "recall": r"recall|재현율",
