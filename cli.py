@@ -1310,7 +1310,7 @@ def cmd_verify_refs(args) -> int:
         if confirmed:
             listed = ", ".join(f"[{r['index']}]" for r in confirmed)
             print(f"Confirmed by hand (manually_verified_references): {listed}")
-        openalex = [r for r in report["results"] if (r["record"] or {}).get("authors_from")]
+        openalex = [r for r in report["results"] if (r.get("record") or {}).get("authors_from")]
         if openalex:
             listed = ", ".join(f"[{r['index']}]" for r in openalex)
             print(f"Authors compared with OpenAlex, because Crossref lists none: {listed}")
