@@ -252,6 +252,7 @@ def submission_checklist(
     asked, wording = format_rule(guideline)
     if asked:
         items.append(_check(f"Submit as {asked}", True, note=wording, required=False))
+        items[-1]["check"] = "submission_formats"
     mirror("No template placeholders or empty tables", "placeholders")
 
     refs = normalize_references(paper_content.get("references"))

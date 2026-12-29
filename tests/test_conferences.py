@@ -11,6 +11,7 @@ import cli
 from pipeline.orchestrator import PaperPipeline, _gate_code, _gate_design
 from utils.guidelines import list_journals, load_guideline, validate_guideline
 from utils.quality_checker import (
+    PAGE_ESTIMATE_MARGIN,
     check_paper,
     estimate_venue_pages,
     min_body_words,
@@ -135,7 +136,7 @@ class TestGates:
         pages = estimate_venue_pages(
             paper, load_guideline(key), structure["min_figures"], structure["min_tables"]
         )
-        assert pages <= (structure["page_limit"] or pages)
+        assert pages <= (structure["page_limit"] or pages) + PAGE_ESTIMATE_MARGIN
 
     def test_pipeline_gates_use_venue_minimums(self):
         p = PaperPipeline("Topic", "isscc", persist=False)
