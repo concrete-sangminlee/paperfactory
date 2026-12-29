@@ -56,7 +56,14 @@
     "file_format": "PDF (LaTeX)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Call: US Letter (not A4), IEEEtran 1.8b 'conference,compsoc', no changes to margins, fonts or line spacing; packages that override compsoc formatting (e.g. usenix) must be removed. font and font_size: IEEEtran conference defaults, not restated in the call; margins: set by IEEEtran, not read; PaperFactory default."
+    "formatting_note": "Call: US Letter (not A4), IEEEtran 1.8b 'conference,compsoc', no changes to margins, fonts or line spacing; packages that override compsoc formatting (e.g. usenix) must be removed. font and font_size: IEEEtran conference defaults, not restated in the call; margins: set by IEEEtran, not read; PaperFactory default.",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "conference",
+        "compsoc"
+      ]
+    }
   },
   "references": {
     "style": "IEEEtran (compsoc): numbered in citation order",
@@ -102,7 +109,7 @@
       "second_paper": "2026-11-17",
       "second_camera_ready": "2027-04-08"
     },
-    "latex_template": "IEEE compsoc conference template (IEEEtran.cls v1.8b, options 'conference,compsoc'). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "IEEE compsoc conference template (IEEEtran.cls v1.8b, options 'conference,compsoc'). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://sp2027.ieee-security.org/cfpapers.html",

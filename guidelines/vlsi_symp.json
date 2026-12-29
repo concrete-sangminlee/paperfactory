@@ -20,6 +20,7 @@
     ],
     "sections_note": "Template order: title, centred authors and affiliations, Abstract (60-150 words), Keywords (optional), Introduction, body text with run-in bold/italic headings (no empty lines), Acknowledgements on page 1 after the main text and before References. Pages 2 and 3 are a fixed 2 x 3 grid of six panes for figures and tables; grid lines must not be removed.",
     "page_limit": 3,
+    "page_limit_includes_references": true,
     "page_limit_note": "Exactly three pages including illustrations and references ('Any other page length will be grounds for automatic withdrawal'). Page 1: text, acknowledgements and references (one pane on page 3 may hold references if page 1 is full). Pages 2-3: 12 panes for figures/tables. Increased from 2 to 3 pages since VLSI 2025 only to allow larger figure fonts; 'doubling the number of figures with the same font size as in past VLSI papers is prohibited'.",
     "abstract_word_limit": 150,
     "abstract_word_minimum": 60,

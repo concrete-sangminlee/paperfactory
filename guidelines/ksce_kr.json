@@ -55,7 +55,10 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "MS Word (.docx) or RTF; author names and affiliations only on the title page (double-blind review)",
-    "page_size_note": "A4 (21.0 x 29.7 cm) or letter size (21.6 x 27.9 cm)"
+    "page_size_note": "A4 (21.0 x 29.7 cm) or letter size (21.6 x 27.9 cm)",
+    "submission_formats": [
+      "docx"
+    ]
   },
   "references": {
     "style": "KSCE author-date (official examples; ASCE-derived)",

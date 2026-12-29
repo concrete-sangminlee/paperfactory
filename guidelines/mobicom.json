@@ -55,7 +55,17 @@
     "margins": "1 inch",
     "line_spacing": "single",
     "text_block": "7.0 x 9.25 in, columns 3.33 in wide with 0.33 in gap, at most 55 lines per column",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: not stated (acmart default Linux Libertine)"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: not stated (acmart default Linux Libertine)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "10pt"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -102,7 +112,7 @@
       "winter_paper": null
     },
     "ai_policy": "'MobiCom adheres to the ACM Policy on Authorship, including guidance on the use of artificial intelligence (AI). Authors are expected to comply with all requirements outlined in the ACM Policy on Authorship' (ACM: disclose generative AI use, e.g. in the acknowledgments; AI tools cannot be authors). Reviewers may not upload submissions to language models.",
-    "latex_template": "ACM acmart sigconf ('\\documentclass[sigconf,10pt]{acmart}'), LaTeX or Word. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart sigconf ('\\documentclass[sigconf,10pt]{acmart}'), LaTeX or Word. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.sigmobile.org/mobicom/2027/cfp.html",

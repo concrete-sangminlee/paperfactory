@@ -56,7 +56,19 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "font, font_size and page_size: acmart acmsmall defaults, not stated in the call (not measured from the PDFs); margins: set by acmart, not read; PaperFactory default. Citations may be numeric or author-year. As researched: page_size: acmsmall (6.75 x 10 in. trim, ACM default)."
+    "formatting_note": "font, font_size and page_size: acmart acmsmall defaults, not stated in the call (not measured from the PDFs); margins: set by acmart, not read; PaperFactory default. Citations may be numeric or author-year. As researched: page_size: acmsmall (6.75 x 10 in. trim, ACM default).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "journal": "PACMSE"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numeric or author-year allowed; numeric observed",
@@ -104,7 +116,7 @@
       "final_notification": "2027-06-17",
       "camera_ready": "2027-07-22"
     },
-    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}, sample-acmsmall-conf.tex). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart acmsmall (\\documentclass[acmsmall,screen,review,anonymous]{acmart}, sample-acmsmall-conf.tex). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conf.researchr.org/track/issta-2027/issta-2027-research-papers",

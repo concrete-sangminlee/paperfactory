@@ -54,7 +54,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP (아래한글 2004 or later) or MS Word (2003 or later) on the KSSC template",
-    "page_size_note": "The HWP template uses a 210 x 280 mm page; PaperFactory exports A4 with the same margins."
+    "page_size_note": "The HWP template uses a 210 x 280 mm page; PaperFactory exports A4 with the same margins.",
+    "submission_formats": [
+      "hwp",
+      "docx"
+    ]
   },
   "references": {
     "style": "KSSC numbered (official examples)",

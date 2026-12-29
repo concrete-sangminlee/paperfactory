@@ -55,7 +55,14 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class (default line spacing required); font: Times (IEEEtran; NimbusRomNo9L in the sampled PDFs); page_size: US Letter observed in the sampled RTAS 2026 PDFs, not stated; the PC chair may request sources to check the format"
+    "formatting_note": "margins: margins set by IEEEtran, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class (default line spacing required); font: Times (IEEEtran; NimbusRomNo9L in the sampled PDFs); page_size: US Letter observed in the sampled RTAS 2026 PDFs, not stated; the PC chair may request sources to check the format",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "10pt",
+        "conference"
+      ]
+    }
   },
   "references": {
     "style": "IEEE (IEEEtran): numbered in order of citation",
@@ -104,7 +111,7 @@
       "camera_ready": "2027-03-30",
       "conference": "2027-05-17 to 2027-05-20, Boulder (CPS-IoT Week)"
     },
-    "latex_template": "IEEE conference template (\\documentclass[10pt, conference]{IEEEtran}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "IEEE conference template (\\documentclass[10pt, conference]{IEEEtran}). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://2027.rtas.org/cfp/",

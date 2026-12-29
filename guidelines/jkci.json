@@ -52,7 +52,12 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP, MS Word or PDF prepared on the KCI template; names, affiliations and acknowledgements are removed from the review file",
-    "page_size_note": "A4, two-column camera-ready layout of the KCI template"
+    "page_size_note": "A4, two-column camera-ready layout of the KCI template",
+    "submission_formats": [
+      "hwp",
+      "docx",
+      "pdf"
+    ]
   },
   "references": {
     "style": "KCI author-date (official examples)",

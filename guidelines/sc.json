@@ -55,7 +55,17 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum embedded in the sampled SC25 PDFs); font_size: acmart sigconf default, not stated by SC"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart; LinLibertine/LinBiolinum embedded in the sampled SC25 PDFs); font_size: acmart sigconf default, not stated by SC",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -106,7 +116,7 @@
       "final_paper": "2027-08-30",
       "conference_papers": "2027-11-16 to 2027-11-18"
     },
-    "latex_template": "ACM acmart (sigconf; 'review' option recommended), Word Interim Layout allowed; AD/AE appendices from the SC LaTeX templates. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (sigconf; 'review' option recommended), Word Interim Layout allowed; AD/AE appendices from the SC LaTeX templates. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://sc27.supercomputing.org/?p=449",

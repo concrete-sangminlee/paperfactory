@@ -56,7 +56,16 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting)."
+    "formatting_note": "A4 or US letter, text block 178 x 229 mm (7 x 9 in), two columns 8 mm apart, 10-point Times Roman or Linux Libertine on 12-point leading, numbered pages, hyperlinked references (CFP); the sigplan class sets these. margins: the 7 x 9 in block implies about 0.75 in side margins on letter; the 1-inch PaperFactory default is kept (SOURCES.md, unprescribed formatting).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigplan"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -105,7 +114,7 @@
       "fall_camera_ready": "2027-03-05"
     },
     "ai_policy": "EuroSys 2027 adheres to ACM policies; the ACM Policy on Authorship requires that any use of AI tools (such as ChatGPT) be fully disclosed in the submission.",
-    "latex_template": "ACM acmart sigplan (SIGPLAN LaTeX or MS Word templates encouraged). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart sigplan (SIGPLAN LaTeX or MS Word templates encouraged). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://2027.eurosys.org/cfp.html",

@@ -53,7 +53,13 @@
     "page_size": "US Letter",
     "line_spacing": "single",
     "file_format": "PDF (single file incl. reference page)",
-    "formatting_note": "Call: 'within 6 pages, excluding references, double-columned, 9 or 10-pt font, in PDF format only ... follow the IEEE Templates'. font_size 10 is the IEEE conference template default (9 pt also allowed). Margins and page size are those of the IEEE template, not restated by DAC. As researched: font: Times (IEEE template)."
+    "formatting_note": "Call: 'within 6 pages, excluding references, double-columned, 9 or 10-pt font, in PDF format only ... follow the IEEE Templates'. font_size 10 is the IEEE conference template default (9 pt also allowed). Margins and page size are those of the IEEE template, not restated by DAC. As researched: font: Times (IEEE template).",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "conference"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format in the published DAC 2026 papers (numbered, alphabetical); submission template IEEE",
@@ -102,7 +108,7 @@
       "notification": "2027-03-08",
       "proceedings_manuscript": "2027-03-31"
     },
-    "latex_template": "IEEE conference template (submission; IEEEtran); accepted DAC 2026 papers appear in ACM acmart sigconf format. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "IEEE conference template (submission; IEEEtran); accepted DAC 2026 papers appear in ACM acmart sigconf format. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://dac.com/2027/program/research-manuscript-submissions",

@@ -53,7 +53,17 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf",
+        "natbib=true"
+      ],
+      "review": [
+        "anonymous=true"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -98,7 +108,7 @@
       "camera_ready": "2027-04-30"
     },
     "ai_policy": "'Any use of generative AI to create content, such as text, tables, figures, code, data or citations, must be fully disclosed in a dedicated section (e.g. the Acknowledgements), saying which tool was used and for what.' Basic editing tools (spelling, grammar, translation) need not be disclosed; 'If in doubt, authors should disclose.' AI tools may not be authors. The disclosure does not count toward the page limit.",
-    "latex_template": "ACM acmart ('\\documentclass[sigconf,natbib=true,anonymous=true]{acmart}'), Word Interim Template allowed. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart ('\\documentclass[sigconf,natbib=true,anonymous=true]{acmart}'), Word Interim Template allowed. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://sigir2027.org/pages/submit-full.html",

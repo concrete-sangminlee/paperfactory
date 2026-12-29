@@ -19,6 +19,7 @@
     ],
     "sections_note": "Observed in published IEDM 2025 papers: title, authors with numbered affiliations and e-mail, 'Abstract—' run-in paragraph, Roman-numbered section headings (e.g. 'C. RF characterization' subsections), Acknowledgement, REFERENCES, all on the two text pages; figure pages carry only figures and captions. The official LaTeX template could not be read.",
     "page_limit": 4,
+    "page_limit_includes_references": true,
     "page_limit_note": "'Papers must be a 4-page camera-ready paper (2 pages of text and 2 pages of figures).' More than 2 pages of text or 2 pages of figures is grounds for immediate rejection. References sit on the text pages and count. Single submission of the final paper; published as submitted, no changes permitted.",
     "abstract_word_limit": 150,
     "abstract_note": "'150-word abstract (Do not include as a separate page with your submission)'; the same 150-word description is entered on the submission site and used online.",

@@ -54,7 +54,23 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class."
+    "formatting_note": "Text block 5.478 in x 7.884 in, 10 pt font, 12 pt line spacing (CFP); a different format is grounds for summary rejection. page_size: submissions must print on US Letter and A4; the published acmsmall page is 6.75 x 10 in (486 x 720 pt in the sampled PDFs). font: Linux Libertine/Biolinum embedded in the sampled PDFs (acmart default). margins: set by acmart, not read; PaperFactory default (as for the other unprescribed venues; SOURCES.md). line_spacing: single-spaced class.",
+    "submission_formats": [
+      "latex"
+    ],
+    "submission_formats_note": "Word not supported",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "acmsmall",
+        "screen"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ],
+      "journal": "PACMPL"
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart, PACMPL): numeric or author-year",
@@ -106,7 +122,7 @@
       "camera_ready": "2026-11-30"
     },
     "ai_policy": "ACM Policy on Authorship (as quoted in the 2027 call): when AI is used to conduct the research (design, data, coding, experiments, analysis, artifacts, figures), the specific use must be described in detail in the methods section; ACM no longer requires disclosure of AI used to assist with writing; all named authors are accountable, and AI-caused integrity problems can lead to rejection or retraction. The POPL 2027 call states: 'ACM no longer requires disclosure of the use of AI in writing a submission and instead places further emphasis on the authors' responsibility for the reliability and correctness of their submissions.'",
-    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (acmsmall, PACMPL; e.g. \\documentclass[acmsmall,screen,review,anonymous]{acmart}). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://popl27.sigplan.org/track/POPL-2027-popl-research-papers",

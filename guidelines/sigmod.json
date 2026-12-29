@@ -53,7 +53,16 @@
     "file_format": "PDF (<= 10 MB)",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font/font_size: unchanged template defaults (not stated numerically)"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font/font_size: unchanged template defaults (not stated numerically)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -100,7 +109,7 @@
       "round4_final_notification": "2027-03-12"
     },
     "ai_policy": "'We follow the ACM policy on authorship requirements. All submissions must comply with the ACM policy on the use of Artificial Intelligence.' (ACM: disclose generative AI use, e.g. in the acknowledgments; AI tools cannot be authors.)",
-    "latex_template": "ACM acmart sigconf (sample-sigconf.tex, version 2e), LaTeX/Word/Overleaf; port to PACMMOD after acceptance. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart sigconf (sample-sigconf.tex, version 2e), LaTeX/Word/Overleaf; port to PACMMOD after acceptance. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://2027.sigmod.org/calls_papers_sigmod_research.shtml",

@@ -55,7 +55,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP or MS Word, single column, double line spacing on A4",
-    "page_size_note": "'MS Word, or Hangul Word Processer with single column and double line spacing on the A4 (210×297 mm) page format'. Font and margins are not stated; PaperFactory uses Times New Roman 10 pt."
+    "page_size_note": "'MS Word, or Hangul Word Processer with single column and double line spacing on the A4 (210×297 mm) page format'. Font and margins are not stated; PaperFactory uses Times New Roman 10 pt.",
+    "submission_formats": [
+      "hwp",
+      "docx"
+    ]
   },
   "references": {
     "style": "KTA author-date (alphabetical list with serial numbers)",

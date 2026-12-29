@@ -2857,9 +2857,9 @@ Eleven conferences are bundled with `venue_type: "conference"` (journals default
 `min_figures()`, `min_tables()` and `min_references()` in `utils/quality_checker.py`
 (journals keep 6,000 words, 6 figures, 3 tables and 15 references). The minimums are
 PaperFactory's floors derived from samples of accepted papers (each section says which),
-not conference rules, except ISSCC's seven figures. `page_limit` is a warning that uses
-the same rough single-spaced estimate as the EESD page check; it over-counts two-column
-templates. `anonymous_review` adds a checklist reminder to submit a copy without author
+not conference rules, except ISSCC's seven figures. `page_limit` is a warning on an estimate
+or, with `check --compile`, on the compiled pages (see "LaTeX classes, page counts and
+accepted file types" below). `anonymous_review` adds a checklist reminder to submit a copy without author
 names, affiliations, acknowledgments and funding. A mandatory checklist
 (`submission_notes.checklist`: NeurIPS Paper Checklist, AAAI Reproducibility Checklist)
 is an advisory checklist item, met when a section with that name exists. Mandatory LLM
@@ -2872,9 +2872,9 @@ Ethics and Reproducibility statements) are `submission_notes` advice.
 `mandatory_statements` (CoNEXT: Ethics, which may be a sentence of the text) repeat the rules
 quoted in each `sections_note` and are critical. ISSCC's `char_limit` (fewer than 11,000)
 and `abstract_char_limit` (at most 500) are critical too. An Introduction or Conclusion is
-critical only where the venue's `sections` list has one. PaperFactory's LaTeX
-export keeps the generic `article` class for conferences; `submission_notes.latex_template`
-names the venue template to move the content into. The Word export needs a page size,
+critical only where the venue's `sections` list has one. The LaTeX
+export uses the class in `formatting.latex`, or the generic `article` class where there is
+none; `submission_notes.latex_template` names the venue template. The Word export needs a page size,
 margins, line spacing and one font name; where a venue states none (margins set by a
 LaTeX class, ISSCC's page size), the guideline uses the PaperFactory defaults (1-inch
 margins, A4, single spacing of the template class) and says so in
@@ -7626,6 +7626,45 @@ content using AI agents", so `uist` is not flagged.
 Line-art resolution, file formats and figure widths are still not enforced by
 `figure_utils`. This change corrected only values with a source: MDPI (600 dpi;
 PNG/JPEG/TIFF) and ASCE (BMP/EPS/PDF/PS/TIFF).
+
+## LaTeX classes, page counts and accepted file types (`formatting.latex`, `submission_formats`)
+
+Added 2026-12-29. No new venue rule was researched: the values restate texts recorded above.
+
+- **`formatting.latex`** (61 conferences) repeats the class and options of
+  `submission_notes.latex_template` and `formatting.template` (35 `acmart`, 11 `IEEEtran`, 5
+  `llncs`, 10 `article` with a style file). `review` options are the ones the call names;
+  where it names none, `anonymous` only (acmart's own switch). `journal` is acmart's code of
+  the proceedings series named in the venue's section (PACMPL, PACMSE, PACMNET, PACMMOD,
+  POMACS, IMWUT, TOG). ISCA and MICRO `preamble` lines are copied from their template
+  `main.tex`; the ones of SOSP and ATC from their calls; `\pagestyle{plain}` from the page
+  number rules of HPCA, CRYPTO and EUROCRYPT.
+- **Style files**, downloaded 2026-12-29 from the address in `download` and compiled with an
+  export without errors: `acl.sty`, `cvpr.sty` (2027), `neurips_2026.sty`,
+  `iclr2027_conference.sty`, `usenix.sty` (USENIX Security 2027), `usenix-2020-09.sty`,
+  `eccv.sty` (2026). They are not bundled (licences, yearly changes). `text_block_in` (text
+  width, height and column gap in inches) was read from the files (CVPR 6.875 x 8.875,
+  gap 0.3125; NeurIPS and ICLR 5.5 x 9), from the USENIX call (7 x 9; gap 0.33 as in the
+  file) and from the ACLPUB rules (16 x 24.7 cm on A4, gap 0.6 cm).
+- **No class block:** ICML, AAAI, LICS, SoCG, IEEE VR, ISMAR, IEEE VIS (own front-matter
+  macros, not implemented), ICCV and SODA (style files not read), FOCS, STOC, ISSCC, IEDM and
+  VLSI (no LaTeX template recorded). ISMB's `oup-authoring-template` is in TeX Live but needs
+  `algorithm.sty` and `algpseudocode.sty` (texlive-science), so it did not compile with the
+  packages of the PaperFactory CI and keeps the `article` export.
+- **`page_limit_includes_references`** (`icdm`, `ismb`, `iedm`, `vlsi_symp`) follows the
+  quoted `page_limit_note` of each.
+- **Page estimate**, calibrated 2026-12-29 (PaperFactory, not a venue rule): words per page =
+  density x text area / font size, with 146 (acmart), 137 (IEEEtran), 119 (llncs) and 128
+  (article) words·pt/in², plus the printed area of figures and tables. Against 122 compiled
+  exports of the two bundled demos (page on which the text ends, less half a page) the mean
+  error is 0.35 and 0.53 page (before: 2.70 and 3.08), with no false alarm at a half-page margin; against 14 accepted papers (arXiv
+  sources, FSE, ISSTA, SIGIR, ICSE, ISCA, INFOCOM, SIGCOMM) it is 1.2 pages.
+- **`submission_formats`** (27 venues) lists the file types in the order of the recorded
+  text; `submission_formats_note` quotes it where it is not `file_format`. LaTeX only:
+  NeurIPS, USENIX Security, CRYPTO, EUROCRYPT, POPL ("Word not supported"). No LaTeX: ACI SJ,
+  the six Techno-Press journals, ECAM, Building Simulation ("Word preferred") and the
+  thirteen Korean-language journals; JKSMI and KOSHAM name only an HWP template, so the Word
+  export is a step towards it. Venues whose text names no file type have no entry.
 
 ## Indexing: Web of Science, KCI and SJR (all journals)
 

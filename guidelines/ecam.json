@@ -48,7 +48,10 @@
     "page_size": "A4",
     "page_numbers": true,
     "line_numbers": false,
-    "file_format": "Word via ScholarOne Manuscripts"
+    "file_format": "Word via ScholarOne Manuscripts",
+    "submission_formats": [
+      "docx"
+    ]
   },
   "references": {
     "style": "Emerald Harvard (author-date)",

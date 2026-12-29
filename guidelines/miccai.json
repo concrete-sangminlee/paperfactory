@@ -53,7 +53,13 @@
     "file_format": "Searchable PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "font: Computer Modern / LNCS default (llncs class); page_size: LNCS page, printable on A4; margins: LNCS text block set by llncs, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule. Word template: https://conferences.miccai.org/2027/files/downloads/MICCAI2027_Submission_Template_Word.zip"
+    "formatting_note": "font: Computer Modern / LNCS default (llncs class); page_size: LNCS page, printable on A4; margins: LNCS text block set by llncs, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule. Word template: https://conferences.miccai.org/2027/files/downloads/MICCAI2027_Submission_Template_Word.zip",
+    "latex": {
+      "class": "llncs",
+      "options": [
+        "runningheads"
+      ]
+    }
   },
   "references": {
     "style": "Springer LNCS (splncs04): numbered, alphabetical",
@@ -106,7 +112,7 @@
       "camera_ready": "2027-05-21 (early accepts) / 2027-06-25",
       "conference": "2027-09-27 to 2027-10-01"
     },
-    "latex_template": "MICCAI 2027 submission template (LNCS llncs, splncs04). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "MICCAI 2027 submission template (LNCS llncs, splncs04). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://conferences.miccai.org/2027/en/PAPER-SUBMISSION-GUIDELINES.html",

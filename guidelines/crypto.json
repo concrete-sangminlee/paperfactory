@@ -51,7 +51,17 @@
     "file_format": "PDF",
     "margins": null,
     "line_spacing": "single",
-    "formatting_note": "LNCS defaults must not be changed; page numbers required (\\pagestyle{plain}). font/font_size: llncs default (10 pt Computer Modern), not restated by Crypto. Page size and margins set by llncs (null)."
+    "formatting_note": "LNCS defaults must not be changed; page numbers required (\\pagestyle{plain}). font/font_size: llncs default (10 pt Computer Modern), not restated by Crypto. Page size and margins set by llncs (null).",
+    "submission_formats": [
+      "latex"
+    ],
+    "submission_formats_note": "LaTeX required",
+    "latex": {
+      "class": "llncs",
+      "preamble": [
+        "\\pagestyle{plain}"
+      ]
+    }
   },
   "references": {
     "style": "Springer LNCS (splncs04): numbered",
@@ -86,7 +96,7 @@
     "checklist": null,
     "ai_policy": "Crypto 2027 follows the IACR generative-AI policy (revised 2026-11-10): authors must be human; at submission authors classify AI use as 'Predominantly AI-generated work', 'Substantial AI contribution' or 'Limited or no AI contribution' (the designation is displayed in the article) and choose whether reviewers may upload the manuscript to AI tools; detailed description of AI use (model, version, prompts) strongly encouraged. A single independent AI review may be added unless 'No AI upload' is chosen.",
     "ai_declaration_section": "IACR AI-use designation displayed prominently in the article, plus a description of AI use",
-    "latex_template": "Springer LNCS (llncs), unmodified defaults, \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template.",
+    "latex_template": "Springer LNCS (llncs), unmodified defaults, \\pagestyle{plain}; BibTeX splncs04 strongly recommended. PaperFactory's LaTeX export uses this class.",
     "supplementary": "Any amount of clearly marked supplemental material (appendix or separate files); reviewers not required to read it.",
     "dual_submission": "No substantial duplication of published work or parallel submission to a journal or conference/workshop with proceedings; IACR irregular-submission policy enforced.",
     "submission_system": "HotCRP (link on the Crypto 2027 submission page)",

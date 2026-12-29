@@ -57,7 +57,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "HWP 2007 or later, or MS Word, on A4 (sample.hwp template)",
-    "page_size_note": "The template sets 210 x 285 mm paper, body 신명조 9 pt, English abstract Times New Roman 8.5 pt, references 8 pt with a 14 pt hanging indent and captions 중고딕 8 pt; no line spacing is stated. PaperFactory exports A4."
+    "page_size_note": "The template sets 210 x 285 mm paper, body 신명조 9 pt, English abstract Times New Roman 8.5 pt, references 8 pt with a 14 pt hanging indent and captions 중고딕 8 pt; no line spacing is stated. PaperFactory exports A4.",
+    "submission_formats": [
+      "hwp",
+      "docx"
+    ]
   },
   "references": {
     "style": "WEIK numbered (citation order)",

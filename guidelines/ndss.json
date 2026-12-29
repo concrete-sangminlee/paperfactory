@@ -60,7 +60,13 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "Call: US Letter (not A4), two columns no more than 9.25 in. high and 3.5 in. wide, Times 10 pt or larger with 11 pt or larger line spacing. margins: not stated (the column box fixes the text area); PaperFactory default. Final papers carry the NDSS block and DOI at the bottom of the first column and page numbers on all but the title page."
+    "formatting_note": "Call: US Letter (not A4), two columns no more than 9.25 in. high and 3.5 in. wide, Times 10 pt or larger with 11 pt or larger line spacing. margins: not stated (the column box fixes the text area); PaperFactory default. Final papers carry the NDSS block and DOI at the bottom of the first column and page numbers on all but the title page.",
+    "latex": {
+      "class": "IEEEtran",
+      "options": [
+        "conference"
+      ]
+    }
   },
   "references": {
     "style": "IEEEtran (NDSS template): numbered in citation order",
@@ -106,7 +112,7 @@
       "fall_paper": "2026-08-19",
       "fall_camera_ready": "2027-02-07"
     },
-    "latex_template": "NDSS 2027 IEEEtran template (bare_conf_NDSS2027.tex, NDSS IEEEtran.cls). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "NDSS 2027 IEEEtran template (bare_conf_NDSS2027.tex, NDSS IEEEtran.cls). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://www.ndss-symposium.org/ndss2027/submissions/call-for-papers/",

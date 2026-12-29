@@ -54,7 +54,16 @@
     "file_format": "PDF",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)"
+    "formatting_note": "margins: margins set by acmart, not read; PaperFactory default (as for cacaie and the other unprescribed journals; SOURCES.md); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine (acmart)",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -99,7 +108,7 @@
       "camera_ready": "2026-08-23"
     },
     "ai_policy": "All submissions must comply with the ACM Policy on the use of AI and must include a 'GenAI Usage Disclosure' section at the end of the main content and appendix, right before the references, giving 'full disclosure of all use of GenAI tools in all stages of the research (including the code and data) and the writing'; not counted toward the page limit.",
-    "latex_template": "ACM Master Article Submission Templates (acmart sigconf). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM Master Article Submission Templates (acmart sigconf). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://cikm2026.diag.uniroma1.it/full-research-papers/",

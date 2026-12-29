@@ -57,7 +57,17 @@
     "file_format": "PDF (< 20 MB); source to TAPS after acceptance",
     "margins": "1 inch",
     "line_spacing": "single",
-    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: acmart sigconf default (as for kdd), not stated on the UIST pages"
+    "formatting_note": "margins: set by acmart, not read; PaperFactory default (as for kdd); line_spacing: single-spaced template class; not stated as a rule; font: Linux Libertine/Biolinum (acmart; fonts embedded in the sampled PDFs); font_size: acmart sigconf default (as for kdd), not stated on the UIST pages",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "review",
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered",
@@ -101,7 +111,7 @@
       "supplementary": "2027-04-09"
     },
     "ai_policy": "UIST 2026: 'authors should avoid generating content using AI agents (e.g., LLMs such as ChatGPT or similar), but the usage of these tools is allowed for editing and checking the author's own text.' Generative AI use must follow the ACM Policy on Authorship (disclose use of generative AI tools in the acknowledgments or elsewhere in the work; AI tools cannot be authors).",
-    "latex_template": "ACM acmart, \\documentclass[sigconf,review,anonymous]{acmart} (2-column). PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart, \\documentclass[sigconf,review,anonymous]{acmart} (2-column). PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://uist.acm.org/2026/cfp",

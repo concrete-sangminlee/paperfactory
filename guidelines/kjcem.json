@@ -57,7 +57,11 @@
     "page_numbers": true,
     "line_numbers": false,
     "file_format": "Microsoft Word or HWP on ISO A4 paper with 2.5 cm margins; two columns from the body on",
-    "page_size_note": "The Korean sample sets the body in 조선일보명조 10 pt at 150% line spacing, captions 나눔고딕 bold 8.5 pt and references 9.5 pt at 130% with a hanging indent. PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing."
+    "page_size_note": "The Korean sample sets the body in 조선일보명조 10 pt at 150% line spacing, captions 나눔고딕 bold 8.5 pt and references 9.5 pt at 130% with a hanging indent. PaperFactory exports A4 with Times New Roman 10 pt at 1.5 spacing.",
+    "submission_formats": [
+      "docx",
+      "hwp"
+    ]
   },
   "references": {
     "style": "KICEM author-date (alphabetical)",

@@ -42,7 +42,10 @@
     "page_size": "A4",
     "page_numbers": true,
     "line_numbers": false,
-    "file_format": "Word (Techno-Press 2026 template)"
+    "file_format": "Word (Techno-Press 2026 template)",
+    "submission_formats": [
+      "docx"
+    ]
   },
   "references": {
     "style": "Techno-Press (2026): numbered in order of appearance",

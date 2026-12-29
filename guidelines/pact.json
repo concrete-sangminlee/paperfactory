@@ -58,7 +58,16 @@
     "margins": null,
     "line_spacing": "single",
     "file_format": "PDF",
-    "formatting_note": "Figures and graphs must be readable without magnification. Font family is the acmart default, not stated by the call. As researched: font: Linux Libertine (acmart); margins: text box at most 7.15 x 9 in (18.2 x 22.9 cm)."
+    "formatting_note": "Figures and graphs must be readable without magnification. Font family is the acmart default, not stated by the call. As researched: font: Linux Libertine (acmart); margins: text box at most 7.15 x 9 in (18.2 x 22.9 cm).",
+    "latex": {
+      "class": "acmart",
+      "options": [
+        "sigconf"
+      ],
+      "review": [
+        "anonymous"
+      ]
+    }
   },
   "references": {
     "style": "ACM-Reference-Format (acmart): numbered, alphabetical",
@@ -110,7 +119,7 @@
     },
     "artifact_evaluation": "Encouraged for accepted papers (submission 2026-08-03 to 08-10); ACM badges; optional 2-page Artifact Appendix.",
     "orcid_required": true,
-    "latex_template": "ACM acmart (sigconf) from the ACM Author Gateway. PaperFactory's LaTeX export uses the generic article class; move the content into the venue template."
+    "latex_template": "ACM acmart (sigconf) from the ACM Author Gateway. PaperFactory's LaTeX export uses this class."
   },
   "rule_sources": {
     "guide_url": "https://pact2026.github.io/submit",
