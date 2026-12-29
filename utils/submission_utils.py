@@ -501,6 +501,7 @@ def generate_cover_letter(
     corresponding_author: str | None = None,
     checklist: dict | None = None,
     figures: list = None,
+    revision: dict | None = None,
 ) -> str:
     """Generate a cover letter for journal submission.
 
@@ -514,7 +515,9 @@ def generate_cover_letter(
     *novelty* (default: ``paper_content["cover_letter_novelty"]``) adds a paragraph
     on the contribution; *corresponding_author* (default: the authors marked
     ``corresponding``, with affiliation and e-mail) is added below the signature.
-    A conference letter is addressed to the program chairs.  A missing title,
+    A conference letter is addressed to the program chairs.  With a *revision* record
+    (:mod:`utils.revision_tracker`) the letter submits the revised version and names the
+    response to its comments.  A missing title,
     abstract or author list triggers a ``UserWarning``.
     """
     paper_content = paper_content or {}
@@ -564,10 +567,21 @@ def generate_cover_letter(
     entitled = f' entitled "{title}"' if title else ""
     declaration = paper_content.get("cover_letter_declaration")
 
+    opening = (
+        f"We are pleased to submit our manuscript{entitled} for consideration "
+        f"for publication in {journal_name}."
+    )
+    if revision:
+        count = len(revision["comments"])
+        opening = (
+            f"We are pleased to submit the revised version of our manuscript{entitled} to "
+            f"{journal_name}. The enclosed response answers the {count} reviewer "
+            f"comment{'s' if count != 1 else ''} point by point."
+        )
+
     paragraphs = [
         f"Dear {editor},",
-        f"We are pleased to submit our manuscript{entitled} for consideration "
-        f"for publication in {journal_name}.",
+        opening,
         _get_scope_statement(guideline, keywords, venue),
         findings_paragraph,
         text_of(novelty).strip(),
@@ -736,6 +750,33 @@ def reformat_paper(
         new_content["_warnings"] = warnings
 
     return new_content
+
+
+def compare_venues(paper_content: dict, from_journal: str, venues: list, figures=None) -> list:
+    """What each venue would still need after :func:`reformat_paper`, least work first.
+
+    *venues* are entries of :func:`utils.guidelines.list_journals`.  A row has ``key``,
+    ``name``, ``sjr_quartile``, ``language``, ``critical`` (the number of failed critical
+    checks) and ``items`` (``{"check", "message"}`` of each).  The order says nothing about
+    the scope of a venue.
+    """
+    rows = []
+    for venue in venues:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            moved = reformat_paper(paper_content, from_journal, venue["key"])
+            failed = critical_failures(check_paper(moved, venue["key"], figures=figures))
+        rows.append(
+            {
+                "key": venue["key"],
+                "name": venue["name"],
+                "sjr_quartile": venue.get("sjr_quartile"),
+                "language": _load_guideline(venue["key"]).get("language"),
+                "critical": len(failed),
+                "items": [{"check": c["name"], "message": c["message"]} for c in failed],
+            }
+        )
+    return sorted(rows, key=lambda row: (row["critical"], row["key"]))
 
 
 def _front_matter_for(paper_content: dict, guideline: dict) -> dict:

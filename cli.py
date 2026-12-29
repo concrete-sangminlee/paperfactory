@@ -30,6 +30,7 @@ import re
 import sys
 import traceback
 import warnings
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -806,7 +807,8 @@ def cmd_cover_letter(args) -> int:
     from utils.submission_utils import generate_cover_letter
 
     paper, journal, _, _ = _paper_context(args)
-    letter = generate_cover_letter(paper, journal, editor_name=args.editor)
+    record = _load_record(args.record) if args.record else None
+    letter = generate_cover_letter(paper, journal, editor_name=args.editor, revision=record)
     if args.output:
         _write_text(args.output, letter)
     if args.json:
@@ -1198,6 +1200,73 @@ def cmd_reformat(args) -> int:
     return EXIT_OK
 
 
+def cmd_venues(args) -> int:
+    """List what each venue would still need, after a rejection."""
+    from utils.manuscript_model import is_korean_paper
+    from utils.submission_utils import compare_venues
+
+    paper, journal, figures, _ = _paper_context(args, journal_required=False)
+    source = _journal(args.from_journal) if args.from_journal else journal
+    if not source:
+        raise CLIError("--from is required (or use --run-id to take the run's journal)")
+    venues = [
+        j
+        for j in _indexed_journals(list_journals(), args)
+        if j["key"] != source and (j["venue_type"] == "conference") == args.conferences
+    ]
+    rows = compare_venues(paper, source, venues, figures)[: args.limit]
+    if args.json:
+        _print_json(rows)
+        return EXIT_OK
+    language = "Korean" if is_korean_paper(paper) else "English"
+    for row in rows:
+        tags = [f"SJR {row['sjr_quartile']}"] if row["sjr_quartile"] else []
+        if language not in str(row["language"] or language):
+            tags.append(f"publishes in {row['language']}")
+        tag = f"  [{', '.join(tags)}]" if tags else ""
+        print(f"  {row['critical']:>2}  {row['key']:<20} {row['name']}{tag}")
+        for item in row["items"]:
+            print(f"        - {item['message']}")
+    print(
+        "\nThe number counts the critical checks that fail after 'reformat'. Whether the topic "
+        "is in the scope of a venue is for the author to judge."
+    )
+    return EXIT_OK
+
+
+def cmd_renumber(args) -> int:
+    """Number figures, tables and references in the order of their first citation."""
+    from utils.citation_rewrite import renumber
+
+    paper, journal, figures, pipeline = _paper_context(args)
+    if args.old:
+        from utils.revision_changes import update_cross_references
+
+        paper, stale = update_cross_references(_load_paper(args.old), paper)
+        for finding in stale:
+            print(f"  {finding['message']}" + ("; corrected" if finding["after"] else ""))
+    output = Path(args.output)
+    try:
+        paper, moved = renumber(
+            paper, journal, figures, figure_dir=output.with_name(f"{output.stem}_figures")
+        )
+    except ValueError as e:
+        raise CLIError(str(e)) from None
+    _write_json(args.output, paper)
+    if args.json:
+        _print_json(moved)
+        return EXIT_OK
+    for kind, numbers in moved.items():
+        listed = ", ".join(f"{old} -> {new}" for old, new in numbers.items())
+        print(f"{kind.capitalize():<11} {listed or 'already in order'}")
+    if moved["figures"]:
+        print("Numbers printed inside the images and in the response letter are not changed.")
+        if pipeline is not None:
+            _warn(f"the run keeps its Step 3 figure list; check and export {args.output} with -p")
+    print(f"Renumbered paper saved to: {args.output}")
+    return EXIT_OK
+
+
 def cmd_validate_refs(args) -> int:
     """Validate references against a journal's reference rules."""
     from utils.reference_utils import check_duplicates, validate_references
@@ -1557,16 +1626,18 @@ def _text_option(text: str | None, path: str | None, name: str) -> str:
 
 def cmd_revision_init(args) -> int:
     """Create a revision record from reviewer comments."""
-    from utils.revision_tracker import create_revision
+    from utils.revision_tracker import create_revision, store_submitted
 
-    paper, _, _, _ = _paper_context(args, journal_required=False)
+    paper, _, figures, _ = _paper_context(args, journal_required=False)
     if os.path.exists(args.record) and not args.force:
         raise CLIError(f"{args.record} already exists (use --force to overwrite it)")
     record = create_revision(paper, _load_comments(args.comments))
+    stored = store_submitted(args.record, paper, figures)
     _write_json(args.record, record)
     s = record["summary"]
     print(f"Revision record: {args.record} ({s['total']} comments: {s['major']} major, ", end="")
     print(f"{s['minor']} minor)")
+    print(f"Submitted paper and figures kept in: {os.path.dirname(stored)}")
     print("Next: paperfactory revision address --record ... --id N --response ... --changes ...")
     return EXIT_OK
 
@@ -1604,21 +1675,115 @@ def cmd_revision_address(args) -> int:
     return EXIT_OK
 
 
+def _both_versions(args) -> list[dict]:
+    """The submitted and the revised paper, each with figure paths found beside its file."""
+    from utils.revision_tracker import submitted_path
+
+    old = args.old or str(submitted_path(args.record))
+    if not args.old and not os.path.isfile(old):
+        raise CLIError(
+            f"--old is required: 'revision init' has kept no submitted paper next to {args.record}"
+        )
+    versions = []
+    for path in (old, args.new):
+        source = argparse.Namespace(paper=path)
+        paper, _, figures, _ = _paper_context(source, journal_required=False)
+        versions.append({**paper, "figures": figures} if figures else paper)
+    return versions
+
+
 def cmd_revision_letter(args) -> int:
     """Write the point-by-point response-to-reviewers letter."""
-    from utils.revision_tracker import generate_response_letter
+    from utils.revision_tracker import generate_response_letter, write_response_letter
 
     record = _load_record(args.record)
-    letter = generate_response_letter(record)
-    if args.output:
-        _write_text(args.output, letter)
-        print(f"Response letter saved to: {args.output}")
+    quotes, pdf, issues = None, "", []
+    if args.new:
+        from utils.figure_utils import FigureSpecWarning
+        from utils.pdf_generator import generate_pdf
+        from utils.revision_changes import check_promises, letter_quotes
+
+        old, new = _both_versions(args)
+        issues = check_promises(record, old, new)["issues"]
+        lines, line_numbers = [], False
+        if args.journal and args.output:
+            journal = _journal(args.journal)
+            line_numbers = bool(load_guideline(journal)["formatting"].get("line_numbers"))
+            folder = os.path.dirname(os.path.abspath(args.output))
+            warnings.simplefilter("ignore", FigureSpecWarning)
+            pdf = generate_pdf(new, journal, new.get("figures"), folder, line_log=lines)
+        quotes = letter_quotes(record, old, new, lines, line_numbers)
+    if args.output and args.output.lower().endswith(".docx"):
+        write_response_letter(record, args.output, quotes, os.path.basename(pdf))
     else:
-        print(letter)
+        letter = generate_response_letter(record, quotes=quotes, pdf_name=os.path.basename(pdf))
+        if args.output:
+            _write_text(args.output, letter)
+        else:
+            print(letter)
+    if args.output:
+        print(f"Response letter saved to: {args.output}")
+    if pdf:
+        print(f"Revised manuscript with the pages and lines it refers to: {pdf}")
+    for issue in issues:
+        _warn(f"{issue['reviewer']}, comment {issue['number']}: {issue['message']}")
     pending = [c.get("id") for c in record["comments"] if c.get("status") != "addressed"]
     if pending:
         _warn(f"{len(pending)} comment(s) not addressed yet: #{', #'.join(map(str, pending))}")
-    return EXIT_ERROR if args.strict and pending else EXIT_OK
+    return EXIT_ERROR if args.strict and (pending or issues) else EXIT_OK
+
+
+def cmd_revision_check(args) -> int:
+    """Compare what the responses promise with the changes between both versions."""
+    from utils.revision_changes import check_promises, stale_cross_references
+
+    record = _load_record(args.record)
+    old, new = _both_versions(args)
+    result = check_promises(record, old, new)
+    result["stale_references"] = stale_cross_references(old, new)
+    result["ok"] = not (result["issues"] or result["stale_references"])
+    if args.json:
+        _print_json(result)
+    else:
+        for issue in result["issues"]:
+            print(f"  [WARNING] {issue['reviewer']}, comment {issue['number']}: {issue['message']}")
+        for finding in result["stale_references"]:
+            print(f"  [WARNING] {finding['message']}")
+        if result["ok"]:
+            print("  Every place, quotation, citation and value named in the responses was found.")
+        if result["unnamed"]:
+            places = Counter(
+                f"{c['where'].split(', row')[0]} ({c['kind']})" for c in result["unnamed"]
+            )
+            print("Changes that no response names (information):")
+            for place, count in places.items():
+                print(f"  - {place}" + (f" x{count}" if count > 1 else ""))
+    return EXIT_ERROR if args.strict and not result["ok"] else EXIT_OK
+
+
+def cmd_revision_markup(args) -> int:
+    """Export the revised paper with its differences from the submitted one marked."""
+    from utils.tracked_docx import marked_manuscript
+
+    journal = _journal(args.journal)
+    old, new = _both_versions(args)
+    try:
+        result = marked_manuscript(old, new, journal, args.output_dir, args.author, args.format)
+    except (FileNotFoundError, RuntimeError) as e:
+        raise CLIError(str(e)) from None
+    if (load_guideline(journal).get("manuscript_structure") or {}).get("anonymous_review"):
+        _warn(f"{journal} reviews anonymously and the marked copy names the authors")
+    if args.json:
+        _print_json(result)
+        return EXIT_OK
+    if "docx" in result:
+        print(
+            f"  docx  {result['docx']} ({result['insertions']} insertions, "
+            f"{result['deletions']} deletions, {result['format_changes']} format changes)"
+        )
+    if "tex" in result:
+        print(f"  tex   {result['tex']}")
+    return EXIT_OK
 
 
 def cmd_revision_diff(args) -> int:
@@ -1638,8 +1803,9 @@ def cmd_revision_diff(args) -> int:
     if result.get("fields_changed"):
         print("Other fields changed: " + "; ".join(result["fields_changed"]))
     for t in result.get("tables_changed", []):
-        detail = f"{t.get('cells_changed', 0)} cell(s)" if t["change"] == "modified" else ""
-        print(f"  Table {t['table']}: {t['change']} {detail}".rstrip())
+        detail = f" {t.get('cells_changed', 0)} cell(s)" if t["change"] == "modified" else ""
+        detail += f" (was Table {t['was']})" if "was" in t else ""
+        print(f"  Table {t['table']}: {t['change']}{detail}")
     if result.get("references_added") or result.get("references_removed"):
         print(
             f"References: +{len(result.get('references_added', []))} "
@@ -1698,20 +1864,38 @@ def cmd_sources(args) -> int:
     return EXIT_OK
 
 
+def _indexed_journals(journals: list, args) -> list:
+    """The *journals* that --q1 and --index keep."""
+    if args.q1:
+        journals = [j for j in journals if j.get("sjr_quartile") == "Q1"]
+    if args.index == "KCI":
+        return [j for j in journals if j.get("kci")]
+    if args.index:
+        wanted = ("SCI", "SCIE") if args.index == "SCI+SCIE" else (args.index,)
+        return [j for j in journals if j.get("wos_index") in wanted]
+    return journals
+
+
+def _add_index_options(p) -> None:
+    p.add_argument(
+        "--q1",
+        action="store_true",
+        help="Only journals whose best SJR quartile (latest recorded year) is Q1",
+    )
+    p.add_argument(
+        "--index",
+        choices=["SCI", "SCIE", "SCI+SCIE", "ESCI", "KCI"],
+        help="Only journals in this index (SCI+SCIE: either Web of Science citation index)",
+    )
+
+
 def cmd_journals(args) -> int:
     """List supported journals."""
     skipped = []
     journals = list_journals(skipped=skipped)
     for item in skipped:
         _warn(f"skipped journal '{item['key']}': {item['error']}")
-    if getattr(args, "q1", False):
-        journals = [j for j in journals if j.get("sjr_quartile") == "Q1"]
-    index = getattr(args, "index", None)
-    if index == "KCI":
-        journals = [j for j in journals if j.get("kci")]
-    elif index:
-        wanted = ("SCI", "SCIE") if index == "SCI+SCIE" else (index,)
-        journals = [j for j in journals if j.get("wos_index") in wanted]
+    journals = _indexed_journals(journals, args)
     kiise = getattr(args, "kiise", None)
     if kiise:
         journals = [j for j in journals if j.get("kiise_grade") == kiise]
@@ -1985,6 +2169,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--editor", "-e", default="Editor-in-Chief", help="Editor name")
     p.add_argument("--output", "-o", help="Output file path")
+    p.add_argument("--record", help="Revision record JSON: write the letter of a revised version")
 
     p = add(
         "export",
@@ -2062,6 +2247,40 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--from", dest="from_journal", help="Current journal key (default with -r)")
     p.add_argument("--to", dest="to_journal", required=True, help="Target journal key")
     p.add_argument("--output", "-o", help="Write reformatted paper JSON here")
+
+    p = add(
+        "venues",
+        cmd_venues,
+        "After a rejection: what each journal would still need, least work first",
+        paper=True,
+        json_flag=True,
+    )
+    p.add_argument("--from", dest="from_journal", help="Current journal key (default with -r)")
+    _add_index_options(p)
+    p.add_argument("--conferences", action="store_true", help="Compare the conferences instead")
+    p.add_argument("--limit", "-n", type=int, help="Show the first N venues")
+    _add_figures_option(p)
+
+    p = add(
+        "renumber",
+        cmd_renumber,
+        "Number figures, tables and references in the order of first citation",
+        paper=True,
+        journal=True,
+        json_flag=True,
+    )
+    p.add_argument(
+        "--output",
+        "-o",
+        required=True,
+        help="Write the renumbered paper JSON here; renamed figure copies go to <name>_figures",
+    )
+    p.add_argument(
+        "--old",
+        help="Submitted paper JSON: first correct unchanged sentences that cite a section, "
+        "figure or table by its former number",
+    )
+    _add_figures_option(p)
 
     p = add(
         "validate-refs",
@@ -2171,7 +2390,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     rev = sub.add_parser(
         "revision",
-        help="Response-to-reviewers workflow (init, status, address, letter, diff)",
+        help="Response-to-reviewers workflow (init, status, address, check, letter, markup, diff)",
         description="Track reviewer comments and write the response letter.",
     )
     rev_sub = rev.add_subparsers(dest="revision_command", metavar="<action>", required=True)
@@ -2201,10 +2420,53 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--changes", help="Changes made to the manuscript")
     p.add_argument("--changes-file", help="Read the changes from a text file")
 
+    def add_versions(p, new_required=True):
+        p.add_argument("--record", default="revision_record.json", help=record_help)
+        p.add_argument(
+            "--old", help="Submitted paper JSON (default: the copy 'revision init' kept)"
+        )
+        p.add_argument("--new", required=new_required, help="Revised paper JSON")
+
     p = add("letter", cmd_revision_letter, "Write the response letter", parent=rev_sub)
-    p.add_argument("--record", default="revision_record.json", help=record_help)
-    p.add_argument("--output", "-o", help="Output text file")
-    p.add_argument("--strict", action="store_true", help="Exit 1 if any comment is pending")
+    add_versions(p, new_required=False)
+    p.add_argument(
+        "--journal", "-j", help="With --new and -o: also write the PDF and cite its pages and lines"
+    )
+    p.add_argument("--output", "-o", help="Output file (.docx: Word, otherwise text)")
+    p.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit 1 if a comment is pending or, with --new, a promise is not kept",
+    )
+
+    p = add(
+        "check",
+        cmd_revision_check,
+        "Check that the revised paper holds what the responses promise",
+        json_flag=True,
+        parent=rev_sub,
+    )
+    add_versions(p)
+    p.add_argument("--strict", action="store_true", help="Exit 1 on any finding")
+
+    p = add(
+        "markup",
+        cmd_revision_markup,
+        "Export the revised paper with tracked changes (Word) or latexdiff",
+        json_flag=True,
+        parent=rev_sub,
+    )
+    add_versions(p)
+    p.add_argument("--journal", "-j", required=True, help="Journal key (see 'journals')")
+    p.add_argument("--author", help="Name on the changes (default: the corresponding author)")
+    p.add_argument(
+        "--format",
+        nargs="+",
+        choices=["docx", "latex"],
+        default=["docx"],
+        help="Output format(s) (default: docx; latex needs latexdiff)",
+    )
+    p.add_argument("--output-dir", "-o", help="Output directory (default: outputs/papers)")
 
     p = add(
         "diff",
@@ -2232,16 +2494,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     p = add("journals", cmd_journals, "List supported journals", json_flag=True)
-    p.add_argument(
-        "--q1",
-        action="store_true",
-        help="Only journals whose best SJR quartile (latest recorded year) is Q1",
-    )
-    p.add_argument(
-        "--index",
-        choices=["SCI", "SCIE", "SCI+SCIE", "ESCI", "KCI"],
-        help="Only journals in this index (SCI+SCIE: either Web of Science citation index)",
-    )
+    _add_index_options(p)
     p.add_argument(
         "--kiise",
         choices=["S", "A"],
