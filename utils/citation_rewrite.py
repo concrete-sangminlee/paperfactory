@@ -27,17 +27,29 @@ warn.  Detection is shared with :mod:`utils.citation_check`.
 from __future__ import annotations
 
 import copy
+import os
 import re
+import warnings
 from collections import Counter
 from dataclasses import replace
+from pathlib import Path
 
 from utils import citation_check as cc
+from utils.guidelines import load_guideline
+from utils.manuscript_model import (
+    _ROMAN_TABLES_RE,
+    OTHER_PAPER_RE,
+    STANDARD,
+    arabic_table_numbers,
+    roman,
+)
 from utils.reference_model import Reference, parse_reference
 from utils.reference_styles import (
     _add_year_suffixes,
     _alpha_label,
     order_references,
     render,
+    style_for_journal,
 )
 from utils.reference_utils import detect_citation_style, extract_doi, normalize_references
 
@@ -47,6 +59,8 @@ __all__ = [
     "convert_manuscript",
     "in_text_citation",
     "numbered_in_text",
+    "renumber",
+    "renumber_mentions",
     "rewrite_citations",
 ]
 
@@ -389,61 +403,61 @@ def rewrite_citations(
     def fix(text, counts=stats):
         return _rewrite_text(text, old_refs, family, new_pos, new_refs, spec, counts, own_form)
 
-    uncounted: Counter = Counter()
-    map_text(content, fix, lambda text: fix(text, uncounted))
-    if isinstance(content.get("claims"), list):
-        for old, new in zip(paper_content["claims"], content["claims"], strict=True):
-            if isinstance(new, dict) and isinstance(new.get("text"), str):
-                matched = _claim_in_passage(paper_content, old)
-                stats["claims"] += matched and not _claim_in_passage(content, new)
+    map_texts(content, fix, lambda text: fix(text, Counter()))
+    for claim, new_claim in zip(_claims(paper_content), _claims(content), strict=True):
+        matched = _claim_in_passage(paper_content, claim)
+        stats["claims"] += matched and not _claim_in_passage(content, new_claim)
     return content, dict(stats)
 
 
-def map_text(content: dict, change, change_lists=None) -> None:
-    """Replace every exported text of *content* by ``change(text)``, in place.
+def _claims(paper: dict) -> list[dict]:
+    claims = paper.get("claims")
+    claims = claims if isinstance(claims, list) else []
+    return [c for c in claims if isinstance(c, dict) and isinstance(c.get("text"), str)]
 
-    Headings and references stay.  Registered claims and the comparisons/limitations lists,
-    which repeat the text, go through *change_lists* when it is given.
+
+def map_texts(content: dict, fix, follow=None) -> None:
+    """Replace every exported text of *content* by ``fix(text)``, in place.
+
+    ``follow`` (default: ``fix``) is applied to the comparisons, limitations and claims,
+    which repeat sentences of the text.
     """
-    change_lists = change_lists or change
+    follow = follow or fix
 
-    def fix(value, change=change):
+    def deep(value, change):
         if isinstance(value, str):
             return change(value)
         if isinstance(value, list):
-            return [fix(v, change) for v in value]
+            return [deep(v, change) for v in value]
         if isinstance(value, dict):
-            return {k: fix(v, change) for k, v in value.items()}
+            return {k: deep(v, change) for k, v in value.items()}
         return value
 
     def walk(section):
         if isinstance(section, list):
             return [walk(s) for s in section]
         if not isinstance(section, dict):
-            return fix(section)
-        for key, visit in (("content", fix), ("subsections", walk)):
-            if key in section:
-                section[key] = visit(section[key])
+            return deep(section, fix)
+        if "content" in section:
+            section["content"] = deep(section["content"], fix)
+        if "subsections" in section:
+            section["subsections"] = walk(section["subsections"])
         return section
 
     if "sections" in content:
         content["sections"] = walk(content["sections"])
-    for key in _TEXT_FIELDS:
-        if key in content:
-            content[key] = fix(content[key])
+    for keys, change in ((_TEXT_FIELDS, fix), (("comparisons", "limitations"), follow)):
+        for key in keys:
+            if key in content:
+                content[key] = deep(content[key], change)
     tables = content.get("tables")
     for table in tables if isinstance(tables, list) else ():
         if isinstance(table, dict):
-            for key in ("caption", "rows", "headers"):
+            for key in ("caption", "rows", "headers", "notes"):
                 if key in table:
-                    table[key] = fix(table[key])
-    for key in ("comparisons", "limitations"):
-        if key in content:
-            content[key] = fix(content[key], change_lists)
-    claims = content.get("claims")
-    for claim in claims if isinstance(claims, list) else ():
-        if isinstance(claim, dict) and isinstance(claim.get("text"), str):
-            claim["text"] = change_lists(claim["text"])
+                    table[key] = deep(table[key], fix)
+    for claim in _claims(content):
+        claim["text"] = follow(claim["text"])
 
 
 def _claim_in_passage(paper: dict, claim: dict) -> bool:
@@ -551,3 +565,238 @@ def convert_manuscript(
         if isinstance(records, list) and len(records) == len(refs):
             content["reference_records"] = [content["reference_records"][i] for i in order]
     return content, stats
+
+
+_OTHER_FLOAT_BEFORE_RE = re.compile(rf"(?:{STANDARD}의?|\b[Ss]upplement\w*)\s+$")
+_PARTICLE_RE = re.compile(r"[은는이가을를과와](?![가-힣])")
+_PARTICLES = ("은는", "이가", "을를", "과와")
+
+
+def _float_numbers(match: re.Match, new: dict[int, int]) -> str:
+    """The numbers of a figure or table reference (``5-7``, ``3(a) and 4``) after *new*.
+
+    Their order stays, because the sentence may go on with "respectively"; a range that
+    is no longer one becomes a list.
+    """
+    nums, tokens = match["nums"], cc.float_tokens(match)
+    values: list[int] = []
+    for token, ends_range in tokens:
+        number = int(token["num"])
+        if ends_range and values and 0 < number - values[-1] <= cc.MAX_RANGE:
+            values += range(values[-1] + 1, number + 1)
+        else:
+            values.append(number)
+    moved = [new.get(n, n) for n in values]
+    if moved == values:
+        return nums
+    ranges = [k for k, (_token, ends_range) in enumerate(tokens) if ends_range]
+    if not ranges or any(t["num"] != t.group() for t, _ends in tokens):
+        out, last = "", 0
+        for k, (token, _ends) in enumerate(tokens):
+            number = int(token["num"])
+            before = nums[last : token.start("num")]
+            if k in ranges:
+                first = tokens[k - 1][0]
+                n = int(first["num"])
+                if new.get(number, number) - new.get(n, n) != number - n:
+                    before = nums[last : first.end()] + " and "
+            out += before + str(new.get(number, number))
+            last = token.end("num")
+        return out + nums[last:]
+    k = ranges[0]
+    dash = nums[tokens[k - 1][0].end() : tokens[k][0].start()]
+    runs: list[list[int]] = []
+    for number in moved:
+        if runs and number == runs[-1][-1] + 1:
+            runs[-1].append(number)
+        else:
+            runs.append([number])
+    parts = []
+    for run in runs:
+        whole = len(run) > 2 or len(run) == len(moved)
+        parts += [f"{run[0]}{dash}{run[-1]}"] if whole else map(str, run)
+    glue = ", " if match["kfig"] or match["ktab"] else " and "
+    listed = glue.join([", ".join(parts[:-1]), parts[-1]] if len(parts) > 1 else parts)
+    return listed + nums[tokens[-1][0].end() :]
+
+
+def _particle(particle: str, digit: str) -> str:
+    """The Korean *particle* in its form after a number that ends in *digit*: 3은, 4는."""
+    pair = next(p for p in _PARTICLES if particle in p)
+    return pair[digit in "2459"]
+
+
+def renumber_mentions(text: str, maps: dict, refs=()) -> str:
+    """*text* with its "Fig. 3", "Tables 2-4", "Table II" and "그림 5" renumbered.
+
+    *maps* is ``{"fig": {old: new}, "tab": {old: new}}``.  Figures and tables of a cited
+    paper (*refs* is the reference list) keep their numbers.
+    """
+    if not any(p.search(text) for p in (cc._FLOAT_REF_RE, _ROMAN_TABLES_RE)):
+        return text
+    masked = cc.mask_locators(
+        text, cc.numeric_matches(text, refs), cc.author_date_matches(text, refs)
+    )
+    edits = []
+    for pattern in (cc._FLOAT_REF_RE, _ROMAN_TABLES_RE):
+        for found in pattern.finditer(masked):
+            if OTHER_PAPER_RE.match(masked, found.end()) or _OTHER_FLOAT_BEFORE_RE.search(
+                masked[max(0, found.start() - 40) : found.start()]
+            ):
+                continue
+            roman_numbers = pattern is _ROMAN_TABLES_RE
+            m = found
+            if roman_numbers:
+                m = cc._FLOAT_REF_RE.match(arabic_table_numbers(found.group()))
+            before = m["nums"]
+            after = _float_numbers(m, maps["fig" if m["fig"] or m["kfig"] else "tab"])
+            if after == before:
+                continue
+            label = m.string[m.start() : m.start("nums")]
+            if re.search(",| and ", after) and not re.search(",| and ", before):
+                label = re.sub(r"(?i)^(fig(?:ure)?|table)(?![a-z])", r"\1s", label)
+            if roman_numbers:
+                after = re.sub(r"\d+", lambda d: roman(int(d.group())), after)
+            particle = after[-1].isdigit() and _PARTICLE_RE.match(text, found.end())
+            if particle:
+                after += _particle(particle[0], after[-1])
+            edits.append((found.start(), found.end() + bool(particle), label + after))
+    for start, end, body in sorted(edits, reverse=True):
+        text = text[:start] + body + text[end:]
+    return text
+
+
+def _new_numbers(first_cited: list[int], count: int) -> dict[int, int]:
+    """``{old: new}`` in the order of first citation; an uncited one stays after its neighbour."""
+    order = list(first_cited)
+    for n in range(1, count + 1):
+        if n not in order:
+            order.insert(order.index(n - 1) + 1 if n > 1 else 0, n)
+    return {old: new for new, old in enumerate(order, 1)}
+
+
+_CLAIM_FLOAT_RE = re.compile(r"^/(figure_captions|tables)/(\d+)(?=/|$)")
+_FIGURE_FILE_RE = re.compile(r"(fig(?:ure)?[ _.-]*)(\d+)(?![a-z\d])", re.IGNORECASE)
+
+
+def renumber(paper_content: dict, journal_key, figures=None, figure_dir=None) -> tuple[dict, dict]:
+    """Number figures, tables and references in the order in which the text cites them.
+
+    Returns ``(new paper, moved)`` with ``moved`` = ``{"figures": {old: new}, "tables":
+    {...}, "references": {...}}`` (only the numbers that changed).  A numbered list sorted
+    by name is sorted again; an author-date list is left alone.  *figures* are the figure
+    files (default: ``paper_content["figures"]``); with *figure_dir* the files whose name
+    holds their old number are copied there under the new one, and ``figures`` names the
+    copies relative to the parent of that folder.  Raises ``ValueError`` when the figure
+    files and captions do not correspond one to one.
+    """
+    guideline = load_guideline(journal_key) if isinstance(journal_key, str) else journal_key
+    content = copy.deepcopy(paper_content)
+    refs = normalize_references(content.get("references"))
+    files = list(figures or cc._items(content.get("figures")))
+    captions = cc._items(content.get("figure_captions"))
+    if files and captions and len(files) != len(captions):
+        raise ValueError(
+            f"{len(files)} figure files but {len(captions)} captions; give every figure both "
+            "before renumbering"
+        )
+    report = cc.check_citations(content, guideline, files)
+    maps, moved = {}, {}
+    for kind in ("figures", "tables"):
+        new = maps[kind[:3]] = _new_numbers(report[kind]["first_appearance"], report[kind]["count"])
+        moved[kind] = {n: new[n] for n in sorted(new) if n != new[n]}
+    if moved["figures"] or moved["tables"]:
+        _move_floats(content, files, maps, refs)
+    if moved["figures"] and figure_dir is not None:
+        _copy_renamed_figures(content, files, moved["figures"], Path(figure_dir))
+    content, moved["references"] = _renumber_references(content, refs, guideline)
+    return content, moved
+
+
+def _move_floats(content: dict, files: list, maps: dict, refs: list[str]) -> None:
+    """Reorder figures, captions and tables of *content* and renumber their mentions."""
+
+    def fix(text: str) -> str:
+        return renumber_mentions(text, maps, refs)
+
+    map_texts(content, fix)
+    if files and len(cc._items(content.get("figures"))) != len(files):
+        content["figures"] = files
+    for key, new in (
+        ("figures", maps["fig"]),
+        ("figure_captions", maps["fig"]),
+        ("tables", maps["tab"]),
+    ):
+        items = cc._items(content.get(key))
+        if items:
+            content[key] = [items[old - 1] for old in sorted(new, key=new.get)]
+    for claim in _claims(content):
+        passage = _CLAIM_FLOAT_RE.match(str(claim.get("passage") or ""))
+        if passage:
+            n = int(passage[2]) + 1
+            n = maps[passage[1][:3]].get(n, n)
+            claim["passage"] = f"/{passage[1]}/{n - 1}{claim['passage'][passage.end() :]}"
+
+
+def _renumber_references(content: dict, refs: list[str], guideline) -> tuple[dict, dict]:
+    """The paper with its numbered list in order, and ``{old number: new number}``."""
+    spec = style_for_journal(guideline)
+    if not refs or not numbered_in_text(spec):
+        return content, {}
+    if _body_family(cc.body_text(content), refs, None, guideline) != "numbered":
+        return content, {}
+    parsed = [parse_reference(r) for r in refs]
+    if spec.numbered:
+        order = citation_order(content, refs, "numbered", guideline)
+    else:
+        order = order_references(parsed, spec)
+    if order == sorted(order):
+        return content, {}
+    old = cc._reference_numbers(refs)
+    content, stats = rewrite_citations(
+        content, refs, "numbered", order, [parsed[i] for i in order], spec, guideline
+    )
+    if stats["unresolved"] or stats["claims"]:
+        warnings.warn(citation_update_note(stats), stacklevel=3)
+    content["references"] = [_relabelled(refs[i], n) for n, i in enumerate(order, 1)]
+    records = content.get("reference_records")
+    if isinstance(records, list) and len(records) == len(refs):
+        content["reference_records"] = [records[i] for i in order]
+    return content, {old[i]: n for n, i in enumerate(order, 1) if old[i] != n}
+
+
+def _relabelled(ref: str, number: int) -> str:
+    """*ref* with the number of its ``[3]``, ``(3)`` or ``3.`` label replaced."""
+    label = cc._LABEL_RE.match(ref)
+    if not label:
+        return ref
+    return re.sub(r"\d+", str(number), label.group(), count=1) + ref[label.end() :]
+
+
+def _copy_renamed_figures(content: dict, files: list, moved: dict, folder: Path) -> None:
+    """Copy each moved figure whose file name holds its old number to *folder*, renamed.
+
+    All files are read before the first is written: after a second run into the same
+    *folder* the new name of one figure is the present name of another.
+    """
+    from utils.figure_utils import raster_twin
+
+    copies, renamed = {}, {}
+    for old, new in moved.items():
+        source = str(files[old - 1])
+        name = _FIGURE_FILE_RE.match(os.path.basename(source))
+        if not name or int(name[2]) != old or not os.path.isfile(source):
+            continue
+        rest, suffix = os.path.splitext(name.string)
+        stem = f"{name[1]}{str(new).zfill(len(name[2]))}{rest[name.end() :]}"
+        for path in {source, raster_twin(source)}:
+            copies[f"{stem}{Path(path).suffix}"] = Path(path).read_bytes()
+        copied = f"{folder.name}/{stem}{suffix}"
+        renamed[str(content["figures"][new - 1])] = copied
+        content["figures"][new - 1] = copied
+    if isinstance(generated := content.get("ai_generated_figures"), list):
+        content["ai_generated_figures"] = [renamed.get(str(path), path) for path in generated]
+    if copies:
+        folder.mkdir(parents=True, exist_ok=True)
+    for name, data in copies.items():
+        (folder / name).write_bytes(data)

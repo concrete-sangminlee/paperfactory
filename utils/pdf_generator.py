@@ -794,25 +794,31 @@ def _page_number_drawer(font: str):
     return draw
 
 
-def _line_numbered_paragraph_class(counter: dict, font: str):
-    """Paragraph subclass drawing continuous line numbers in the left margin."""
+def _logged_paragraph_class(log: list, font: str | None):
+    """Paragraph subclass that adds ``(text, page)`` of every printed line to *log*.
 
-    class LineNumberedParagraph(_FontParagraph):
+    With a *font* it draws the continuous line number, the length of *log*, in the left margin.
+    """
+
+    class LoggedParagraph(_FontParagraph):
         def draw(self):
             super().draw()
             lines = getattr(getattr(self, "blPara", None), "lines", None) or []
             style = self.style
             canvas = self.canv
             canvas.saveState()
-            canvas.setFont(font, 8)
-            canvas.setFillColor(colors.grey)
-            for i in range(len(lines)):
-                counter["n"] += 1
-                y = self.height - style.fontSize - i * style.leading
-                canvas.drawRightString(-0.25 * inch, y, str(counter["n"]))
+            if font:
+                canvas.setFont(font, 8)
+                canvas.setFillColor(colors.grey)
+            for i, line in enumerate(lines):
+                words = line[1] if isinstance(line, tuple) else [w.text for w in line.words]
+                log.append((" ".join(words), canvas.getPageNumber()))
+                if font:
+                    y = self.height - style.fontSize - i * style.leading
+                    canvas.drawRightString(-0.25 * inch, y, str(len(log)))
             canvas.restoreState()
 
-    return LineNumberedParagraph
+    return LoggedParagraph
 
 
 def generate_pdf(
@@ -820,6 +826,7 @@ def generate_pdf(
     journal_key: str,
     figures: list = None,
     output_dir: str = None,
+    line_log: list = None,
 ) -> str:
     """Generate a PDF document from paper content.
 
@@ -839,6 +846,9 @@ def generate_pdf(
         replaced by a placeholder; their captions are kept.
     output_dir : str, optional
         Output directory. Defaults to outputs/papers/.
+    line_log : list, optional
+        Receives ``(text, page)`` of every text line in reading order; entry *n* is the
+        line numbered *n + 1* at journals with line numbers.
 
     Returns
     -------
@@ -896,12 +906,11 @@ def generate_pdf(
     frame_w = pagesize[0] - 2 * margin
     frame_h = pagesize[1] - 2 * margin
 
-    line_counter = {"n": 0}
-    Para = (
-        _line_numbered_paragraph_class(line_counter, fonts["regular"])
-        if formatting.get("line_numbers")
-        else _FontParagraph
-    )
+    line_numbers = bool(formatting.get("line_numbers"))
+    Para = _FontParagraph
+    if line_numbers or line_log is not None:
+        log = [] if line_log is None else line_log
+        Para = _logged_paragraph_class(log, fonts["regular"] if line_numbers else None)
 
     sections = _as_sections(paper_content.get("sections"))
     numberer = _HeadingNumberer(rules["numbered"], sections, rules["numbering"])

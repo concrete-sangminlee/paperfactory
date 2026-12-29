@@ -110,7 +110,7 @@ class TestGenerateResponseLetter:
             rev = address_comment(rev, i, f"Response {i}", f"Change {i}")
         letter = generate_response_letter(rev)
         assert "PENDING" not in letter
-        assert "4/4 comments addressed" in letter
+        assert "comments addressed" not in letter
 
     def test_grouped_by_reviewer(self):
         rev = create_revision(_make_paper(), _make_comments())
@@ -153,7 +153,8 @@ class TestRevisionRegressions:
             "General",
             "minor",
         )
-        assert "[MINOR] (Section: General)" in generate_response_letter(rev)
+        letter = generate_response_letter(rev)
+        assert "\nComment 1:\n" in letter and "MINOR" not in letter
 
     def test_unknown_comment_id_raises(self):
         rev = create_revision(_make_paper(), _make_comments())

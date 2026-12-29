@@ -325,11 +325,13 @@ _ROMAN_TABLES_RE = re.compile(
 
 
 STANDARDS_BODIES = (
-    "AASHTO|ACI|AISC|AISI|ASCE|ASTM|ATC|CSA|Eurocode|FEMA|IBC|ISO|JGJ|KBC|KDS|NEHRP|NIST"
+    "AASHTO|ACI|AIJ|AISC|AISI|API|ASCE|ASTM|ATC|AS|AWS|BS|CSA|DIN|EN|FEMA|GB|IBC|ISO|JGJ|JIS|KBC|KCS"
+    "|KDS|KS|NEHRP|NIST|NZS|TMS|UBC"
 )
 STANDARD = (
-    rf"\b(?:(?:{STANDARDS_BODIES})\b[A-Z/ ]*[ -]?(?:[A-Z]{{1,3}}[ -]?)?\d"
-    r"|[A-Z]{2,}(?:[/ ][A-Z]+)* \d{3})[\w.:/-]*(?:\s\d\d\b(?::\d+)?)*"
+    rf"(?<![A-Za-z])(?:(?:{STANDARDS_BODIES})(?:[/ ][A-Z]+)*[\s-]+(?:[A-Z]{{1,3}}[\s-]?)?"
+    r"\d(?:[\w./:-]*\w)?(?:\s+\d(?:[\w./:-]*\w)?)*"
+    r"|[A-Z]{2,}(?:[/ ][A-Z]+)* \d{3}(?:[\w./:-]*\w)?|Eurocode(?:\s+\d)?)"
 )
 OTHER_PAPER_RE = re.compile(
     rf"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|(?:the\s+)?{STANDARD}|"
