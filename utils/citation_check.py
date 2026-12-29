@@ -59,6 +59,7 @@ from utils.reference_utils import (
 
 __all__ = [
     "ISSUE_CODES",
+    "body_parts",
     "body_text",
     "check_citations",
     "extract_author_date_citations",
@@ -66,6 +67,8 @@ __all__ = [
     "extract_numeric_citations",
     "extract_table_references",
     "match_author_date",
+    "place_in",
+    "places",
 ]
 
 ISSUE_CODES = {
@@ -336,7 +339,50 @@ def _strip_caption_label(caption: str) -> str:
 
 
 def body_text(paper_content) -> str:
-    """Return all citable body text of *paper_content* as one string.
+    """Return all citable body text of *paper_content* as one string (see :func:`body_parts`)."""
+    return "\n\n".join(text for _pointer, _label, text in body_parts(paper_content))
+
+
+_SENTENCE_END_RE = re.compile(r"(?<!\bet al)(?<!\bFig)(?<!\bEq)(?<!\bRef)[.!?]\s+(?=[^\Wa-z\d_])")
+_QUOTE_CHARS = 160
+_PARAGRAPH_FIELDS = ("/practical_applications", "/research_significance", "/data_availability")
+
+
+def place_in(pointer: str, label: str, text: str, offset: int) -> dict:
+    """``{"pointer", "where", "quote"}`` of *offset* in one passage of :func:`body_parts`.
+
+    ``pointer`` is a JSON Pointer into the paper, ``where`` the heading path with the
+    paragraph number, and ``quote`` the sentence around the offset.
+    """
+    begin = text.rfind("\n\n", 0, offset) + 1
+    end = text.find("\n\n", offset)
+    end = end if end >= 0 else len(text)
+    stops = list(_SENTENCE_END_RE.finditer(text, begin, end))
+    before = [m.end() for m in stops if m.end() <= offset]
+    after = [m.start() + 1 for m in stops if m.end() > offset]
+    begin = max([begin, offset - _QUOTE_CHARS, *before])
+    end = min([end, begin + 2 * _QUOTE_CHARS, *after])
+    if pointer.endswith("content") or pointer in _PARAGRAPH_FIELDS:
+        paragraph = len(re.findall(r"\n\s*\n", text[:offset].lstrip())) + 1
+        label = f"{label}, paragraph {paragraph}"
+    return {"pointer": pointer, "where": label, "quote": " ".join(text[begin:end].split())}
+
+
+def places(paper_content, positions) -> list[dict]:
+    """:func:`place_in` for offsets of :func:`body_text`."""
+    parts, start = [], 0
+    for part in body_parts(paper_content):
+        parts.append((start, part))
+        start += len(part[2]) + 2
+    found = []
+    for position in positions:
+        start, part = next(p for p in reversed(parts) if p[0] <= position)
+        found.append(place_in(*part, position - start))
+    return found
+
+
+def body_parts(paper_content) -> list[tuple[str, str, str]]:
+    """``(JSON pointer, heading path, text)`` of all citable body text.
 
     Included, in this order: the ``content`` of every section and subsection
     (any nesting depth; a list of paragraphs is joined), table captions,
@@ -348,21 +394,21 @@ def body_text(paper_content) -> str:
     excluded -- abstracts must not cite -- as is the reference list itself.
     """
     pc = paper_content if isinstance(paper_content, dict) else {}
-    parts: list[str] = []
+    parts: list[tuple[str, str, str]] = []
 
-    def walk(section: dict) -> None:
-        content = _text(section.get("content"))
-        if content.strip():
-            parts.append(content)
-        for sub in _sections(section.get("subsections")):
-            walk(sub)
+    def walk(section: dict, pointer: str, path: str) -> None:
+        label = " > ".join(p for p in (path, _text(section.get("heading")).strip()) if p)
+        parts.append((f"{pointer}/content", label, _text(section.get("content"))))
+        for i, sub in enumerate(_sections(section.get("subsections"))):
+            walk(sub, f"{pointer}/subsections/{i}", label)
 
-    for section in _sections(pc.get("sections")):
-        walk(section)
+    for i, section in enumerate(_sections(pc.get("sections"))):
+        walk(section, f"/sections/{i}", "")
 
-    for table in _items(pc.get("tables")):
+    for i, table in enumerate(_items(pc.get("tables"))):
+        where = (f"/tables/{i}", f"Table {i + 1}")
         if not isinstance(table, dict):
-            parts.append(_text(table))
+            parts.append((*where, _text(table)))
             continue
         caption = _strip_caption_label(_text(table.get("caption")))
         cells = [_text(h) for h in _items(table.get("headers"))]
@@ -373,17 +419,18 @@ def body_text(paper_content) -> str:
                 cells.extend(_text(c) for c in row)
             else:
                 cells.append(_text(row))
-        parts.append(" | ".join([caption] + cells))
+        parts.append((*where, " | ".join([caption] + cells)))
 
-    for caption in _items(pc.get("figure_captions")):
+    for i, caption in enumerate(_items(pc.get("figure_captions"))):
         if isinstance(caption, dict):
             caption = caption.get("caption") or caption.get("text") or ""
-        parts.append(_strip_caption_label(_text(caption)))
+        text = _strip_caption_label(_text(caption))
+        parts.append((f"/figure_captions/{i}", f"Caption of figure {i + 1}", text))
 
     for key in ("practical_applications", "research_significance", "data_availability"):
-        parts.append(_text(pc.get(key)))
+        parts.append((f"/{key}", key.replace("_", " ").capitalize(), _text(pc.get(key))))
 
-    return "\n\n".join(p for p in parts if p.strip())
+    return [part for part in parts if part[2].strip()]
 
 
 def _mask_math(text: str) -> str:
@@ -1051,6 +1098,13 @@ def _is_ascending(values: list[int]) -> bool:
     return all(a < b for a, b in zip(values, values[1:], strict=False))
 
 
+def _first_out_of_order(spans: list[tuple[int, int]], order: list[int]) -> list[int]:
+    """Position of the first citation whose number comes after a larger one."""
+    late = next((b for a, b in zip(order, order[1:], strict=False) if b < a), None)
+    early = next((b for a, b in zip(order, order[1:], strict=False) if b > a + 1), late)
+    return [next(position for position, n in spans if n == early)] if early else []
+
+
 def _float_report(spans: list[tuple[int, int]], count: int) -> dict:
     numbers = [n for _pos, n in spans]
     cited_set = set(numbers)
@@ -1103,7 +1157,8 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         ``out_of_order``, ``first_appearance``),
         ``counts`` (numbers of numeric and author-date citations and of
         references), ``issues`` (``{"severity", "code", "message"}``, codes in
-        :data:`ISSUE_CODES`) and ``ok`` (no critical issue).
+        :data:`ISSUE_CODES`; an issue found at certain passages also has
+        ``places``, a list of :func:`place_in` results) and ``ok`` (no critical issue).
     """
     pc = paper_content if isinstance(paper_content, dict) else {}
     if isinstance(journal_key, dict):
@@ -1193,14 +1248,18 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
 
     issues: list[dict] = []
 
-    def add(code: str, message: str) -> None:
-        issues.append({"severity": ISSUE_CODES[code], "code": code, "message": message})
+    def add(code: str, message: str, positions=()) -> None:
+        issue = {"severity": ISSUE_CODES[code], "code": code, "message": message}
+        if positions:
+            issue["places"] = places(pc, list(positions)[:10])
+        issues.append(issue)
 
     if cited_missing:
         add(
             "cited_missing",
             f"{len(cited_missing)} in-text citation(s) have no entry in the reference list: "
             f"{_listing(cited_missing)}",
+            [position for position, _label in missing_events],
         )
     if own_missing:
         add(
@@ -1227,13 +1286,19 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
             add(
                 "uncited_reference",
                 f"{prefix}{len(uncited)} reference(s) are never cited in the text: "
-                + _listing(f"[{n}]" for n in uncited),
+                + _listing(
+                    f"[{n}]"
+                    if spec and spec.numbered
+                    else f"[{n}] {refs[numbers.index(n)][:60]}..."
+                    for n in uncited
+                ),
             )
     if out_of_order:
         add(
             "reference_out_of_order",
             "Numbered references are not cited in order of first appearance "
             f"(first citations: {_listing(first_appearance)}); renumber the list.",
+            _first_out_of_order([(p, n) for p, n, _own in numeric], first_appearance),
         )
     if misnumbered:
         add(
@@ -1248,10 +1313,12 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
             f"(use a/b year suffixes or name a co-author): {_listing(ambiguous)}",
         )
     if system == "mixed":
+        fewer = min((numeric, author_date), key=len)
         add(
             "mixed_systems",
             f"The text mixes numbered ({len(numeric)}) and author-date ({len(author_date)}) "
             "citations; use one citation system.",
+            [item[0] for item in fewer],
         )
     if expected and system != "none" and system != expected:
         if expected == "numbered":
@@ -1269,11 +1336,13 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
         ("figure", "Figure", figure_report),
         ("table", "Table", table_report),
     ):
+        spans = _float_spans(float_text, kind[:3])
         if report["missing"]:
             add(
                 f"{kind}_missing",
                 f"{name}(s) {_listing(report['missing'])} cited in the text but the paper has "
                 f"only {report['count']} {kind}(s).",
+                [position for position, n in spans if n in report["missing"]],
             )
         if report["uncited"]:
             add(
@@ -1285,6 +1354,7 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
                 f"{kind}_out_of_order",
                 f"{name}s are not first cited in numerical order "
                 f"(first citations: {_listing(report['first_appearance'])}).",
+                _first_out_of_order(spans, report["first_appearance"]),
             )
 
     table_style = str(((guideline or {}).get("figures_tables") or {}).get("table_caption_style"))

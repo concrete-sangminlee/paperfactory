@@ -10,9 +10,11 @@ import pytest
 import cli
 from utils.bibtex_import import parse_bib_records
 from utils.citation_check import (
+    body_text,
     check_citations,
     extract_author_date_citations,
     extract_numeric_citations,
+    places,
 )
 from utils.claim_evidence import review_claims
 from utils.guidelines import list_journals
@@ -438,3 +440,50 @@ def test_convert_refs_needs_the_journal_of_superscripts(tmp_path, capsys, source
     assert cli.main([*argv, "-j", source]) == 0
     assert "Warning" not in capsys.readouterr().err
     assert "(Luk 2025; Kim and Lee 2020)" in body(json.loads(out.read_text(encoding="utf-8")))
+
+
+def test_issues_name_the_passage_that_causes_them():
+    paper = {
+        "sections": [
+            {"heading": "Introduction", "content": "Known work [1]."},
+            {
+                "heading": "Results",
+                "content": "Overview.",
+                "subsections": [
+                    {
+                        "heading": "Loads",
+                        "content": "First paragraph.\n\nKim et al. [1] agree. Fig. 7 shows it. End.",
+                    }
+                ],
+            },
+        ],
+        "references": ["[1] Kim S. Title. Eng Struct 2020;1:1-2.", "[2] Lee J. B. X 2021;1:1-2."],
+        "figure_captions": ["Fig. 1. Load."],
+    }
+    issues = {i["code"]: i for i in check_citations(paper, "eng_structures")["issues"]}
+    assert issues["figure_missing"]["places"] == [
+        {
+            "pointer": "/sections/1/subsections/0/content",
+            "where": "Results > Loads, paragraph 2",
+            "quote": "Fig. 7 shows it.",
+        }
+    ]
+    assert "places" not in issues["uncited_reference"]
+
+
+def test_every_offset_of_the_body_text_has_a_place():
+    paper = {
+        "sections": [{"heading": "A", "content": "One. Two.\n\nThree."}],
+        "tables": [{"caption": "Table 1. Load", "headers": ["P"], "rows": [["5"]]}],
+        "figure_captions": ["Fig. 1. Plot."],
+        "data_availability": "On request.",
+    }
+    text = body_text(paper)
+    found = places(paper, range(len(text)))
+    assert len(found) == len(text)
+    assert [p["where"] for p in places(paper, [0, text.index("Three"), text.index("Load")])] == [
+        "A, paragraph 1",
+        "A, paragraph 2",
+        "Table 1",
+    ]
+    assert found[-1]["where"] == "Data availability, paragraph 1"

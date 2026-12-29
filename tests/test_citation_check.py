@@ -621,7 +621,7 @@ class TestCheckCitations:
         result = check_citations(paper, "jweia")
         assert result["issues"]
         for issue in result["issues"]:
-            assert set(issue) == {"severity", "code", "message"}
+            assert set(issue) - {"places"} == {"severity", "code", "message"}
             assert issue["code"] in ISSUE_CODES
             assert issue["severity"] == ISSUE_CODES[issue["code"]]
             assert issue["message"]
