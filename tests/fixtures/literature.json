@@ -1,0 +1,841 @@
+{
+ "crossref": {
+  "10.14359/13393": {
+   "DOI": "10.14359/13393",
+   "title": [
+    "Flexural Behavior of Concrete Columns Retrofitted with Carbon Fiber-Reinforced Polymer Jackets"
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2004
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2004
+     ]
+    ]
+   },
+   "container-title": [
+    "ACI Structural Journal"
+   ],
+   "volume": "101",
+   "issue": "5",
+   "type": "journal-article",
+   "publisher": "American Concrete Institute"
+  },
+  "10.1061/(asce)1090-0268(1997)1:2(52)": {
+   "DOI": "10.1061/(asce)1090-0268(1997)1:2(52)",
+   "title": [
+    "Seismic Retrofit of RC Columns with Continuous Carbon Fiber Jackets"
+   ],
+   "author": [
+    {
+     "given": "Frieder",
+     "family": "Seible"
+    },
+    {
+     "given": "M. J. Nigel",
+     "family": "Priestley"
+    },
+    {
+     "given": "Gilbert A.",
+     "family": "Hegemier"
+    },
+    {
+     "given": "Donato",
+     "family": "Innamorato"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      1997,
+      5
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1997,
+      5
+     ]
+    ]
+   },
+   "container-title": [
+    "Journal of Composites for Construction"
+   ],
+   "volume": "1",
+   "issue": "2",
+   "page": "52-62",
+   "type": "journal-article",
+   "publisher": "American Society of Civil Engineers (ASCE)"
+  },
+  "10.1016/j.istruc.2024.107279": {
+   "DOI": "10.1016/j.istruc.2024.107279",
+   "title": [
+    "Development of machine learning based seismic retrofit scheme for AFRP retrofitted RC column"
+   ],
+   "author": [
+    {
+     "given": "Quoc Bao",
+     "family": "To"
+    },
+    {
+     "given": "Kihak",
+     "family": "Lee"
+    },
+    {
+     "given": "Nguyen Huu",
+     "family": "Cuong"
+    },
+    {
+     "given": "Jiuk",
+     "family": "Shin"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      11
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      11
+     ]
+    ]
+   },
+   "container-title": [
+    "Structures"
+   ],
+   "volume": "69",
+   "page": "107279",
+   "article-number": "107279",
+   "type": "journal-article",
+   "publisher": "Elsevier BV"
+  },
+  "10.1016/j.compstruct.2023.116670": {
+   "DOI": "10.1016/j.compstruct.2023.116670",
+   "title": [
+    "Seismic retrofitting of coastal structural columns with steel bars locally corroded to fracture using sprayed ECC overlays and FRP jackets"
+   ],
+   "author": [
+    {
+     "given": "Yingwu",
+     "family": "Zhou"
+    },
+    {
+     "given": "Xiaohan",
+     "family": "Wang"
+    },
+    {
+     "given": "Fang",
+     "family": "Yuan"
+    },
+    {
+     "given": "Biao",
+     "family": "Hu"
+    },
+    {
+     "given": "Zhongfeng",
+     "family": "Zhu"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2023,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2023,
+      3
+     ]
+    ]
+   },
+   "container-title": [
+    "Composite Structures"
+   ],
+   "volume": "307",
+   "page": "116670",
+   "article-number": "116670",
+   "type": "journal-article",
+   "publisher": "Elsevier BV"
+  },
+  "10.1061/(asce)0733-9445(1988)114:8(1804)": {
+   "DOI": "10.1061/(asce)0733-9445(1988)114:8(1804)",
+   "title": [
+    "Theoretical Stress‐Strain Model for Confined Concrete"
+   ],
+   "author": [
+    {
+     "given": "J. B.",
+     "family": "Mander"
+    },
+    {
+     "given": "M. J. N.",
+     "family": "Priestley"
+    },
+    {
+     "given": "R.",
+     "family": "Park"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      1988,
+      9
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      1988,
+      9
+     ]
+    ]
+   },
+   "container-title": [
+    "Journal of Structural Engineering"
+   ],
+   "volume": "114",
+   "issue": "8",
+   "page": "1804-1826",
+   "type": "journal-article",
+   "publisher": "American Society of Civil Engineers (ASCE)"
+  },
+  "10.1016/j.engstruct.2024.118665": {
+   "DOI": "10.1016/j.engstruct.2024.118665",
+   "title": [
+    "Seismic retrofit of intact and damaged RC columns using prefabricated steel cage-reinforced UHPC jackets and NSM GFRP bars"
+   ],
+   "author": [
+    {
+     "given": "Chunxu",
+     "family": "Hou"
+    },
+    {
+     "given": "Gao",
+     "family": "Ma"
+    },
+    {
+     "given": "Hyeon-Jong",
+     "family": "Hwang"
+    },
+    {
+     "given": "Suchao",
+     "family": "Li"
+    },
+    {
+     "given": "Su-Min",
+     "family": "Kang"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2024,
+      10
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2024,
+      10
+     ]
+    ]
+   },
+   "container-title": [
+    "Engineering Structures"
+   ],
+   "volume": "317",
+   "page": "118665",
+   "article-number": "118665",
+   "type": "journal-article",
+   "publisher": "Elsevier BV"
+  },
+  "10.2139/ssrn.5005342": {
+   "DOI": "10.2139/ssrn.5005342",
+   "title": [
+    "Transfer Learning Framework for the Wind Pressure Prediction of High-Rise Building Surfaces Using Wind Tunnel Experiments and Machine Learning"
+   ],
+   "author": [
+    {
+     "given": "Jingyu",
+     "family": "Wei"
+    },
+    {
+     "given": "Tianhao",
+     "family": "Shen"
+    },
+    {
+     "given": "Kun",
+     "family": "Wang"
+    },
+    {
+     "given": "Jinlong",
+     "family": "Liu"
+    },
+    {
+     "given": "Shiqi",
+     "family": "Wang"
+    },
+    {
+     "given": "Weicheng",
+     "family": "Hu"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2024
+     ]
+    ]
+   },
+   "type": "posted-content",
+   "publisher": "Elsevier BV"
+  },
+  "10.1016/j.buildenv.2025.112620": {
+   "DOI": "10.1016/j.buildenv.2025.112620",
+   "title": [
+    "Transfer learning framework for the wind pressure prediction of high-rise building surfaces using wind tunnel experiments and machine learning"
+   ],
+   "author": [
+    {
+     "given": "Jingyu",
+     "family": "Wei"
+    },
+    {
+     "given": "Tianhao",
+     "family": "Shen"
+    },
+    {
+     "given": "Kun",
+     "family": "Wang"
+    },
+    {
+     "given": "Jinlong",
+     "family": "Liu"
+    },
+    {
+     "given": "Shiqi",
+     "family": "Wang"
+    },
+    {
+     "given": "Weicheng",
+     "family": "Hu"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2025,
+      3
+     ]
+    ]
+   },
+   "published-print": {
+    "date-parts": [
+     [
+      2025,
+      3
+     ]
+    ]
+   },
+   "container-title": [
+    "Building and Environment"
+   ],
+   "volume": "271",
+   "page": "112620",
+   "article-number": "112620",
+   "type": "journal-article",
+   "publisher": "Elsevier BV"
+  }
+ },
+ "openalex": {
+  "10.14359/13393": {
+   "id": "https://openalex.org/W1917256105",
+   "doi": "https://doi.org/10.14359/13393",
+   "title": "Flexural Behavior of Concrete Columns Retrofitted with Carbon Fiber-Reinforced Polymer Jackets",
+   "type": "article",
+   "publication_year": 2004,
+   "cited_by_count": 85,
+   "referenced_works": [],
+   "abstract_inverted_index": {
+    "A": [
+     0
+    ],
+    "significant": [
+     1
+    ],
+    "deficiency": [
+     2
+    ],
+    "in": [
+     3
+    ],
+    "many": [
+     4
+    ],
+    "existing": [
+     5
+    ],
+    "nonductile": [
+     6
+    ],
+    "reinforced": [
+     7
+    ]
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "ACI Structural Journal",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Richard Sause",
+     "author": {
+      "display_name": "Richard Sause"
+     }
+    },
+    {
+     "raw_author_name": "Kent A. Harries",
+     "author": {
+      "display_name": "Kent A. Harries"
+     }
+    },
+    {
+     "raw_author_name": "Stephanie L. Walkup",
+     "author": {
+      "display_name": "Stephanie L. Walkup"
+     }
+    },
+    {
+     "raw_author_name": "Stephen Pessiki",
+     "author": {
+      "display_name": "Stephen P. Pessiki"
+     }
+    },
+    {
+     "raw_author_name": "James M. Ricles",
+     "author": {
+      "display_name": "James Michael Ricles"
+     }
+    }
+   ]
+  },
+  "10.1061/(asce)1090-0268(1997)1:2(52)": {
+   "id": "https://openalex.org/W2148135997",
+   "doi": "https://doi.org/10.1061/(asce)1090-0268(1997)1:2(52)",
+   "title": "Seismic Retrofit of RC Columns with Continuous Carbon Fiber Jackets",
+   "type": "article",
+   "publication_year": 1997,
+   "cited_by_count": 588,
+   "referenced_works": [],
+   "abstract_inverted_index": {
+    "The": [
+     0
+    ],
+    "development,": [
+     1
+    ],
+    "the": [
+     2,
+     5
+    ],
+    "validation,": [
+     3
+    ],
+    "and": [
+     4
+    ],
+    "implementation": [
+     6
+    ],
+    "of": [
+     7
+    ]
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Composites for Construction",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Frieder Seible",
+     "author": {
+      "display_name": "Frieder Seible"
+     }
+    },
+    {
+     "raw_author_name": "M. J. Nigel Priestley",
+     "author": {
+      "display_name": "M. J. N. Priestley"
+     }
+    },
+    {
+     "raw_author_name": "Gilbert A. Hegemier",
+     "author": {
+      "display_name": "Gilbert A. Hegemier"
+     }
+    },
+    {
+     "raw_author_name": "Donato Innamorato",
+     "author": {
+      "display_name": "Donato Innamorato"
+     }
+    }
+   ]
+  },
+  "10.1016/j.istruc.2024.107279": {
+   "id": "https://openalex.org/W4402564160",
+   "doi": "https://doi.org/10.1016/j.istruc.2024.107279",
+   "title": "Development of machine learning based seismic retrofit scheme for AFRP retrofitted RC column",
+   "type": "article",
+   "publication_year": 2024,
+   "cited_by_count": 13,
+   "referenced_works": [],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Structures",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Quoc Bao To",
+     "author": {
+      "display_name": "Quoc Bao To"
+     }
+    },
+    {
+     "raw_author_name": "Kihak Lee",
+     "author": {
+      "display_name": "Kihak Lee"
+     }
+    },
+    {
+     "raw_author_name": "Nguyen Huu Cuong",
+     "author": {
+      "display_name": "Nguyễn Hữu Cường"
+     }
+    },
+    {
+     "raw_author_name": "Jiuk Shin",
+     "author": {
+      "display_name": "Jiuk Shin"
+     }
+    }
+   ]
+  },
+  "10.1016/j.compstruct.2023.116670": {
+   "id": "https://openalex.org/W4313594724",
+   "doi": "https://doi.org/10.1016/j.compstruct.2023.116670",
+   "title": "Seismic retrofitting of coastal structural columns with steel bars locally corroded to fracture using sprayed ECC overlays and FRP jackets",
+   "type": "article",
+   "publication_year": 2023,
+   "cited_by_count": 57,
+   "referenced_works": [],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Composite Structures",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Yingwu Zhou",
+     "author": {
+      "display_name": "Yingwu Zhou"
+     }
+    },
+    {
+     "raw_author_name": "Xiaohan Wang",
+     "author": {
+      "display_name": "Xiaohan Wang"
+     }
+    },
+    {
+     "raw_author_name": "Fang Yuan",
+     "author": {
+      "display_name": "Fang Yuan"
+     }
+    },
+    {
+     "raw_author_name": "Biao Hu",
+     "author": {
+      "display_name": "Biao Hu"
+     }
+    },
+    {
+     "raw_author_name": "Zhongfeng Zhu",
+     "author": {
+      "display_name": "Zhongfeng Zhu"
+     }
+    }
+   ]
+  },
+  "10.1061/(asce)0733-9445(1988)114:8(1804)": {
+   "id": "https://openalex.org/W1969760883",
+   "doi": "https://doi.org/10.1061/(asce)0733-9445(1988)114:8(1804)",
+   "title": "Theoretical Stress‐Strain Model for Confined Concrete",
+   "type": "article",
+   "publication_year": 1988,
+   "cited_by_count": 10135,
+   "referenced_works": [],
+   "abstract_inverted_index": {
+    "A": [
+     0
+    ],
+    "stress‐strain": [
+     1
+    ],
+    "model": [
+     2
+    ],
+    "is": [
+     3
+    ],
+    "developed": [
+     4
+    ],
+    "for": [
+     5
+    ],
+    "concrete": [
+     6
+    ],
+    "subjected": [
+     7
+    ]
+   },
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Structural Engineering",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "J. B. Mander",
+     "author": {
+      "display_name": "J.B. Mander"
+     }
+    },
+    {
+     "raw_author_name": "M. J. N. Priestley",
+     "author": {
+      "display_name": "M. J. N. Priestley"
+     }
+    },
+    {
+     "raw_author_name": "R. Park",
+     "author": {
+      "display_name": "Robert F. Park"
+     }
+    }
+   ]
+  },
+  "10.1016/j.engstruct.2024.118665": {
+   "id": "https://openalex.org/W4401018545",
+   "doi": "https://doi.org/10.1016/j.engstruct.2024.118665",
+   "title": "Seismic retrofit of intact and damaged RC columns using prefabricated steel cage-reinforced UHPC jackets and NSM GFRP bars",
+   "type": "article",
+   "publication_year": 2024,
+   "cited_by_count": 53,
+   "referenced_works": [
+    "https://openalex.org/W1969760883"
+   ],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Engineering Structures",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": null,
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Chunxu Hou",
+     "author": {
+      "display_name": "Chunxu Hou"
+     }
+    },
+    {
+     "raw_author_name": "Gao Ma",
+     "author": {
+      "display_name": "Gao Ma"
+     }
+    },
+    {
+     "raw_author_name": "Hyeon-Jong Hwang",
+     "author": {
+      "display_name": "Hyeon‐Jong Hwang"
+     }
+    },
+    {
+     "raw_author_name": "Suchao Li",
+     "author": {
+      "display_name": "Suchao Li"
+     }
+    },
+    {
+     "raw_author_name": "Su-Min Kang",
+     "author": {
+      "display_name": "Su-Min Kang"
+     }
+    }
+   ]
+  },
+  "10.2139/ssrn.5005342": {
+   "id": "https://openalex.org/W4406821161",
+   "doi": "https://doi.org/10.1016/j.buildenv.2025.112620",
+   "title": "Transfer learning framework for the wind pressure prediction of high-rise building surfaces using wind tunnel experiments and machine learning",
+   "type": "article",
+   "publication_year": 2025,
+   "cited_by_count": 98,
+   "referenced_works": [],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Building and Environment",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": {
+    "landing_page_url": "https://doi.org/10.2139/ssrn.5005342"
+   },
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Jingyu Wei",
+     "author": {
+      "display_name": "Jingyu Wei"
+     }
+    },
+    {
+     "raw_author_name": "Tianhao Shen",
+     "author": {
+      "display_name": "Tianhao Shen"
+     }
+    },
+    {
+     "raw_author_name": "Kun Wang",
+     "author": {
+      "display_name": "Kun Wang"
+     }
+    },
+    {
+     "raw_author_name": "Jinlong Liu",
+     "author": {
+      "display_name": "Jinlong Liu"
+     }
+    },
+    {
+     "raw_author_name": "Shiqi Wang",
+     "author": {
+      "display_name": "Shiqi Wang"
+     }
+    },
+    {
+     "raw_author_name": "Weicheng Hu",
+     "author": {
+      "display_name": "Weicheng Hu"
+     }
+    }
+   ]
+  },
+  "10.1016/j.buildenv.2025.112620": {
+   "id": "https://openalex.org/W4406821161",
+   "doi": "https://doi.org/10.1016/j.buildenv.2025.112620",
+   "title": "Transfer learning framework for the wind pressure prediction of high-rise building surfaces using wind tunnel experiments and machine learning",
+   "type": "article",
+   "publication_year": 2025,
+   "cited_by_count": 98,
+   "referenced_works": [],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Building and Environment",
+     "is_suspected_hijacked": false
+    }
+   },
+   "best_oa_location": {
+    "landing_page_url": "https://doi.org/10.2139/ssrn.5005342"
+   },
+   "is_retracted": false,
+   "authorships": [
+    {
+     "raw_author_name": "Jingyu Wei",
+     "author": {
+      "display_name": "Jingyu Wei"
+     }
+    },
+    {
+     "raw_author_name": "Tianhao Shen",
+     "author": {
+      "display_name": "Tianhao Shen"
+     }
+    },
+    {
+     "raw_author_name": "Kun Wang",
+     "author": {
+      "display_name": "Kun Wang"
+     }
+    },
+    {
+     "raw_author_name": "Jinlong Liu",
+     "author": {
+      "display_name": "Jinlong Liu"
+     }
+    },
+    {
+     "raw_author_name": "Shiqi Wang",
+     "author": {
+      "display_name": "Shiqi Wang"
+     }
+    },
+    {
+     "raw_author_name": "Weicheng Hu",
+     "author": {
+      "display_name": "Weicheng Hu"
+     }
+    }
+   ]
+  }
+ }
+}

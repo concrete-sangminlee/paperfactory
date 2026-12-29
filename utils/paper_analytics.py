@@ -1,10 +1,16 @@
-"""Paper analytics: readability, word statistics, section balance, and writing quality metrics."""
+"""Paper analytics: readability, word statistics, section balance and the reference profile."""
 
+import datetime
 import re
 import unicodedata
 from collections import Counter
 
-from utils.quality_checker import text_of
+from utils.guidelines import load_guideline
+from utils.journal_abbrev import abbreviate, expand, same_journal
+from utils.manuscript_model import author_block
+from utils.quality_checker import RECENT_YEARS, text_of
+from utils.reference_model import full_name_authors, parse_authors, parse_reference
+from utils.reference_utils import extract_year, normalize_references
 
 _WORD_RE = re.compile(r"\w+(?:['\u2019]\w+)*")
 
@@ -55,10 +61,23 @@ _HANGUL_SYLLABLE_RE = re.compile("[\uac00-\ud7a3]")
 _VOWELS = "aeiouy"
 
 
-def analyze_paper(paper_content: dict) -> dict:
+MEASURED_SHARES = {
+    "top_journal": (0.22, 0.43),
+    "target_journal": (0.13, 0.42),
+    "self_citations": (0.12, 0.30),
+}
+MEASURED_MIN_REFERENCES = 20
+MEASURED_NOTE = (
+    "Medians and 95th percentiles are measured on 96 papers of 2024-2025 in eight supported "
+    "journals; they are no journal rules."
+)
+
+
+def analyze_paper(paper_content: dict, journal_key: str | None = None) -> dict:
     """Comprehensive analysis of paper content.
 
-    Returns dict with: word_stats, readability, section_balance, vocabulary, summary.
+    Returns dict with: word_stats, readability, section_balance, vocabulary, references
+    (see :func:`reference_profile`), summary.
     """
     sections = paper_content.get("sections") or []
     abstract = text_of(paper_content.get("abstract"))
@@ -81,14 +100,107 @@ def analyze_paper(paper_content: dict) -> dict:
         f"Vocabulary richness (TTR): {vocabulary['type_token_ratio']:.3f}",
         f"Section balance: {'Good' if section_balance['is_balanced'] else 'Unbalanced'}",
     ]
+    references = reference_profile(paper_content, journal_key)
+    if references:
+        summary_lines += _profile_lines(references)
 
     return {
         "word_stats": word_stats,
         "readability": readability,
         "section_balance": section_balance,
         "vocabulary": vocabulary,
+        "references": references,
         "summary": "\n".join(summary_lines),
     }
+
+
+def _person_keys(authors) -> set[tuple[str, str]]:
+    """``(family name, first initial)`` of parsed authors, accents and case folded."""
+
+    def fold(text: str) -> str:
+        text = unicodedata.normalize("NFKD", text)
+        return "".join(ch for ch in text if ch.isalpha()).casefold()
+
+    return {(fold(a.family), fold(a.given)[:1]) for a in authors if a.family and a.given}
+
+
+def _own_keys(paper_content: dict) -> set[tuple[str, str]]:
+    block = author_block(paper_content.get("authors_en") or paper_content.get("authors"))
+    found = [parse_authors(n) or full_name_authors(n) for n in block.names or [block.plain]]
+    return _person_keys([author for names in found if names for author in names[0]])
+
+
+def reference_profile(paper_content: dict, journal_key: str | None = None) -> dict | None:
+    """Where the references come from, offline: recent ones, journals and the authors' own.
+
+    Returns ``count``, ``recent``, ``top_journal`` (with ``name``), ``target_journal`` (with
+    *journal_key*) and ``self_citations`` (when the authors' names can be read), each
+    ``{"count", "share"}``, and ``above_measured``: the shares above the 95th percentile of
+    :data:`MEASURED_SHARES`.  Authors are matched by family name and first initial, so
+    common names are over-counted.  ``None`` without references.
+    """
+    texts = normalize_references(paper_content.get("references"))
+    if not texts:
+        return None
+    refs = [parse_reference(text) for text in texts]
+    journals = [ref.container for ref in refs if ref.journal]
+    this_year = datetime.date.today().year
+    years = [extract_year(text, this_year) or 0 for text in texts]
+
+    def share(count: int, **more) -> dict:
+        return {**more, "count": count, "share": round(count / len(texts), 3)}
+
+    profile = {
+        "count": len(texts),
+        "recent": share(sum(year >= this_year - RECENT_YEARS for year in years)),
+        "top_journal": None,
+        "target_journal": None,
+        "self_citations": None,
+    }
+    top = Counter(abbreviate(name, dots=False).casefold() for name in journals).most_common(1)
+    if top:
+        key, count = top[0]
+        name = next(n for n in journals if abbreviate(n, dots=False).casefold() == key)
+        profile["top_journal"] = share(count, name=expand(name))
+    guideline = load_guideline(journal_key) if journal_key else {"venue_type": "none"}
+    if guideline.get("venue_type", "journal") == "journal":
+        target = re.sub(r"\s*\([^()]*\)$", "", guideline["journal_name"])
+        profile["target_journal"] = share(
+            sum(same_journal(name, target) for name in journals), name=target
+        )
+    own = _own_keys(paper_content)
+    if own:
+        profile["self_citations"] = share(sum(bool(own & _person_keys(r.authors)) for r in refs))
+    profile["above_measured"] = [
+        key
+        for key, (_median, high) in MEASURED_SHARES.items()
+        if len(texts) >= MEASURED_MIN_REFERENCES and profile[key] and profile[key]["share"] > high
+    ]
+    return profile
+
+
+def _profile_lines(profile: dict) -> list[str]:
+    recent = profile["recent"]
+    lines = [
+        f"References: {profile['count']}, {recent['count']} from the last {RECENT_YEARS} years "
+        f"({recent['share']:.0%})"
+    ]
+    labels = {
+        "top_journal": "From the most cited journal",
+        "target_journal": "From the target journal",
+        "self_citations": "By the authors themselves",
+    }
+    for key, label in labels.items():
+        found = profile[key]
+        if found:
+            median, high = MEASURED_SHARES[key]
+            name = f" ({found['name']})" if found.get("name") else ""
+            mark = " -- higher than in most papers" if key in profile["above_measured"] else ""
+            lines.append(
+                f"  {label}{name}: {found['count']}, {found['share']:.0%} "
+                f"[measured median {median:.0%}, 95th percentile {high:.0%}]{mark}"
+            )
+    return [*lines, f"  {MEASURED_NOTE}"]
 
 
 def _iter_sections(sections):
