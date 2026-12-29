@@ -317,15 +317,19 @@ ROMAN_NUMERALS = (
     "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX "
     "XXI XXII XXIII XXIV XXV XXVI XXVII XXVIII XXIX XXX"
 ).split()
-_ROMAN = f"(?:{'|'.join(sorted(ROMAN_NUMERALS, key=len, reverse=True))})(?![\\w])"
-_ROMAN_LABEL_RE = re.compile(rf"(?:Table|TABLE)\.?[\s~]+{_ROMAN}")
+ROMAN = f"(?:{'|'.join(sorted(ROMAN_NUMERALS, key=len, reverse=True))})(?![\\w])"
+_ROMAN_LABEL_RE = re.compile(rf"(?:Table|TABLE)\.?[\s~]+{ROMAN}")
 _ROMAN_TABLES_RE = re.compile(
-    rf"\b(?:Tables?|TABLES?)\.?[\s~]+{_ROMAN}(?:(?:,\s*(?:and\s+)?|\s+(?:and|to|through)\s+|\s*[-–—&]\s*){_ROMAN})*"
+    rf"\b(?:Tables?|TABLES?)\.?[\s~]+{ROMAN}(?:(?:,\s*(?:and\s+)?|\s+(?:and|to|through)\s+|\s*[-–—&]\s*){ROMAN})*"
 )
 
 
+STANDARD = (
+    r"(?:Eurocode\s*|[A-Z]{2,}(?:[/ ][A-Z]{2,})*[ -]?(?:[A-Z]{1,3}[ -]?)?)\d[\w.:/-]*(?:\s\d\d\b)*"
+)
 OTHER_PAPER_RE = re.compile(
-    r"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|[^\W\d_][\w'’-]+(?:\s+et\s+al\b|(?:\s+and\s+[A-Z][\w'’-]+)?,?\s*[(\[]\d))"
+    rf"\s+(?:of|in|from)\s+(?:\[\d|Refs?\b|(?:the\s+)?{STANDARD}|"
+    r"[^\W\d_][\w'’-]+(?:\s+et\s+al\b|(?:\s+and\s+[A-Z][\w'’-]+)?,?\s*[(\[]\d))"
 )
 
 
@@ -335,7 +339,7 @@ def arabic_table_numbers(text: str) -> str:
     def arabic(match: re.Match) -> str:
         return str(ROMAN_NUMERALS.index(match.group()) + 1)
 
-    return _ROMAN_TABLES_RE.sub(lambda m: re.sub(rf"\b{_ROMAN}", arabic, m.group()), text)
+    return _ROMAN_TABLES_RE.sub(lambda m: re.sub(rf"\b{ROMAN}", arabic, m.group()), text)
 
 
 def roman(number: int) -> str:

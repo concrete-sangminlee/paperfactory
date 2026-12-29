@@ -47,7 +47,14 @@ from functools import lru_cache
 
 from utils.citation_converter import first_author_family
 from utils.guidelines import load_guideline
-from utils.manuscript_model import OTHER_PAPER_RE, arabic_table_numbers
+from utils.manuscript_model import (
+    OTHER_PAPER_RE,
+    ROMAN,
+    ROMAN_NUMERALS,
+    STANDARD,
+    arabic_table_numbers,
+    roman,
+)
 from utils.reference_model import parse_reference
 from utils.reference_styles import style_for_journal
 from utils.reference_utils import (
@@ -87,6 +94,7 @@ ISSUE_CODES = {
     "citations_not_detected": "warning",
     "own_form_mismatch": "warning",
     "table_numerals": "warning",
+    "section_numerals": "warning",
     "author_number_mismatch": "warning",
 }
 
@@ -986,6 +994,124 @@ def _float_spans(text: str, kind: str) -> list[tuple[int, int]]:
     return out
 
 
+_SECTION_ID = (
+    r"(?:\d{1,2}(?:\.\d{1,2}){0,3}(?![\w%]|\.\d)"
+    rf"|{ROMAN}(?:-[A-Z](?:-?\d{{1,2}}[a-z]?)?)?(?!\w))"
+)
+_OWN_NUMBER_RES = {
+    "figure": re.compile(rf"(\d{{1,3}})(?!\d|\.\d){_SUBFIG}?", re.IGNORECASE),
+    "table": re.compile(rf"(\d{{1,3}}(?!\d|\.\d)|{ROMAN}){_SUBFIG}?"),
+    "section": re.compile(rf"({_SECTION_ID})"),
+}
+_OWN_LABEL_RE = re.compile(
+    r"\b(?:(?P<figure>Fig(?:ure)?s?\b\.?)|(?P<table>Tables?\b|TABLES?\b)"
+    r"|(?P<section>Sections?\b|Secs?\.))\s*(?=[\dIVX])"
+)
+_OWN_SEP_RE = re.compile(_FLOAT_SEP)
+_BEFORE_OWN_RE = re.compile(rf"{STANDARD}(?<!\.)(?:\s*[(\[][^()\[\]]*[)\]])?[,;:]?\s+$")
+_OTHER_DOCUMENT_RE = re.compile(
+    r"\s+(?:of|in|from)\s+(?:(?:the\s+)?(?:AASHTO|ACI|AISC|ASCE|ASTM|CSA|FEMA|IBC|ISO|KBC|KDS|NEHRP)"
+    r"\b|(?:the|that|this|its|their)\s+(?:[\w-]+\s+){0,3}(?:codes?|standards?|specifications?|"
+    r"provisions|manual|guidelines?|supplement\w*|companion|thesis|dissertation)\b)"
+)
+
+
+def own_references(text: str, counts: dict, sections, refs=()) -> list[tuple]:
+    """``(label end, start, end, kind, number)`` of each number in "Tables 2 and 3" or
+    "Section III-C" that names a float or section of this paper.
+
+    *counts* has the number of figures and tables, *sections* the section numbers as "3.3".
+    References to other papers ("[5, Fig. 3]", with the list *refs*) and to standards
+    ("Section 5.2 of ACI 318") are left out, as are lists with a number this paper does not have.
+    """
+    if not _OWN_LABEL_RE.search(text):
+        return []
+    plain = without_locators(text, numeric_matches(text), author_date_matches(text, refs))
+    return _own_references(plain, counts, sections)
+
+
+def _own_references(text: str, counts: dict, sections) -> list[tuple]:
+    found = []
+    for label in _OWN_LABEL_RE.finditer(text):
+        kind = label.lastgroup
+        word = label.group(kind)
+        plural = word.rstrip(".").lower().endswith("s")
+        spans, position = [], label.end()
+        while token := _OWN_NUMBER_RES[kind].match(text, position):
+            if spans and token.group()[0].isdigit() != text[spans[0][0]].isdigit():
+                break
+            spans.append((*token.span(1), arabic_number(token.group(1))))
+            end = token.end()
+            separator = plural and _OWN_SEP_RE.match(text, end)
+            if not separator:
+                break
+            position = separator.end()
+        known = sections if kind == "section" else range(1, counts.get(kind, 0) + 1)
+        if (
+            not spans
+            or any((n if kind == "section" else int(n)) not in known for _s, _e, n in spans)
+            or OTHER_PAPER_RE.match(text, end)
+            or _OTHER_DOCUMENT_RE.match(text, end)
+            or _BEFORE_OWN_RE.search(text, max(0, label.start() - 60), label.start())
+        ):
+            continue
+        after_word = label.start() + len(word)
+        found += [(after_word, start, stop, kind, number) for start, stop, number in spans]
+    return found
+
+
+def arabic_number(number: str) -> str:
+    """ "III" as "3" and "III-C2" as "3.3.2"."""
+    if number[0].isdigit():
+        return number
+    chapter, *rest = re.findall(r"^[IVX]+|[A-Za-z]|\d+", number)
+    levels = [str(ord(part.upper()) - 64) if part.isalpha() else part for part in rest]
+    return ".".join([str(ROMAN_NUMERALS.index(chapter) + 1), *levels])
+
+
+def ieee_number(number: str) -> str:
+    """ "3" as "III" and section "3.3.2" as "III-C2", as IEEEtran prints them."""
+    first, *rest = (int(part) for part in number.split("."))
+    forms = (lambda n: f"-{chr(64 + n)}", str, lambda n: chr(96 + n))
+    return roman(first) + "".join(form(n) for form, n in zip(forms, rest, strict=False))
+
+
+def other_numeral(text: str, start: int, end: int, is_roman: bool) -> bool:
+    """Whether the number at ``text[start:end]`` is not Roman (or Arabic) as it should be.
+
+    "Table 1a" passes: a letter after a Roman numeral is hard to read.
+    """
+    return text[start].isdigit() == is_roman and not text[end : end + 1].isalpha()
+
+
+def numeral_styles(guideline: dict) -> dict[str, bool]:
+    """``{"table": True, "section": False}``: whether the venue prints them as "II" and "III-C".
+
+    A kind is missing where the guideline states no numbering.
+    """
+    from utils.word_generator import _heading_rules
+
+    captions = str((guideline.get("figures_tables") or {}).get("table_caption_style"))
+    numbering = _heading_rules(guideline)["numbering"]
+    styles = {}
+    if "{roman}" in captions or "{n}" in captions:
+        styles["table"] = "{roman}" in captions
+    if numbering in ("ieee", "arabic", "plain"):
+        styles["section"] = numbering == "ieee"
+    return styles
+
+
+def without_locators(text: str, numeric_groups, author_date_groups) -> str:
+    """*text* with the citations that name a place, "[5, Fig. 3]", replaced by spaces."""
+    for start, end in [m[:2] for m in numeric_groups if any(tail for _ns, tail in m[2])] + [
+        (g["start"], g["end"])
+        for g in author_date_groups
+        if any(i["tail"] and not i["prose"] for i in g["items"])
+    ]:
+        text = text[:start] + " " * (end - start) + text[end:]
+    return text
+
+
 def extract_figure_references(text: str) -> list[int]:
     """Return the figure numbers referred to in *text* (per occurrence, in order).
 
@@ -1007,6 +1133,13 @@ def extract_table_references(text: str) -> list[int]:
     Korean "표" glued to a preceding syllable ("대표 2") is not a table.
     """
     return [n for _pos, n in _float_spans(text, "tab")]
+
+
+def section_numbers(sections) -> list[str]:
+    """Outline numbers ("1", "2", "2.1") of the numbered headings, in document order."""
+    from utils.word_generator import _as_sections, outline_numbers
+
+    return [number for number in outline_numbers(_as_sections(sections)) if number]
 
 
 def _reference_numbers(refs: list[str]) -> list[int]:
@@ -1236,13 +1369,7 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
 
     figure_list = _items(figures)
     figure_count = len(figure_list) if figure_list else len(_items(pc.get("figure_captions")))
-    float_text = text
-    for start, end in [m[:2] for m in numeric_groups if any(tail for _ns, tail in m[2])] + [
-        (g["start"], g["end"])
-        for g in author_date_groups
-        if any(i["tail"] and not i["prose"] for i in g["items"])
-    ]:
-        float_text = float_text[:start] + " " * (end - start) + float_text[end:]
+    float_text = without_locators(text, numeric_groups, author_date_groups)
     figure_report = _float_report(_float_spans(float_text, "fig"), figure_count)
     table_report = _float_report(_float_spans(float_text, "tab"), len(_items(pc.get("tables"))))
 
@@ -1357,21 +1484,22 @@ def check_citations(paper_content, journal_key=None, figures=None) -> dict:
                 _first_out_of_order(spans, report["first_appearance"]),
             )
 
-    table_style = str(((guideline or {}).get("figures_tables") or {}).get("table_caption_style"))
-    roman_text = arabic_table_numbers(float_text) != float_text
-    arabic_text = re.search(r"\bTables?\s+\d", float_text)
-    if "{roman}" in table_style and arabic_text:
-        add(
-            "table_numerals",
-            f"{journal_label or 'The venue'} numbers tables with Roman numerals; "
-            f"write 'Table I' instead of '{arabic_text.group()}' in the text.",
-        )
-    elif "{n}" in table_style and roman_text:
-        add(
-            "table_numerals",
-            f"{journal_label or 'The venue'} numbers tables 1, 2, 3; "
-            "do not cite them with Roman numerals in the text.",
-        )
+    own = _own_references(
+        float_text, {"table": table_report["count"]}, section_numbers(pc.get("sections"))
+    )
+    for kind, is_roman in numeral_styles(guideline or {}).items():
+        wrong = [r for r in own if r[3] == kind and other_numeral(float_text, r[1], r[2], is_roman)]
+        if wrong:
+            _word_end, start, end, _kind, number = wrong[0]
+            name = kind.capitalize()
+            add(
+                f"{kind}_numerals",
+                f"{journal_label or 'The venue'} numbers its {kind}s "
+                f"{'I, II, III' if is_roman else '1, 2, 3'}; write "
+                f"'{name} {ieee_number(number) if is_roman else number}' instead of "
+                f"'{name} {float_text[start:end]}' in the text.",
+                [r[1] for r in wrong],
+            )
 
     cited_missing = _dedupe(cited_missing + own_missing)
     return {
