@@ -2582,15 +2582,17 @@ def _marks_title(work: str, start: int, end: int) -> bool:
 _TITLE_WORD = r"(?:[A-Z]\.(?:-?[A-Z]\.)*|[^\W\d_a-z][\w'\u2019-]+)"
 _TITLE_NAME = rf"(?:{_TITLE_WORD} )*[^\W\d_a-z][\w'\u2019-]+"
 _DISCUSSED_RE = re.compile(
-    rf" by {_TITLE_NAME}(?:(?:, {_TITLE_NAME})*,? and {_TITLE_NAME})?(?: \([^()]*\))?"
+    rf"(?: by {_TITLE_NAME}(?:(?:, {_TITLE_NAME})*,? and {_TITLE_NAME})?(?: \([^()]*\))?)?"
+    r"(?: \[[^\[\]\d]*\d[^\[\]]*\])?"
 )
 
 
 def _mask_quotations(work: str) -> tuple[str, list[str]]:
     """*work* with the quotations inside its title as opaque words, and their texts.
 
-    'Closure to "Shear strength of beams" by A. Kim' has quotation marks and periods that
-    do not delimit the title.  :func:`_unmask` puts the text back.
+    'Closure to "Shear strength of beams" by A. Kim' and 'Erratum to "..." [Eng. Struct. 95
+    (2007) 9-27]' have quotation marks, periods and years that do not delimit the title.
+    :func:`_unmask` puts the text back.
     """
     spans = _quotations(work)
     title = next((s for s in spans if s[2] == 0 and _marks_title(work, *s[:2])), None)
@@ -2598,8 +2600,7 @@ def _mask_quotations(work: str) -> tuple[str, list[str]]:
     for start, end, depth in spans:
         if start < position or (title and (depth == 0 and start >= title[0])):
             continue
-        discussed = _DISCUSSED_RE.match(work, end)
-        end = discussed.end() if discussed else end
+        end = _DISCUSSED_RE.match(work, end).end()
         kept.append(f"{work[position:start]}Q{chr(_MASK + len(texts)) * 2}")
         texts.append(work[start:end])
         position = end

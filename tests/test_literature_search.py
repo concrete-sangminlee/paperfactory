@@ -148,6 +148,7 @@ def _article(**fields) -> Reference:
     [
         {"title": "Further discussion of “The annual rate of extreme winds” by A. B. Torrielli"},
         {"title": "Closure to “Seismic behavior of steel frames” by M. Kim (June, 1986, No. 6)"},
+        {"title": "Erratum to “Wind engineering in Africa” [J. Wind Eng. 95 (2007) 908–927]"},
         {"title": "“Smart” sensors for bridge monitoring"},
         {"title": 'The "weak beam" problem in reinforced concrete frames'},
         {"title": "SEISMIC RESILIENCE OF RC COLUMNS: ANALYSIS", "container": "PLANNING MALAYSIA"},
