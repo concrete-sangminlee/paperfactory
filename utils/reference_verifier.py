@@ -182,8 +182,8 @@ def _clean_text(value) -> str:
     if isinstance(value, (list, tuple)):
         value = next((v for v in value if v), "")
     text = html.unescape(str(value))
-    text = _TAG_RE.sub("", text).translate(_HYPHENS)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", _TAG_RE.sub("", text).translate(_HYPHENS)).strip()
+    return re.sub("(?<=\u201c) | (?=\u201d)", "", text)
 
 
 def _fold(text: str) -> str:
@@ -1052,7 +1052,7 @@ def _compare(fields: dict, text: str, record: dict) -> tuple[list, list, float |
     hard += author_hard
     warn += author_warn
 
-    ref_year = extract_year(text)
+    ref_year = int(fields["year"][:4]) if fields.get("year") else extract_year(text)
     years = [y for y in record.get("years") or [record.get("year")] if y]
     if ref_year and years and ref_year not in years:
         closest = min(years, key=lambda y: (abs(y - ref_year), y))

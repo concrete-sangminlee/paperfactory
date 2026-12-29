@@ -587,8 +587,8 @@ _THESIS_START_RE = re.compile(
 )
 
 
-def _parse_tail(tail: str, year: str | None) -> dict | None:
-    """Parse the journal part of a reference (everything after the title)."""
+def _parse_tail(tail: str, year: str | None, quoted: bool = False) -> dict | None:
+    """Parse the journal part of a reference (everything after a title, maybe a *quoted* one)."""
     tail = tail.strip().strip(",;").strip()
     if not tail:
         return None
@@ -659,7 +659,7 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
     if (
         m
         and _loose_journal(m.group("journal"))
-        and not re.search(r"\b(?:Vol|No)\.$", m.group("journal"))
+        and not re.search(r"\b(?:V|Vol|No)\.$", m.group("journal"), re.IGNORECASE)
     ):
         out = {"container": m.group("journal").strip(), "volume": m.group("vol")}
         if m.group("issue"):
@@ -714,6 +714,15 @@ def _parse_tail(tail: str, year: str | None) -> dict | None:
         if m.group("sfx"):
             out["year_suffix"] = m.group("sfx")
         return out
+
+    m = re.fullmatch(
+        r"(?P<journal>[^\W\d_][^,:;]*?[^\d\s,])(?<!\bVol\.)\s+(?P<vol>(?!(?:19|20)\d\d\b)\d+[A-Za-z]?)"
+        r"(?:\((?P<issue>[^()]+)\)|,\s*no\.\s*(?P<no>[\w\-/]+))?",
+        body,
+    )
+    if m and (quoted or _known_journal(m["journal"])) and _journal_like(m["journal"]):
+        issue = {"issue": m["issue"] or m["no"]} if m["issue"] or m["no"] else {}
+        return {"container": m["journal"], "volume": m["vol"], **issue}
 
     tokens = _split_top_level(tail)
     if not tokens:
@@ -1252,7 +1261,7 @@ def _split_title_raw(rest: str, year: str | None) -> tuple[str, dict]:
         if close > 0:
             title = rest[1:close].strip().rstrip(",.").strip()
             tail = rest[close + 1 :].strip().lstrip(".,;: ")
-            parsed = _parse_tail(tail, year)
+            parsed = _parse_tail(tail, year, quoted=True)
             return title, (parsed or ({"rest": tail} if tail.rstrip(".") else {}))
     for m in re.finditer(r"[.?!](?=\s+\S)", rest):
         right = rest[m.end() :].strip()
@@ -1615,7 +1624,8 @@ def _parse_coseik(work: str, year: str | None) -> dict | None:
         return None
     last = tokens[-1]
     pp, single = _COSEIK_PP_RE.match(last), _COSEIK_P_RE.match(last)
-    if not (pp or single):
+    unpaged = _COSEIK_VOL_RE.match(last) and tokens[-2][-1] == "." and _known_journal(tokens[-2])
+    if not (pp or single or unpaged):
         return None
     if re.search(r"[a-z]{3}\.\s+[A-Z][a-z]{3,}\s+[a-z]", tokens[0]):
         return None
@@ -1625,7 +1635,7 @@ def _parse_coseik(work: str, year: str | None) -> dict | None:
     out: dict = {"authors": names[0], "et_al": names[1], "_layout": "coseik"}
     if m.group("sfx"):
         out["year_suffix"] = m.group("sfx")
-    body = tokens[:-1]
+    body = tokens if unpaged else tokens[:-1]
     vol = _COSEIK_VOL_RE.match(body[-1]) if len(body) >= 3 else None
     if vol:
         container = body[-2]
@@ -1635,7 +1645,7 @@ def _parse_coseik(work: str, year: str | None) -> dict | None:
         out["type"] = "conference" if _CONFERENCE_RE.search(container) else "article"
         if pp:
             out["pages"] = f"{pp.group('a')}-{pp.group('b')}"
-        else:
+        elif single:
             out["article_number"] = single.group("n")
         return out
     if pp:
@@ -1998,12 +2008,13 @@ _JAIK_DEGREE_RE = re.compile(
 
 
 def _ltwa_word(word: str) -> bool:
-    """An abbreviated journal word ("Eng", "Struct", "Dyn") from the LTWA table."""
+    """An abbreviated journal word ("Eng", "Struct"; not "model", which ends titles too)."""
     from utils.journal_abbrev import LTWA
 
     global _LTWA_WORDS
     if _LTWA_WORDS is None:
         _LTWA_WORDS = {v.rstrip(".").lower() for v in LTWA.values() if v.endswith(".")}
+        _LTWA_WORDS -= set("clean front light model period plan press process test top".split())
     return word.lower() in _LTWA_WORDS
 
 
@@ -2535,6 +2546,66 @@ def expand_page_range(pages: str) -> str:
     return text
 
 
+def _quotations(text: str) -> list[tuple[int, int, int]]:
+    """``(start, end, depth)`` of every quotation; a straight mark opens one before a word."""
+    stack, spans = [], []
+    for m in re.finditer(r"[\"\u201c\u201d\u00ab\u00bb]", text):
+        i = m.start()
+        opens = m.group() in "\u201c\u00ab" or (
+            m.group() == '"'
+            and re.search(r"(?:^|[\s(\[\"\u201c\u2018'])$", text[:i])
+            and re.match(r"[\w(\"\u201c\u2018']", text[i + 1 :])
+        )
+        if opens:
+            stack.append(i)
+        elif stack:
+            spans.append((stack.pop(), i + 1, len(stack)))
+    return sorted(spans)
+
+
+def _marks_title(work: str, start: int, end: int) -> bool:
+    """Do the quotation marks at *start* and *end* enclose the title (not words of it)?"""
+    if not re.search(r"(?:^|[.,;)\d])\s*$", work[:start]):
+        return False
+    if re.search(r"[.,?!]\s*$", work[: end - 1]) or re.match(r"\s*(?:[.,;]|$)", work[end:]):
+        return True
+    return len(work[start:end].split()) > 3 and not re.match(r"\s+[a-z]", work[end:])
+
+
+_TITLE_WORD = r"(?:[A-Z]\.(?:-?[A-Z]\.)*|[^\W\d_a-z][\w'\u2019-]+)"
+_TITLE_NAME = rf"(?:{_TITLE_WORD} )*[^\W\d_a-z][\w'\u2019-]+"
+_DISCUSSED_RE = re.compile(
+    rf" by {_TITLE_NAME}(?:(?:, {_TITLE_NAME})*,? and {_TITLE_NAME})?(?: \([^()]*\))?"
+)
+
+
+def _mask_quotations(work: str) -> tuple[str, list[str]]:
+    """*work* with the quotations inside its title as opaque words, and their texts.
+
+    'Closure to "Shear strength of beams" by A. Kim' has quotation marks and periods that
+    do not delimit the title.  :func:`_unmask` puts the text back.
+    """
+    spans = _quotations(work)
+    title = next((s for s in spans if s[2] == 0 and _marks_title(work, *s[:2])), None)
+    kept, position, texts = [], 0, []
+    for start, end, depth in spans:
+        if start < position or (title and (depth == 0 and start >= title[0])):
+            continue
+        discussed = _DISCUSSED_RE.match(work, end)
+        end = discussed.end() if discussed else end
+        kept.append(f"{work[position:start]}Q{chr(_MASK + len(texts)) * 2}")
+        texts.append(work[start:end])
+        position = end
+    return "".join(kept) + work[position:], texts
+
+
+_MASK = 0xE000
+
+
+def _unmask(value: str, texts: list[str]) -> str:
+    return re.sub(r"Q([\ue000-\uf8ff])\1", lambda m: texts[ord(m.group(1)) - _MASK], value)
+
+
 _LANGUAGE_RE = re.compile(
     r"\s*[(\[]\s*in\s+(Korean|Japanese|Chinese|German|French|Spanish|Italian|Portuguese"
     r"|Russian)(?:\s*,\s*with\s+(?:an\s+)?English\s+abstract)?\s*[)\]]",
@@ -2580,13 +2651,14 @@ def parse_reference(text) -> Reference:
     ref.url = ids.get("url", "") if not (ref.doi and "doi.org" in ids.get("url", "")) else ""
     ref.accessed = ids.get("accessed", "")
     ref.language = ids.get("language", "")
+    work, quotations = _mask_quotations(work)
     dated = re.match(
         r"(?P<name>[^.,:;\"\u201c]{3,80}),\s(?P<year>(?:19|20)\d{2})[a-z]?[.,]\s", work
     )
     if dated and not (dated.group("name").isupper() or _organisation(dated.group("name"))):
         dated = None
     dated = dated or re.search(r"\([^()]*:[^()]*,\s(?P<year>(?:19|20)\d{2})\)\.?$", work)
-    year_int = dated.group("year") if dated else extract_year(clean)
+    year_int = dated.group("year") if dated else extract_year(work if quotations else clean)
     year = str(year_int) if year_int else None
     if year:
         ref.year = year
@@ -2654,6 +2726,9 @@ def parse_reference(text) -> Reference:
             ref.number = m.group("num")
             ref.type = "standard"
     ref.parsed = True
+    for name, value in vars(ref).items() if quotations else ():
+        if isinstance(value, str) and name != "raw":
+            setattr(ref, name, _unmask(value, quotations))
     return ref
 
 
