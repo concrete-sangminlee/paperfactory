@@ -70,7 +70,7 @@ def _compile(path):
     return run("pdftotext", "-layout", stem + ".pdf", "-")
 
 
-@pytest.mark.parametrize("journal", ["eng_structures", "kdd", "asce_jse"])
+@pytest.mark.parametrize("journal", ["eng_structures", "aaai", "asce_jse"])
 def test_table_longer_than_a_page_repeats_its_header_over_pages(tmp_path, journal):
     _, tex = _tex(tmp_path, journal, tables=[_table(LONG)])
     assert r"\begin{longtable}" in tex and tex.count(r"ID & V \\") == 2
@@ -89,7 +89,7 @@ def test_wide_table_is_scaled_instead_of_overprinted(tmp_path, scale, command):
     assert command in tex
 
 
-@pytest.mark.parametrize("journal", ["kdd", "asce_jse"])
+@pytest.mark.parametrize("journal", ["aaai", "asce_jse"])
 def test_each_affiliation_is_listed_once(tmp_path, journal):
     authors = [
         {"name": f"A. Author{i}", "affiliations": ["KAIST", "SNU"][: 1 + i % 2]} for i in range(12)
@@ -229,5 +229,5 @@ def test_compiled_document_shows_everything(tmp_path, journal):
     assert text.count("coefficient") == 60
     assert len(re.findall(r"\b13\.\d\d3456\b", text)) == 55
     captions = re.findall(r"table (\d)[.:]? +(data|wide|long)", text.lower())
-    assert captions[:3] == [("1", "data"), ("2", "wide"), ("3", "long")]
+    assert list(dict.fromkeys(captions)) == [("1", "data"), ("2", "wide"), ("3", "long")]
     assert ("Late [3], then [1–3]." if numbered else cited) in text

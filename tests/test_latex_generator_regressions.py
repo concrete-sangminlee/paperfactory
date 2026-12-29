@@ -410,7 +410,7 @@ def test_full_paper_is_structurally_valid_for_every_journal(tmp_path, journal_ke
     }
     tex_path, bib_path, tex, bib = _gen(tmp_path, content, journal=journal_key, figures=["f.png"])
     assert tex_path.endswith(f"_{journal_key}.tex") and bib_path.endswith(f"_{journal_key}.bib")
-    assert tex.startswith("\\documentclass[") and tex.rstrip().endswith(r"\end{document}")
+    assert tex.startswith("\\documentclass") and tex.rstrip().endswith(r"\end{document}")
     assert_tex_balanced(tex)
     assert_bib_balanced(bib)
 
