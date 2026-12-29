@@ -426,6 +426,8 @@ def test_renumbered_citations_are_not_changes(paper):
         'The 12" pipe was added in Section 2.2 to the 24" pipe.',
         "We added the reference “Wind loading of structures, third ed.”.",
         "The axis of Fig. 1 was changed from 10 to 20 m/s.",
+        "The y-axis label of Fig. 2 now reads “Normalized peak suction (-)”.",
+        "The text was moved; Section 1 now states “Roof corners are exposed to conical vortices”.",
         "KDS 41 17 00 9.2절의 규정을 2.2절에 반영하였다.",
         "The limits follow ACI 318-19 (Section 26.5) and Section 9.2 of the code; see Section 2.2.",
         "",
@@ -536,6 +538,25 @@ def test_figure_inserted_without_renumbering_is_stale(paper):
         "Fig. 3 is now Fig. 4",
     ]
     assert stale_cross_references(paper, update_cross_references(paper, new)[0]) == []
+
+
+def test_stale_number_in_a_caption_is_corrected_and_not_a_change(paper):
+    old = copy.deepcopy(paper)
+    old["figure_captions"][2] = "Fig. 3. Residuals of the model in Fig. 2."
+    old["tables"][0]["caption"] = "Table 1. Inputs of Fig. 2."
+    new = copy.deepcopy(old)
+    new["figure_captions"].insert(1, "Fig. 2. Window length.")
+    new["figures"].insert(1, paper["figures"][0])
+    assert [c["type"] for c in list_changes(old, new)] == ["figure"]
+    fixed, stale = update_cross_references(old, new)
+    assert [f["places"][0]["pointer"] for f in stale[-2:]] == [
+        "/figure_captions/3",
+        "/tables/0/caption",
+    ]
+    assert fixed["figure_captions"][3].endswith("Residuals of the model in Fig. 3.")
+    assert fixed["tables"][0]["caption"] == "Table 1. Inputs of Fig. 3."
+    assert [c["type"] for c in list_changes(old, fixed)] == ["figure"]
+    assert stale_cross_references(old, fixed) == []
 
 
 @pytest.mark.parametrize("name", ["sample_paper", "demo_tpu_ml", "demo_seismic_dl", "demo_ksce_kr"])
@@ -811,7 +832,8 @@ def test_revision_commands_from_init_to_letter(paper, revised, tmp_path, capsys)
     code, out, _err = _cli(
         capsys, "revision", "init", "-p", old, "-c", comments, "--record", record
     )
-    assert code == 0 and submitted_path(record).is_file() and "rec_submitted" in out
+    assert code == 0 and submitted_path(record).is_file()
+    assert "Submitted paper and 3 figure file(s) kept in" in out and "rec_submitted" in out
     answer = (
         "revision",
         "address",
@@ -845,7 +867,7 @@ def test_revision_commands_from_init_to_letter(paper, revised, tmp_path, capsys)
 def test_markup_without_latexdiff_names_the_package(paper, tmp_path, capsys, monkeypatch):
     monkeypatch.setattr("utils.tracked_docx.shutil.which", lambda name: None)
     path = tmp_path / "v.json"
-    path.write_text(json.dumps(paper), encoding="utf-8")
+    path.write_text(json.dumps({**paper, "figures": []}), encoding="utf-8")
     code, _out, err = _cli(
         capsys,
         "revision",
@@ -860,6 +882,7 @@ def test_markup_without_latexdiff_names_the_package(paper, tmp_path, capsys, mon
         "latex",
     )
     assert code == 1 and "latexdiff is not installed" in err
+    assert "names no figure files in 'figures'; only the captions are printed" in err
 
 
 def test_renumber_command(paper, figs, tmp_path, capsys):

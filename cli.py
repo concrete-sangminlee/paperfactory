@@ -1640,7 +1640,8 @@ def cmd_revision_init(args) -> int:
     s = record["summary"]
     print(f"Revision record: {args.record} ({s['total']} comments: {s['major']} major, ", end="")
     print(f"{s['minor']} minor)")
-    print(f"Submitted paper and figures kept in: {os.path.dirname(stored)}")
+    files = sum(map(os.path.isfile, figures or []))
+    print(f"Submitted paper and {files} figure file(s) kept in: {os.path.dirname(stored)}")
     print("Next: paperfactory revision address --record ... --id N --response ... --changes ...")
     return EXIT_OK
 
@@ -1692,6 +1693,8 @@ def _both_versions(args) -> list[dict]:
         source = argparse.Namespace(paper=path)
         paper, _, figures, _ = _paper_context(source, journal_required=False)
         versions.append({**paper, "figures": figures} if figures else paper)
+        if getattr(args, "journal", None) and paper.get("figure_captions") and not figures:
+            _warn(f"{path} names no figure files in 'figures'; only the captions are printed")
     return versions
 
 

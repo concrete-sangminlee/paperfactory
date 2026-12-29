@@ -170,7 +170,14 @@ def _blocks(paper: dict) -> list[_Block]:
 
 
 def _moved_floats(pairs: dict[int, int], old: list[str], new: list[str]) -> dict[int, int]:
-    """``{old number: new number}`` of the items whose caption is the same and unique."""
+    """``{old number: new number}`` of the items whose caption is the same and unique.
+
+    The numbers of the sections, figures and tables that a caption names do not count.
+    """
+    old, new = (
+        [_SECTION_RE.sub("#", cc._FLOAT_REF_RE.sub("#", c)) for c in captions]
+        for captions in (old, new)
+    )
     return {
         i + 1: j + 1
         for j, i in pairs.items()
@@ -208,8 +215,8 @@ class _Versions:
         self.tables = [cc._items(p.get("tables")) for p in (old, new)]
         self.figure_pairs = pair_floats(*self.figures)
         self.table_pairs = pair_tables(*self.tables)
-        figure_captions = ([caption for caption, _file in items] for items in self.figures)
-        table_captions = ([_caption(t) for t in tables] for tables in self.tables)
+        figure_captions = [[caption for caption, _file in items] for items in self.figures]
+        table_captions = [[_caption(t) for t in tables] for tables in self.tables]
         self.moved = {
             "fig": _moved_floats(self.figure_pairs, *figure_captions),
             "tab": _moved_floats(self.table_pairs, *table_captions),
@@ -218,6 +225,19 @@ class _Versions:
         blocks, new_blocks = _blocks(old), _blocks(new)
         keys = [(b.kind, _comparable(self.updated(b.text), self.refs[0])) for b in blocks]
         new_keys = [(b.kind, _comparable(b.text, self.refs[1])) for b in new_blocks]
+        self.captions = [
+            (
+                _Block("caption", "", items[0][i], "", "", ""),
+                _Block(
+                    "caption", f"{name} {j + 1}", items[1][j], pointer.format(j), name, items[1][j]
+                ),
+            )
+            for name, pointer, pairs, items in (
+                ("Fig.", "/figure_captions/{}", self.figure_pairs, figure_captions),
+                ("Table", "/tables/{}/caption", self.table_pairs, table_captions),
+            )
+            for j, i in sorted(pairs.items())
+        ]
         self.pairs = [
             (
                 None if i is None else blocks[i],
@@ -330,8 +350,9 @@ def _changes(versions: _Versions) -> list[dict]:
         if i is None:
             add("table", where, "", caption or where, place)
             continue
-        if caption != versions.updated(_caption(old_tables[i])):
-            add("caption", where, _caption(old_tables[i]), caption, place)
+        old_caption = _caption(old_tables[i])
+        if caption not in (old_caption, versions.updated(old_caption)):
+            add("caption", where, old_caption, caption, place)
         for cell in table_changes(old_tables[i], table):
             add("cell", f"{where}, {cell['where']}", cell["before"], cell["after"], place)
     for i in range(len(old_tables)):
@@ -347,7 +368,7 @@ def _changes(versions: _Versions) -> list[dict]:
             add("figure", where, "", caption or where, place)
             continue
         old_caption, old_file = old_figures[i]
-        if caption != versions.updated(old_caption):
+        if caption not in (old_caption, versions.updated(old_caption)):
             add("caption", where, old_caption, caption, place)
         if file and old_file and file != old_file:
             add("image", where, "earlier image", "new image", place)
@@ -380,7 +401,7 @@ def _stale(versions: _Versions) -> list[dict]:
     old_numbers, numbers = ({s.number for s in o} - {""} for o in versions.outlines)
     gone = old_numbers - numbers - set(versions.moved["section"])
     found = []
-    for a, b, _same in versions.pairs:
+    for a, b in [pair[:2] for pair in versions.pairs] + versions.captions:
         if a is None or b is None:
             continue
         unchanged = {" ".join(s.split()) for _offset, s in _sentences(a.text)}
@@ -477,8 +498,10 @@ _FROM_TO_RE = re.compile(
     rf"|(?P<c>{_VALUE})\S{{0,3}}에서\s+(?P<d>{_VALUE})\S{{0,3}}(?:으)?로\s*(?:수정|변경|정정)",
     re.IGNORECASE,
 )
-
-_IN_FIGURE_RE = re.compile(r"\bfig(?:ures?|s?\.)|\bdpi\b|그림", re.IGNORECASE)
+_MOVED_RE = re.compile(r"\bmov(?:ed|ing)\b|이동|옮", re.IGNORECASE)
+_IMAGE_TEXT = r"\b(?:axis|axes|legends?|labels?|colou?r ?bars?|dpi)\b|[xyz]\s*축|가로축|세로축|범례"
+_IMAGE_TEXT_RE = re.compile(_IMAGE_TEXT, re.IGNORECASE)
+_IN_FIGURE_RE = re.compile(rf"\bfig(?:ure)?s?\b|그림|{_IMAGE_TEXT}", re.IGNORECASE)
 
 
 def _flat(text: str) -> str:
@@ -601,7 +624,10 @@ def check_promises(record: dict, old: dict, new: dict) -> dict:
 
 
 def _broken_quotes(did: str, response: str, asked: str, versions: _Versions, texts: list[str]):
-    """Quotations that are in neither version, or new ones that were there before."""
+    """Quotations that are in neither version, or new ones that were there before.
+
+    Words printed inside a picture (an axis label) cannot be looked up.
+    """
     old_text, new_text = texts
     for source in (did, response):
         for match in _quotes(source):
@@ -612,8 +638,13 @@ def _broken_quotes(did: str, response: str, asked: str, versions: _Versions, tex
                 continue
             shown = f"“{quote[:90]}”"
             if not all(p in new_text or p in old_text for p in parts):
-                yield "quote_missing", f"quoted text is not in the revised paper: {shown}", []
-            elif claimed and all(p in new_text and p in old_text for p in parts):
+                if not _IMAGE_TEXT_RE.search(source):
+                    yield "quote_missing", f"quoted text is not in the revised paper: {shown}", []
+            elif (
+                claimed
+                and not _MOVED_RE.search(source)
+                and all(p in new_text and p in old_text for p in parts)
+            ):
                 here = [b.place for _a, b, _s in versions.pairs if b and parts[0] in _flat(b.text)]
                 yield (
                     "quote_unchanged",
